@@ -1,0 +1,14 @@
+# NEVER commit real tax data. This repo is methodology only.
+inputs/
+outputs/
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.json16
+Form16*
+AIS*
+26AS*
+*ledger*
+*.local
+.DS_Store
