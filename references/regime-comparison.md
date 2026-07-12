@@ -63,7 +63,7 @@ Decide self-occupied vs let-out per property before computing, as it changes bot
 1. Compute **taxable income under old**: gross total income − HRA exemption − standard deduction (₹50k) − Chapter VIA deductions.
 2. Compute **taxable income under new**: gross total income − standard deduction (₹75k) − 80CCD(2) only.
 3. Apply the respective slabs. Add special-rate CG (111A 20%, 112A 12.5% over ₹1.25L, 112 12.5%) **the same in both** — CG rates do not change by regime.
-4. Apply 87A rebate where eligible, then surcharge (with the 15% cap on CG/dividends), then 4% cess.
+4. Apply 87A rebate where eligible, then surcharge (with the 15% cap on CG/dividends), then 4% cess. **Caveat (AY 2026-27, new regime): the 87A rebate does NOT apply to tax on special-rate CG (111A/112A) after the Finance Act 2025 amendment, even if total income is ≤ ₹12L — rebate reaches only tax on slab income.** Also, for residents an unexhausted basic-exemption limit first reduces the 111A/112A gains before their rate applies (see `capital-gains.md`).
 5. Pick the lower total. The old regime tends to win when HRA + home-loan interest + 80C together are large; the new regime wins when deductions are thin.
 
 Capital-gains tax is regime-independent; only the salary/other-income slab treatment and deductions differ. Foreign dividends are taxed at slab rates in **both** regimes (they are ordinary income, not special-rate).
