@@ -1,0 +1,148 @@
+# Ground-truth parse for case-2.
+# Edge: employer NPS u/s 80CCD(2) under the new regime (only Chapter VI-A section that
+# survives new regime; every other section is a genuine 0, nothing dropped). format: clean; doc_kind: merged.
+# Single employer, full-year, merged Part A + Part B. Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "BLRA52731F"
+      employee_pan: "BRKPS3846N"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "AURELIA HEALTHTECH PRIVATE LIMITED"
+    tan: "BLRA52731F"
+    employer_pan: "AABCA1729K"
+    employee_pan: "BRKPS3846N"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 2916307
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 2916307
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2841307
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 291607
+      s80d: 0
+      others: []
+      total_deductible: 291607
+    tds_total: 358728
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "HGTRLKMN"
+        amount_deducted: 89607
+        amount_deposited: 89607
+      - quarter: "Q2"
+        receipt_number: "JKPWRLZX"
+        amount_deducted: 89607
+        amount_deposited: 89607
+      - quarter: "Q3"
+        receipt_number: "MNBVCXZL"
+        amount_deducted: 89607
+        amount_deposited: 89607
+      - quarter: "Q4"
+        receipt_number: "PQOWIEUR"
+        amount_deducted: 89907
+        amount_deposited: 89907
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 2916307 + 0 + 0 == 2916307
+      chargeable_income_ok: true      # 2916307 + 0 - 0 - (75000 + 0) == 2841307
+      tds_quarter_sum_ok: true        # 89607 + 89607 + 89607 + 89907 == 358728
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2916307
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2916307
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 2841307
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 291607
+    s80d: 0
+    others: []
+    total_deductible: 291607
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "BLRA52731F"
+      form16_tds: 358728
+      tds_credit_claimable: true
+  tds_total_all: 358728
+
+reconciliation:
+  - tan: "BLRA52731F"
+    status: "UNRECONCILED"
+    form16_tds: 358728
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2916307
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2841307
+  schedule_tds1:
+    - tan: "BLRA52731F"
+      deductor_name: "AURELIA HEALTHTECH PRIVATE LIMITED"
+      tds: 358728
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 291607
+    s80d: 0
+    others: []
+    total_deductible: 291607
+  s89_form10e_required: false
+
+flags: []
+todos: []

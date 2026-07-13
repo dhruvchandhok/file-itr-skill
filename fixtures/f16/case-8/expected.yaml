@@ -1,0 +1,143 @@
+# Ground-truth parse for case-8.
+# Edge: missing_tds_quarter -- mid-year joiner (01-Oct-2025) whose Part A deposit table
+# contains ONLY Q3 and Q4. Per spec section 2, tds_quarters must have exactly two entries;
+# absent Q1/Q2 are NOT padded with zero-amount rows. format: clean; doc_kind: merged.
+# Single employer, new regime, half-year. Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNEM04827D"
+      employee_pan: "AVKPK6218P"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "MERIDIAN ANALYTICS PRIVATE LIMITED"
+    tan: "PNEM04827D"
+    employer_pan: "AACCM3471G"
+    employee_pan: "AVKPK6218P"
+    period_from: "2025-10-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 1663407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1663407
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1588407
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    tds_total: 123014
+    # Only Q3 and Q4 appear in Part A; Q1/Q2 are absent (joined 01-Oct-2025) and are NOT padded.
+    tds_quarters:
+      - quarter: "Q3"
+        receipt_number: "QWERTYUI"
+        amount_deducted: 61307
+        amount_deposited: 61307
+      - quarter: "Q4"
+        receipt_number: "ASDFGHJK"
+        amount_deducted: 61707
+        amount_deposited: 61707
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1663407 + 0 + 0 == 1663407
+      chargeable_income_ok: true      # 1663407 + 0 - 0 - (75000 + 0) == 1588407
+      tds_quarter_sum_ok: true        # 61307 + 61707 == 123014
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true              # 2025-04-01 <= 2025-10-01 <= 2026-03-31
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 1663407
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 1663407
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 1588407
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "PNEM04827D"
+      form16_tds: 123014
+      tds_credit_claimable: true
+  tds_total_all: 123014
+
+reconciliation:
+  - tan: "PNEM04827D"
+    status: "UNRECONCILED"
+    form16_tds: 123014
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 1663407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1588407
+  schedule_tds1:
+    - tan: "PNEM04827D"
+      deductor_name: "MERIDIAN ANALYTICS PRIVATE LIMITED"
+      tds: 123014
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: false
+
+flags: []
+todos: []

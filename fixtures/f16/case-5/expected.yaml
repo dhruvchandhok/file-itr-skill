@@ -1,0 +1,151 @@
+# Ground-truth parse for case-5.
+# Edge: salary arrears with relief u/s 89 claimed (Part B-TTI line 18 non-zero,
+# 84307). Per parser spec section 6, a non-zero s89_relief sets
+# itr2_map.s89_form10e_required = true; it is NOT a flag and is NOT added to todos.
+# All other sections are genuine zeros; new regime, full-year single employer.
+# format: clean; doc_kind: merged. Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "DELH02947C"
+      employee_pan: "AXKPD6390L"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "HELIOS INFRABUILD PRIVATE LIMITED"
+    tan: "DELH02947C"
+    employer_pan: "AAECH5820P"
+    employee_pan: "AXKPD6390L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 2637407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 2637407
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2562407
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    tds_total: 278028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "TLKMNBVC"
+        amount_deducted: 69507
+        amount_deposited: 69507
+      - quarter: "Q2"
+        receipt_number: "ZXSDCFVG"
+        amount_deducted: 69507
+        amount_deposited: 69507
+      - quarter: "Q3"
+        receipt_number: "RFVTGBYH"
+        amount_deducted: 69507
+        amount_deposited: 69507
+      - quarter: "Q4"
+        receipt_number: "NUJMIKLO"
+        amount_deducted: 69507
+        amount_deposited: 69507
+    s89_relief: 84307
+    invariants:
+      gross_composition_ok: true      # 2637407 + 0 + 0 == 2637407
+      chargeable_income_ok: true      # 2637407 + 0 - 0 - (75000 + 0) == 2562407
+      tds_quarter_sum_ok: true        # 69507 + 69507 + 69507 + 69507 == 278028
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2637407
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2637407
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 2562407
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 84307
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "DELH02947C"
+      form16_tds: 278028
+      tds_credit_claimable: true
+  tds_total_all: 278028
+
+reconciliation:
+  - tan: "DELH02947C"
+    status: "UNRECONCILED"
+    form16_tds: 278028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2637407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2562407
+  schedule_tds1:
+    - tan: "DELH02947C"
+      deductor_name: "HELIOS INFRABUILD PRIVATE LIMITED"
+      tds: 278028
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: true
+
+flags: []
+todos: []

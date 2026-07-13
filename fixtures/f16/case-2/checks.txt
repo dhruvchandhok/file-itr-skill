@@ -1,0 +1,5 @@
+(.itr2_map.schedule_tds1[0] | has("tds")) and (.itr2_map.schedule_tds1[0].tds == 358728)
+(.itr2_map.schedule_s | has("income_chargeable_salaries")) and (.itr2_map.schedule_s.income_chargeable_salaries == 2841307)
+(.itr2_map.schedule_s | has("allowances_exempt_10")) | not
+.todos == []
+.reconciliation[0].note == "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."

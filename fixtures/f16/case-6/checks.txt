@@ -1,0 +1,22 @@
+(.employers | length) == 2
+(.input_contract.employer_count) == 2
+([.employers[].tan] | unique | length) == 2
+([.employers[].employee_pan] | unique) == ["AXKPT5827L"]
+.consolidated.employment_pattern == "concurrent"
+.consolidated.gross_17_1 == 2437014
+.consolidated.standard_deduction_16ia == 75000
+.consolidated.dropped_standard_deductions == 75000
+.consolidated.income_chargeable_salaries == 2362014
+.consolidated.double_count_adjustments == []
+(.tds.tds_by_tan | length) == 2
+([.tds.tds_by_tan[].form16_tds] | add) == .tds.tds_total_all
+.tds.tds_total_all == 122056
+(.flags | sort) == ["CONCURRENT_EMPLOYMENT","MULTIPLE_STD_DEDUCTIONS_SEEN"]
+[.employers[].flags] == [[],[]]
+.itr2_map.s89_form10e_required == false
+.todos == []
+[.reconciliation[].note] | unique == ["26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."]
+(.consolidated.dropped_standard_deductions) == 75000
+(.consolidated.dropped_standard_deductions) == (([.employers[].standard_deduction_16ia] | add) - .consolidated.standard_deduction_16ia)
+(.input_contract | has("pairing_notes")) and ((.input_contract.pairing_notes | type) == "array") and ((.input_contract.pairing_notes | length) == 1)
+.input_contract.pairing_notes == ["Two distinct TANs (PNEN04217B, MUMS06817C) with identical employee PAN and fully overlapping full-year periods -> concurrent employment; kept as two separate employers[] entries, not merged."]

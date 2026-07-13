@@ -1,0 +1,15 @@
+.employers[0].chapter_via.s80ccd_1b == 0
+.consolidated.chapter_via.s80ccd_1b == 0
+.employers[0].section10_exemptions.other_10 == []
+.consolidated.section10_exemptions.other_10 == []
+(.itr2_map.schedule_s.allowances_exempt_10.other_10 // []) == []
+(.employers[0].tds_quarters | length) == 2
+[.employers[0].tds_quarters[].quarter] == ["Q3","Q4"]
+(.employers[0].tds_quarters[0] | .quarter == "Q3" and .receipt_number == "QWHRTLMN" and .amount_deducted == 447307 and .amount_deposited == 447307)
+(.employers[0].tds_quarters[1] | .quarter == "Q4" and .receipt_number == "QWJPRXST" and .amount_deducted == 385207 and .amount_deposited == 385207)
+.itr2_map.schedule_via == {"s80c": 0, "s80ccd_1b": 0, "s80ccd_2": 0, "s80d": 0, "others": [], "total_deductible": 0}
+.itr2_map.schedule_s.section10_exemptions_total == 0
+.itr2_map.schedule_s.standard_deduction_16ia == 75000
+.itr2_map.schedule_s.professional_tax_16iii == 0
+(.itr2_map.schedule_s | has("allowances_exempt_10") | not)
+.itr2_map.schedule_tds1[0].deductor_name == "NIMBUS RETAIL SOLUTIONS PRIVATE LIMITED"

@@ -1,0 +1,6 @@
+.employers[0].s89_relief == 0
+.consolidated.s89_relief == 0
+.itr2_map.s89_form10e_required == false
+(.employers[0] | has("flags")) and (.employers[0].flags == ["PREV_EMPLOYER_INCOME_REPORTED"])
+.flags == ["PREV_EMPLOYER_INCOME_REPORTED"]
+(.consolidated | has("previous_employer_income_reported")) and (.consolidated.previous_employer_income_reported == 942507)
