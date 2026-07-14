@@ -1,0 +1,29 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	EF4207
+	Client Name	ANANYA DESHPANDE
+	PAN	AAQPD4207K
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	MERIDIANFT	INE920Z01207	18-01-2025	22-09-2025	80	120007	180007	60000	247 days		60000	300014	0.0	0.07
+
+	Equity - Long Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	CASCADEENR	INE921Z01207	12-06-2021	18-11-2025	160	300007	540007	240000	1620 days		240000	540007	0.0	0.07
+
+Buyback
+	View Zerodha's guide on using tax reports for filing.
+
+	Buyback transactions from 2025-04-01 to 2026-03-31
+
+
+	Symbol	ISIN	Entry Date	Record Date	Quantity	Buy Value	Buyback Amount	Period of Holding
+	SAFFRONWKS	INE922Z01207	10-03-2020	15-11-2025	200	260007	380007	2076 days
+	VERDANTBIO	INE923Z01207	05-06-2025	20-12-2025	90	140007	210007	198 days

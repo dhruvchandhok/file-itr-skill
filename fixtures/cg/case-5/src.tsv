@@ -1,0 +1,21 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	CD5507
+	Client Name	ROHAN MEHTA IYER
+	PAN	AADPM5507J
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	AXENOVA	INE910Z01201	15-08-2024	15-08-2025	80	130007	190007	60000	365 days		60000	320014	0.0	0.07
+	BRIXANO	INE911Z01202	28-02-2024	28-02-2025	110	160007	230007	70000	366 days		70000	390014	0.0	0.07
+
+	Equity - Long Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	CRYONIX	INE912Z01203	10-04-2024	11-04-2025	130	320007	470007	150000	366 days		150000	470007	0.0	0.07
+	DYNOVEX	INE913Z01204	05-01-2022	20-09-2025	150	280007	460007	180000	1354 days		180000	460007	0.0	0.07

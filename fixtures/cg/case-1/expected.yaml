@@ -1,0 +1,100 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-1/src.tsv
+# Edge corner: capital_loss_setoff_ordering (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell value == 7 mod 100). No lot is grandfathered (all entries > 01-Feb-2018),
+# all listed-equity STT-paid, no MF, business-income gate clear -> ITR-2.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_lots: 2
+  long_term_lots: 3
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+
+# --- Per-lot classification (non-grandfathered -> taxable_profit == profit) ---
+lots:
+  short_term:
+    - {symbol: NEBULATEK,  isin: INE900Z01207, buy_value: 120007, sell_value: 175007, profit: 55000,   gain_used: 55000,   tax_treatment: 111A}
+    - {symbol: VELDORA,    isin: INE901Z01207, buy_value: 300007, sell_value: 120007, profit: -180000, gain_used: -180000, tax_treatment: 111A}
+  long_term:
+    - {symbol: QUANTFORGE, isin: INE902Z01207, buy_value: 250007, sell_value: 600007, profit: 350000,  gain_used: 350000,  tax_treatment: 112A}
+    - {symbol: ZEPHYRMOB,  isin: INE903Z01207, buy_value: 400007, sell_value: 520007, profit: 120000,  gain_used: 120000,  tax_treatment: 112A}
+    - {symbol: ORBITRONX,  isin: INE904Z01207, buy_value: 310007, sell_value: 220007, profit: -90000,  gain_used: -90000,  tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+# gross gains and gross losses tracked separately so the ordering below is auditable.
+buckets:
+  stcg_111a_gross_gain: 55000     # NEBULATEK
+  stcg_111a_gross_loss: 180000    # VELDORA (STCL)
+  stcg_111a_net: -125000          # net short-term = STCL 125000
+  stcg_slab: 0.00                 # no debt-MF-50AA lots
+  ltcg_112a_gross_gain: 470000    # QUANTFORGE 350000 + ZEPHYRMOB 120000
+  ltcg_112a_gross_loss: 90000     # ORBITRONX (LTCL)
+
+# --- Step 6.2: intra-head set-off (order is load-bearing) ---
+# 1) LTCL sets off LTCG only:            470000 - 90000  = 380000
+# 2) STCL sets off STCG first:           min(180000,55000)=55000 used; STCG -> 0; STCL left 125000
+# 3) residual STCL spills to LTCG:       380000 - 125000 = 255000
+setoff:
+  ltcl_applied_to_ltcg: 90000
+  stcl_applied_to_stcg: 55000
+  stcl_applied_to_ltcg: 125000
+  stcg_after_setoff: 0.00         # net short-term loss fully absorbed (nothing carried)
+  ltcg_after_setoff: 255000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+exemption_112a: 125000.00         # min(125000, max(0, 255000))
+ltcg_112a_taxable: 130000.00      # 255000 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 295014.00   # 175007 + 120007
+    cost_of_acquisition: 420014.00        # 120007 + 300007
+    expenditure: 0.14                      # charges excl STT (0.07 + 0.07)
+    gain: 0.00                             # net STCL moved out to LTCG; no positive STCG remains
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 1340021.00        # 600007 + 520007 + 220007
+    cost_of_acquisition: 960021.00        # 250007 + 400007 + 310007
+    gain_before_exemption: 255000.00      # after set-off
+    exemption: 125000.00
+    gain_taxable: 130000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INE902Z01207, name: QUANTFORGE, sale_consideration: 600007, cost_of_acquisition: 250007, fmv_31jan2018: null, acquisition_cost: 250007, grandfathered: false}
+      - {isin: INE903Z01207, name: ZEPHYRMOB,  sale_consideration: 520007, cost_of_acquisition: 400007, fmv_31jan2018: null, acquisition_cost: 400007, grandfathered: false}
+      - {isin: INE904Z01207, name: ORBITRONX,  sale_consideration: 220007, cost_of_acquisition: 310007, fmv_31jan2018: null, acquisition_cost: 310007, grandfathered: false}
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (all current-year losses fully absorbed) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00      # 180000 STCL used: 55000 (vs STCG) + 125000 (vs LTCG)
+  ltcl_carry_forward: 0.00      # 90000 LTCL fully absorbed within LTCG

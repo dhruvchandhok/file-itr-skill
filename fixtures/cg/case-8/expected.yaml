@@ -1,0 +1,119 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-8/src.tsv
+# Edge corner: equity_mf (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
+# no F&O/currency/commodity/intraday -> business-income gate clear -> ITR-2 eligible.
+#
+# THE POINT (Step 5.1): an equity-oriented mutual fund (>= 65% domestic equity) is treated
+# EXACTLY like listed equity. Fund type is resolved by the scheme-name keyword map (Step 5.4,
+# order 2): both MF schemes carry "EQUITY" in the name -> asset_class = equity_mf (never debt,
+# so NO Section 50AA, contrast case-4). Consequently:
+#   - Equity-MF SHORT term (<= 12 months) -> STCG u/s 111A @ 20%  (HELIOS, held 190d).
+#   - Equity-MF LONG  term (> 12 months)  -> LTCG u/s 112A @ 12.5% (NOVACREST, held 809d).
+# The equity-MF 112A gain shares the SINGLE annual Rs 1,25,000 exemption bucket with the
+# listed-equity 112A lot from the Tradewise Exits sheet (PYRONIXLTD, held 521d): the 1.25L is
+# a single year-level bucket across equity + equity-MF, NOT per-scrip and NOT per-sheet.
+# None of the holdings sit on the 12-month boundary (190 / 809 / 521 days) -> boundary logic
+# is not exercised here; this case isolates the equity-MF classification + shared-bucket point.
+# All lots non-grandfathered -> taxable_profit == profit -> gain_used == profit; no flags.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 1    # HELIOS (equity MF, 190d)
+  slab_50aa_lots: 0          # no debt MF -> no Section 50AA (contrast case-4)
+  long_term_112a_lots: 2     # NOVACREST (equity MF, 809d) + PYRONIXLTD (listed equity, 521d)
+  grandfathered_lots: 0
+  mutual_fund_lots: 2        # HELIOS + NOVACREST (both equity-oriented)
+  listed_equity_lots: 1      # PYRONIXLTD
+  buyback_lots: 0
+
+# --- Step 5.4 fund-type resolution (scheme-name keyword map) ---
+# Both MF schemes contain the keyword "EQUITY" -> equity_mf. No LIQUID/DEBT/GILT/BOND keyword
+# present -> Section 50AA is NOT engaged for any lot. No MF_TYPE_UNKNOWN (both resolved).
+mf_type_resolution:
+  - {symbol: "HELIOS EQUITY BLUECHIP FUND", isin: INF930Z01301, keyword: EQUITY, asset_class: equity_mf}
+  - {symbol: "NOVACREST EQUITY MIDCAP FUND", isin: INF931Z01302, keyword: EQUITY, asset_class: equity_mf}
+
+# --- Step 3 / Step 5 per-lot classification ---
+# Equity MF classified like listed equity: holding <= 12m -> 111A, > 12m -> 112A.
+# non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+lots:
+  short_term:
+    - {symbol: "HELIOS EQUITY BLUECHIP FUND", isin: INF930Z01301, entry: "2025-05-12", exit: "2025-11-18", holding_days: 190, more_than_12m: false, buy_value: 210007, sell_value: 260007, profit: 50000, gain_used: 50000, asset_class: equity_mf, tax_treatment: 111A}
+  long_term:
+    - {symbol: "NOVACREST EQUITY MIDCAP FUND", isin: INF931Z01302, entry: "2023-06-05", exit: "2025-08-22", holding_days: 809, more_than_12m: true, buy_value: 340007, sell_value: 490007, profit: 150000, gain_used: 150000, asset_class: equity_mf, tax_treatment: 112A}
+    - {symbol: PYRONIXLTD, isin: INE932Z01303, entry: "2024-01-08", exit: "2025-06-12", holding_days: 521, more_than_12m: true, buy_value: 180007, sell_value: 290007, profit: 110000, gain_used: 110000, asset_class: equity, tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_gross_gain: 50000     # HELIOS equity-MF short term
+  stcg_111a_gross_loss: 0
+  stcg_111a_net: 50000
+  stcg_slab: 0.00                 # no debt-MF-50AA lots
+  ltcg_112a_gross_gain: 260000    # NOVACREST 150000 (equity MF) + PYRONIXLTD 110000 (listed equity)
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 260000
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 50000.00
+  ltcg_after_setoff: 260000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+# One annual bucket shared across equity + equity-MF 112A gains; NEVER on the 111A equity-MF STCG.
+exemption_112a: 125000.00         # min(125000, max(0, 260000))
+ltcg_112a_taxable: 135000.00      # 260000 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 260007.00   # HELIOS sell
+    cost_of_acquisition: 210007.00        # HELIOS buy
+    expenditure: 0.07                      # charges excl STT (HELIOS 0.07)
+    gain: 50000.00                         # equity-MF short term lands in 111A, not 112A
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 780014.00         # 490007 (NOVACREST) + 290007 (PYRONIXLTD)
+    cost_of_acquisition: 520014.00        # 340007 (NOVACREST) + 180007 (PYRONIXLTD)
+    gain_before_exemption: 260000.00
+    exemption: 125000.00
+    gain_taxable: 135000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INF931Z01302, name: "NOVACREST EQUITY MIDCAP FUND", sale_consideration: 490007, cost_of_acquisition: 340007, fmv_31jan2018: null, acquisition_cost: 340007, grandfathered: false, asset_class: equity_mf}
+      - {isin: INE932Z01303, name: PYRONIXLTD, sale_consideration: 290007, cost_of_acquisition: 180007, fmv_31jan2018: null, acquisition_cost: 180007, grandfathered: false, asset_class: equity}
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00

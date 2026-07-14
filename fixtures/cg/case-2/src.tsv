@@ -1,0 +1,36 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	CD9207
+	Client Name	ROHAN MALHOTRA
+	PAN	AAKPM9207R
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	SOLARIS	INE910Z01207	12-02-2025	22-09-2025	60	90007	130007	40000	222 days		40000	220014	0.0	0.07
+	HELIOSMFG	INE911Z01207	03-06-2025	15-12-2025	40	140007	120007	-20000	195 days		-20000	260014	0.0	0.07
+
+	Equity - Long Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	AETHERGRID	INE912Z01207	10-08-2021	05-11-2025	100	200007	470007	270000	1548 days		270000	670014	0.0	0.07
+
+F&O
+	View Zerodha's guide on using tax reports for filing.
+
+	Realized P&L breakdown from 2025-04-01 to 2026-03-31
+
+
+	Equity Futures
+
+	Symbol	Realized Profit	Turnover
+	NIFTY25JULFUT	84007	560007
+
+	Equity Options
+
+	Symbol	Realized Profit	Turnover
+	BANKNIFTY25JUL52000CE	0	0

@@ -1,0 +1,118 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-5/src.tsv
+# Edge corner: stcg_ltcg_12m_boundary (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
+# all listed-equity STT-paid, no MF, no F&O -> business-income gate clear -> ITR-2.
+#
+# THE POINT (Step 3.2, exactly-12-months boundary): long-term requires holding STRICTLY MORE
+# than 12 months. "Exactly 12 months" / "exactly 365 (or 366) days" is SHORT-TERM (111A), never
+# long-term. The parser uses the CALENDAR-MONTH test when full dates exist, and holding_days>365
+# only as a fallback. Four lots deliberately sit on/around the boundary:
+#
+#   AXENOVA  15-08-2024 -> 15-08-2025 : same day-of-month exactly 12 months later. 365 days.
+#            entry+12m == exit, NOT ">12m" -> SHORT-TERM (111A).
+#   BRIXANO  28-02-2024 -> 28-02-2025 : same day-of-month exactly 12 months later, but the span
+#            crosses the leap day 29-Feb-2024, so the RAW day count is 366. A naive
+#            holding_days>365 test would wrongly call this LONG-TERM. The calendar-month test is
+#            authoritative: entry+12m == exit -> still exactly 12 months -> SHORT-TERM (111A).
+#   CRYONIX  10-04-2024 -> 11-04-2025 : entry+12m == 10-04-2025; exit is ONE DAY LATER, so
+#            exit > entry+12m -> LONG-TERM (112A). Raw day count is also 366.
+#   DYNOVEX  05-01-2022 -> 20-09-2025 : ~3.7 years, unambiguously LONG-TERM (112A).
+#
+# BRIXANO (366d, short) and CRYONIX (366d, long) print the SAME "366 days" yet classify opposite:
+# the raw day count alone cannot decide the boundary; the calendar-month comparison does.
+# No lot has a Zerodha Period-of-Holding *label* (day counts only) -> no HOLDING_PERIOD_MISMATCH.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 2    # AXENOVA (365d), BRIXANO (366d-leap, calendar test = 12m)
+  long_term_112a_lots: 2     # CRYONIX (entry+12m+1d), DYNOVEX (~3.7y)
+  stcg_slab_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+
+# --- Step 3: per-lot classification (holding boundary is the whole story) ---
+# holding_calendar_months / holding_days shown so the strictly-more-than-12m test is auditable.
+# non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+lots:
+  short_term:
+    - {symbol: AXENOVA, isin: INE910Z01201, entry: "2024-08-15", exit: "2025-08-15", holding_days: 365, entry_plus_12m: "2025-08-15", more_than_12m: false, buy_value: 130007, sell_value: 190007, profit: 60000, gain_used: 60000, tax_treatment: 111A}
+    - {symbol: BRIXANO, isin: INE911Z01202, entry: "2024-02-28", exit: "2025-02-28", holding_days: 366, entry_plus_12m: "2025-02-28", more_than_12m: false, leap_span: true, buy_value: 160007, sell_value: 230007, profit: 70000, gain_used: 70000, tax_treatment: 111A}
+  long_term:
+    - {symbol: CRYONIX, isin: INE912Z01203, entry: "2024-04-10", exit: "2025-04-11", holding_days: 366, entry_plus_12m: "2025-04-10", more_than_12m: true, buy_value: 320007, sell_value: 470007, profit: 150000, gain_used: 150000, tax_treatment: 112A}
+    - {symbol: DYNOVEX, isin: INE913Z01204, entry: "2022-01-05", exit: "2025-09-20", holding_days: 1354, entry_plus_12m: "2023-01-05", more_than_12m: true, buy_value: 280007, sell_value: 460007, profit: 180000, gain_used: 180000, tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_gross_gain: 130000    # AXENOVA 60000 + BRIXANO 70000 (both short by boundary rule)
+  stcg_111a_gross_loss: 0
+  stcg_111a_net: 130000
+  stcg_slab: 0.00                 # no debt-MF-50AA lots
+  ltcg_112a_gross_gain: 330000    # CRYONIX 150000 + DYNOVEX 180000
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 330000
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 130000.00
+  ltcg_after_setoff: 330000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+# Applies only to the 112A long-term gains; NEVER to the 111A short-term boundary lots.
+exemption_112a: 125000.00         # min(125000, max(0, 330000))
+ltcg_112a_taxable: 205000.00      # 330000 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 420014.00   # 190007 + 230007
+    cost_of_acquisition: 290014.00        # 130007 + 160007
+    expenditure: 0.14                      # charges excl STT (0.07 + 0.07)
+    gain: 130000.00                        # both boundary lots land here, not 112A
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 930014.00         # 470007 + 460007
+    cost_of_acquisition: 600014.00        # 320007 + 280007
+    gain_before_exemption: 330000.00
+    exemption: 125000.00
+    gain_taxable: 205000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INE912Z01203, name: CRYONIX, sale_consideration: 470007, cost_of_acquisition: 320007, fmv_31jan2018: null, acquisition_cost: 320007, grandfathered: false}
+      - {isin: INE913Z01204, name: DYNOVEX, sale_consideration: 460007, cost_of_acquisition: 280007, fmv_31jan2018: null, acquisition_cost: 280007, grandfathered: false}
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00

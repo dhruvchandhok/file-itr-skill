@@ -1,0 +1,13 @@
+(.setoff.stcl_applied_to_stcg - 20000 | fabs) <= 1.0  # set-off: STCL 20000 (HELIOSMFG) absorbed against STCG within 111A
+(.setoff.stcl_applied_to_ltcg - 0 | fabs) <= 1.0  # set-off: STCL fully absorbed by STCG, none spills to LTCG
+(.setoff.ltcl_applied_to_ltcg - 0 | fabs) <= 1.0  # set-off: no LTCL exists this year
+(.schedule_cg.stcg_111a.gain - 20000 | fabs) <= 1.0  # set-off: net STCG after intra-bucket set-off = 40000 - 20000
+(.schedule_cg.ltcg_112a.gain_before_exemption - 270000 | fabs) <= 1.0  # set-off: LTCG untouched by set-off (no STCL residual)
+(.schedule_cg.ltcg_112a.exemption - 125000 | fabs) <= 1.0  # exemption: full 1.25L 112A exemption applied once, after set-off
+(.schedule_cg.ltcg_112a.gain_taxable - 145000 | fabs) <= 1.0  # exemption: taxable LTCG = 270000 - 125000
+(.schedule_cfl.stcl_carry_forward - 0 | fabs) <= 1.0  # set-off: STCL fully absorbed, zero carry-forward
+(.schedule_cfl.ltcl_carry_forward - 0 | fabs) <= 1.0  # set-off: no LTCL to carry forward
+.blocking == ["BUSINESS_INCOME_ITR3"]  # flag: F&O business-income gate tripped (blocking)
+.flags == []  # flag: no non-blocking flags
+.meta.form_recommendation == "ITR-3"  # flag: gate forces ITR-3 recommendation
+(.setoff.stcl_applied_to_stcg + .schedule_cg.stcg_111a.gain - 40000 | fabs) <= 1.0  # set-off consistency: applied STCL + net STCG == gross STCG 40000

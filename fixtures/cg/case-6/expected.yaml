@@ -1,0 +1,132 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-6/src.tsv
+# Edge corner: bonus_rights_zero_cost (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0), Step 7.2 (bonus/rights zero-cost handling).
+# All amounts INVENTED (synthetic watermark: every invented buy/sell value == 7 mod 100).
+# A bonus lot's cost of acquisition is the STATUTORY nil (0), not an invented amount, so it is
+# exempt from the watermark. No lot grandfathered (all entries > 01-Feb-2018), all listed-equity
+# STT-paid, no MF, no F&O -> business-income gate clear -> ITR-2.
+#
+# THE POINT (Step 7.2):
+#   * BONUS shares  -> cost of acquisition = NIL. Holding period runs from the BONUS ALLOTMENT
+#     date (the Entry Date Zerodha prints for the bonus lot), NOT from any original lot. Because
+#     COA is nil, the ENTIRE sale value is the gain. Long/short is decided by holding from allotment.
+#   * RIGHTS shares -> cost = the amount actually PAID to subscribe (Zerodha's buy_value already
+#     reflects it); acquisition date = date of rights allotment. Ordinary gain = sell - paid cost.
+#   * Zerodha already encodes bonus zero-cost as buy_value == 0 and rights paid-cost as a non-nil
+#     buy_value, so the parser trusts those bases (no re-zeroing). No lot has an unexplained non-nil
+#     bonus cost -> BONUS_COST_NONZERO is NOT raised. No flags at all.
+#
+# Four lots exercise the corner and its interaction with 111A/112A bucketing + the single 1.25L
+# exemption:
+#   BONVEXA    bonus, ST  : buy_value 0 (nil COA), 217 days from allotment -> SHORT (111A).
+#              gain == full sale value 190007 (zero-cost => whole proceeds are gain).
+#   FERRALON   bonus, LT  : buy_value 0 (nil COA), 813 days from allotment -> LONG (112A).
+#              gain == full sale value 470007. COA carried into the 112A schedule as 0.
+#   GRANVIA-RE rights, LT : buy_value 240007 == amount paid to subscribe, 747 days -> LONG (112A).
+#              ordinary gain = 360007 - 240007 = 120000; COA = 240007 (the subscription price).
+#   HELIXOR    ordinary LT: buy_value 280007, 1218 days -> LONG (112A). Plain contrast lot so the
+#              bonus/rights COA handling is visibly different from a normal cost basis.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []   # bonus zero-cost + rights paid-cost are both statutorily expected -> no BONUS_COST_NONZERO
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 1    # BONVEXA (bonus, zero-cost, short from allotment)
+  long_term_112a_lots: 3     # FERRALON (bonus LT), GRANVIA-RE (rights LT), HELIXOR (ordinary LT)
+  stcg_slab_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+  bonus_lots: 2              # BONVEXA + FERRALON (buy_value == 0, holding from allotment)
+  rights_lots: 1            # GRANVIA-RE (COA == amount paid)
+
+# --- Step 3 / 7.2: per-lot classification + zero-cost handling ---
+# cost_basis: how the COA was derived. non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+lots:
+  short_term:
+    - {symbol: BONVEXA, isin: INE920Z01211, entry: "2024-11-10", exit: "2025-06-15", holding_days: 217,
+       is_bonus: true, cost_basis: nil_bonus, buy_value: 0, sell_value: 190007, profit: 190007,
+       coa: 0, gain_used: 190007, tax_treatment: 111A}
+  long_term:
+    - {symbol: FERRALON, isin: INE921Z01212, entry: "2023-05-20", exit: "2025-08-10", holding_days: 813,
+       is_bonus: true, cost_basis: nil_bonus, buy_value: 0, sell_value: 470007, profit: 470007,
+       coa: 0, gain_used: 470007, tax_treatment: 112A}
+    - {symbol: GRANVIA-RE, isin: INE922Z01213, entry: "2023-09-15", exit: "2025-10-01", holding_days: 747,
+       is_rights: true, cost_basis: rights_amount_paid, buy_value: 240007, sell_value: 360007, profit: 120000,
+       coa: 240007, gain_used: 120000, tax_treatment: 112A}
+    - {symbol: HELIXOR, isin: INE923Z01214, entry: "2022-03-01", exit: "2025-07-01", holding_days: 1218,
+       is_bonus: false, cost_basis: actual_cost, buy_value: 280007, sell_value: 430007, profit: 150000,
+       coa: 280007, gain_used: 150000, tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_gross_gain: 190007    # BONVEXA: full sale value (nil COA) is the gain
+  stcg_111a_gross_loss: 0
+  stcg_111a_net: 190007
+  stcg_slab: 0.00                 # no debt-MF-50AA lots
+  ltcg_112a_gross_gain: 740007    # FERRALON 470007 + GRANVIA-RE 120000 + HELIXOR 150000
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 740007
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 190007.00
+  ltcg_after_setoff: 740007.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+# Applies only to 112A long-term gains; NEVER to the 111A short-term bonus lot.
+exemption_112a: 125000.00         # min(125000, max(0, 740007))
+ltcg_112a_taxable: 615007.00      # 740007 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 190007.00   # BONVEXA sell value
+    cost_of_acquisition: 0.00             # bonus nil cost
+    expenditure: 0.07                     # charges excl STT (single ST lot)
+    gain: 190007.00                       # whole proceeds (zero-cost bonus)
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 1260021.00        # 470007 + 360007 + 430007
+    cost_of_acquisition: 520014.00        # 0 (bonus) + 240007 (rights paid) + 280007 (ordinary)
+    gain_before_exemption: 740007.00
+    exemption: 125000.00
+    gain_taxable: 615007.00
+    rate: 0.125
+    scripwise:
+      - {isin: INE921Z01212, name: FERRALON, sale_consideration: 470007, cost_of_acquisition: 0, fmv_31jan2018: null, acquisition_cost: 0, grandfathered: false, bonus: true}
+      - {isin: INE922Z01213, name: GRANVIA-RE, sale_consideration: 360007, cost_of_acquisition: 240007, fmv_31jan2018: null, acquisition_cost: 240007, grandfathered: false, rights: true}
+      - {isin: INE923Z01214, name: HELIXOR, sale_consideration: 430007, cost_of_acquisition: 280007, fmv_31jan2018: null, acquisition_cost: 280007, grandfathered: false}
+
+# --- Step 8.4: Other Sources (no dividends, no buyback) ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00

@@ -1,0 +1,19 @@
+([.lots.long_term[]? | select(.symbol == "SAFFRONWKS")] | length == 1 and .[0].tax_treatment == "112A" and ((.[0].gain_used + 260007 | fabs) <= 1.0) and (((.[0].sell_value // 0) - 0 | fabs) <= 1.0) and ((.[0].proceeds_to_os - 380007 | fabs) <= 1.0))  # classification: SAFFRONWKS post-Oct2024 buyback stays in Schedule CG as 112A LTCL 260007 with CG consideration nil; 380007 proceeds routed to OS
+([.lots.short_term[]? | select(.symbol == "VERDANTBIO")] | length == 1 and .[0].tax_treatment == "111A" and ((.[0].gain_used + 140007 | fabs) <= 1.0) and (((.[0].sell_value // 0) - 0 | fabs) <= 1.0) and ((.[0].proceeds_to_os - 210007 | fabs) <= 1.0))  # classification: VERDANTBIO post-Oct2024 buyback stays in Schedule CG as 111A STCL 140007 with CG consideration nil; 210007 proceeds routed to OS
+((.schedule_cg.stcg_111a.cost_of_acquisition // -1) - 260014 | fabs) <= 1.0  # wrong_value: STCG 111A COA must include VERDANTBIO buyback COA: 120007 (MERIDIANFT) + 140007 (VERDANTBIO) = 260014
+((.schedule_cg.stcg_111a.full_value_consideration // -1) - 180007 | fabs) <= 1.0  # wrong_value companion: STCG 111A consideration is MERIDIANFT 180007 only (buyback lot contributes 0 to CG)
+((.schedule_cg.ltcg_112a.sale_consideration // -1) - 540007 | fabs) <= 1.0  # missing_value: LTCG 112A sale consideration = 540007 (CASCADEENR) + 0 (SAFFRONWKS buyback, CG-nil)
+((.schedule_cg.ltcg_112a.cost_of_acquisition // -1) - 560014 | fabs) <= 1.0  # missing_value: LTCG 112A COA = 300007 (CASCADEENR) + 260007 (SAFFRONWKS buyback COA) = 560014
+((.schedule_cg.ltcg_112a.scripwise // []) | length) == 2  # classification: scripwise must have exactly 2 entries (CASCADEENR + SAFFRONWKS buyback row)
+([.schedule_cg.ltcg_112a.scripwise[]? | select(.isin == "INE922Z01207")] | length == 1 and (((.[0].sale_consideration // -1) - 0 | fabs) <= 1.0) and (((.[0].cost_of_acquisition // -1) - 260007 | fabs) <= 1.0))  # classification: SAFFRONWKS buyback scripwise row carries sale_consideration 0 and cost_of_acquisition 260007
+([.schedule_cg.ltcg_112a.scripwise[]? | select(.isin == "INE921Z01207")] | length == 1 and (((.[0].sale_consideration // -1) - 540007 | fabs) <= 1.0) and (((.[0].cost_of_acquisition // -1) - 300007 | fabs) <= 1.0))  # classification companion: CASCADEENR scripwise row intact (540007 / 300007)
+(.schedule_cg.stcg_111a.gain | fabs) <= 1.0  # STCG: buyback STCL 140007 exceeds MERIDIANFT gain 60000, so 111A nets to a loss and gain = 0
+(.schedule_cg.ltcg_112a.gain_before_exemption | fabs) <= 1.0 and (.schedule_cg.ltcg_112a.exemption | fabs) <= 1.0 and (.schedule_cg.ltcg_112a.gain_taxable | fabs) <= 1.0  # exemption: no positive 112A gain survives set-off, so 1.25L exemption = 0 and taxable LTCG = 0
+(.exemption_112a | fabs) <= 1.0  # exemption: never applied to a net LTCL (min(125000, max(0, -20007)) = 0)
+([.flags[]? | select(.code == "BUYBACK_POST_OCT2024")] | length) == 2  # flag: both post-Oct2024 buyback lots flagged
+([.flags[]? | select(.code == "BUYBACK_POST_OCT2024" and .isin == "INE922Z01207" and .detail.term == "long")] | length) == 1  # flag: SAFFRONWKS buyback capital loss flagged long-term (held ~5.7y)
+([.flags[]? | select(.code == "BUYBACK_POST_OCT2024" and .isin == "INE923Z01207" and .detail.term == "short")] | length) == 1  # flag: VERDANTBIO buyback capital loss flagged short-term (held ~6.5m)
+.blocking == []  # flag: no F&O/business-income gate, nothing blocking
+((.os.deemed_dividend // -1) - 590014 | fabs) <= 1.0  # OS: full buyback proceeds 380007 + 210007 = 590014 taxed as deemed dividend, not in CG
+(.schedule_cfl.stcl_carry_forward - 80007 | fabs) <= 1.0  # carry-forward: STCL residual 140007 - 60000 = 80007 (no positive LTCG to spill onto)
+(.schedule_cfl.ltcl_carry_forward - 20007 | fabs) <= 1.0  # carry-forward: LTCL residual 260007 - 240000 = 20007

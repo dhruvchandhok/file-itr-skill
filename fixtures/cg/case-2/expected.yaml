@@ -1,0 +1,99 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-2/src.tsv
+# Edge corner: fno_business_income_itr3 (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell/F&O value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
+# all listed-equity STT-paid, no MF. The F&O sheet carries a NON-ZERO realized profit + turnover,
+# so Step-0 business-income gate TRIPS: BUSINESS_INCOME_ITR3 (blocking) -> form_recommendation ITR-3.
+# The CG object is still emitted (equity portion preserved) but must not be filed as ITR-2 unresolved.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-3"     # gate tripped -> NOT ITR-2
+  tolerance: 1.0
+
+blocking: [BUSINESS_INCOME_ITR3]
+flags: []
+
+# --- Step 0: business-income gate (RUN FIRST) ---
+# Equity Futures realized profit 84007 with turnover 560007 is non-zero -> gate trips.
+# F&O is non-speculative business income; ineligible for ITR-2. CG object still built.
+business_income_gate:
+  fno_realized: 84007.0
+  fno_turnover: 560007.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: true
+
+# --- Lot counts ---
+counts:
+  short_term_lots: 2
+  long_term_lots: 1
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+
+# --- Per-lot classification (non-grandfathered -> taxable_profit == profit) ---
+lots:
+  short_term:
+    - {symbol: SOLARIS,    isin: INE910Z01207, buy_value: 90007,  sell_value: 130007, profit: 40000,  gain_used: 40000,  tax_treatment: 111A}
+    - {symbol: HELIOSMFG,  isin: INE911Z01207, buy_value: 140007, sell_value: 120007, profit: -20000, gain_used: -20000, tax_treatment: 111A}
+  long_term:
+    - {symbol: AETHERGRID, isin: INE912Z01207, buy_value: 200007, sell_value: 470007, profit: 270000, gain_used: 270000, tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_gross_gain: 40000     # SOLARIS
+  stcg_111a_gross_loss: 20000     # HELIOSMFG (STCL)
+  stcg_111a_net: 20000            # net short-term GAIN (loss absorbed within 111A)
+  stcg_slab: 0.00                 # no debt-MF-50AA lots
+  ltcg_112a_gross_gain: 270000    # AETHERGRID
+  ltcg_112a_gross_loss: 0         # no LTCL
+
+# --- Step 6.2: intra-head set-off ---
+# STCL 20000 sets off against STCG first: 40000 - 20000 = 20000 net STCG. No residual STCL.
+# No LTCL. LTCG stands at 270000.
+setoff:
+  ltcl_applied_to_ltcg: 0
+  stcl_applied_to_stcg: 20000
+  stcl_applied_to_ltcg: 0
+  stcg_after_setoff: 20000.00
+  ltcg_after_setoff: 270000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+exemption_112a: 125000.00         # min(125000, max(0, 270000))
+ltcg_112a_taxable: 145000.00      # 270000 - 125000
+
+# --- Step 8: Schedule CG map (emitted despite ITR-3 gate) ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 250014.00   # 130007 + 120007
+    cost_of_acquisition: 230014.00        # 90007 + 140007
+    expenditure: 0.14                      # charges excl STT (0.07 + 0.07)
+    gain: 20000.00                         # net STCG after intra-bucket set-off
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 470007.00
+    cost_of_acquisition: 200007.00
+    gain_before_exemption: 270000.00
+    exemption: 125000.00
+    gain_taxable: 145000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INE912Z01207, name: AETHERGRID, sale_consideration: 470007, cost_of_acquisition: 200007, fmv_31jan2018: null, acquisition_cost: 200007, grandfathered: false}
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (all current-year loss absorbed) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00      # 20000 STCL fully absorbed within STCG
+  ltcl_carry_forward: 0.00
