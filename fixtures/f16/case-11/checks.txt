@@ -1,0 +1,9 @@
+.employers[0].invariants.tan_valid == false
+.employers[0].invariants.gross_composition_ok == true
+.employers[0].invariants.tds_quarter_sum_ok == true
+.employers[0].tan == "PNEO7B317K"
+(.employers[0] | has("flags")) and (.employers[0].flags == ["TAN_INVALID"])
+.flags == ["TAN_INVALID"]
+.tds.tds_by_tan[0].tan == "PNEO7B317K"
+.reconciliation[0].tan == "PNEO7B317K"
+.itr2_map.schedule_tds1[0].tan == "PNEO7B317K"

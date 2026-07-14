@@ -1,0 +1,29 @@
+# seed-regime: assertions a CORRECT parse of src.txt must satisfy (jq booleans)
+# regime_misdetection: "opting out of 115BAC(1A)? Yes" = OLD regime
+.meta.regime == "old"
+.employers[0].regime == "old"
+# wrong_confidence: explicit opt-out line resolves regime at HIGH confidence
+.meta.regime_confidence == "high"
+.employers[0].regime_confidence == "high"
+# spurious_flag: no REGIME_AMBIGUOUS or other flags anywhere
+.employers[0].flags == []
+.flags == []
+# missing_old_regime_cap: old-regime std deduction capped at 50000 in consolidation and Schedule S
+.consolidated.standard_deduction_16ia == 50000
+.itr2_map.schedule_s.standard_deduction_16ia == 50000
+# computation_error: chargeable salary recomputed at capped std deduction (2450007-184007-50000-2407)
+.consolidated.income_chargeable_salaries == 2213593
+.itr2_map.schedule_s.income_chargeable_salaries == 2213593
+# computation_error: dropped std deduction = 75000 on form - 50000 retained
+.consolidated.dropped_standard_deductions == 25000
+# Schedule S reconciliation identity must hold with the corrected numbers
+(.itr2_map.schedule_s | (.salary_17_1 + .perquisites_17_2 + .profits_in_lieu_17_3 - .section10_exemptions_total - .standard_deduction_16ia - .professional_tax_16iii) == .income_chargeable_salaries)
+# null_vs_zero_mismatch: employer-level 17(2)/17(3) printed 0.00 but spec ground truth is null
+.employers[0].perquisites_17_2 == null
+.employers[0].profits_in_lieu_17_3 == null
+# null_vs_zero_mismatch: absent Chapter VI-A sections are null (only 80CCD(2) present)
+(.employers[0].chapter_via | .s80c == null and .s80ccd_1b == null and .s80d == null)
+(.consolidated.chapter_via | .s80c == null and .s80ccd_1b == null and .s80d == null)
+(.itr2_map.schedule_via | .s80c == null and .s80ccd_1b == null and .s80d == null)
+# extraneous_content: single-employer merged doc, no pairing notes
+.input_contract.pairing_notes == []

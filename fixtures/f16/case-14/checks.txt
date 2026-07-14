@@ -1,0 +1,4 @@
+.employers[0].chapter_via.s80ccd_1b == 0
+.employers[1].chapter_via.s80ccd_1b == 0
+.consolidated.chapter_via.s80ccd_1b == 0
+.itr2_map.schedule_via.s80ccd_1b == 0

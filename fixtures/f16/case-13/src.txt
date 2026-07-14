@@ -1,0 +1,201 @@
+                                                                      FORM NO. 16
+                                                                          PART A
+ Certificate under section 203 of the Income-tax Act, 1961 for tax deducted at source on salary paid to an employee under section 192 or pension/interest income
+                                                          of specified senior citizen under section 194P
+
+Certificate No.     RSTUVWX                                                                                              Last updated on      14-May-2026
+
+                  Name and address of the Employer/Specified Bank                           Name and address of the Employee/Specified senior citizen
+
+
+  MERIDIAN GRIDWORKS PRIVATE LIMITED
+  TOWER C, 5TH FLOOR, CEREBRUM IT PARK, KALYANI NAGAR                                  RITWIK VARADARAJAN
+  PUNE - 411014                                                                        FLAT 1203, KOLTE PATIL 24K, BANER,
+  Maharashtra                                                                          PUNE - 411045 Maharashtra
+  PAYROLL@MERIDIANGRIDWORKS.IN
+
+
+                  PAN of the Deductor                                TAN of the Deductor                      PAN of the Employee/Specified senior citizen
+
+                      AAHCR2917N                                        PNER03817K                                           AXKPR3417L
+
+                                    CIT (TDS)                                               Assessment Year                     Period with the Employer
+
+                                                                                                                               From                  To
+                   The Commissioner of Income Tax (TDS)
+             PMT Building, 3rd Floor, Shankar Sheth Road,                                          2026-27                    01-Apr-2025         31-Mar-2026
+                       Pune - 411037
+
+
+Summary of amount paid/credited and tax deducted at source thereon in respect of the employee
+
+ Quarter(s)              Receipt Numbers of original            Amount paid/credited            Amount of tax deducted     Amount of tax deposited /
+                         quarterly statements of TDS                                            (Rs.)                      remitted (Rs.)
+                         under sub-section (3) of
+                         section 200
+
+ Q1                      ABCDWXYZ                                795651.75                       76506.50                   76506.50
+
+ Q2                      EFGHVUTS                                795651.75                       76507.49                   76507.49
+
+ Q3                      IJKLMNOP                                795651.75                       76506.51                   76506.51
+
+ Q4                      QRSTUVWX                                795651.75                       76507.00                   76507.00
+
+ Total (Rs.)                                                                                    306027.50                  306027.50
+
+
+I. DETAILS OF TAX DEDUCTED AND DEPOSITED IN THE CENTRAL GOVERNMENT ACCOUNT THROUGH BOOK ADJUSTMENT
+   (The deductor to provide payment wise details of tax deducted and deposited with respect to the deductee)
+
+  Sl. No.        Tax Deposited in respect of the deductee (Rs.)          Receipt Numbers of Form No. 24G          DDO serial number
+
+                                                       Nil
+
+II. DETAILS OF TAX DEDUCTED AND DEPOSITED IN THE CENTRAL GOVERNMENT ACCOUNT THROUGH CHALLAN
+   (The deductor to provide payment wise details of tax deducted and deposited with respect to the deductee)
+
+  Sl. No.   Tax Deposited in respect       Challan Identification Number (CIN)
+            of the deductee (Rs.)
+                                           BSR Code of the       Date on which tax        Challan Serial          Status of matching
+                                           Bank Branch           deposited (dd-mm-yyyy)   Number                  with OLTAS
+
+  1         76506.50                        0241083               07-07-2025               06318                   F
+  2         76507.49                        0241083               07-10-2025               07318                   F
+  3         76506.51                        0241083               07-01-2026               08318                   F
+  4         76507.00                        0241083               07-04-2026               09318                   F
+
+                                                        Total (Rs.)      306027.50
+
+
+                                                         Page 1 of 4
+Certificate Number: RSTUVWX        TAN of Employer: PNER03817K             PAN of Employee: AXKPR3417L          Assessment Year: 2026-27
+
+
+
+
+                                                                      FORM NO. 16
+                                                                          PART B
+                                                                                                                                            Annexure - I
+
+Details of Salary Paid and any other income and tax deducted
+
+ A       Whether opting out of taxation u/s 115BAC(1A)?                                                                       No
+
+ 1.       Gross Salary                                                                                        Rs.                              Rs.
+
+  (a)     Salary as per provisions contained in section 17(1)                                                      3182606.50
+
+          Value of perquisites under section 17(2) (as per Form No. 12BA,
+  (b)                                                                                                                      0.00
+          wherever applicable)
+          Profits in lieu of salary under section 17(3) (as per Form No.
+  (c)                                                                                                                      0.00
+          12BA, wherever applicable)
+  (d)     Total                                                                                                                                     3182606.50
+
+  (e)     Reported total amount of salary received from other employer(s)                                                                                    0.00
+
+ 2.       Less: Allowances to the extent exempt under section 10
+
+  (a)     Travel concession or assistance under section 10(5)                                                              0.00
+
+  (b)     Death-cum-retirement gratuity under section 10(10)                                                               0.00
+
+  (c)     Commuted value of pension under section 10(10A)                                                                  0.00
+
+          Cash equivalent of leave salary encashment under section 10
+  (d)                                                                                                                      0.00
+          (10AA)
+
+  (e)     House rent allowance under section 10(13A)                                                                       0.00
+
+  (f)     Other special allowances under section 10(14)                                                                    0.00
+
+       Amount of any other exemption under section 10
+(g)    [Note: Break-up to be filled and signed by employer in the table
+       provide at the bottom of this form]
+
+(h)      Total amount of any other exemption under section 10                                                0.00
+
+         Total amount of exemption claimed under section 10
+ (i)                                                                                                                                            0.00
+         [2(a)+2(b)+2(c)+2(d)+2(e)+2(f)+2(h)]
+
+         Total amount of salary received from current employer
+3.                                                                                                                                        3182606.50
+         [1(d)-2(i)]
+4.       Less: Deductions under section 16
+(a)      Standard deduction under section 16(ia)                                                         75000.00
+
+(b)      Entertainment allowance under section 16(ii)                                                        0.00
+
+(c)      Tax on employment under section 16(iii)                                                             0.00
+
+5.       Total amount of deductions under section 16 [4(a)+4(b)+4(c)]                                                                       75000.00
+
+
+6.       Income chargeable under the head "Salaries" [(3+1(e)-5]                                                                          3107606.50
+
+7.       Add: Any other income reported by the employee under as per section 192 (2B)
+
+         Income (or admissible loss) from house property reported by
+(a)                                                                                                          0.00
+         employee offered for TDS
+
+(b)      Income under the head Other Sources offered for TDS                                                 0.00
+
+         Total amount of other income reported by the employee
+8.                                                                                                                                              0.00
+         [7(a)+7(b)]
+9.       Gross total income (6+8)                                                                                                         3107606.50
+
+10.      Deductions under Chapter VI-A                                                       Gross Amount              Deductible Amount
+
+         Deduction in respect of life insurance premia, contributions to
+(a)                                                                                                          0.00                               0.00
+         provident fund etc. under section 80C
+
+(d)      Total deduction under section 80C, 80CCC and 80CCD(1)                                               0.00                               0.00
+
+         Deduction in respect of contribution by Employer to pension
+(f)                                                                                                          0.00                               0.00
+         scheme under section 80CCD (2)
+         Deduction in respect of health insurance premia under section
+(g)                                                                                                          0.00                               0.00
+         80D
+
+           Aggregate of deductible amount under Chapter VI-A
+ 11.                                                                                                                                                  0.00
+           [10(d)+10(e)+10(f)+10(g)+10(h)+10(i)+10(j)+10(k)+10(l)+10(n)]
+
+ 12.       Total taxable income (9-11)                                                                                                          3107606.50
+
+ 13.       Tax on total income                                                                                                                   512282.00
+
+ 14.       Rebate under section 87A, if applicable                                                                                                    0.00
+
+ 15.       Surcharge, wherever applicable                                                                                                             0.00
+
+ 16.       Health and education cess                                                                                                              20491.28
+
+ 17.       Tax payable (13+15+16-14)                                                                                                             532773.28
+
+ 18.       Less: Relief under section 89 (attach details)                                                                                             0.00
+
+ 19.       Less: Tax deducted at source as per Form No. 12BAA                                                                                         0.00
+
+ 21.       Net tax payable (17-18-19-20)                                                                                                         532773.28
+
+                                                                    Verification
+I, ANJALI DESHMUKH, son/daughter of DESHMUKH .Working in the capacity of AUTHORISED SIGNATORY (Designation) do hereby certify that the
+information given above is true, complete and correct and is based on the books of account, documents, TDS statements, and other
+available records.
+
+Place                                    PUNE                                       (Signature of person responsible for deduction of tax)
+                                                                                   Full
+Date                                       14-May-2026                                         ANJALI DESHMUKH
+                                                                                   Name:
+
+
+                                                      Page 2 of 4

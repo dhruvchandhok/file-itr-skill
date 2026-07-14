@@ -1,0 +1,164 @@
+# Ground-truth parse for the seed-prevemp scenario.
+# Single MERGED Form-16 from ONE current employer (Nimbus Analytics Pvt Ltd).
+# Part B line 1(e) "Reported total amount of salary received from other employer(s)"
+# is NON-ZERO (623407) and there is NO separate Form-16 for that previous employer,
+# so it is standalone genuine salary with no matching employers[] entry and no
+# double-count subtraction. Old regime, explicit 115BAC opt-out = Yes.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "old"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "BLRN04217K"
+      employee_pan: "AKPPV6182L"
+  employer_count: 1
+  pairing_notes:
+    - "Single merged Form-16. Part B 1(e) reports 623407 from a previous/other employer; no Form-16 was supplied for it, so it is kept as genuine additional salary and is NOT a separate employers[] entry (no double-count subtraction per section 4.6)."
+
+employers:
+  - employer_name: "NIMBUS ANALYTICS PRIVATE LIMITED"
+    tan: "BLRN04217K"
+    employer_pan: "AACCN3517Q"
+    employee_pan: "AKPPV6182L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    gross_17_1: 1850007
+    perquisites_17_2: 45007
+    profits_in_lieu_17_3: 0
+    gross_total: 1895014
+    previous_employer_income_reported: 623407
+    section10_exemptions:
+      hra_10_13A: 180007
+      lta_10_5: null
+      gratuity_10_10: null
+      leave_encashment_10_10AA: null
+      other_10: []
+      total: 180007
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 2407
+    income_chargeable_salaries: 2286007
+    chapter_via:
+      s80c: 120007
+      s80ccd_1b: null
+      s80ccd_2: null
+      s80d: 25007
+      others: []
+      total_deductible: 145014
+    tds_total: 356028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "QRTA10047"
+        amount_deducted: 88007
+        amount_deposited: 88007
+      - quarter: "Q2"
+        receipt_number: "QRTB20863"
+        amount_deducted: 88007
+        amount_deposited: 88007
+      - quarter: "Q3"
+        receipt_number: "QRTC33915"
+        amount_deducted: 88007
+        amount_deposited: 88007
+      - quarter: "Q4"
+        receipt_number: "QRTD48127"
+        amount_deducted: 92007
+        amount_deposited: 92007
+    s89_relief: null
+    invariants:
+      gross_composition_ok: true
+      chargeable_income_ok: true
+      tds_quarter_sum_ok: true
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags:
+      - "PREV_EMPLOYER_INCOME_REPORTED"
+
+consolidated:
+  gross_17_1: 1850007
+  perquisites_17_2: 45007
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 1895014
+  section10_exemptions:
+    hra_10_13A: 180007
+    lta_10_5: null
+    gratuity_10_10: null
+    leave_encashment_10_10AA: null
+    other_10: []
+    total: 180007
+  standard_deduction_16ia: 50000
+  professional_tax_16iii: 2407
+  # Recomputed from consolidated components:
+  # gross_salary_total(1895014) + previous_employer_income_reported(623407)
+  #   - section10.total(180007) - (std 50000 + pt 2407) = 2286007
+  income_chargeable_salaries: 2286007
+  chapter_via:
+    s80c: 120007
+    s80ccd_1b: null
+    s80ccd_2: null
+    s80d: 25007
+    others: []
+    total_deductible: 145014
+  # Standalone previous-employer salary: no matching employers[] entry, so it is
+  # NOT subtracted; it is genuine additional salary that must flow into Schedule S.
+  previous_employer_income_reported: 623407
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "BLRN04217K"
+      form16_tds: 356028
+      tds_credit_claimable: true
+  tds_total_all: 356028
+
+reconciliation:
+  - tan: "BLRN04217K"
+    status: "UNRECONCILED"
+    form16_tds: 356028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    # DEFECT GUARD: standalone previous-employer salary MUST be folded into 17(1)
+    # so the Schedule S components reconcile to income_chargeable_salaries.
+    # salary_17_1 = consolidated.gross_17_1(1850007) + previous_employer_income_reported(623407)
+    salary_17_1: 2473414
+    perquisites_17_2: 45007
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 180007
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 2407
+    # 2473414 + 45007 + 0 - 180007 - (50000 + 2407) = 2286007
+    income_chargeable_salaries: 2286007
+  schedule_tds1:
+    - tan: "BLRN04217K"
+      deductor_name: "NIMBUS ANALYTICS PRIVATE LIMITED"
+      tds: 356028
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 120007
+    s80ccd_1b: null
+    s80ccd_2: null
+    s80d: 25007
+    others: []
+    total_deductible: 145014
+  s89_form10e_required: false
+
+flags:
+  - "PREV_EMPLOYER_INCOME_REPORTED"
+
+todos: []

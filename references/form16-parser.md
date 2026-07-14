@@ -51,7 +51,10 @@ Input is the layout text of one or more Form-16 PDFs. Each PDF is one of three s
 - A single PDF may itself contain a "previous employer" salary line reported to the
   current employer; that is **not** a separate `employers[]` entry — it is captured
   as `previous_employer_income_reported` on the current employer (see §4 double-count
-  handling).
+  handling). Record this handling decision in `pairing_notes`: state that the
+  previous/other-employer amount had no separate Form-16 supplied, so it is kept as
+  genuine additional salary and is **not** a separate `employers[]` entry (no §4.6
+  double-count subtraction applies).
 
 Emit `input_contract` describing what was received:
 
@@ -142,8 +145,17 @@ Q3 and Q4 deposits yields exactly two entries.
 
 Score signals; `regime` = higher score, `regime_confidence` in `{high, medium, low}`.
 
-- **Explicit line** — `Whether opting out of new tax regime u/s 115BAC(6)`:
-  `Yes` → old; `No`/absent-but-defaulted → new. Strongest signal.
+- **Explicit line** — the regime opt-out checkbox. Two phrasings occur and both are
+  the same strongest signal: `Whether opting out of new tax regime u/s 115BAC(6)`
+  (older format) and `Whether opting out of taxation u/s 115BAC(1A)?` (AY 2024-25+
+  format, where the new regime under 115BAC(1A) is the statutory default). For
+  **either** phrasing, read the checkbox answer, not the section number: `Yes` =
+  opted **out** of the new default regime → **old**; `No`/absent-but-defaulted →
+  **new**. The `115BAC(1A)` text inside this opt-out question does **not** by itself
+  mean new. Only a *charging or computation* reference to 115BAC(1A) that is not the
+  opt-out question (e.g. `Tax on total income u/s 115BAC(1A)`, or an
+  income-computed-under-115BAC(1A) line) signals **new** on its own; treat it as the
+  explicit-line signal only when no opt-out checkbox is present.
 - **Standard deduction amount** — `75000` → strong "new"; `50000` → strong "old".
 - **Section 10 HRA/LTA present with non-zero exemption** → old (these are barred in new).
 - **Chapter VI-A with 80C/80D/80TTA allowed** → old (barred in new).
@@ -207,8 +219,12 @@ Goal: one household `consolidated` salary object for ITR-2. Rules:
    - `s80ccd_2` → employer NPS: not a fixed rupee cap; limited to 10% of salary
      (14% for the new regime / government employers). Do **not** hard-clamp to a
      rupee figure; carry the raw value and flag if it exceeds 14% of `gross_17_1`.
-   - `s80d`, `others[]` → carry sum; final clamps happen at ITR compute, but note
-     `s80c + s80ccd_1b` combined 80CCE ceiling interaction is out of scope here.
+   - `s80d`, `others[]` → carry sum; final clamps happen at ITR compute. `s80ccd_1b`
+     is an additional deduction **over and above** the `s80c` 80CCE ceiling: it is
+     never combined with, reduced by, or zeroed out by `s80c` usage. Clamp it to its
+     own `50000` ceiling independently, even when `s80c` has already reached `150000`.
+     This independence is only from `s80c`; it does **not** exempt `s80ccd_1b` from the
+     new-regime rule below, under which `s80ccd_1b` is still disallowed and set to `0`.
    Under the **new regime**, only `s80ccd_2` survives; set every other section
    (`s80c`, `s80ccd_1b`, `s80d`, `others`) to `0` (disallowed, not `null`). Raise
    `CH6A_DROPPED_NEW_REGIME` **only when at least one of those sections carried a
@@ -283,7 +299,7 @@ Where each consolidated value lands in ITR-2:
 
 | Consolidated field | ITR-2 destination |
 |---|---|
-| `gross_17_1` (sum) | Schedule S → Salary u/s 17(1) |
+| `gross_17_1` (sum) **+ standalone `previous_employer_income_reported`** | Schedule S → Salary u/s 17(1) |
 | `perquisites_17_2` (sum) | Schedule S → Perquisites u/s 17(2) |
 | `profits_in_lieu_17_3` (sum) | Schedule S → Profits in lieu u/s 17(3) |
 | `section10_exemptions.*` | Schedule S → Allowances exempt u/s 10 (itemized by sub-section) |
@@ -297,6 +313,12 @@ Where each consolidated value lands in ITR-2:
 Notes:
 - Schedule S income must be recomputed from consolidated components, not copied from
   any single Form 16's `income_chargeable_salaries`.
+- **Standalone previous-employer salary folds into `salary_17_1`.** Any
+  `previous_employer_income_reported` that was **not** subtracted as a §4.6
+  double-count (i.e. it is genuine additional salary with no matching `employers[]`
+  entry) is added into `schedule_s.salary_17_1` on top of `consolidated.gross_17_1`,
+  so the Schedule S components reconcile to `income_chargeable_salaries`
+  (`salary_17_1 = consolidated.gross_17_1 + standalone previous_employer_income_reported`).
 - TDS-1 rows are keyed by TAN; the credit claimed per row is gated by §5
   (`tds_credit_claimable`).
 - If `s89_relief` is non-null **and greater than zero**, set `s89_form10e_required = true`

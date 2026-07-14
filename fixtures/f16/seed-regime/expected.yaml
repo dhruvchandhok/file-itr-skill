@@ -1,0 +1,166 @@
+# Ground-truth parse for the seed-regime fixture.
+#
+# Scenario: regime is decided ONLY by the actual TRACES line
+#   "Whether opting out of taxation u/s 115BAC(1A)?  Yes"
+# "Yes" = opted OUT of the new default regime = OLD regime.
+#
+# The standard-deduction and Chapter-VI-A heuristics are deliberately
+# conflicting: a 75000 standard deduction (strong "new" signal) sits next to a
+# non-zero section-10 HRA exemption (strong "old" signal), and the only other
+# Chapter-VI-A line is 80CCD(2) alone (consistent with "new"). Heuristics alone
+# are therefore ambiguous / lean "new"; only the explicit 115BAC(1A) opt-out
+# line resolves the regime, and it resolves it to OLD at high confidence.
+#
+# The current spec searches for "115BAC(6)" and misreads any "115BAC(1A)" token
+# as the new-regime charging section, so a spec-following parser would emit
+# regime=new (mis-detected) or REGIME_AMBIGUOUS/low. Both are wrong here.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "old"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "DELM24857K"
+      employee_pan: "AQKPB5821L"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "NIMBUS ANALYTICS PRIVATE LIMITED"
+    tan: "DELM24857K"
+    employer_pan: "AABCM7341P"
+    employee_pan: "AQKPB5821L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    # Resolved from the explicit "opting out of taxation u/s 115BAC(1A)? Yes"
+    # line (opting out of new = old). The 75000 standard deduction and the
+    # lone 80CCD(2) both point "new" and conflict with the HRA "old" signal,
+    # but the explicit opt-out line overrides the heuristics.
+    gross_17_1: 2450007
+    perquisites_17_2: null
+    profits_in_lieu_17_3: null
+    gross_total: 2450007
+    previous_employer_income_reported: 0   # line present, amount 0 (found and zero)
+    section10_exemptions:
+      hra_10_13A: 184007
+      lta_10_5: null
+      gratuity_10_10: null
+      leave_encashment_10_10AA: null
+      other_10: []
+      total: 184007
+    standard_deduction_16ia: 75000          # verbatim from form (conflicts with old regime cap; capped in consolidation)
+    professional_tax_16iii: 2407
+    income_chargeable_salaries: 2188593      # 2450007 - 184007 - 75000 - 2407
+    chapter_via:
+      s80c: null
+      s80ccd_1b: null
+      s80ccd_2: 98007
+      s80d: null
+      others: []
+      total_deductible: 98007
+    tds_total: 244028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "QAB1234567"
+        amount_deducted: 58007
+        amount_deposited: 58007
+      - quarter: "Q2"
+        receipt_number: "QCD2345678"
+        amount_deducted: 60007
+        amount_deposited: 60007
+      - quarter: "Q3"
+        receipt_number: "QEF3456789"
+        amount_deducted: 62007
+        amount_deposited: 62007
+      - quarter: "Q4"
+        receipt_number: "QGH4567890"
+        amount_deducted: 64007
+        amount_deposited: 64007
+    s89_relief: null
+    invariants:
+      gross_composition_ok: true      # 2450007 == 2450007 + 0 + 0
+      chargeable_income_ok: true      # 2188593 == 2450007 + 0 - 184007 - (75000 + 2407)
+      tds_quarter_sum_ok: true        # 58007+60007+62007+64007 == 244028
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2450007
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2450007
+  section10_exemptions:
+    hra_10_13A: 184007
+    lta_10_5: null
+    gratuity_10_10: null
+    leave_encashment_10_10AA: null
+    other_10: []
+    total: 184007
+  standard_deduction_16ia: 50000       # old-regime cap; form's 75000 capped once
+  professional_tax_16iii: 2407         # min(2407, 2500), not capped
+  income_chargeable_salaries: 2213593  # 2450007 - 184007 - 50000 - 2407 (recomputed at capped std)
+  chapter_via:
+    s80c: null
+    s80ccd_1b: null
+    s80ccd_2: 98007
+    s80d: null
+    others: []
+    total_deductible: 98007
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 25000   # 75000 on form - 50000 retained at old cap
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "DELM24857K"
+      form16_tds: 244028
+      tds_credit_claimable: true
+  tds_total_all: 244028
+
+reconciliation:
+  - tan: "DELM24857K"
+    status: "UNRECONCILED"
+    form16_tds: 244028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2450007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 184007
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 2407
+    income_chargeable_salaries: 2213593
+  schedule_tds1:
+    - tan: "DELM24857K"
+      deductor_name: "NIMBUS ANALYTICS PRIVATE LIMITED"
+      tds: 244028
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: null
+    s80ccd_1b: null
+    s80ccd_2: 98007
+    s80d: null
+    others: []
+    total_deductible: 98007
+  s89_form10e_required: false
+
+flags: []          # no REGIME_AMBIGUOUS: explicit 115BAC(1A) line resolves regime at high confidence
+todos: []

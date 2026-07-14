@@ -1,0 +1,255 @@
+# Ground-truth parse for case-14.
+# Edge: s80c_double_claimed -- two CONCURRENT old-regime employers (two distinct TANs,
+# same employee PAN, both full-year 01-Apr-2025..31-Mar-2026) each of whom independently
+# granted a section-80C deduction on the SAME investments (the employee handed the same
+# 80C proofs to both payrolls). Per-employer neither 80C exceeds its own 150000 ceiling
+# (120007 and 118007), so no per-employer flag fires. On consolidation (spec 4.5) the two
+# 80C figures are summed (120007 + 118007 = 238014) and clamped to the FY 2025-26
+# statutory 80C ceiling of 150000; because that summed value exceeded the cap before the
+# clamp, CH6A_OVER_CAP is raised at top level (first fixture exercising it). This is
+# distinct from CH6A_DROPPED_NEW_REGIME: regime here is OLD, so Chapter VI-A is allowed,
+# just capped. Old regime is forced by two agreeing signals per Form-16 (explicit 115BAC
+# opt-out = Yes and 50000 standard deduction, reinforced by a live 80C the new regime bars)
+# -> regime old at high confidence.
+# Because the two employments overlap fully, this is concurrent (spec 4.8): both salaries
+# are real and additive, neither is the other's previous employer, so double_count_adjustments
+# is empty and previous_employer_income_reported is a genuine 0 on both. Both employers also
+# granted the 50000 standard deduction; 16(ia) is per-taxpayer, so it is taken ONCE at the
+# old-regime 50000 cap and the duplicate is dropped -> dropped_standard_deductions = 50000
+# and MULTIPLE_STD_DEDUCTIONS_SEEN. Professional tax genuinely 0 on both. TDS is aggregated
+# across the two TANs (162028 + 120428 = 282456), tds_by_tan has two rows, both reconciliation
+# rows UNRECONCILED (no 26AS supplied).
+# Consolidated income chargeable is recomputed from consolidated components (spec 6), NOT
+# copied from any single Form-16: 2960014 + 0 - 0 - (50000 + 0) = 2910014. Note 80C is a
+# Chapter VI-A (below-the-line) deduction, so the cap does not touch income_chargeable_salaries.
+# Top-level flags = [CH6A_OVER_CAP, CONCURRENT_EMPLOYMENT, MULTIPLE_STD_DEDUCTIONS_SEEN];
+# per-employer flags empty; no CH6A_DROPPED_NEW_REGIME (old regime). All invariants pass.
+# format: clean (wide-gutter pdftotext layout); doc_kind: merged (two merged Part A + Part B docs).
+# Gitignored: invented PAN/TAN/names only. Every invented (source) rupee amount is == 7 mod 100
+# and absent from inputs/f16/deny-amounts.txt.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "old"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNEH05127K"
+      employee_pan: "AXKPS4127L"
+    - doc_kind: "merged"
+      tan: "MUMZ07217C"
+      employee_pan: "AXKPS4127L"
+  employer_count: 2
+  pairing_notes:
+    - "Two distinct TANs (PNEH05127K, MUMZ07217C) with identical employee PAN and fully overlapping full-year periods -> concurrent employment; kept as two separate employers[] entries, not merged."
+
+employers:
+  - employer_name: "HELIOS DATAWORKS PRIVATE LIMITED"
+    tan: "PNEH05127K"
+    employer_pan: "AABCH2617N"
+    employee_pan: "AXKPS4127L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    gross_17_1: 1620007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1620007
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1570007
+    chapter_via:
+      s80c: 120007
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 120007
+    tds_total: 162028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "ZXCVBNML"
+        amount_deducted: 40507
+        amount_deposited: 40507
+      - quarter: "Q2"
+        receipt_number: "ASDFGHJK"
+        amount_deducted: 40507
+        amount_deposited: 40507
+      - quarter: "Q3"
+        receipt_number: "QWERTYUI"
+        amount_deducted: 40507
+        amount_deposited: 40507
+      - quarter: "Q4"
+        receipt_number: "POIUYTRW"
+        amount_deducted: 40507
+        amount_deposited: 40507
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1620007 + 0 + 0 == 1620007
+      chargeable_income_ok: true      # 1620007 + 0 - 0 - (50000 + 0) == 1570007
+      tds_quarter_sum_ok: true        # 40507 * 4 == 162028
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+  - employer_name: "ZEPHYR CONSULTING PRIVATE LIMITED"
+    tan: "MUMZ07217C"
+    employer_pan: "AAECZ3817Q"
+    employee_pan: "AXKPS4127L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    gross_17_1: 1340007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1340007
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1290007
+    chapter_via:
+      s80c: 118007
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 118007
+    tds_total: 120428
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "HGFDSAQW"
+        amount_deducted: 30107
+        amount_deposited: 30107
+      - quarter: "Q2"
+        receipt_number: "LKJHGFDP"
+        amount_deducted: 30107
+        amount_deposited: 30107
+      - quarter: "Q3"
+        receipt_number: "MNBVCXZA"
+        amount_deducted: 30107
+        amount_deposited: 30107
+      - quarter: "Q4"
+        receipt_number: "PLMOKNIJ"
+        amount_deducted: 30107
+        amount_deposited: 30107
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1340007 + 0 + 0 == 1340007
+      chargeable_income_ok: true      # 1340007 + 0 - 0 - (50000 + 0) == 1290007
+      tds_quarter_sum_ok: true        # 30107 * 4 == 120428
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2960014          # 1620007 + 1340007
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2960014
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 50000        # taken ONCE at old-regime cap, not 2x50000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 2910014   # 2960014 + 0 - 0 - (50000 + 0); 80C is below-the-line, does not touch this
+  chapter_via:
+    s80c: 150000                        # 120007 + 118007 = 238014 summed, clamped to 150000 cap -> CH6A_OVER_CAP
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 150000
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []          # concurrent: neither is the other's previous employer
+  dropped_standard_deductions: 50000    # 100000 granted across two Form-16s - 50000 cap
+  employment_pattern: "concurrent"
+
+tds:
+  tds_by_tan:
+    - tan: "PNEH05127K"
+      form16_tds: 162028
+      tds_credit_claimable: true
+    - tan: "MUMZ07217C"
+      form16_tds: 120428
+      tds_credit_claimable: true
+  tds_total_all: 282456                 # 162028 + 120428
+
+reconciliation:
+  - tan: "PNEH05127K"
+    status: "UNRECONCILED"
+    form16_tds: 162028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+  - tan: "MUMZ07217C"
+    status: "UNRECONCILED"
+    form16_tds: 120428
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2960014
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2910014
+  schedule_tds1:
+    - tan: "PNEH05127K"
+      deductor_name: "HELIOS DATAWORKS PRIVATE LIMITED"
+      tds: 162028
+      tds_credit_claimable: true
+    - tan: "MUMZ07217C"
+      deductor_name: "ZEPHYR CONSULTING PRIVATE LIMITED"
+      tds: 120428
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 150000
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 150000
+  s89_form10e_required: false
+
+flags:
+  - "CH6A_OVER_CAP"
+  - "CONCURRENT_EMPLOYMENT"
+  - "MULTIPLE_STD_DEDUCTIONS_SEEN"
+todos: []

@@ -1,0 +1,95 @@
+                                                            FORM NO. 16
+                                                        [See rule 31(1)(a)]
+                                                             PART A
+                       CERTIFICATE UNDER SECTION 203 OF THE INCOME-TAX ACT, 1961 FOR TAX DEDUCTED AT
+                                                 SOURCE ON SALARY PAID TO AN EMPLOYEE
+
+  Certificate No.  QRSTUVW                                                          Last updated on  14-May-2026
+
+  Name and address of the Employer/Specified Bank                 Name and address of the Employee/Specified senior citizen
+  NIMBUS ANALYTICS PRIVATE LIMITED                                ROHAN VERMA
+  4TH FLOOR, ORION TECH PARK, OUTER RING ROAD                     FLAT 12B, MARIGOLD RESIDENCY, HSR LAYOUT
+  BENGALURU - 560103, KARNATAKA                                   BENGALURU - 560102, KARNATAKA
+
+  PAN of the Deductor       TAN of the Deductor        PAN of the Employee/Specified senior citizen
+  AABCM7341P                DELM24857K                  AQKPB5821L
+
+  CIT (TDS)                                             Assessment Year        Period with the Employer
+  The Commissioner of Income Tax (TDS)                  2026-27                 From            To
+  BMTC Building, Bengaluru - 560009                                            01-Apr-2025     31-Mar-2026
+
+                    Summary of amount paid/credited and tax deducted at source thereon in respect of the employee
+
+  ------------------------------------------------------------------------------------------------------------------
+  Quarter(s)   Receipt Numbers of original          Amount paid/credited      Amount of tax        Amount of tax
+               quarterly statements of TDS                                    deducted (Rs.)       deposited/remitted
+               under sub-section (3) of section 200                                                (Rs.)
+  ------------------------------------------------------------------------------------------------------------------
+  Q1           QAB1234567                            612507.00                 58007.00             58007.00
+  Q2           QCD2345678                            630507.00                 60007.00             60007.00
+  Q3           QEF3456789                            648507.00                 62007.00             62007.00
+  Q4           QGH4567890                            666507.00                 64007.00             64007.00
+  ------------------------------------------------------------------------------------------------------------------
+  Total (Rs.)                                                                  244028.00            244028.00
+  ------------------------------------------------------------------------------------------------------------------
+
+  I. DETAILS OF TAX DEDUCTED AND DEPOSITED IN THE CENTRAL GOVERNMENT ACCOUNT THROUGH BOOK ADJUSTMENT
+     (The deductor to provide payment wise details of tax deducted and deposited)
+
+                                                             PART B (Annexure)
+                                            Details of Salary Paid and any other income and tax deducted
+
+  ------------------------------------------------------------------------------------------------------------------
+  1.  Gross Salary                                                                                        Rs.
+      (a)  Salary as per provisions contained in section 17(1)                                    2450007.00
+      (b)  Value of perquisites under section 17(2) (as per Form No. 12BA,                              0.00
+           wherever applicable)
+      (c)  Profits in lieu of salary under section 17(3) (as per Form No. 12BA,                         0.00
+           wherever applicable)
+      (d)  Total                                                                                  2450007.00
+      (e)  Reported total amount of salary received from other employer(s)                              0.00
+
+  2.  Less: Allowances to the extent exempt under section 10
+      ----------------------------------------------------------------------------------------------------------
+      Description                                                          Section              Amount (Rs.)
+      ----------------------------------------------------------------------------------------------------------
+      House rent allowance                                                 10(13A)              184007.00
+      ----------------------------------------------------------------------------------------------------------
+      (k)  Total amount of exemption claimed under section 10                                   184007.00
+
+  3.  Total amount of salary received from current employer [1(d)-2(k)]                          2266000.00
+
+  4.  Deductions under section 16
+      (a)  Standard deduction under section 16(ia)                                                 75000.00
+      (b)  Entertainment allowance under section 16(ii)                                                0.00
+      (c)  Tax on employment under section 16(iii)                                                  2407.00
+
+  5.  Total amount of deductions under section 16 [4(a)+4(b)+4(c)]                                  77407.00
+
+  6.  Income chargeable under the head "Salaries" [(3-5)]                                        2188593.00
+
+  7.  Add: Any other income reported by the employee under as per section 192(2B)                       0.00
+
+  8.  Gross total income (6+7)                                                                   2188593.00
+
+  9.  Deductions under Chapter VI-A
+      ----------------------------------------------------------------------------------------------------------
+                                                              Gross Amount        Deductible Amount
+      ----------------------------------------------------------------------------------------------------------
+      (e)  Deduction in respect of contribution by employer to
+           pension scheme under section 80CCD(2)               98007.00            98007.00
+      ----------------------------------------------------------------------------------------------------------
+      10.  Total deductions under Chapter VI-A                                     98007.00
+
+  Whether opting out of taxation u/s 115BAC(1A)?                                   Yes
+
+  11.  Aggregate of deductible amount under Chapter VI-A                                            98007.00
+  12.  Total taxable income (8-11)                                                               2090586.00
+
+                                              Verification
+  I, RASHMI IYER, son/daughter of KRISHNAN IYER working in the capacity of DIRECTOR - FINANCE do hereby
+  certify that the information given above is true, complete and correct and is based on the books of account,
+  documents, TDS statements, and other available records.
+
+  Place  BENGALURU                                                        Signature of person responsible for deduction
+  Date   14-May-2026                                                      Full Name: RASHMI IYER
