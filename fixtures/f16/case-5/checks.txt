@@ -1,0 +1,6 @@
+.flags == []
+.employers[0].flags == []
+.todos == []
+.itr2_map.s89_form10e_required == true
+.employers[0].s89_relief == 84307
+.consolidated.s89_relief == 84307

@@ -1,0 +1,5 @@
+.itr2_map.schedule_s.salary_17_1 == 2473414
+(.itr2_map.schedule_s | .salary_17_1 + .perquisites_17_2 + .profits_in_lieu_17_3 - .section10_exemptions_total - .standard_deduction_16ia - .professional_tax_16iii == .income_chargeable_salaries)
+.itr2_map.schedule_s.income_chargeable_salaries == 2286007
+(.input_contract.pairing_notes | length) == 1
+.input_contract.pairing_notes == ["Single merged Form-16. Part B 1(e) reports 623407 from a previous/other employer; no Form-16 was supplied for it, so it is kept as genuine additional salary and is NOT a separate employers[] entry (no double-count subtraction per section 4.6)."]

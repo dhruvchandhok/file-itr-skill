@@ -6,7 +6,7 @@ outputs/
 *.xls
 *.csv
 *.json16
-Form16*
+Form16*.pdf
 AIS*
 26AS*
 *ledger*

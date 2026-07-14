@@ -1,0 +1,155 @@
+# Ground-truth parse for case-10.
+# Edge: nil_tds_employer -- single full-year new-regime employer whose total income after
+# the 75000 standard deduction (1100007) sits below the FY 2025-26 new-regime 87A rebate
+# ceiling (12,00,000), so tax payable is nil and the employer deducted zero TDS all year.
+# The Part A deposit table lists all four quarters (Q1-Q4) with a 0.00 tax figure, so
+# tds_quarters emits four entries (contrast case-8 missing_tds_quarter, which drops absent
+# quarters). tds_total == 0 and the quarter sum holds trivially. Nil TDS is not itself a
+# taxonomy flag, so flags stay empty. format: clean; doc_kind: merged. Invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "BLRH07213E"
+      employee_pan: "AXNPI4527Q"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "HELIOS RETAIL SOLUTIONS PRIVATE LIMITED"
+    tan: "BLRH07213E"
+    employer_pan: "AACCH5182K"
+    employee_pan: "AXNPI4527Q"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 1175007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1175007
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1100007
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    tds_total: 0
+    # All four quarters appear in Part A with a 0.00 tax figure (nil TDS), so all four are
+    # emitted. Not padding: these rows genuinely exist in the deposit table.
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "NILRTN01"
+        amount_deducted: 0
+        amount_deposited: 0
+      - quarter: "Q2"
+        receipt_number: "NILRTN02"
+        amount_deducted: 0
+        amount_deposited: 0
+      - quarter: "Q3"
+        receipt_number: "NILRTN03"
+        amount_deducted: 0
+        amount_deposited: 0
+      - quarter: "Q4"
+        receipt_number: "NILRTN04"
+        amount_deducted: 0
+        amount_deposited: 0
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1175007 + 0 + 0 == 1175007
+      chargeable_income_ok: true      # 1175007 + 0 - 0 - (75000 + 0) == 1100007
+      tds_quarter_sum_ok: true        # 0 + 0 + 0 + 0 == 0 == tds_total
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true              # 2025-04-01 <= 2025-04-01 <= 2026-03-31
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 1175007
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 1175007
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 1100007
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "BLRH07213E"
+      form16_tds: 0
+      tds_credit_claimable: true
+  tds_total_all: 0
+
+reconciliation:
+  - tan: "BLRH07213E"
+    status: "UNRECONCILED"
+    form16_tds: 0
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5. Employer deducted nil TDS (income below the new-regime 87A rebate ceiling)."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 1175007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1100007
+  schedule_tds1:
+    - tan: "BLRH07213E"
+      deductor_name: "HELIOS RETAIL SOLUTIONS PRIVATE LIMITED"
+      tds: 0
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: false
+
+flags: []
+todos: []

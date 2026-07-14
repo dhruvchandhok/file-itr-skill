@@ -1,0 +1,18 @@
+.employers[0].perquisites_17_2 == 843507
+.employers[0].gross_17_1 == 2617407
+.employers[0].profits_in_lieu_17_3 == 0
+.employers[0].gross_total == 3460914
+(.employers[0].gross_total == ((.employers[0].gross_17_1//0)+(.employers[0].perquisites_17_2//0)+(.employers[0].profits_in_lieu_17_3//0)))
+.consolidated.perquisites_17_2 == 843507
+.itr2_map.schedule_s.perquisites_17_2 == 843507
+.employers[0].income_chargeable_salaries == 3385914
+.meta.regime == "new"
+.consolidated.standard_deduction_16ia == 75000
+(.employers[0].tds_quarters | length) == 4
+[.employers[0].tds_quarters[].quarter] == ["Q1","Q2","Q3","Q4"]
+([.employers[0].tds_quarters[].amount_deposited] | add) == .employers[0].tds_total
+.tds.tds_total_all == 619628
+.itr2_map.schedule_via == {"s80c": 0, "s80ccd_1b": 0, "s80ccd_2": 0, "s80d": 0, "others": [], "total_deductible": 0}
+.flags == []
+.itr2_map.s89_form10e_required == false
+.itr2_map.schedule_tds1[0].deductor_name == "HELIOS ANALYTICS PRIVATE LIMITED"

@@ -1,0 +1,31 @@
+.meta.regime == "old"
+.meta.regime_confidence == "high"
+.employers[0].regime == "old"
+.employers[0].section10_exemptions.hra_10_13A == 384007
+.employers[0].section10_exemptions.lta_10_5 == 0
+.employers[0].section10_exemptions.other_10 == []
+.employers[0].section10_exemptions.total == 384007
+.employers[0].standard_deduction_16ia == 50000
+.employers[0].chapter_via.s80c == 149807
+.employers[0].chapter_via.s80ccd_2 == 0
+.employers[0].chapter_via.total_deductible == 149807
+(.employers[0].income_chargeable_salaries == (.employers[0].gross_total + 0 - .employers[0].section10_exemptions.total - (.employers[0].standard_deduction_16ia + .employers[0].professional_tax_16iii)))
+.employers[0].income_chargeable_salaries == 1750600
+(.employers[0].tds_quarters | length) == 4
+([.employers[0].tds_quarters[].amount_deposited] | add) == .employers[0].tds_total
+.employers[0].flags == []
+.consolidated.standard_deduction_16ia == 50000
+.consolidated.section10_exemptions.hra_10_13A == 384007
+.consolidated.chapter_via.s80c == 149807
+.consolidated.employment_pattern == "single"
+.itr2_map.schedule_s.section10_exemptions_total == 384007
+.itr2_map.schedule_s.standard_deduction_16ia == 50000
+.itr2_map.schedule_via.s80c == 149807
+.itr2_map.schedule_tds1[0].deductor_name == "CASCADE APPAREL RETAIL PRIVATE LIMITED"
+.itr2_map.s89_form10e_required == false
+.flags == []
+.employers[0].previous_employer_income_reported == 0
+.employers[0].chapter_via.s80ccd_1b == 0
+.consolidated.chapter_via.s80ccd_1b == 0
+.itr2_map.schedule_via.s80ccd_1b == 0
+.itr2_map.s89_form10e_required == false

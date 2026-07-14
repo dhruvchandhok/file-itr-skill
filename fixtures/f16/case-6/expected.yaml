@@ -1,0 +1,234 @@
+# Ground-truth parse for case-6.
+# Edge: two concurrent employers (two distinct TANs, same employee PAN, fully
+# overlapping full-year periods). format: clean; doc_kind: merged (two merged docs).
+# First fixture with more than one employers[] entry. Exercises consolidation:
+# gross summed by component, standard deduction taken ONCE at the new-regime cap
+# (both employers granted 75000 -> one dropped), professional tax genuinely 0,
+# TDS aggregated across two TANs, employment_pattern = concurrent.
+# Flags: CONCURRENT_EMPLOYMENT + MULTIPLE_STD_DEDUCTIONS_SEEN. No double-count
+# (concurrent, neither is the other's previous employer). Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNEN04217B"
+      employee_pan: "AXKPT5827L"
+    - doc_kind: "merged"
+      tan: "MUMS06817C"
+      employee_pan: "AXKPT5827L"
+  employer_count: 2
+  pairing_notes:
+    - "Two distinct TANs (PNEN04217B, MUMS06817C) with identical employee PAN and fully overlapping full-year periods -> concurrent employment; kept as two separate employers[] entries, not merged."
+
+employers:
+  - employer_name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+    tan: "PNEN04217B"
+    employer_pan: "AABCN3517M"
+    employee_pan: "AXKPT5827L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 1450007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1450007
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1375007
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    tds_total: 89628
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "HJKLQWER"
+        amount_deducted: 22407
+        amount_deposited: 22407
+      - quarter: "Q2"
+        receipt_number: "MNBVCXAS"
+        amount_deducted: 22407
+        amount_deposited: 22407
+      - quarter: "Q3"
+        receipt_number: "POIUYTRE"
+        amount_deducted: 22407
+        amount_deposited: 22407
+      - quarter: "Q4"
+        receipt_number: "LKJHGFDS"
+        amount_deducted: 22407
+        amount_deposited: 22407
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1450007 + 0 + 0 == 1450007
+      chargeable_income_ok: true      # 1450007 + 0 - 0 - (75000 + 0) == 1375007
+      tds_quarter_sum_ok: true        # 22407 * 4 == 89628
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+  - employer_name: "SOLSTICE LABS PRIVATE LIMITED"
+    tan: "MUMS06817C"
+    employer_pan: "AAGCS7217Q"
+    employee_pan: "AXKPT5827L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 987007
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 987007
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 912007
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    tds_total: 32428
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "QAZWSXED"
+        amount_deducted: 8107
+        amount_deposited: 8107
+      - quarter: "Q2"
+        receipt_number: "RFVTGBYH"
+        amount_deducted: 8107
+        amount_deposited: 8107
+      - quarter: "Q3"
+        receipt_number: "EDCRFVTG"
+        amount_deducted: 8107
+        amount_deposited: 8107
+      - quarter: "Q4"
+        receipt_number: "MKOLPNJI"
+        amount_deducted: 8107
+        amount_deposited: 8107
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 987007 + 0 + 0 == 987007
+      chargeable_income_ok: true      # 987007 + 0 - 0 - (75000 + 0) == 912007
+      tds_quarter_sum_ok: true        # 8107 * 4 == 32428
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2437014          # 1450007 + 987007
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2437014
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000        # taken ONCE at new-regime cap, not 2x75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 2362014   # 2437014 + 0 - 0 - (75000 + 0)
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []          # concurrent: neither is the other's previous employer
+  dropped_standard_deductions: 75000    # 150000 granted across two Form-16s - 75000 cap
+  employment_pattern: "concurrent"
+
+tds:
+  tds_by_tan:
+    - tan: "PNEN04217B"
+      form16_tds: 89628
+      tds_credit_claimable: true
+    - tan: "MUMS06817C"
+      form16_tds: 32428
+      tds_credit_claimable: true
+  tds_total_all: 122056                 # 89628 + 32428
+
+reconciliation:
+  - tan: "PNEN04217B"
+    status: "UNRECONCILED"
+    form16_tds: 89628
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+  - tan: "MUMS06817C"
+    status: "UNRECONCILED"
+    form16_tds: 32428
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2437014
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2362014
+  schedule_tds1:
+    - tan: "PNEN04217B"
+      deductor_name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+      tds: 89628
+      tds_credit_claimable: true
+    - tan: "MUMS06817C"
+      deductor_name: "SOLSTICE LABS PRIVATE LIMITED"
+      tds: 32428
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: false
+
+flags:
+  - "CONCURRENT_EMPLOYMENT"
+  - "MULTIPLE_STD_DEDUCTIONS_SEEN"
+todos: []

@@ -1,0 +1,152 @@
+# Ground-truth parse for case-9.
+# Edge: leave-travel concession/assistance exemption u/s 10(5) present (non-zero
+# lta_10_5), the first fixture exercising the LTA section-10 field. Old regime, forced
+# by three agreeing signals: explicit 115BAC opt-out = Yes, 50000 standard deduction,
+# and non-zero section-10 exemptions (LTA + HRA). Old-regime Chapter VI-A (80C + 80D)
+# actually allowed, both under their caps (no clamp/flag). format: clean; doc_kind: merged.
+# Single employer, full-year, merged Part A + Part B. Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "old"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNEL73418M"
+      employee_pan: "BKPPM3814Q"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "MERIDIAN LOGISTICS SOLUTIONS PRIVATE LIMITED"
+    tan: "PNEL73418M"
+    employer_pan: "AAGCS4127N"
+    employee_pan: "BKPPM3814Q"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    gross_17_1: 1926407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 1926407
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 297607
+      lta_10_5: 118307
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 415914
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1460493
+    chapter_via:
+      s80c: 137807
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 24607
+      others: []
+      total_deductible: 162414
+    tds_total: 210028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "KGRTUPWA"
+        amount_deducted: 52507
+        amount_deposited: 52507
+      - quarter: "Q2"
+        receipt_number: "MZCVXBNH"
+        amount_deducted: 52507
+        amount_deposited: 52507
+      - quarter: "Q3"
+        receipt_number: "QWDFYHJL"
+        amount_deducted: 52507
+        amount_deposited: 52507
+      - quarter: "Q4"
+        receipt_number: "TBNMKUYR"
+        amount_deducted: 52507
+        amount_deposited: 52507
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 1926407 + 0 + 0 == 1926407
+      chargeable_income_ok: true      # 1926407 + 0 - 415914 - (50000 + 0) == 1460493
+      tds_quarter_sum_ok: true        # 52507 * 4 == 210028
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 1926407
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 1926407
+  section10_exemptions:
+    hra_10_13A: 297607
+    lta_10_5: 118307
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 415914
+  standard_deduction_16ia: 50000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 1460493
+  chapter_via:
+    s80c: 137807
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 24607
+    others: []
+    total_deductible: 162414
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "PNEL73418M"
+      form16_tds: 210028
+      tds_credit_claimable: true
+  tds_total_all: 210028
+
+reconciliation:
+  - tan: "PNEL73418M"
+    status: "UNRECONCILED"
+    form16_tds: 210028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 1926407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 415914
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1460493
+  schedule_tds1:
+    - tan: "PNEL73418M"
+      deductor_name: "MERIDIAN LOGISTICS SOLUTIONS PRIVATE LIMITED"
+      tds: 210028
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 137807
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 24607
+    others: []
+    total_deductible: 162414
+  s89_form10e_required: false
+
+flags: []
+todos: []

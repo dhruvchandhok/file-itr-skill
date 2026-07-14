@@ -1,0 +1,84 @@
+                                                        FORM NO. 16
+                                                    [See rule 31(1)(a)]
+
+                                                          PART A
+                            Certificate under Section 203 of the Income-tax Act, 1961 for tax
+                            deducted at source on salary paid to an employee under section 192
+
+  Certificate No. LKAPQZE                                                  Last updated on 12-Apr-2026
+
+  Name and address of the Employer                          Name and address of the Employee
+  NIMBUS ANALYTICS PRIVATE LIMITED                          ROHAN VERGHESE
+  4th Floor, Meridian Tech Park, Outer Ring Road            No. 21, Lakeview Residency, Indiranagar
+  Bengaluru - 560038, Karnataka                             Bengaluru - 560038, Karnataka
+
+  PAN of the Deductor        TAN of the Deductor            PAN of the Employee    Employee Reference No.
+  AACCN3517Q                 BLRN04217K                     AKPPV6182L             NAPL-2291
+
+  Assessment Year            Period with the Employer
+  2026-27                    From 01-Apr-2025   To 31-Mar-2026
+
+  Summary of amount paid/credited and tax deducted at source thereon in respect of the employee
+
+  Quarter(s)   Receipt Numbers of original      Amount paid/credited      Amount of tax        Amount of tax
+               quarterly statements of TDS                                deducted (Rs.)       deposited/remitted (Rs.)
+               under sub-section (3) of
+               section 200
+  Q1           QRTA10047                        612504.00                 88007.00             88007.00
+  Q2           QRTB20863                        612504.00                 88007.00             88007.00
+  Q3           QRTC33915                        612504.00                 88007.00             88007.00
+  Q4           QRTD48127                        640509.00                 92007.00             92007.00
+  Total (Rs.)                                                             356028.00            356028.00
+
+
+                                                          PART B (Annexure)
+
+  Details of Salary Paid and any other income and tax deducted
+
+                                                                                             Rs.            Rs.
+  1.  Gross Salary
+      (a) Salary as per provisions contained in section 17(1)                          1850007.00
+      (b) Value of perquisites under section 17(2) (as per Form No. 12BA)                 45007.00
+      (c) Profits in lieu of salary under section 17(3) (as per Form No. 12BA)                0.00
+      (d) Total                                                                                        1895014.00
+      (e) Reported total amount of salary received from other employer(s)                             623407.00
+
+  2.  Less: Allowances to the extent exempt under section 10
+      House rent allowance under section 10(13A)                                         180007.00
+      (k) Total amount of exemption claimed under section 10                                           180007.00
+
+  3.  Total amount of salary received from current employer [1(d)-2(k)]                                1715007.00
+
+  4.  Less: Deductions under section 16
+      (a) Standard deduction under section 16(ia)                                          50000.00
+      (b) Entertainment allowance under section 16(ii)                                         0.00
+      (c) Tax on employment under section 16(iii)                                           2407.00
+
+  5.  Total amount of deductions under section 16 [4(a)+4(b)+4(c)]                                       52407.00
+
+  6.  Income chargeable under the head 'Salaries' [(3+1(e)-5)]                                         2286007.00
+
+  7.  Add: Any other income reported by the employee under as per section 192(2B)               0.00
+
+  8.  Gross total income (6+7)                                                                         2286007.00
+
+  9.  Deductions under Chapter VI-A
+                                                                    Gross Amount     Deductible Amount
+      (a) Deduction in respect of life insurance premia, etc.
+          under section 80C                                          120007.00            120007.00
+      (f) Deduction in respect of health insurance premia
+          under section 80D                                           25007.00             25007.00
+
+  10. Aggregate of deductible amount under Chapter VI-A                                                 145014.00
+
+  11. Total taxable income (8-10)                                                                      2140993.00
+
+  Whether opting out of new tax regime u/s 115BAC(6) ?                Yes
+
+  Verification
+  I, ANANYA IYER, son/daughter of RAMESH IYER working in the capacity of Director do hereby certify that
+  the information given above is true, complete and correct and is based on the books of account,
+  documents, TDS statements, and other available records.
+
+  Place: Bengaluru                                          Signature of person responsible for deduction of tax
+  Date:  12-Apr-2026                                        Full Name: ANANYA IYER

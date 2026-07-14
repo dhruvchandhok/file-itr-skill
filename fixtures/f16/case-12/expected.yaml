@@ -1,0 +1,169 @@
+# Ground-truth parse for case-12.
+# Edge: tds_ne_quarter_sum -- the Part A deposit table lists four quarterly deposits of
+# 54607 each (sum of amount_deposited = 218428), but the certificate's "Total (Rs.)"
+# line reads 218507. Per spec section 3.3 the per-document invariant
+# sum(tds_quarters[].amount_deposited) == tds_total FAILS (218428 != 218507), so
+# tds_quarter_sum_ok = false and TDS_QUARTER_SUM_MISMATCH is raised (section 7). Per
+# section 3 a failed invariant is surfaced, never auto-corrected: the stated tds_total
+# (218507) is kept verbatim from the "Total (Rs.)" line and is NOT rewritten to the
+# quarter sum; the four quarter rows are kept verbatim too. The certificate total flows
+# to tds_by_tan.form16_tds / tds_total_all / schedule_tds1 (218507), and the reconciliation
+# note records the discrepancy. TDS_QUARTER_SUM_MISMATCH appears on the employer's flags
+# and bubbles to the top-level human-facing flags list.
+# Everything else is a clean single full-year new-regime employer: gross composition holds
+# (2317407 + 0 + 0 == 2317407), chargeable income holds (2317407 + 0 - 0 - (75000 + 0) ==
+# 2242407), PAN valid (employee AXKPV6417L 4th=P, employer AAKCV3517N 4th=C), TAN valid,
+# period in FY, AY 2026-27. Chapter VI-A all genuine zero so no CH6A_DROPPED_NEW_REGIME.
+# format: clean (wide-gutter pdftotext layout); doc_kind: merged (Part A + Part B).
+# Gitignored: invented PAN/TAN/names only. Every invented rupee amount is == 7 mod 100
+# and absent from inputs/f16/deny-amounts.txt.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNEV02817K"
+      employee_pan: "AXKPV6417L"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "AZURE CLOUDWORKS PRIVATE LIMITED"
+    tan: "PNEV02817K"
+    employer_pan: "AAKCV3517N"
+    employee_pan: "AXKPV6417L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 2317407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 2317407
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2242407
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    # tds_total is read verbatim from the Part A "Total (Rs.)" line (218507). The four
+    # quarter rows below deposit 54607 each and sum to 218428, so the section 3.3 invariant
+    # fails; the stated total is NOT auto-corrected to the quarter sum.
+    tds_total: 218507
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "TREWQZXC"
+        amount_deducted: 54607
+        amount_deposited: 54607
+      - quarter: "Q2"
+        receipt_number: "MNBVCXZL"
+        amount_deducted: 54607
+        amount_deposited: 54607
+      - quarter: "Q3"
+        receipt_number: "POIUYTRE"
+        amount_deducted: 54607
+        amount_deposited: 54607
+      - quarter: "Q4"
+        receipt_number: "LKJHGFDS"
+        amount_deducted: 54607
+        amount_deposited: 54607
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 2317407 + 0 + 0 == 2317407
+      chargeable_income_ok: true      # 2317407 + 0 - 0 - (75000 + 0) == 2242407
+      tds_quarter_sum_ok: false       # 54607*4 == 218428 != 218507 (stated Total)
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true              # 2025-04-01 <= 2025-04-01 <= 2026-03-31
+      ay_ok: true
+    flags: [TDS_QUARTER_SUM_MISMATCH]
+
+consolidated:
+  gross_17_1: 2317407
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2317407
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 2242407
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  # form16_tds carries the certificate's stated total (218507); the quarter-sum
+  # discrepancy is surfaced as TDS_QUARTER_SUM_MISMATCH, not silently reconciled.
+  tds_by_tan:
+    - tan: "PNEV02817K"
+      form16_tds: 218507
+      tds_credit_claimable: true
+  tds_total_all: 218507
+
+reconciliation:
+  - tan: "PNEV02817K"
+    status: "UNRECONCILED"
+    form16_tds: 218507
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5. Quarterly deposits sum to 218428 but the certificate Total reads 218507 (TDS_QUARTER_SUM_MISMATCH); stated total kept verbatim, human to confirm against 26AS."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2317407
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 2242407
+  schedule_tds1:
+    - tan: "PNEV02817K"
+      deductor_name: "AZURE CLOUDWORKS PRIVATE LIMITED"
+      tds: 218507
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: false
+
+flags: [TDS_QUARTER_SUM_MISMATCH]
+todos: []

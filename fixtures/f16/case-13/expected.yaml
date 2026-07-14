@@ -1,0 +1,172 @@
+# Ground-truth parse for case-13.
+# Edge: rounding_paise -- the source Form-16 states every amount to the paise, and the
+# parser must apply the spec's amount convention ("every amount is a non-negative integer
+# in rupees (paise dropped, round half-up)") before any invariant is checked. Each output
+# amount is the half-up rounding of the stated rupees-and-paise figure:
+#   17(1)/1(d)/3          3182606.50 -> 3182607   (.50 rounds UP)
+#   income chargeable 6   3107606.50 -> 3107607   (.50 rounds UP)
+#   TDS Q1 deposited      76506.50   -> 76507      (.50 rounds UP)
+#   TDS Q2 deposited      76507.49   -> 76507      (.49 rounds DOWN)
+#   TDS Q3 deposited      76506.51   -> 76507      (.51 rounds UP)
+#   TDS Q4 deposited      76507.00   -> 76507      (exact)
+#   Part A Total (Rs.)    306027.50  -> 306028     (.50 rounds UP)
+# A parser that truncates paise instead of rounding half-up would emit 3182606 for 17(1)
+# (breaking chargeable income: 3182606 - 75000 = 3107606 != rounded 3107607) and 76506 for
+# Q1/Q3 (breaking the quarter-sum invariant: 76506 + 76507 + 76506 + 76507 = 306026 != the
+# rounded stated total 306028). Rounding half-up first is what makes every invariant hold.
+# After rounding, this is a clean single full-year new-regime employer: gross composition
+# holds (3182607 + 0 + 0 == 3182607), chargeable income holds (3182607 + 0 - 0 - (75000 + 0)
+# == 3107607), the four rounded quarter deposits (76507 each) sum to 306028 which equals the
+# rounded stated Total 306028 (tds_quarter_sum_ok true), PAN valid (employee AXKPR3417L 4th=P,
+# employer AAHCR2917N 4th=C), TAN valid (PNER03817K), period in FY, AY 2026-27. Chapter VI-A
+# all genuine zero so no CH6A_DROPPED_NEW_REGIME. No invariant fails; flags empty.
+# format: clean (wide-gutter pdftotext layout); doc_kind: merged (Part A + Part B).
+# Gitignored: invented PAN/TAN/names only. Every invented (rounded) rupee amount is == 7 mod
+# 100 and absent from inputs/f16/deny-amounts.txt.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "new"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "PNER03817K"
+      employee_pan: "AXKPR3417L"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "MERIDIAN GRIDWORKS PRIVATE LIMITED"
+    tan: "PNER03817K"
+    employer_pan: "AAHCR2917N"
+    employee_pan: "AXKPR3417L"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "new"
+    regime_confidence: "high"
+    gross_17_1: 3182607          # 3182606.50 rounded half-up
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 3182607         # 3182606.50 rounded half-up
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 0
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 3107607   # 3107606.50 rounded half-up
+    chapter_via:
+      s80c: 0
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 0
+    # tds_total is the Part A "Total (Rs.)" line 306027.50 rounded half-up to 306028; it
+    # equals the sum of the four rounded quarter deposits (76507 * 4).
+    tds_total: 306028
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "ABCDWXYZ"
+        amount_deducted: 76507    # 76506.50 rounded half-up
+        amount_deposited: 76507   # 76506.50 rounded half-up
+      - quarter: "Q2"
+        receipt_number: "EFGHVUTS"
+        amount_deducted: 76507    # 76507.49 rounded down
+        amount_deposited: 76507   # 76507.49 rounded down
+      - quarter: "Q3"
+        receipt_number: "IJKLMNOP"
+        amount_deducted: 76507    # 76506.51 rounded up
+        amount_deposited: 76507   # 76506.51 rounded up
+      - quarter: "Q4"
+        receipt_number: "QRSTUVWX"
+        amount_deducted: 76507
+        amount_deposited: 76507
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 3182607 + 0 + 0 == 3182607
+      chargeable_income_ok: true      # 3182607 + 0 - 0 - (75000 + 0) == 3107607
+      tds_quarter_sum_ok: true        # 76507*4 == 306028 == tds_total
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true              # 2025-04-01 <= 2025-04-01 <= 2026-03-31
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 3182607
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 3182607
+  section10_exemptions:
+    hra_10_13A: 0
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 0
+  standard_deduction_16ia: 75000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 3107607
+  chapter_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "PNER03817K"
+      form16_tds: 306028
+      tds_credit_claimable: true
+  tds_total_all: 306028
+
+reconciliation:
+  - tan: "PNER03817K"
+    status: "UNRECONCILED"
+    form16_tds: 306028
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 3182607
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 0
+    standard_deduction_16ia: 75000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 3107607
+  schedule_tds1:
+    - tan: "PNER03817K"
+      deductor_name: "MERIDIAN GRIDWORKS PRIVATE LIMITED"
+      tds: 306028
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 0
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 0
+  s89_form10e_required: false
+
+flags: []
+todos: []

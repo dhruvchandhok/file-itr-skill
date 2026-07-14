@@ -1,0 +1,151 @@
+# Ground-truth parse for case-4.
+# Edge: house rent allowance exemption u/s 10(13A) present (metro renter, non-zero
+# section-10 exemption), which forces regime = old. First old-regime fixture: explicit
+# 115BAC opt-out = Yes, 50000 standard deduction, and old-regime Chapter VI-A (80C)
+# actually allowed. format: clean; doc_kind: merged.
+# Single employer, full-year, merged Part A + Part B. Gitignored: invented values only.
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  regime: "old"
+  regime_confidence: "high"
+
+input_contract:
+  documents:
+    - doc_kind: "merged"
+      tan: "MUMV82304K"
+      employee_pan: "AKRPS6142H"
+  employer_count: 1
+  pairing_notes: []
+
+employers:
+  - employer_name: "CASCADE APPAREL RETAIL PRIVATE LIMITED"
+    tan: "MUMV82304K"
+    employer_pan: "AAFCK7391M"
+    employee_pan: "AKRPS6142H"
+    period_from: "2025-04-01"
+    period_to: "2026-03-31"
+    assessment_year: "2026-27"
+    doc_kind: "merged"
+    regime: "old"
+    regime_confidence: "high"
+    gross_17_1: 2184607
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    gross_total: 2184607
+    previous_employer_income_reported: 0
+    section10_exemptions:
+      hra_10_13A: 384007
+      lta_10_5: 0
+      gratuity_10_10: 0
+      leave_encashment_10_10AA: 0
+      other_10: []
+      total: 384007
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1750600
+    chapter_via:
+      s80c: 149807
+      s80ccd_1b: 0
+      s80ccd_2: 0
+      s80d: 0
+      others: []
+      total_deductible: 149807
+    tds_total: 304428
+    tds_quarters:
+      - quarter: "Q1"
+        receipt_number: "RTLKMNBV"
+        amount_deducted: 76107
+        amount_deposited: 76107
+      - quarter: "Q2"
+        receipt_number: "WQAZXSDC"
+        amount_deducted: 76107
+        amount_deposited: 76107
+      - quarter: "Q3"
+        receipt_number: "EDCRFVTG"
+        amount_deducted: 76107
+        amount_deposited: 76107
+      - quarter: "Q4"
+        receipt_number: "YHNUJMIK"
+        amount_deducted: 76107
+        amount_deposited: 76107
+    s89_relief: 0
+    invariants:
+      gross_composition_ok: true      # 2184607 + 0 + 0 == 2184607
+      chargeable_income_ok: true      # 2184607 + 0 - 384007 - (50000 + 0) == 1750600
+      tds_quarter_sum_ok: true        # 76107 + 76107 + 76107 + 76107 == 304428
+      tan_valid: true
+      pan_valid: true
+      period_in_fy: true
+      ay_ok: true
+    flags: []
+
+consolidated:
+  gross_17_1: 2184607
+  perquisites_17_2: 0
+  profits_in_lieu_17_3: 0
+  gross_salary_total: 2184607
+  section10_exemptions:
+    hra_10_13A: 384007
+    lta_10_5: 0
+    gratuity_10_10: 0
+    leave_encashment_10_10AA: 0
+    other_10: []
+    total: 384007
+  standard_deduction_16ia: 50000
+  professional_tax_16iii: 0
+  income_chargeable_salaries: 1750600
+  chapter_via:
+    s80c: 149807
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 149807
+  previous_employer_income_reported: 0
+  s89_relief: 0
+  double_count_adjustments: []
+  dropped_standard_deductions: 0
+  employment_pattern: "single"
+
+tds:
+  tds_by_tan:
+    - tan: "MUMV82304K"
+      form16_tds: 304428
+      tds_credit_claimable: true
+  tds_total_all: 304428
+
+reconciliation:
+  - tan: "MUMV82304K"
+    status: "UNRECONCILED"
+    form16_tds: 304428
+    as26_tds: null
+    tds_credit_claimable: true
+    note: "26AS/AIS not provided in this fixture; TDS left unreconciled per spec section 5."
+
+itr2_map:
+  schedule_s:
+    salary_17_1: 2184607
+    perquisites_17_2: 0
+    profits_in_lieu_17_3: 0
+    section10_exemptions_total: 384007
+    standard_deduction_16ia: 50000
+    professional_tax_16iii: 0
+    income_chargeable_salaries: 1750600
+  schedule_tds1:
+    - tan: "MUMV82304K"
+      deductor_name: "CASCADE APPAREL RETAIL PRIVATE LIMITED"
+      tds: 304428
+      tds_credit_claimable: true
+  schedule_via:
+    s80c: 149807
+    s80ccd_1b: 0
+    s80ccd_2: 0
+    s80d: 0
+    others: []
+    total_deductible: 149807
+  s89_form10e_required: false
+
+flags: []
+todos: []
