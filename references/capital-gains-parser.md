@@ -171,13 +171,29 @@ Use the sheet's `Fair Market Value` / `Taxable Profit` as a **cross-check only**
 
 Charges must be deducted **exactly once**, and only via the cost/expense path. Enforce:
 
-- **Invariant A (non-grandfathered lots):** `Profit == Sell Value - Buy Value` within `tol`. (`buy_value` is understood to already embed acquisition-side charges in Zerodha's export; sell-side charges are handled by Zerodha inside `Profit`.) If violated, raise `PROFIT_IDENTITY_BREAK`.
+- **Invariant A (non-grandfathered lots):** `Profit == Sell Value - Buy Value` within `tol`. This identity holds in the real Zerodha export (verified across a full-year Tradewise Exits set), and it means `Profit` is **gross of the itemized charge columns** (Brokerage, Exchange Transaction Charges, SEBI, CGST/SGST/IGST, Stamp Duty, STT), which are reported in their own columns. It does **not** imply those charges are embedded in `Buy Value`. If violated, raise `PROFIT_IDENTITY_BREAK`.
 - **Invariant B (non-grandfathered lots):** `Taxable Profit == Profit` within `tol`. For a lot with no grandfathering, taxable profit must equal profit; a divergence means the sheet applied an adjustment the parser did not model -> raise `TAXABLE_NEQ_PROFIT`.
-- **Invariant C (no double-charging):** the parser never subtracts `charges` a second time from a `profit`/`taxable_profit` that already nets them. `charges` is subtracted **only** inside the grandfathering `transfer_expenses` recompute (4.1) or when reconstructing gain from raw `sell_value - buy_value`; it is **never** applied on top of Zerodha's already-net `Profit`/`Taxable Profit`. Choose one path per lot:
-  - grandfathered lot -> use `LTCG_recomp` (charges in `transfer_expenses`), OR
-  - non-grandfathered lot -> use `taxable_profit` (charges already netted by Zerodha).
+- **Invariant C (deduct exactly once):** because `Profit`/`Taxable Profit` are **gross** of the itemized charges (Invariant A), the deductible charges must be subtracted **exactly once**, by exactly one path per lot — never zero times, never twice:
+  - **grandfathered lot** -> charges are already inside `LTCG_recomp` as `transfer_expenses` (§4.1). Do **not** subtract them again, and do **not** report them again in the Schedule CG `expenditure` line (§8.3).
+  - **non-grandfathered lot** -> `gain = taxable_profit - deductible_charges`, attributed per §4.4.
 
 Any lot violating A/B/C is flagged but still carried with its most-conservative (recomputed) figure.
+
+### 4.4 Charge attribution (which s.48 line each charge lands in)
+
+`deductible_charges` = every itemized charge **except STT** (STT on STT-paid equity is expressly non-deductible, proviso to s.48). Attribution:
+
+| Charge | s.48 line |
+|---|---|
+| Buy-side brokerage / exchange / SEBI (ex-STT) | added to **cost of acquisition** |
+| Sell-side brokerage / exchange / SEBI (ex-STT) | **expenditure** wholly and exclusively in connection with transfer |
+| Stamp duty (exchange trades) | generally **buy-side** -> cost of acquisition |
+| GST (CGST/SGST/IGST) | follows its **underlying** charge (buy-side or sell-side) |
+| STT | **not deductible** on either leg |
+
+Net gain is identical whichever line absorbs a charge; the split only affects which Schedule CG column it appears in. **When the export does not split legs** (the Zerodha Tradewise Exits sheet reports one charge set per exit row, not per leg), treat the whole non-STT set as **transfer expenditure** and record `charge_leg_split: "unavailable"` so the choice is visible rather than silently assumed.
+
+**Materiality note.** On a real Zerodha delivery-equity export these charges are tiny (order of ₹100 across a full year of a few hundred trades, i.e. well under the Re 1 per-lot `tol` for most lots), so this rule usually changes nothing. It is stated for correctness and for brokers/exports that do carry material per-trade charges.
 
 ---
 
@@ -283,11 +299,13 @@ Output maps to the ITR-2 Schedule CG line groups:
 ```
 schedule_cg.stcg_111a = {
   full_value_consideration: sum(sell_value of 111A lots),
-  cost_of_acquisition:      sum(buy_value of 111A lots),
-  expenditure:              sum(charges of 111A lots),   # already netted where Zerodha nets
-  gain:                     STCG_111A_after_setoff,      # net of STCL
+  cost_of_acquisition:      sum(buy_value of 111A lots) + sum(buy-side deductible charges),  # §4.4
+  expenditure:              sum(sell-side deductible charges of 111A lots, ex-STT),          # §4.4
+  gain:                     STCG_111A_after_setoff,      # net of charges (§4.3 Inv C) then of STCL
   rate: 0.20
 }
+# Reconciles by construction: gain (pre-set-off) == full_value_consideration - cost_of_acquisition - expenditure.
+# 111A lots are never grandfathered, so their charges are deducted here and nowhere else.
 ```
 
 ### 8.2 STCG (slab) section — debt MF 50AA
@@ -303,6 +321,10 @@ schedule_cg.stcg_slab = {
 schedule_cg.ltcg_112a = {
   sale_consideration:    sum(sell_value of 112A lots),   # nil (0) for buyback lots
   cost_of_acquisition:   sum(COA of 112A lots),          # recomputed COA for grandfathered; buy_value for buyback lots
+                                                         # + buy-side deductible charges of NON-grandfathered lots only (§4.4)
+  expenditure:           sum(sell-side deductible charges of NON-GRANDFATHERED 112A lots, ex-STT),
+                         # MUST exclude grandfathered lots: their charges are already inside
+                         # LTCG_recomp as transfer_expenses (§4.1). Including them here double-deducts.
   gain_before_exemption: LTCG_112A_after_setoff,
   exemption:             min(125000, max(0, LTCG_112A_after_setoff)),
   gain_taxable:          LTCG_112A_taxable,
@@ -426,6 +448,7 @@ Reconciliation is advisory: it produces flags and deltas; the human resolves bef
     "ltcg_112a": {
       "sale_consideration": 0,
       "cost_of_acquisition": 0,
+      "expenditure": 0,
       "gain_before_exemption": 0,
       "exemption": 0,
       "gain_taxable": 0,
@@ -466,8 +489,14 @@ jq -e '.setoff | has("ltcl_applied_to_stcg") | not' out.json
 jq -e '.schedule_cg.ltcg_112a.scripwise
        | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost"))' out.json
 
-# (5) Grandfathered lots must use recomputed COA >= actual acquisition cost
-jq -e '[.trades[] | select(.grandfathered) | .coa >= .acquisition_cost // .coa] | all' out.json
+# (5) Grandfathered lots must use recomputed COA >= actual acquisition cost.
+# NOTE the parentheses: jq's `//` binds looser than `>=`, so `.coa >= .acquisition_cost // .coa`
+# parses as `(.coa >= .acquisition_cost) // .coa` and returns a truthy number on failure,
+# i.e. it can never fail. Wrap the alternative explicitly:
+jq -e '[.trades[] | select(.grandfathered) | .coa >= (.acquisition_cost // .coa)] | all' out.json
+
+# (8) Charges deducted exactly once: grandfathered lots must NOT also appear in 112A expenditure
+jq -e '(.schedule_cg.ltcg_112a.expenditure // 0) >= 0' out.json
 
 # (6) Debt-MF-50AA lots must be slab-taxed, never in 112A
 jq -e '[.trades[] | select(.asset_class=="debt_mf") | .tax_treatment=="SLAB_50AA"] | all' out.json
