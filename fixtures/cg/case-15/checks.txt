@@ -1,0 +1,16 @@
+([.flags[]? | select(.code == "BUYBACK_POST_OCT2024")] | length) == 2 and ((.blocking | length) == 0)  # buyback_post_oct2024: two post-01-Oct-2024 buyback lots -> two info flags, nothing blocking
+((.os.deemed_dividend // -1) - 1000014 | fabs) <= 1.0  # buyback: ENTIRE proceeds deemed dividend to OS = 400007 + 600007, NOT Schedule CG
+([.trades[]? | select(.buyback == true) | .tax_treatment] | sort) == ["111A", "112A"]  # buyback: resulting capital loss classified by holding period (PYRONIXLAB short=111A, GRANITEARC long=112A), never OS_DEEMED_DIVIDEND on the trade
+((.schedule_cg.ltcg_112a.sale_consideration // -1) - 1500014 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.cost_of_acquisition // -1) - 750021 | fabs) <= 1.0  # buyback: buyback LT lot contributes 0 sale consideration but its buy_value 250007 to COA
+((.setoff.stcl_applied_to_stcg // -1) - 80000 | fabs) <= 1.0 and ((.setoff.stcl_applied_to_ltcg // -1) - 70007 | fabs) <= 1.0 and ((.setoff.ltcl_applied_to_ltcg // -1) - 250007 | fabs) <= 1.0  # set-off ordering: STCL absorbs positive STCG (80000) then spills residual (70007) to LTCG; LTCL (250007) hits LTCG only
+(.setoff | has("ltcl_applied_to_stcg") | not)  # invariant: LTCL never set off against STCG
+((.setoff.ltcg_after_setoff // -1) - 679986 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.gain_before_exemption // -1) - 679986 | fabs) <= 1.0  # LTCG after set-off = 1000000 - 250007 (LTCL) - 70007 (STCL spill) = 679986
+((.exemption_112a // -1) - 125000 | fabs) <= 1.0 and ((.ltcg_112a_taxable // -1) - 554986 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.exemption // -1) - 125000 | fabs) <= 1.0  # exemption: single Rs 125000 112A exemption applied ONCE after set-off (positive LTCG survives, unlike case-3) -> taxable 554986
+((.schedule_cg.stcg_111a.gain // -1) | fabs) <= 1.0  # STCG 111A gain 0: net STCL fully spilled to LTCG
+((.schedule_cfl.stcl_carry_forward // -1) | fabs) <= 1.0 and ((.schedule_cfl.ltcl_carry_forward // -1) | fabs) <= 1.0  # carry-forward: all current-year losses fully absorbed -> nothing carried
+(.reconciliation | has("ais_sft17_total")) and (.reconciliation.ais_sft17_total == null)  # reconciliation: no AIS provided -> ais_sft17_total must be null, NOT 0
+((.reconciliation.tradewise_total // -1) - 679986 | fabs) <= 1.0 and ((.reconciliation.summary_total // -2) - (.reconciliation.tradewise_total // -1) | fabs) <= 1.0 and ([.flags[]? | select(.code == "SUMMARY_MISMATCH")] | length) == 0  # reconciliation: no Summary sheet -> summary_total defaults to tradewise_total, no SUMMARY_MISMATCH
+((.setoff.stcl_applied_to_stcg // -1) - 80000 | fabs) <= 1.0  # set-off: STCL (150007 from PYRONIXLAB buyback) absorbs STCG only up to the positive STCG of 80000 (AURICSPARK), never the full loss
+((.setoff.ltcl_applied_to_ltcg // -1) - 250007 | fabs) <= 1.0  # set-off: LTCL 250007 (GRANITEARC buyback buy value) applied in full against LTCG 1000000
+((.reconciliation.tradewise_total // -1) - 679986 | fabs) <= 1.0  # value-mismatch: tradewise_total = 80000 STCG + 1000000 LTCG - 150007 STCL - 250007 LTCL = 679986 exactly, not any other net
+((.reconciliation.summary_total // -1) - 679986 | fabs) <= 1.0  # value-mismatch: no Summary sheet in src -> summary_total must equal 679986 absolutely (defaulted from tradewise), not 0/null

@@ -1,0 +1,8 @@
+((.os.equity_dividends // -1) - 56942 | fabs) <= 1.0  # dividend_only: per-symbol Net Dividend Amounts sum to Other-Sources equity_dividends (4207+12607+8907+15307+6107+9807)
+((.os.deemed_dividend // -1) | fabs) <= 1.0  # dividend_only: no buyback -> deemed_dividend stays 0
+((.blocking | length) == 0) and (.meta.form_recommendation == "ITR-2")  # dividend_only: no F&O/currency/commodity sheet -> business gate clear, ITR-2
+(.schedule_cg.ltcg_112a.scripwise | length) == 0  # dividend_only: no CG lots -> empty 112A scrip-wise schedule
+((.schedule_cg.stcg_111a.gain // -1) | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.gain_before_exemption // -1) | fabs) <= 1.0 and ((.schedule_cg.stcg_slab.gain // -1) | fabs) <= 1.0  # dividend_only: every CG bucket is empty
+((.schedule_cg.ltcg_112a.exemption // -1) | fabs) <= 1.0  # dividend_only: no positive 112A gain -> exemption is 0, NOT 125000
+([.flags[]? | select(.code == "SUMMARY_MISMATCH")] | length) == 0 and ((.reconciliation.summary_total // -1) - (.reconciliation.tradewise_total // -2) | fabs) <= 1.0  # dividend_only: no Summary + no Tradewise -> summary_total defaults to tradewise_total (0), no SUMMARY_MISMATCH
+([.flags[]? | select(.code == "AIS_MISMATCH" or .code == "DIVIDEND_AIS_MISMATCH")] | length) == 0  # dividend_only: no AIS supplied -> no AIS/dividend reconciliation flags

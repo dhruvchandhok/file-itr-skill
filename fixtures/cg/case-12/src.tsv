@@ -1,0 +1,23 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	RK5107
+	Client Name	MEENAKSHI RAGHAVAN
+	PAN	AWQPR5107K
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	VELDRINPWR	INE951Z01301	07-05-2025	14-11-2025	140	140007	200007	60000	191 days		60000	200007	0.0	0.07
+	QUORVEXLTD	INE952Z01302	14-08-2023	21-07-2025	220	220007	400007	180000	707 days		180000	400007	0.0	0.07
+
+AIS SFT-17 Securities (Sale of securities and units of MF)
+	View Zerodha's guide on using tax reports for filing.
+
+	AIS SFT-17 from 2025-04-01 to 2026-03-31
+
+
+	ISIN	Security	Sale Consideration	Source
+	INE951Z01301	VELDRINPWR	200007	Reporting Entity - NSDL
+	INE952Z01302	QUORVEXLTD	490007	Reporting Entity - NSDL

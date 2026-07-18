@@ -1,0 +1,20 @@
+(.blocking | length) == 0 and ((.flags | length) == 0)  # stcg_ltcg_12m_boundary: gate clear, no grandfather/mismatch/ISIN/recon flags -> ITR-2
+([.trades[]? | select(.symbol == "VANADESSA") | .tax_treatment] == ["111A"])  # boundary: exactly 12 calendar months (365d, leap day before entry) -> SHORT, not long
+([.trades[]? | select(.symbol == "QUILLSTONE") | .tax_treatment] == ["111A"])  # boundary: 366 days but exactly 12 calendar months (leap span) -> SHORT; calendar-month test beats holding_days>365
+([.trades[]? | select(.symbol == "ZEPHYRALIA") | .tax_treatment] == ["112A"])  # boundary: 12 months + 1 day -> strictly MORE than 12m -> LONG; same 366d as QUILLSTONE, opposite class
+([.trades[]? | select(.symbol == "OMBRAVELLE") | .tax_treatment] == ["112A"])  # 1354 days -> unambiguously LONG
+([.trades[]? | select(.tax_treatment == "111A")] | length) == 2 and ([.trades[]? | select(.tax_treatment == "112A")] | length) == 2  # two short + two long
+((.schedule_cg.stcg_111a.gain // -1) - 130000 | fabs) <= 1.0  # STCG 111A = 70000 + 60000, no set-off
+((.schedule_cg.stcg_111a.full_value_consideration // -1) - 390014 | fabs) <= 1.0 and ((.schedule_cg.stcg_111a.cost_of_acquisition // -1) - 260014 | fabs) <= 1.0  # 111A FVC 210007+180007, COA 140007+120007
+((.schedule_cg.ltcg_112a.gain_before_exemption // -1) - 400000 | fabs) <= 1.0  # LTCG 112A = 100000 + 300000, no losses to set off
+((.schedule_cg.ltcg_112a.exemption // -1) - 125000 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.gain_taxable // -1) - 275000 | fabs) <= 1.0  # single Rs 125000 exemption once, after set-off -> taxable 275000
+(.schedule_cg.ltcg_112a.exemption <= 125000) and (.schedule_cg.ltcg_112a.gain_taxable == ((([.schedule_cg.ltcg_112a.gain_before_exemption, 0] | max)) - .schedule_cg.ltcg_112a.exemption))  # exemption invariant (spec jq check 2): capped and consistent
+((.schedule_cg.stcg_111a.gain // -1) - 130000 | fabs) <= 1.0  # exemption never touches STCG: 111A gain stays 130000 in full
+((.schedule_cg.ltcg_112a.sale_consideration // -1) - 760014 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.cost_of_acquisition // -1) - 360014 | fabs) <= 1.0  # 112A sale 260007+500007, COA 160007+200007 (no grandfather recompute)
+([.schedule_cg.ltcg_112a.scripwise[]? | .grandfathered] | unique) == [false] and ([.schedule_cg.ltcg_112a.scripwise[]? | .fmv_31jan2018] | unique) == [null]  # no grandfathering: fmv null, grandfathered false for both 112A rows
+((.setoff.stcl_applied_to_stcg // -1) | fabs) <= 1.0 and ((.setoff.stcl_applied_to_ltcg // -1) | fabs) <= 1.0 and ((.setoff.ltcl_applied_to_ltcg // -1) | fabs) <= 1.0  # no losses -> zero set-off across all three fields
+((.schedule_cfl.stcl_carry_forward // -1) | fabs) <= 1.0 and ((.schedule_cfl.ltcl_carry_forward // -1) | fabs) <= 1.0  # no losses -> nothing carried forward
+((.os.equity_dividends // -1) | fabs) <= 1.0 and ((.os.deemed_dividend // -1) | fabs) <= 1.0  # no dividends, no buyback
+((.reconciliation.tradewise_total // -1) - 530000 | fabs) <= 1.0  # tradewise_total = 70000+60000+100000+300000 (pre set-off/exemption), no losses to net
+((.reconciliation.summary_total // -1) - 530000 | fabs) <= 1.0 and ([.flags[]? | select(.code == "SUMMARY_MISMATCH")] | length) == 0  # no Summary sheet -> summary_total defaults to tradewise_total 530000, no SUMMARY_MISMATCH
+(.reconciliation | has("ais_sft17_total")) and (.reconciliation.ais_sft17_total == null) and (.reconciliation.deltas.ais == null) and (.reconciliation.deltas.dividend == null)  # no AIS provided -> ais_sft17_total / deltas.ais / deltas.dividend all null (not 0), no AIS flags

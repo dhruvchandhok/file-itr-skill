@@ -110,6 +110,7 @@ trade = {
 Parsing notes:
 - `period_of_holding` may be a **label** ("Short Term"/"Long Term") **or** a **day count** ("398 days") depending on export. Capture both: keep the raw string in `period_of_holding`, and set `period_of_holding_days` when a day count is derivable (either printed, or computed as `exit_date - entry_date`).
 - `fair_market_value` is only populated by Zerodha for grandfathered LTCG lots (acquired before 01-Feb-2018); `null`/blank otherwise. Its presence is a **grandfathering signal** (Step 4).
+- `isin` is the primary asset key. If the ISIN cell is **blank/missing**, set `isin` to **`null`** (do **not** coerce it to `""` or fabricate a placeholder), fall back to `symbol` as the asset key for all per-ISIN aggregation (Step 5 fund resolution, Step 8 scrip-wise grouping), and raise `ISIN_MISSING` (warn) for that lot. Carry the symbol-fallback key through to the flag detail as `asset_key_fallback` and into any downstream `isin` field as `null`.
 - Never infer `buy_value`/`sell_value` from `profit`; read all three independently so the invariant in Step 4 can be checked.
 
 ---
@@ -164,7 +165,7 @@ Use the sheet's `Fair Market Value` / `Taxable Profit` as a **cross-check only**
 
 - Assert `abs(LTCG_recomp - taxable_profit) <= tol` (default `tol = 1.00`, i.e. Re 1, to absorb rounding).
 - If it holds: use `LTCG_recomp` (equal to sheet within tolerance).
-- If it **fails**: raise `GRANDFATHER_MISMATCH`, record `{recomputed: LTCG_recomp, sheet: taxable_profit, delta}`, and **prefer the recomputed value** (`LTCG_recomp`) for all downstream aggregation. The recompute is authoritative; the sheet is advisory.
+- If it **fails**: raise `GRANDFATHER_MISMATCH`, record `{recomputed: LTCG_recomp, sheet: taxable_profit, delta}` where **`delta = recomputed - sheet`** (recomputed minus sheet, so a recomputed value below the sheet yields a **negative** delta), and **prefer the recomputed value** (`LTCG_recomp`) for all downstream aggregation. The recompute is authoritative; the sheet is advisory.
 
 ### 4.3 Per-trade invariants (charges subtracted ONCE)
 
@@ -234,10 +235,10 @@ Apply as:
 3. If STCG is negative (net STCL), set it off first against remaining STCG buckets, then against LTCG_112A.
 4. If LTCG is negative (net LTCL), set it off against LTCG only; any residual LTCL is **carried forward** (never touches STCG).
 
-Recording the result in `output.setoff` — each field is the **magnitude of loss actually absorbed by that target bucket**, never the raw loss size:
-- `stcl_applied_to_stcg` = STCL absorbed by **positive STCG** (amount removed from STCG buckets). It is capped at `min(available STCL, positive STCG)` and is `0` when no STCG remains positive to absorb it — do **not** record the whole STCL here.
-- `stcl_applied_to_ltcg` = the **residual** STCL absorbed by positive `LTCG_112A` only **after** STCG is exhausted; `0` if none.
-- `ltcl_applied_to_ltcg` = LTCL absorbed by positive `LTCG_112A`; `0` if none.
+Recording the result in `output.setoff` — each field is the **magnitude of loss actually absorbed by that target bucket**, never the raw loss size. Absorption counts **regardless of whether the offsetting loss lot and gain lot sit in the same sub-bucket or different ones**: a loss-making lot netted against a gain-making lot **within the same head** (an STCL scrip against an STCG scrip both under 111A, or an LTCL scrip against an LTCG scrip both under 112A) is still "applied" and **must be recorded here**. Do not restrict these fields to cross-head application, and do not record `0` merely because the netting happened inside one head:
+- `stcl_applied_to_stcg` = STCL absorbed by **positive STCG** (amount removed from STCG lots, **including intra-111A netting of STCL lots against STCG lots**). Capped at `min(available STCL, positive STCG)`, and `0` when no STCG remains positive to absorb it. Do **not** record the whole STCL here.
+- `stcl_applied_to_ltcg` = the **residual** STCL absorbed by positive `LTCG_112A` only **after** STCG is exhausted, capped at `min(residual STCL, positive LTCG_112A)`; `0` if none.
+- `ltcl_applied_to_ltcg` = LTCL absorbed by **positive** `LTCG_112A` (**including intra-112A netting of LTCL lots against LTCG lots**), capped at `min(available LTCL, positive LTCG_112A)`; `0` if none.
 
 ### 6.3 The single Rs 1,25,000 112A exemption — ONCE, and AFTER set-off
 
@@ -346,9 +347,9 @@ schedule_cfl = {
 
 Three totals must tie out; each mismatch raises a flag but never silently mutates figures:
 
-1. **Tradewise sum vs summary sheet.** `sum(taxable_profit over Tradewise Exits)` (post-recompute) vs the workbook's own **Summary** sheet totals per bucket. Mismatch > `tol` -> `SUMMARY_MISMATCH`.
-2. **Parser buckets vs AIS (SFT-17).** Compare `STCG_111A`, `LTCG_112A`, and total sale consideration against **AIS SFT-17 securities data**. AIS often has gaps/duplicates for off-market/corporate-action trades; prefer the broker statement and file AIS feedback. Mismatch -> `AIS_MISMATCH` (with per-ISIN delta where derivable).
-3. **Dividend total vs AIS.** `os.equity_dividends` vs AIS dividend rows -> `DIVIDEND_AIS_MISMATCH`.
+1. **Tradewise sum vs summary sheet.** `reconciliation.tradewise_total` = the **arithmetic sum of every Tradewise-Exits lot's post-recompute `taxable_profit`**, **including loss (negative) lots** and taken **before any set-off and before the 1.25L exemption** (losses reduce the total; do **not** drop them, floor them at `0`, absolute-value them, or exclude loss-making scrips, and do **not** substitute a net-of-set-off or post-exemption figure). Compare this total against the workbook's own **Summary** sheet totals per bucket. Mismatch > `tol` -> `SUMMARY_MISMATCH`. If the workbook has **no Summary sheet**, there is nothing to reconcile against: set `reconciliation.summary_total` equal to `reconciliation.tradewise_total` (do **not** leave it `0`/null) and do **not** raise `SUMMARY_MISMATCH`. If the workbook has **no Tradewise Exits sheet at all**, there are no lots to sum and nothing to reconcile: set `reconciliation.tradewise_total`, `reconciliation.summary_total`, **and** `reconciliation.deltas.summary` all to **`null`** (do **not** default any of them to `0`, which would falsely read as "sheet present and zero") and do **not** raise `SUMMARY_MISMATCH`.
+2. **Parser buckets vs AIS (SFT-17).** Compare `STCG_111A`, `LTCG_112A`, and total sale consideration against **AIS SFT-17 securities data**. AIS often has gaps/duplicates for off-market/corporate-action trades; prefer the broker statement and file AIS feedback. Mismatch -> `AIS_MISMATCH` (with per-ISIN delta where derivable). If **no AIS is provided** to the parser, there is nothing to reconcile against: set `reconciliation.ais_sft17_total` **and** `reconciliation.deltas.ais` to **`null`** (do **not** default either to `0`, which would falsely read as "AIS present and zero") and do **not** raise `AIS_MISMATCH`.
+3. **Dividend total vs AIS.** `os.equity_dividends` vs AIS dividend rows -> `DIVIDEND_AIS_MISMATCH`. If **no AIS dividend data is provided**, there is nothing to reconcile against: set `reconciliation.deltas.dividend` to **`null`** (not `0`) and do **not** raise `DIVIDEND_AIS_MISMATCH`.
 
 Reconciliation is advisory: it produces flags and deltas; the human resolves before filing.
 
@@ -368,6 +369,7 @@ Reconciliation is advisory: it produces flags and deltas; the human resolves bef
 | `DEBT_MF_LEGACY` | warn | Pre-01-Apr-2023 debt MF; legacy u/s 112 path, out of v0 auto-scope |
 | `MF_TYPE_UNKNOWN` | warn | Could not resolve equity vs debt; held for human |
 | `NON_STT_ASSET` | warn | Non-STT/unlisted/foreign lot; 111A/112A not applicable |
+| `ISIN_MISSING` | warn | Lot has blank ISIN; `isin` set to `null`, symbol used as asset-key fallback |
 | `BUYBACK_POST_OCT2024` | info | Buyback proceeds routed to OS deemed dividend; cost -> capital loss |
 | `BUYBACK_PRE_OCT2024` | warn | Pre-01-Oct-2024 buyback; old capital-treatment, human review |
 | `BONUS_COST_NONZERO` | warn | Known bonus lot has unexplained non-nil cost |
@@ -439,8 +441,8 @@ Reconciliation is advisory: it produces flags and deltas; the human resolves bef
   "reconciliation": {
     "tradewise_total": 0,
     "summary_total": 0,
-    "ais_sft17_total": 0,
-    "deltas": { "summary": 0, "ais": 0, "dividend": 0 }
+    "ais_sft17_total": null,
+    "deltas": { "summary": 0, "ais": null, "dividend": null }
   }
 }
 ```

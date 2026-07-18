@@ -1,0 +1,162 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-18/src.tsv
+# Edge corner: stcg_ltcg_12m_boundary (EXTRA-COLUMNS tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All invented buy/sell values == 7 mod 100.
+# No F&O/currency/commodity/intraday sheet -> business-income gate clear -> ITR-2 eligible.
+#
+# FORMAT POINT (extra-columns): the header carries THREE surplus columns not in the spec
+# column map (Step 1.2) — "Exchange" (after Symbol), "Sector" (after Quantity), "Remarks"
+# (trailing). The parser maps by HEADER not position (Step 1.3), so Buy Value / Sell Value /
+# dates / Period of Holding are found by name despite sitting at shifted indices; the surplus
+# columns are simply dropped. Every leading data cell is a blank indentation tab (single leading
+# tab), trimmed before the header-matched cells are read. Surplus columns must NOT change any
+# figure vs the clean-tsv equivalent (case-5).
+#
+# THE POINT (Step 3.2, exactly-12-months boundary — "held for MORE THAN 12 months" is long):
+#   - VANADESSA : entry 12-07-2024, exit 12-07-2025. exit == entry + 12 calendar months exactly
+#                 (same day-of-month). NOT more than 12m -> SHORT (111A). day count = 365
+#                 (leap day 29-Feb-2024 falls BEFORE the entry, so not inside the span).
+#   - QUILLSTONE: entry 15-02-2024, exit 15-02-2025. exit == entry + 12 calendar months exactly
+#                 -> SHORT (111A). day count = 366 (span includes 29-Feb-2024). So 366 days but
+#                 still short-term, because the CALENDAR-MONTH test is authoritative over the raw
+#                 day count (Step 3.2). A naive holding_days>365 rule would wrongly call this long.
+#   - ZEPHYRALIA: entry 12-07-2024, exit 13-07-2025. exit == entry + 12 calendar months + 1 DAY
+#                 -> strictly MORE than 12 months -> LONG (112A). day count = 366.
+#                 Same 366-day count as QUILLSTONE but OPPOSITE class: the disambiguator is the
+#                 calendar-month test (leap span vs +1 day), never the day number alone.
+#   - OMBRAVELLE: entry 05-01-2022, exit 20-09-2025 -> 1354 days, unambiguously LONG (112A).
+# None of the four is grandfathered (all entry_date >= 01-Feb-2018) -> no Step 4 recompute;
+# FMV blank; taxable_profit == profit (Invariant B holds) for every lot.
+# The two 112A gains share the SINGLE Rs 1,25,000 annual exemption, applied ONCE, AFTER set-off.
+# No losses -> no set-off, no carry-forward. Exemption never touches the two 111A short-term gains.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []          # no grandfathering, no mismatch, no missing ISIN, no reconciliation source
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday sheet present) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 2      # VANADESSA (365d/12m), QUILLSTONE (366d/12m leap span)
+  slab_50aa_lots: 0
+  long_term_112a_lots: 2       # ZEPHYRALIA (366d/12m+1d), OMBRAVELLE (1354d)
+  grandfathered_lots: 0        # all entry_date >= 2018-02-01
+  mutual_fund_lots: 0
+  listed_equity_lots: 4
+  buyback_lots: 0
+
+# --- Step 3.1 / 3.2 per-lot holding-period boundary decision ---
+# calendar_months = exit - entry in whole calendar months; more_than_12m drives long/short.
+holding_period_decision:
+  - {symbol: VANADESSA, isin: INE915Z01301, entry: "2024-07-12", exit: "2025-07-12",
+     holding_days: 365, calendar_months: 12, more_than_12m: false, bucket: STCG_111A,
+     note: exactly_12_calendar_months_is_short}
+  - {symbol: QUILLSTONE, isin: INE916Z01302, entry: "2024-02-15", exit: "2025-02-15",
+     holding_days: 366, calendar_months: 12, more_than_12m: false, bucket: STCG_111A,
+     note: leap_span_366d_but_exactly_12m_calendar_test_wins_short}
+  - {symbol: ZEPHYRALIA, isin: INE917Z01303, entry: "2024-07-12", exit: "2025-07-13",
+     holding_days: 366, calendar_months: 12, more_than_12m: true, bucket: LTCG_112A,
+     note: twelve_months_plus_one_day_is_long_same_366d_opposite_class}
+  - {symbol: OMBRAVELLE, isin: INE918Z01304, entry: "2022-01-05", exit: "2025-09-20",
+     holding_days: 1354, calendar_months: 44, more_than_12m: true, bucket: LTCG_112A,
+     note: unambiguous_long}
+
+# --- Step 3 / Step 4 per-lot classification (no grandfathering; taxable_profit == profit) ---
+lots:
+  short_term:
+    - {symbol: VANADESSA, isin: INE915Z01301, entry: "2024-07-12", exit: "2025-07-12",
+       more_than_12m: false, buy_value: 140007, sell_value: 210007, profit: 70000,
+       taxable_profit: 70000, charges: 0.07, asset_class: equity, tax_treatment: 111A,
+       grandfathered: false}
+    - {symbol: QUILLSTONE, isin: INE916Z01302, entry: "2024-02-15", exit: "2025-02-15",
+       more_than_12m: false, buy_value: 120007, sell_value: 180007, profit: 60000,
+       taxable_profit: 60000, charges: 0.07, asset_class: equity, tax_treatment: 111A,
+       grandfathered: false}
+  long_term:
+    - {symbol: ZEPHYRALIA, isin: INE917Z01303, entry: "2024-07-12", exit: "2025-07-13",
+       more_than_12m: true, buy_value: 160007, sell_value: 260007, profit: 100000,
+       coa: 160007, gain_used: 100000, taxable_profit: 100000, charges: 0.07,
+       asset_class: equity, tax_treatment: 112A, grandfathered: false}
+    - {symbol: OMBRAVELLE, isin: INE918Z01304, entry: "2022-01-05", exit: "2025-09-20",
+       more_than_12m: true, buy_value: 200007, sell_value: 500007, profit: 300000,
+       coa: 200007, gain_used: 300000, taxable_profit: 300000, charges: 0.07,
+       asset_class: equity, tax_treatment: 112A, grandfathered: false}
+
+# --- Step 6.1: bucketed gains ---
+buckets:
+  stcg_111a_net: 130000           # 70000 + 60000
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 400000    # 100000 + 300000
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 400000
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 130000.00
+  ltcg_after_setoff: 400000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off, never on STCG ---
+exemption_112a: 125000.00          # min(125000, max(0, 400000))
+ltcg_112a_taxable: 275000.00       # 400000 - 125000
+# NOTE: the two 111A short-term gains (130000) get NO exemption; STCG stays 130000 in full.
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 390014.00   # 210007 + 180007
+    cost_of_acquisition: 260014.00        # 140007 + 120007
+    expenditure: 0.14                     # 0.07 + 0.07
+    gain: 130000.00                       # net of set-off (none)
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 760014.00         # 260007 + 500007
+    cost_of_acquisition: 360014.00        # 160007 + 200007 (no grandfather recompute)
+    gain_before_exemption: 400000.00
+    exemption: 125000.00
+    gain_taxable: 275000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INE917Z01303, name: ZEPHYRALIA, sale_consideration: 260007, cost_of_acquisition: 160007,
+         fmv_31jan2018: null, acquisition_cost: 160007, grandfathered: false, asset_class: equity}
+      - {isin: INE918Z01304, name: OMBRAVELLE, sale_consideration: 500007, cost_of_acquisition: 200007,
+         fmv_31jan2018: null, acquisition_cost: 200007, grandfathered: false, asset_class: equity}
+
+# --- Step 8.4: Other Sources (no dividends, no buyback) ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (no Summary sheet, no AIS provided) ---
+# tradewise_total = sum of taxable_profit (incl. any losses; none here) BEFORE set-off/exemption
+#                 = 70000 + 60000 + 100000 + 300000 = 530000.
+# No Summary sheet -> summary_total defaults to tradewise_total, no SUMMARY_MISMATCH.
+# No AIS -> ais_sft17_total and deltas.ais and deltas.dividend are null (not 0), no AIS flags.
+reconciliation:
+  tradewise_total: 530000.00
+  summary_total: 530000.00
+  ais_sft17_total: null
+  deltas: {summary: 0.00, ais: null, dividend: null}

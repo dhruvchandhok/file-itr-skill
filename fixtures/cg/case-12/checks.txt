@@ -1,0 +1,7 @@
+((.reconciliation.summary_total // -1) - 240000 | fabs) <= 1.0  # reconciliation_value_mismatch: no Summary sheet -> summary_total defaults to tradewise_total = sum(taxable_profit) = 60000 + 180000 = 240000
+((.reconciliation.tradewise_total // -1) - 240000 | fabs) <= 1.0  # reconciliation_value_mismatch companion: tradewise_total = 60000 (VELDRINPWR STCG) + 180000 (QUORVEXLTD LTCG) = 240000
+((.reconciliation.deltas.summary // -1) | fabs) <= 1.0  # reconciliation_value_mismatch companion: summary delta = summary_total - tradewise_total = 0
+([.flags[]? | select(.code == "SUMMARY_MISMATCH")] | length) == 0  # reconciliation_value_mismatch companion: summary ties out, so no SUMMARY_MISMATCH flag may be raised
+((.buckets.stcg_111a_net // -1) - 60000 | fabs) <= 1.0 and ((.buckets.ltcg_112a_net // -1) - 180000 | fabs) <= 1.0  # reconciliation_value_mismatch companion: the STCG 60000 / LTCG 180000 buckets that summary_total reconciles against
+((.exemption_112a // -1) - 125000 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.gain_taxable // -1) - 55000 | fabs) <= 1.0  # reconciliation_value_mismatch companion: reconciliation is advisory, exemption 125000 and taxable LTCG 55000 stay unmutated
+([.flags[]? | select(.code == "AIS_MISMATCH" and .isin == "INE952Z01302")] | length == 1 and (((.[0].detail.delta // -1) - 90000 | fabs) <= 1.0)) and ((.reconciliation.deltas.ais // -1) - 90000 | fabs) <= 1.0  # reconciliation_value_mismatch companion: AIS_MISMATCH warn (QUORVEXLTD, delta 90000) is separate from the summary tie-out and must persist

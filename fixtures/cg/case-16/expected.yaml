@@ -1,0 +1,124 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-16/src.tsv
+# Edge corner: isin_missing (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
+# all listed-equity STT-paid, no MF, no F&O/currency/commodity/intraday -> business gate clear -> ITR-2.
+#
+# THE POINT (Steps 2 + 8.3): ISIN is the PRIMARY asset key (Step 2). One Tradewise-Exits row
+# (HELIOSPAN) arrives with a BLANK ISIN cell. The parser must NOT drop the lot and must NOT crash
+# the per-ISIN aggregation in the 112A scrip-wise schedule (Step 8.3, "one row per ISIN"). Instead:
+#   - fall back to the SYMBOL as the asset key for that lot (asset_key = "HELIOSPAN"),
+#   - keep the lot in its statutory bucket (here 112A) and aggregate/classify it normally,
+#   - preserve a per-lot flag ISIN_MISSING (warn) carrying the fallback key so the human can fill
+#     the ISIN before filing (the ITR-2 112A schedule portal field wants a 12-char ISIN).
+# The lot's isin field is null (BLANK), NOT "" coerced or a fabricated placeholder; the scrip-wise
+# row keys off the symbol fallback but still reports isin: null truthfully.
+#
+# Classification is ordinary: FALKORP short (222d, 111A); GLYPHIX long (804d, 112A); HELIOSPAN long
+# (744d, 112A) despite the missing ISIN. Missing ISIN changes only the ASSET KEY, never the holding
+# bucket, the gain, or the exemption. Single 1.25L 112A exemption once, after set-off (no losses).
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags:
+  # blank ISIN on a real lot -> warn, lot retained, asset key falls back to symbol.
+  - {code: ISIN_MISSING, isin: null, symbol: HELIOSPAN, severity: warn, detail: {asset_key_fallback: "HELIOSPAN", bucket: 112A}}
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday sheet) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 1    # FALKORP (222d)
+  slab_50aa_lots: 0
+  long_term_112a_lots: 2     # GLYPHIX (804d), HELIOSPAN (744d, blank ISIN)
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  listed_equity_lots: 3
+  buyback_lots: 0
+  isin_missing_lots: 1       # HELIOSPAN
+
+# --- Step 2/3: per-lot extraction + classification ---
+# non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+# asset_key = isin when present, else symbol fallback (isin stays null).
+lots:
+  short_term:
+    - {symbol: FALKORP, isin: INE920Z01301, asset_key: INE920Z01301, entry: "2024-12-05", exit: "2025-07-15", holding_days: 222, more_than_12m: false, quantity: 90, buy_value: 140007, sell_value: 200007, profit: 60000, gain_used: 60000, asset_class: equity, tax_treatment: 111A}
+  long_term:
+    - {symbol: GLYPHIX, isin: INE921Z01302, asset_key: INE921Z01302, entry: "2023-06-10", exit: "2025-08-22", holding_days: 804, more_than_12m: true, quantity: 120, buy_value: 260007, sell_value: 430007, profit: 170000, gain_used: 170000, asset_class: equity, tax_treatment: 112A}
+    - {symbol: HELIOSPAN, isin: null, asset_key: HELIOSPAN, isin_missing: true, entry: "2023-11-18", exit: "2025-12-01", holding_days: 744, more_than_12m: true, quantity: 100, buy_value: 180007, sell_value: 290007, profit: 110000, gain_used: 110000, asset_class: equity, tax_treatment: 112A}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_gross_gain: 60000     # FALKORP
+  stcg_111a_gross_loss: 0
+  stcg_111a_net: 60000
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 280000    # GLYPHIX 170000 + HELIOSPAN 110000
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 280000
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 60000.00
+  ltcg_after_setoff: 280000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+# Missing ISIN does not exclude HELIOSPAN's gain from the 112A bucket; exemption still applies once.
+exemption_112a: 125000.00         # min(125000, max(0, 280000))
+ltcg_112a_taxable: 155000.00      # 280000 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 200007.00   # FALKORP sell
+    cost_of_acquisition: 140007.00        # FALKORP buy
+    expenditure: 0.07                      # charges excl STT (1 lot)
+    gain: 60000.00
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 720014.00         # GLYPHIX 430007 + HELIOSPAN 290007
+    cost_of_acquisition: 440014.00        # GLYPHIX 260007 + HELIOSPAN 180007
+    gain_before_exemption: 280000.00
+    exemption: 125000.00
+    gain_taxable: 155000.00
+    rate: 0.125
+    # one row per ISIN; the blank-ISIN lot keys off its symbol fallback but reports isin: null.
+    scripwise:
+      - {isin: INE921Z01302, name: GLYPHIX, sale_consideration: 430007, cost_of_acquisition: 260007, fmv_31jan2018: null, acquisition_cost: 260007, grandfathered: false, asset_class: equity}
+      - {isin: null, name: HELIOSPAN, asset_key: HELIOSPAN, sale_consideration: 290007, cost_of_acquisition: 180007, fmv_31jan2018: null, acquisition_cost: 180007, grandfathered: false, asset_class: equity, isin_missing: true}
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (no Summary sheet, no AIS supplied) ---
+reconciliation:
+  tradewise_total: 340000.00      # sum of post-recompute taxable_profit incl losses: 60000+170000+110000
+  summary_total: 340000.00        # no Summary sheet -> defaults to tradewise_total (NOT 0/null)
+  ais_sft17_total: null           # no AIS supplied -> null (NOT 0)
+  deltas: {summary: 0.00, ais: null, dividend: null}

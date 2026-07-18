@@ -1,0 +1,107 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-13/src.tsv
+# Edge corner: dividend_only (clean-tsv). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented Net Dividend Amount == 7 mod 100). Only the Equity Dividends sheet is present:
+# no Tradewise Exits, no Mutual Funds, no F&O/currency/commodity sheet, no Summary, no AIS.
+# Per Step 8.4 the dividend total routes to Other Sources; Schedule CG is entirely empty.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags: []
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday sheet at all) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts (no CG lots of any kind; dividend rows are NOT trades) ---
+counts:
+  short_term_lots: 0
+  long_term_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+
+# --- No Tradewise/MF lots to classify ---
+lots:
+  short_term: []
+  long_term: []
+
+# --- Step 6.1: bucketed gains (nothing to bucket) ---
+buckets:
+  stcg_111a_gross_gain: 0.00
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 0.00
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 0.00
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 0.00
+
+# --- Step 6.2: set-off (no gains, no losses) ---
+setoff:
+  ltcl_applied_to_ltcg: 0.00
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 0.00
+  ltcg_after_setoff: 0.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption (no 112A gain -> exemption is zero, not 125000) ---
+exemption_112a: 0.00              # min(125000, max(0, 0)) = 0
+ltcg_112a_taxable: 0.00
+
+# --- Step 8: ITR-2 Schedule CG map (empty; a dividend-only return has no capital gains) ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 0.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.00
+    gain: 0.00
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 0.00
+    cost_of_acquisition: 0.00
+    gain_before_exemption: 0.00
+    exemption: 0.00
+    gain_taxable: 0.00
+    rate: 0.125
+    scripwise: []
+
+# --- Step 8.4: Other Sources (the whole return lives here) ---
+# equity_dividends = sum(Net Dividend Amount over the Equity Dividends per-symbol rows)
+#   4207 + 12607 + 8907 + 15307 + 6107 + 9807 = 56942
+# The Quarterly Breakdown block is a display aggregate (Q1 16814 + Q2 8907 + Q3 21414 + Q4 9807 = 56942);
+# the parser sums the per-symbol rows, and both tie to 56942. The 'Total Dividend Amount' totals row is skipped.
+os:
+  equity_dividends: 56942.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation ---
+# No Tradewise Exits -> tradewise_total (sum of taxable_profit) = 0.
+# No Summary sheet -> summary_total defaults to tradewise_total (0), NOT null; no SUMMARY_MISMATCH.
+# No AIS provided -> no AIS_MISMATCH and no DIVIDEND_AIS_MISMATCH; deltas are 0.
+reconciliation:
+  tradewise_total: 0.00
+  summary_total: 0.00
+  ais_sft17_total: 0.00
+  deltas:
+    summary: 0.00
+    ais: 0.00
+    dividend: 0.00

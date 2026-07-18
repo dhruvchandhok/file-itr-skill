@@ -1,0 +1,140 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-19/src.tsv
+# Edge corner: debt_mf_post_apr2023_slab (RAGGED). FY 2025-26 / AY 2026-27.
+# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
+# every invented buy/sell value == 7 mod 100). No lot grandfathered (every entry > 01-Feb-2018),
+# no listed-equity Tradewise sheet, no F&O -> business-income gate clear -> ITR-2 eligible.
+#
+# RAGGED format notes (why this differs from the clean-tsv debt case-4):
+#   - Columns are HEADER-MAPPED, not positional (Step 1.2). Rows carry varying LEADING
+#     indentation (HELISTAR + OQUENDA are tab-indented; TORVANE + VESKENT are not) and JAGGED
+#     trailing columns (TORVANE + VESKENT stop after Taxable Profit, dropping Turnover/Brokerage/
+#     charges). Trailing-column absence must NOT shift the value map: e.g. TORVANE's "60000"
+#     is Taxable Profit, never mis-read as Turnover. Absent trailing charges -> charges = 0.
+#
+# The Mutual Funds sheet carries FOUR units. Fund type resolved by scheme-name keyword (Step 5.4):
+#   - HELISTAR LIQUID FUND   (LIQUID    -> debt) : entry 15-05-2023 (>= 01-Apr-2023), 920d (~2.5y)
+#   - TORVANE CORPORATE BOND (CORPORATE/BOND -> debt): entry 22-08-2024 (>= 01-Apr-2023), 506d
+#   - OQUENDA EQUITY BLUECHIP (EQUITY   -> equity): entry 10-03-2022, 1288d (~3.5y)
+#   - VESKENT GILT LEGACY     (GILT     -> debt) : entry 12-01-2022 (< 01-Apr-2023), 1423d (~3.9y)
+#
+# The 01-Apr-2023 acquisition boundary is exercised in BOTH directions:
+#   * ON/AFTER 01-Apr-2023 debt MF (HELISTAR, TORVANE) -> Section 50AA: NO 112A, NO LTCG rate,
+#     NO indexation, NO 12/24-month benefit. ENTIRE gain deemed SHORT-TERM at the taxpayer's
+#     SLAB rate REGARDLESS of holding period. Both land in stcg_slab with tax_treatment=SLAB_50AA
+#     (never 111A, never 112A) — HELISTAR is slab-taxed even though held ~2.5 years. Info flag
+#     DEBT_MF_SLAB per lot (Step 5.2).
+#   * BEFORE 01-Apr-2023 debt MF (VESKENT) -> legacy pre-50AA path (Step 5.3): out of v0
+#     computation scope, routed to generic 112/slab, preserved for human, warn flag
+#     DEBT_MF_LEGACY. It is NOT bucketed into stcg_slab or ltcg_112a here.
+# The equity MF (>12 months) is ordinary 112A LTCG and DOES draw the single 1.25L exemption;
+# that exemption is NEVER applied to the slab-taxed debt gains and NEVER to the legacy lot (Step 6.3).
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+flags:
+  - {code: DEBT_MF_SLAB, isin: INF447H01KL7, severity: info, detail: {scheme: "HELISTAR LIQUID FUND", acquired: "2023-05-15", holding_days: 920, treatment: "SLAB_50AA", note: "acquired >= 01-Apr-2023; ~2.5y holding does NOT convert to LTCG"}}
+  - {code: DEBT_MF_SLAB, isin: INF448T01MN7, severity: info, detail: {scheme: "TORVANE CORPORATE BOND FUND", acquired: "2024-08-22", holding_days: 506, treatment: "SLAB_50AA"}}
+  - {code: DEBT_MF_LEGACY, isin: INF450V01RS7, severity: warn, detail: {scheme: "VESKENT GILT LEGACY FUND", acquired: "2022-01-12", holding_days: 1423, note: "debt MF acquired BEFORE 01-Apr-2023; pre-50AA legacy u/s 112 path, out of v0 auto-scope, preserved for human"}}
+
+# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+business_income_gate:
+  fno_realized: 0.0
+  currency_realized: 0.0
+  commodity_realized: 0.0
+  intraday_realized: 0.0
+  tripped: false
+
+# --- Lot counts ---
+counts:
+  short_term_111a_lots: 0
+  slab_50aa_lots: 2         # HELISTAR + TORVANE (debt, >= 01-Apr-2023), Sec 50AA
+  long_term_112a_lots: 1    # OQUENDA (equity MF, > 12 months)
+  legacy_debt_lots: 1       # VESKENT (debt, < 01-Apr-2023), out of v0 scope
+  grandfathered_lots: 0
+  mutual_fund_lots: 4
+  buyback_lots: 0
+
+# --- Step 5 / per-lot classification (header-mapped despite ragged/jagged rows) ---
+# Debt-MF-50AA lots: entire gain deemed short-term slab (holding period irrelevant).
+# Equity-MF lot: non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+# Legacy debt lot: preserved, no computed gain in any tax bucket.
+lots:
+  slab_50aa:
+    - {symbol: "HELISTAR LIQUID FUND",        isin: INF447H01KL7, buy_value: 280007, sell_value: 430007, profit: 150000, gain_used: 150000, holding_days: 920, charges: 0.07, asset_class: debt_mf, tax_treatment: SLAB_50AA}
+    - {symbol: "TORVANE CORPORATE BOND FUND", isin: INF448T01MN7, buy_value: 190007, sell_value: 250007, profit: 60000,  gain_used: 60000,  holding_days: 506, charges: 0,    asset_class: debt_mf, tax_treatment: SLAB_50AA}
+  long_term:
+    - {symbol: "OQUENDA EQUITY BLUECHIP FUND", isin: INF449O01PQ7, buy_value: 320007, sell_value: 560007, profit: 240000, gain_used: 240000, holding_days: 1288, charges: 0.07, asset_class: equity_mf, tax_treatment: 112A}
+  legacy_debt:
+    - {symbol: "VESKENT GILT LEGACY FUND", isin: INF450V01RS7, buy_value: 210007, sell_value: 340007, profit: 130000, holding_days: 1423, asset_class: debt_mf, tax_treatment: 112, note: "legacy pre-01-Apr-2023 debt MF; preserved for human, NOT bucketed"}
+
+# --- Step 6.1: bucketed gains (pre set-off) ---
+buckets:
+  stcg_111a_net: 0.00             # no listed-equity / equity-MF short-term lots
+  stcg_slab: 210000               # debt-MF-50AA: 150000 (HELISTAR) + 60000 (TORVANE), slab-taxed
+  ltcg_112a_gross_gain: 240000    # OQUENDA equity MF
+  ltcg_112a_gross_loss: 0
+  ltcg_112a_net: 240000
+
+# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+setoff:
+  stcl_applied_to_stcg: 0
+  stcl_applied_to_ltcg: 0
+  ltcl_applied_to_ltcg: 0
+  stcg_after_setoff: 0.00
+  ltcg_after_setoff: 240000.00
+
+# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
+# Applies ONLY to the 112A equity-MF gain; NEVER to the slab-taxed debt gains or the legacy lot.
+exemption_112a: 125000.00         # min(125000, max(0, 240000))
+ltcg_112a_taxable: 115000.00      # 240000 - 125000
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 0.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.00
+    gain: 0.00
+    rate: 0.20
+  stcg_slab:
+    gain: 210000.00               # debt-MF-50AA, carried to normal slab computation
+    rate: "slab"
+    # components (informational; Sec 50AA reports the net gain at slab):
+    full_value_consideration: 680014.00   # 430007 + 250007
+    cost_of_acquisition: 470014.00        # 280007 + 190007
+  ltcg_112a:
+    sale_consideration: 560007.00
+    cost_of_acquisition: 320007.00
+    gain_before_exemption: 240000.00
+    exemption: 125000.00
+    gain_taxable: 115000.00
+    rate: 0.125
+    scripwise:
+      - {isin: INF449O01PQ7, name: "OQUENDA EQUITY BLUECHIP FUND", sale_consideration: 560007, cost_of_acquisition: 320007, fmv_31jan2018: null, acquisition_cost: 320007, grandfathered: false}
+
+# --- Step 8.4: Other Sources (no dividends, no buyback) ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation ---
+# MF-only workbook: no Tradewise Exits sheet, no Summary sheet, no AIS provided. Nothing to
+# reconcile against -> summary_total defaults to the (equity-MF) tradewise-equivalent total and
+# AIS fields stay null (not 0). No SUMMARY_MISMATCH / AIS_MISMATCH / DIVIDEND_AIS_MISMATCH raised.
+reconciliation:
+  tradewise_total: null           # no Tradewise Exits sheet present
+  summary_total: null             # no Summary sheet
+  ais_sft17_total: null           # no AIS provided
+  deltas: {summary: null, ais: null, dividend: null}
