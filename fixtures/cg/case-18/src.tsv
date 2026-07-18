@@ -1,0 +1,22 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	KP5301
+	Client Name	ADITI VENKATARAMAN
+	PAN	AQWPV5301C
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	Exchange	ISIN	Entry Date	Exit Date	Quantity	Sector	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges	Remarks
+	VANADESSA	NSE	INE915Z01301	12-07-2024	12-07-2025	90	Technology	140007	210007	70000	365 days		70000	350014	0.0	0.07	delivery
+	QUILLSTONE	BSE	INE916Z01302	15-02-2024	15-02-2025	110	Financials	120007	180007	60000	366 days		60000	300014	0.0	0.07	delivery
+
+	Equity - Long Term
+
+	Symbol	Exchange	ISIN	Entry Date	Exit Date	Quantity	Sector	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges	Remarks
+	ZEPHYRALIA	NSE	INE917Z01303	12-07-2024	13-07-2025	130	Industrials	160007	260007	100000	366 days		100000	420014	0.0	0.07	delivery
+	OMBRAVELLE	NSE	INE918Z01304	05-01-2022	20-09-2025	150	Energy	200007	500007	300000	1354 days		300000	700014	0.0	0.07	delivery
+

@@ -1,0 +1,25 @@
+((.buckets.stcg_slab) - 209999.93 | fabs) <= 1.0  # s.50AA: post-01-Apr-2023 debt MF gains land in the slab bucket regardless of holding period
+((.schedule_cg.stcg_slab.gain) - 209999.93 | fabs) <= 1.0  # s.50AA: the slab section carries the same figure
+.schedule_cg.stcg_slab.rate == "slab"  # s.50AA: taxed at the taxpayer's slab rate
+.counts.slab_50aa_lots == 2  # s.50AA: lot count
+([.lots.slab_50aa[] | .asset_class == "debt_mf" and .tax_treatment == "SLAB_50AA"] | all)  # s.50AA: never 111A and never 112A
+([.flags[] | select(.code=="DEBT_MF_SLAB")] | length) == 2  # s.50AA: one informational DEBT_MF_SLAB per lot
+((.buckets.ltcg_112a_net) - 239999.93 | fabs) <= 1.0  # exemption scope: only the equity MF reaches the 112A bucket
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # exemption: the single 1.25L applies to 112A only, never to the slab-taxed debt gains
+((.schedule_cg.ltcg_112a.gain_taxable) - 114999.93 | fabs) <= 1.0  # exemption: taxable 112A after the single exemption
+(.reconciliation.tradewise_total | type) == "null" and (.reconciliation.summary_total | type) == "null" and (.reconciliation.deltas.summary | type) == "null"  # reconciliation: MF-only workbook has no Tradewise Exits sheet -> null, never 0
+(.lots.legacy_debt | length) == 1  # legacy debt: pre-01-Apr-2023 debt MF is held separately, out of v0 computation scope
+([.lots.legacy_debt[] | .tax_treatment == "112"] | all)  # legacy debt: routed to the generic 112/slab bucket, not SLAB_50AA
+([.flags[] | select(.code=="DEBT_MF_LEGACY" and .severity=="warn")] | length) == 1  # legacy debt: DEBT_MF_LEGACY warn raised for the human
+([.lots.slab_50aa[] | select(.symbol | test("TORVANE")) | .charges == 0] | all)  # ragged rows: jagged row dropping its trailing charge columns yields charges = 0, not a shifted value map
+((([.lots.slab_50aa[] | select(.symbol | test("TORVANE")) | .taxable_profit] | add)) - 60000.00 | fabs) <= 1.0  # ragged rows: the jagged row's trailing number is Taxable Profit, never mis-read as Turnover
+(.blocking | index("BUSINESS_INCOME_ITR3") | not)  # 11.1(1): business-income gate is clear, so ITR-2 filing is permitted
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

@@ -1,0 +1,116 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-13/src.tsv
+# Edge corner: dividend_only (clean-tsv). FY 2025-26 / AY 2026-27.
+# Only the Equity Dividends sheet exists: the total routes to Other Sources and Schedule CG is empty.
+# With NO Tradewise Exits sheet and NO AIS, every reconciliation field is NULL (section 9), never 0 —
+# 0 would falsely read as "sheet present and zero". A zero 112A gain yields a ZERO exemption.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
+  tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
+
+blocking: []
+
+# --- Step 0: business-income gate ---
+business_income_gate:
+  tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
+
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 0.00
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 0.00
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 0.00
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 0.00
+
+counts:
+  short_term_111a_lots: 0
+  long_term_112a_lots: 0
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+  listed_equity_lots: 0
+  isin_missing_lots: 0
+
+flags: []
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
+lots:
+  short_term: []
+  long_term: []
+  slab_50aa: []
+  legacy_debt: []
+
+# --- Step 6.2: set-off applied BEFORE the exemption ---
+setoff:
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 0.00
+  ltcg_after_setoff: 0.00
+
+# --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 0.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.00
+    gain: 0.00
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 0.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.00
+    gain_before_exemption: 0.00
+    exemption: 0.00
+    gain_taxable: 0.00
+    rate: 0.125
+    scripwise: []
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 56942.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: Schedule CFL ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
+reconciliation:
+  tradewise_total: null
+  summary_total: null
+  ais_sft17_total: null
+  deltas:
+    summary: null
+    ais: null
+    dividend: null

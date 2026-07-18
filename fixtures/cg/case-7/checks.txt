@@ -1,0 +1,26 @@
+((([.schedule_cg.ltcg_112a.scripwise[] | select(.grandfathered) | .fmv_31jan2018] | add)) - 12000420.00 | fabs) <= 1.0  # per-unit FMV: the Fair Market Value column is PER UNIT and must be multiplied by quantity
+((([.schedule_cg.ltcg_112a.scripwise[] | select(.grandfathered) | .cost_of_acquisition] | add)) - 350007.00 | fabs) <= 1.0  # grandfathering: COA = max(actual_cost, min(FMV_total, sale_value))
+((([.lots.long_term[] | select(.grandfathered) | .gain_used] | add)) - -2814.00 | fabs) <= 1.0  # charges once: the grandfathered lot's charges enter ONLY as transfer_expenses inside LTCG_recomp
+([.flags[] | select(.code=="GRANDFATHER_MISMATCH")] | length) == 1  # grandfathering: recomputed value no longer ties to the sheet, so the warn flag is raised
+((([.flags[] | select(.code=="GRANDFATHER_MISMATCH") | .detail.delta] | add)) - -150000.00 | fabs) <= 1.0  # grandfathering: delta = recomputed - sheet, negative when the recompute is lower
+((([.lots.short_term[] | .gain_used] | add)) - 66486.00 | fabs) <= 1.0  # charges once: the non-grandfathered 111A gain = taxable_profit - deductible charges
+((.schedule_cg.stcg_111a.expenditure) - 3514.00 | fabs) <= 1.0  # charges once: 111A lots report their charges here and nowhere else
+((.schedule_cg.stcg_111a.gain) - 66486.00 | fabs) <= 1.0  # charges once: 111A gain reconciles as consideration - cost - expenditure
+((([.lots.long_term[] | select(.grandfathered | not) | .gain_used] | add)) - 155986.00 | fabs) <= 1.0  # charges once: the non-grandfathered 112A gain = taxable_profit - deductible charges
+((.schedule_cg.ltcg_112a.expenditure) - 4014.00 | fabs) <= 1.0  # no double-deduct: 112A expenditure carries the NON-grandfathered lot only; including the grandfathered lot's charges would double-count them
+.counts.grandfathered_lots == 1  # counts: exactly one grandfathered lot
+((.buckets.ltcg_112a_gross_loss) - 2814.00 | fabs) <= 1.0  # per-unit FMV: stepping COA up to the sale value leaves the grandfathered lot at a small loss equal to its transfer expenses
+((.setoff.ltcl_applied_to_ltcg) - 2814.00 | fabs) <= 1.0  # set-off: that loss nets INTRA-112A and must be recorded, not left at 0
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # exemption: single 1.25L once, after set-off
+((.schedule_cg.ltcg_112a.gain_taxable) - 28172.00 | fabs) <= 1.0  # exemption: taxable 112A
+((.reconciliation.tradewise_total) - 227186.00 | fabs) <= 1.0  # reconciliation: sum of post-recompute taxable_profit across every Tradewise lot, losses included, pre-set-off
+(.blocking | index("BUSINESS_INCOME_ITR3") | not)  # 11.1(1): business-income gate is clear, so ITR-2 filing is permitted
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

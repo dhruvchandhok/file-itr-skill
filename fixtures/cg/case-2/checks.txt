@@ -1,0 +1,16 @@
+.business_income_gate.tripped == true  # gate: non-zero F&O realized profit + turnover trips Step 0
+((.business_income_gate.fno_realized) - 84007.00 | fabs) <= 1.0  # gate: F&O realized profit summed across sub-tables
+((.business_income_gate.fno_turnover) - 560007.00 | fabs) <= 1.0  # gate: F&O turnover summed across sub-tables
+.blocking == ["BUSINESS_INCOME_ITR3"]  # gate: blocking flag populated, not a warn flag
+.meta.form_recommendation == "ITR-3"  # gate: taxpayer is ineligible for ITR-2
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # gate: the CG object is still emitted in full, exemption unaffected by the gate
+((.buckets.stcg_111a_net) - 19999.86 | fabs) <= 1.0  # gate: equity portion preserved despite the ITR-3 recommendation
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

@@ -1,0 +1,30 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	GH4207
+	Client Name	RITWIK BHARADWAJ
+	PAN	AAKPB4207M
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	Exchange	ISIN	Entry Date	Exit Date	Quantity	Sector	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges	Remarks
+	AURICSPARK	NSE	INE930Z01207	15-01-2025	10-11-2025	90	Technology	130007	210007	80000	299 days		80000	340014	0.0	0.07	delivery
+
+	Equity - Long Term
+
+	Symbol	Exchange	ISIN	Entry Date	Exit Date	Quantity	Sector	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges	Remarks
+	MONTECRISP	NSE	INE931Z01208	20-06-2021	15-08-2025	200	Financials	200007	700007	500000	1517 days		500000	700007	0.0	0.07	delivery
+	HELIXVANTA	BSE	INE932Z01209	10-03-2022	12-09-2025	150	Industrials	300007	800007	500000	1282 days		500000	800007	0.0	0.07	delivery
+
+Buyback
+	View Zerodha's guide on using tax reports for filing.
+
+	Buyback transactions from 2025-04-01 to 2026-03-31
+
+
+	Symbol	Exchange	ISIN	Entry Date	Record Date	Quantity	Buy Value	Sector	Buyback Amount	Period of Holding	Remarks
+	PYRONIXLAB	NSE	INE933Z01210	20-02-2025	18-11-2025	120	150007	Pharma	400007	271 days	tender
+	GRANITEARC	NSE	INE934Z01211	05-05-2021	25-10-2025	100	250007	Materials	600007	1634 days	tender

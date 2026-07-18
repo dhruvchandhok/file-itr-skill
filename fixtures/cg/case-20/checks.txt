@@ -1,0 +1,22 @@
+((.setoff.stcl_applied_to_stcg) - 80000.00 | fabs) <= 1.0  # set-off ordering: intra-111A netting of an STCL scrip against an STCG scrip IS applied and must be recorded here
+((.setoff.stcl_applied_to_ltcg) - 0.00 | fabs) <= 1.0  # set-off ordering: positive STCG survives, so NO residual STCL spills into 112A
+((.setoff.ltcl_applied_to_ltcg) - 70000.00 | fabs) <= 1.0  # set-off ordering: LTCL nets intra-112A
+((.setoff.stcg_after_setoff) - 39999.93 | fabs) <= 1.0  # set-off ordering: surviving positive STCG after intra-head netting
+((.setoff.ltcg_after_setoff) - 249999.93 | fabs) <= 1.0  # set-off ordering: 112A after LTCL netting, before the exemption
+((.schedule_cg.stcg_111a.gain) - 39999.93 | fabs) <= 1.0  # set-off ordering: 111A section carries the post-set-off gain
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # exemption: single 1.25L applied ONCE, AFTER set-off
+((.schedule_cg.ltcg_112a.gain_taxable) - 124999.93 | fabs) <= 1.0  # exemption: taxable 112A
+((.schedule_cfl.stcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: current-year STCL fully absorbed
+((.schedule_cfl.ltcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: current-year LTCL fully absorbed
+((([.lots.short_term[] | select(.symbol=="BRYNMOOR") | .taxable_profit] | add)) - -80000.00 | fabs) <= 1.0  # ragged rows: the jagged loss row drops Taxable Profit, reconstructed from Profit per Invariant B
+([.lots[][] | select(.symbol=="BRYNMOOR" or .symbol=="DUSKHOLLOW") | .charges == 0] | all)  # ragged rows: absent charge columns mean charges = 0, so nothing is deducted twice
+(.blocking | index("BUSINESS_INCOME_ITR3") | not)  # 11.1(1): business-income gate is clear, so ITR-2 filing is permitted
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

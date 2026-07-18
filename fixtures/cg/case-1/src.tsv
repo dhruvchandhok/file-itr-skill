@@ -1,0 +1,22 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	AB1207
+	Client Name	PRIYA NAIRESH KUMAR
+	PAN	AAAPZ1207Q
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	NEBULATEK	INE900Z01207	10-01-2025	20-08-2025	70	120007	175007	55000	222 days		55000	295014	0.0	0.07
+	VELDORA	INE901Z01207	05-11-2024	15-06-2025	140	300007	120007	-180000	222 days		-180000	420014	0.0	0.07
+
+	Equity - Long Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	QUANTFORGE	INE902Z01207	01-03-2022	10-09-2025	210	250007	600007	350000	1289 days		350000	600007	0.0	0.07
+	ZEPHYRMOB	INE903Z01207	15-07-2021	05-12-2025	175	400007	520007	120000	1604 days		120000	520007	0.0	0.07
+	ORBITRONX	INE904Z01207	20-05-2020	25-01-2026	105	310007	220007	-90000	2076 days		-90000	220007	0.0	0.07

@@ -1,0 +1,215 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-6/src.tsv
+# Edge corner: bonus_rights_zero_cost (clean-tsv). FY 2025-26 / AY 2026-27.
+# Bonus lots carry nil COA (whole sale value is gain, holding runs from allotment); rights lots
+# carry the subscription amount actually paid. No BONUS_COST_NONZERO is raised.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
+  tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
+
+blocking: []
+
+# --- Step 0: business-income gate ---
+business_income_gate:
+  tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
+
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 190006.93
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 190006.93
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 740006.79
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 740006.79
+
+counts:
+  short_term_111a_lots: 1
+  long_term_112a_lots: 3
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+  listed_equity_lots: 4
+  isin_missing_lots: 0
+
+flags: []
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
+lots:
+  short_term:
+    - symbol: "BONVEXA"
+      isin: "INE920Z01211"
+      entry_date: "2024-11-10"
+      exit_date: "2025-06-15"
+      quantity: 100.00
+      buy_value: 0.00
+      sell_value: 190007.00
+      profit: 190007.00
+      period_of_holding: "217 days"
+      period_of_holding_days: 217
+      fair_market_value: null
+      taxable_profit: 190007.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 0.00
+      gain_used: 190006.93
+  long_term:
+    - symbol: "FERRALON"
+      isin: "INE921Z01212"
+      entry_date: "2023-05-20"
+      exit_date: "2025-08-10"
+      quantity: 200.00
+      buy_value: 0.00
+      sell_value: 470007.00
+      profit: 470007.00
+      period_of_holding: "813 days"
+      period_of_holding_days: 813
+      fair_market_value: null
+      taxable_profit: 470007.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 0.00
+      gain_used: 470006.93
+    - symbol: "GRANVIA-RE"
+      isin: "INE922Z01213"
+      entry_date: "2023-09-15"
+      exit_date: "2025-10-01"
+      quantity: 150.00
+      buy_value: 240007.00
+      sell_value: 360007.00
+      profit: 120000.00
+      period_of_holding: "747 days"
+      period_of_holding_days: 747
+      fair_market_value: null
+      taxable_profit: 120000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 240007.00
+      gain_used: 119999.93
+    - symbol: "HELIXOR"
+      isin: "INE923Z01214"
+      entry_date: "2022-03-01"
+      exit_date: "2025-07-01"
+      quantity: 130.00
+      buy_value: 280007.00
+      sell_value: 430007.00
+      profit: 150000.00
+      period_of_holding: "1218 days"
+      period_of_holding_days: 1218
+      fair_market_value: null
+      taxable_profit: 150000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 280007.00
+      gain_used: 149999.93
+  slab_50aa: []
+  legacy_debt: []
+
+# --- Step 6.2: set-off applied BEFORE the exemption ---
+setoff:
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 190006.93
+  ltcg_after_setoff: 740006.79
+
+# --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 190007.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.07
+    gain: 190006.93
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 1260021.00
+    cost_of_acquisition: 520014.00
+    expenditure: 0.21
+    gain_before_exemption: 740006.79
+    exemption: 125000.00
+    gain_taxable: 615006.79
+    rate: 0.125
+    scripwise:
+      - isin: "INE921Z01212"
+        name: "FERRALON"
+        sale_consideration: 470007.00
+        cost_of_acquisition: 0.00
+        fmv_31jan2018: null
+        acquisition_cost: 0.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE922Z01213"
+        name: "GRANVIA-RE"
+        sale_consideration: 360007.00
+        cost_of_acquisition: 240007.00
+        fmv_31jan2018: null
+        acquisition_cost: 240007.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE923Z01214"
+        name: "HELIXOR"
+        sale_consideration: 430007.00
+        cost_of_acquisition: 280007.00
+        fmv_31jan2018: null
+        acquisition_cost: 280007.00
+        grandfathered: false
+        buyback: false
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: Schedule CFL ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
+reconciliation:
+  tradewise_total: 930014.00
+  summary_total: 930014.00
+  ais_sft17_total: null
+  deltas:
+    summary: 0.00
+    ais: null
+    dividend: null

@@ -1,0 +1,21 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+
+	Client ID	KG1420
+	Client Name	ANANYA DESHPANDE RAO
+	PAN	ADXPD1420N
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Short Term
+
+Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	KESTRELWORKS	INE710Z01420	14-02-2025	02-12-2025	80	140007	260007	120000	291 days		120000	400014	0.0	0.07
+BRYNMOOR	INE711Z01420	20-11-2024	15-06-2025	130	210007	130007	-80000	207 days
+
+	Equity - Long Term
+
+Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges
+	CALDONIX	INE712Z01420	03-03-2022	19-09-2025	150	300007	620007	320000	1296 days		320000	920014	0.0	0.07
+DUSKHOLLOW	INE713Z01420	22-11-2021	15-01-2026	95	250007	180007	-70000	1515 days

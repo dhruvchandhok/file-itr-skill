@@ -1,0 +1,208 @@
+# expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-18/src.tsv
+# Edge corner: stcg_ltcg_12m_boundary (extra-columns tsv). FY 2025-26 / AY 2026-27.
+# Header-by-name mapping survives three surplus columns. QUILLSTONE (366d, exit == entry+12m) is
+# SHORT while ZEPHYRALIA (366d, exit == entry+12m+1d) is LONG: the calendar-month test disambiguates
+# two identical day counts.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
+  tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
+
+blocking: []
+
+# --- Step 0: business-income gate ---
+business_income_gate:
+  tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
+
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 129999.86
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 129999.86
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 399999.86
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 399999.86
+
+counts:
+  short_term_111a_lots: 2
+  long_term_112a_lots: 2
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
+  grandfathered_lots: 0
+  mutual_fund_lots: 0
+  buyback_lots: 0
+  listed_equity_lots: 4
+  isin_missing_lots: 0
+
+flags: []
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
+lots:
+  short_term:
+    - symbol: "VANADESSA"
+      isin: "INE915Z01301"
+      entry_date: "2024-07-12"
+      exit_date: "2025-07-12"
+      quantity: 90.00
+      buy_value: 140007.00
+      sell_value: 210007.00
+      profit: 70000.00
+      period_of_holding: "365 days"
+      period_of_holding_days: 365
+      fair_market_value: null
+      taxable_profit: 70000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 140007.00
+      gain_used: 69999.93
+    - symbol: "QUILLSTONE"
+      isin: "INE916Z01302"
+      entry_date: "2024-02-15"
+      exit_date: "2025-02-15"
+      quantity: 110.00
+      buy_value: 120007.00
+      sell_value: 180007.00
+      profit: 60000.00
+      period_of_holding: "366 days"
+      period_of_holding_days: 366
+      fair_market_value: null
+      taxable_profit: 60000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 120007.00
+      gain_used: 59999.93
+  long_term:
+    - symbol: "ZEPHYRALIA"
+      isin: "INE917Z01303"
+      entry_date: "2024-07-12"
+      exit_date: "2025-07-13"
+      quantity: 130.00
+      buy_value: 160007.00
+      sell_value: 260007.00
+      profit: 100000.00
+      period_of_holding: "366 days"
+      period_of_holding_days: 366
+      fair_market_value: null
+      taxable_profit: 100000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 160007.00
+      gain_used: 99999.93
+    - symbol: "OMBRAVELLE"
+      isin: "INE918Z01304"
+      entry_date: "2022-01-05"
+      exit_date: "2025-09-20"
+      quantity: 150.00
+      buy_value: 200007.00
+      sell_value: 500007.00
+      profit: 300000.00
+      period_of_holding: "1354 days"
+      period_of_holding_days: 1354
+      fair_market_value: null
+      taxable_profit: 300000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 200007.00
+      gain_used: 299999.93
+  slab_50aa: []
+  legacy_debt: []
+
+# --- Step 6.2: set-off applied BEFORE the exemption ---
+setoff:
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 129999.86
+  ltcg_after_setoff: 399999.86
+
+# --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 390014.00
+    cost_of_acquisition: 260014.00
+    expenditure: 0.14
+    gain: 129999.86
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 760014.00
+    cost_of_acquisition: 360014.00
+    expenditure: 0.14
+    gain_before_exemption: 399999.86
+    exemption: 125000.00
+    gain_taxable: 274999.86
+    rate: 0.125
+    scripwise:
+      - isin: "INE917Z01303"
+        name: "ZEPHYRALIA"
+        sale_consideration: 260007.00
+        cost_of_acquisition: 160007.00
+        fmv_31jan2018: null
+        acquisition_cost: 160007.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE918Z01304"
+        name: "OMBRAVELLE"
+        sale_consideration: 500007.00
+        cost_of_acquisition: 200007.00
+        fmv_31jan2018: null
+        acquisition_cost: 200007.00
+        grandfathered: false
+        buyback: false
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: Schedule CFL ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
+reconciliation:
+  tradewise_total: 530000.00
+  summary_total: 530000.00
+  ais_sft17_total: null
+  deltas:
+    summary: 0.00
+    ais: null
+    dividend: null
