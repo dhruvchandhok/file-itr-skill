@@ -1,16 +1,23 @@
-([.flags[]? | select(.code == "BUYBACK_POST_OCT2024")] | length) == 2 and ((.blocking | length) == 0)  # buyback_post_oct2024: two post-01-Oct-2024 buyback lots -> two info flags, nothing blocking
-((.os.deemed_dividend // -1) - 1000014 | fabs) <= 1.0  # buyback: ENTIRE proceeds deemed dividend to OS = 400007 + 600007, NOT Schedule CG
-([.trades[]? | select(.buyback == true) | .tax_treatment] | sort) == ["111A", "112A"]  # buyback: resulting capital loss classified by holding period (PYRONIXLAB short=111A, GRANITEARC long=112A), never OS_DEEMED_DIVIDEND on the trade
-((.schedule_cg.ltcg_112a.sale_consideration // -1) - 1500014 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.cost_of_acquisition // -1) - 750021 | fabs) <= 1.0  # buyback: buyback LT lot contributes 0 sale consideration but its buy_value 250007 to COA
-((.setoff.stcl_applied_to_stcg // -1) - 80000 | fabs) <= 1.0 and ((.setoff.stcl_applied_to_ltcg // -1) - 70007 | fabs) <= 1.0 and ((.setoff.ltcl_applied_to_ltcg // -1) - 250007 | fabs) <= 1.0  # set-off ordering: STCL absorbs positive STCG (80000) then spills residual (70007) to LTCG; LTCL (250007) hits LTCG only
-(.setoff | has("ltcl_applied_to_stcg") | not)  # invariant: LTCL never set off against STCG
-((.setoff.ltcg_after_setoff // -1) - 679986 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.gain_before_exemption // -1) - 679986 | fabs) <= 1.0  # LTCG after set-off = 1000000 - 250007 (LTCL) - 70007 (STCL spill) = 679986
-((.exemption_112a // -1) - 125000 | fabs) <= 1.0 and ((.ltcg_112a_taxable // -1) - 554986 | fabs) <= 1.0 and ((.schedule_cg.ltcg_112a.exemption // -1) - 125000 | fabs) <= 1.0  # exemption: single Rs 125000 112A exemption applied ONCE after set-off (positive LTCG survives, unlike case-3) -> taxable 554986
-((.schedule_cg.stcg_111a.gain // -1) | fabs) <= 1.0  # STCG 111A gain 0: net STCL fully spilled to LTCG
-((.schedule_cfl.stcl_carry_forward // -1) | fabs) <= 1.0 and ((.schedule_cfl.ltcl_carry_forward // -1) | fabs) <= 1.0  # carry-forward: all current-year losses fully absorbed -> nothing carried
-(.reconciliation | has("ais_sft17_total")) and (.reconciliation.ais_sft17_total == null)  # reconciliation: no AIS provided -> ais_sft17_total must be null, NOT 0
-((.reconciliation.tradewise_total // -1) - 679986 | fabs) <= 1.0 and ((.reconciliation.summary_total // -2) - (.reconciliation.tradewise_total // -1) | fabs) <= 1.0 and ([.flags[]? | select(.code == "SUMMARY_MISMATCH")] | length) == 0  # reconciliation: no Summary sheet -> summary_total defaults to tradewise_total, no SUMMARY_MISMATCH
-((.setoff.stcl_applied_to_stcg // -1) - 80000 | fabs) <= 1.0  # set-off: STCL (150007 from PYRONIXLAB buyback) absorbs STCG only up to the positive STCG of 80000 (AURICSPARK), never the full loss
-((.setoff.ltcl_applied_to_ltcg // -1) - 250007 | fabs) <= 1.0  # set-off: LTCL 250007 (GRANITEARC buyback buy value) applied in full against LTCG 1000000
-((.reconciliation.tradewise_total // -1) - 679986 | fabs) <= 1.0  # value-mismatch: tradewise_total = 80000 STCG + 1000000 LTCG - 150007 STCL - 250007 LTCL = 679986 exactly, not any other net
-((.reconciliation.summary_total // -1) - 679986 | fabs) <= 1.0  # value-mismatch: no Summary sheet in src -> summary_total must equal 679986 absolutely (defaulted from tradewise), not 0/null
+((.os.deemed_dividend) - 1000014.00 | fabs) <= 1.0  # buyback: ENTIRE post-01-Oct-2024 proceeds route to OS deemed dividend, not Schedule CG
+([.flags[] | select(.code=="BUYBACK_POST_OCT2024")] | length) == 2  # buyback: one BUYBACK_POST_OCT2024 per buyback lot
+([.lots[][] | select(.buyback)] | length) == 2  # buyback: lots stay in lots.short_term / lots.long_term, classified by holding period
+([.lots[][] | select(.buyback) | .sell_value == 0 and (.tax_treatment == "111A" or .tax_treatment == "112A")] | all)  # buyback: CG sale consideration is NIL and tax_treatment is 111A/112A, never OS_DEEMED_DIVIDEND
+([.lots[][] | select(.buyback) | .gain_used == -(.buy_value)] | all)  # buyback: the cost of acquisition becomes the capital loss
+([.schedule_cg.ltcg_112a.scripwise[] | select(.buyback)] | length) == 1  # buyback: long-term buyback lots appear in the 112A scrip-wise schedule
+((.setoff.ltcl_applied_to_ltcg) - 250007.00 | fabs) <= 1.0  # set-off: the buyback LTCL is absorbed within 112A only
+((.setoff.stcl_applied_to_stcg) - 79999.93 | fabs) <= 1.0  # set-off: the buyback STCL is absorbed against positive STCG first
+((.setoff.stcl_applied_to_ltcg) - 70007.07 | fabs) <= 1.0  # set-off: residual STCL spills into 112A only after STCG is exhausted
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # exemption: positive 112A survives set-off, so the single 1.25L applies once
+((.schedule_cg.ltcg_112a.gain_taxable) - 554985.79 | fabs) <= 1.0  # exemption: taxable 112A after the single exemption
+((.schedule_cfl.stcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: unabsorbed STCL after set-off
+((.schedule_cfl.ltcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: unabsorbed LTCL after set-off (LTCL never reduces STCG)
+(.blocking | index("BUSINESS_INCOME_ITR3") | not)  # 11.1(1): business-income gate is clear, so ITR-2 filing is permitted
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

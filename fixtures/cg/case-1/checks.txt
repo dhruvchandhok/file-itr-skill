@@ -1,0 +1,20 @@
+((.setoff.stcl_applied_to_stcg) - 54999.93 | fabs) <= 1.0  # set-off ordering: STCL absorbed intra-111A first, capped at the positive STCG
+((.setoff.stcl_applied_to_ltcg) - 125000.14 | fabs) <= 1.0  # set-off ordering: only the RESIDUAL STCL spills into 112A, after STCG is exhausted
+((.setoff.ltcl_applied_to_ltcg) - 90000.07 | fabs) <= 1.0  # set-off ordering: LTCL nets intra-112A
+((.setoff.stcg_after_setoff) - 0.00 | fabs) <= 1.0  # set-off ordering: STCG is fully consumed by the STCL
+((.buckets.stcg_111a_net) - -125000.14 | fabs) <= 1.0  # buckets: 111A head is net negative before spill
+((.schedule_cg.ltcg_112a.gain_before_exemption) - 254999.65 | fabs) <= 1.0  # ordering: exemption is applied to the POST-set-off 112A figure
+((.schedule_cg.ltcg_112a.exemption) - 125000.00 | fabs) <= 1.0  # exemption: full 1.25L, once, after set-off
+((.schedule_cg.ltcg_112a.gain_taxable) - 129999.65 | fabs) <= 1.0  # exemption: taxable 112A = post-set-off gain minus the single exemption
+((.schedule_cfl.stcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: STCL fully absorbed across both heads
+((.schedule_cfl.ltcl_carry_forward) - 0.00 | fabs) <= 1.0  # carry-forward: LTCL fully absorbed within 112A
+(.blocking | index("BUSINESS_INCOME_ITR3") | not)  # 11.1(1): business-income gate is clear, so ITR-2 filing is permitted
+
+# --- section 11.1 invariants (must hold for every fixture) ---
+(.schedule_cg.ltcg_112a | .exemption <= 125000 and .exemption <= ([.gain_before_exemption,0]|max) and ((.gain_taxable - (([.gain_before_exemption,0]|max) - .exemption)) | fabs) <= 0.001)  # 11.1(2): the 1.25L exemption is applied at most once, never above the cap or the gain
+(.setoff | has("ltcl_applied_to_stcg") | not)  # 11.1(3): LTCL may never be set off against STCG
+(.schedule_cg.ltcg_112a.scripwise | all(has("isin") and has("sale_consideration") and has("cost_of_acquisition") and has("acquisition_cost")))  # 11.1(4): every 112A scrip row carries the four mandatory columns
+([.lots[][] | select(.grandfathered) | .coa >= (.buy_value // .coa)] | all)  # 11.1(5): grandfathered lots use a recomputed COA >= actual acquisition cost
+([.lots[][] | select(.asset_class=="debt_mf" and .entry_date >= "2023-04-01") | .tax_treatment=="SLAB_50AA"] | all)  # 11.1(6): debt MF acquired on/after 01-Apr-2023 is slab-taxed, never 112A
+(.schedule_cg.stcg_111a.rate==0.20 and .schedule_cg.ltcg_112a.rate==0.125)  # 11.1(7): post-Budget-2024 rates
+(.schedule_cg.ltcg_112a.expenditure >= 0)  # 11.1(8): charges deducted exactly once; grandfathered lots contribute nothing to 112A expenditure

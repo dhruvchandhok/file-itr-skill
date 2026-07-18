@@ -1,134 +1,169 @@
 # expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-12/src.tsv
 # Edge corner: ais_mismatch (clean-tsv). FY 2025-26 / AY 2026-27.
-# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
-# every invented buy/sell/AIS value == 7 mod 100). No lot grandfathered (both entries > 01-Feb-2018),
-# no F&O/currency/commodity/intraday -> business-income gate clear -> ITR-2 eligible.
-#
-# THE POINT (Step 9.2 reconciliation): the parser's own buckets, derived from the broker
-# Tradewise-Exits statement, are cross-checked against AIS SFT-17 securities data. Here AIS
-# over-reports QUORVEXLTD's sale consideration (490007 in AIS vs 400007 on the broker
-# statement) — the classic AIS off-market / duplicate-row gap called out in the spec. This
-# raises flag AIS_MISMATCH (warn, NON-blocking) with a per-ISIN delta. Reconciliation is
-# ADVISORY: the broker statement is authoritative, the parser prefers it, and NO figure in
-# Schedule CG is mutated by the AIS delta — the human files AIS feedback. VELDRINPWR ties out
-# exactly (delta 0). This case isolates the AIS tie-out path; it deliberately carries no losses,
-# no grandfathering, and no boundary holding so nothing else competes with the reconciliation point.
-# Both lots non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+# AIS SFT-17 over-reports one scrip's sale consideration -> AIS_MISMATCH (warn, non-blocking) with a
+# per-ISIN delta. Reconciliation is ADVISORY: no Schedule CG figure is mutated by the AIS delta.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
 
 meta:
   fy: "2025-26"
   ay: "2026-27"
   form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
   tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
 
-# AIS_MISMATCH is a WARN flag -> flags[], never blocking[]. blocking stays empty (ITR-2 filable
-# after the human resolves the AIS feedback; the broker figures are used as-is).
 blocking: []
-flags:
-  - code: AIS_MISMATCH
-    severity: warn
-    bucket: ltcg_112a
-    isin: INE952Z01302
-    detail:
-      parser: 400007      # QUORVEXLTD sale consideration per broker Tradewise Exits (authoritative)
-      ais: 490007         # AIS SFT-17 over-reports (off-market / duplicate reporting-entity row)
-      delta: 90000        # ais - parser; AIS higher
 
-# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+# --- Step 0: business-income gate ---
 business_income_gate:
-  fno_realized: 0.0
-  currency_realized: 0.0
-  commodity_realized: 0.0
-  intraday_realized: 0.0
   tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
 
-# --- Lot counts ---
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 59999.93
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 59999.93
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 179999.93
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 179999.93
+
 counts:
-  short_term_111a_lots: 1    # VELDRINPWR (191d)
+  short_term_111a_lots: 1
+  long_term_112a_lots: 1
   slab_50aa_lots: 0
-  long_term_112a_lots: 1     # QUORVEXLTD (707d)
+  legacy_debt_lots: 0
   grandfathered_lots: 0
   mutual_fund_lots: 0
-  listed_equity_lots: 2
   buyback_lots: 0
+  listed_equity_lots: 2
+  isin_missing_lots: 0
 
-# --- Step 3 per-lot classification ---
-# holding <= 12m -> 111A ; > 12m -> 112A. non-grandfathered -> taxable_profit == profit == gain_used.
+flags:
+  - code: "AIS_MISMATCH"
+    severity: "warn"
+    isin: "INE952Z01302"
+    detail:
+      security: "QUORVEXLTD"
+      ais: 490007.00
+      parser: 400007.00
+      delta: 90000.00
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
 lots:
   short_term:
-    - {symbol: VELDRINPWR, isin: INE951Z01301, entry: "2025-05-07", exit: "2025-11-14", holding_days: 191, more_than_12m: false, buy_value: 140007, sell_value: 200007, profit: 60000, gain_used: 60000, asset_class: equity, tax_treatment: 111A}
+    - symbol: "VELDRINPWR"
+      isin: "INE951Z01301"
+      entry_date: "2025-05-07"
+      exit_date: "2025-11-14"
+      quantity: 140.00
+      buy_value: 140007.00
+      sell_value: 200007.00
+      profit: 60000.00
+      period_of_holding: "191 days"
+      period_of_holding_days: 191
+      fair_market_value: null
+      taxable_profit: 60000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 140007.00
+      gain_used: 59999.93
   long_term:
-    - {symbol: QUORVEXLTD, isin: INE952Z01302, entry: "2023-08-14", exit: "2025-07-21", holding_days: 707, more_than_12m: true, buy_value: 220007, sell_value: 400007, profit: 180000, gain_used: 180000, asset_class: equity, tax_treatment: 112A}
+    - symbol: "QUORVEXLTD"
+      isin: "INE952Z01302"
+      entry_date: "2023-08-14"
+      exit_date: "2025-07-21"
+      quantity: 220.00
+      buy_value: 220007.00
+      sell_value: 400007.00
+      profit: 180000.00
+      period_of_holding: "707 days"
+      period_of_holding_days: 707
+      fair_market_value: null
+      taxable_profit: 180000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 220007.00
+      gain_used: 179999.93
+  slab_50aa: []
+  legacy_debt: []
 
-# --- Step 6.1: bucketed gains (pre set-off) ---
-buckets:
-  stcg_111a_gross_gain: 60000
-  stcg_111a_gross_loss: 0
-  stcg_111a_net: 60000
-  stcg_slab: 0.00
-  ltcg_112a_gross_gain: 180000
-  ltcg_112a_gross_loss: 0
-  ltcg_112a_net: 180000
-
-# --- Step 6.2: intra-head set-off (no losses) ---
+# --- Step 6.2: set-off applied BEFORE the exemption ---
 setoff:
-  stcl_applied_to_stcg: 0
-  stcl_applied_to_ltcg: 0
-  ltcl_applied_to_ltcg: 0
-  stcg_after_setoff: 60000.00
-  ltcg_after_setoff: 180000.00
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 59999.93
+  ltcg_after_setoff: 179999.93
 
-# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
-exemption_112a: 125000.00         # min(125000, max(0, 180000))
-ltcg_112a_taxable: 55000.00       # 180000 - 125000
-
-# --- Step 8: ITR-2 Schedule CG map (figures NOT mutated by the AIS delta) ---
+# --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
 schedule_cg:
   stcg_111a:
-    full_value_consideration: 200007.00   # VELDRINPWR sell (broker) ; AIS ties out here (delta 0)
+    full_value_consideration: 200007.00
     cost_of_acquisition: 140007.00
     expenditure: 0.07
-    gain: 60000.00
+    gain: 59999.93
     rate: 0.20
   stcg_slab:
     gain: 0.00
     rate: "slab"
   ltcg_112a:
-    sale_consideration: 400007.00         # broker figure; NOT the AIS 490007
+    sale_consideration: 400007.00
     cost_of_acquisition: 220007.00
-    gain_before_exemption: 180000.00
+    expenditure: 0.07
+    gain_before_exemption: 179999.93
     exemption: 125000.00
-    gain_taxable: 55000.00
+    gain_taxable: 54999.93
     rate: 0.125
     scripwise:
-      - {isin: INE952Z01302, name: QUORVEXLTD, sale_consideration: 400007, cost_of_acquisition: 220007, fmv_31jan2018: null, acquisition_cost: 220007, grandfathered: false, buyback: false}
+      - isin: "INE952Z01302"
+        name: "QUORVEXLTD"
+        sale_consideration: 400007.00
+        cost_of_acquisition: 220007.00
+        fmv_31jan2018: null
+        acquisition_cost: 220007.00
+        grandfathered: false
+        buyback: false
 
 # --- Step 8.4: Other Sources ---
 os:
   equity_dividends: 0.00
   deemed_dividend: 0.00
 
-# --- Step 6.4 / 8.5: carry-forward losses (none) ---
+# --- Step 6.4 / 8.5: Schedule CFL ---
 schedule_cfl:
   stcl_bf: 0.00
   ltcl_bf: 0.00
   stcl_carry_forward: 0.00
   ltcl_carry_forward: 0.00
 
-# --- Step 9: reconciliation (advisory; produces flag + delta, mutates nothing) ---
-# No Summary sheet present -> summary tie-out not exercised (summary delta 0).
-# AIS SFT-17 total sale consideration = 200007 (VELDRINPWR) + 490007 (QUORVEXLTD) = 690014.
-# Parser total FVC (broker) = 200007 + 400007 = 600014. AIS delta = 690014 - 600014 = 90000,
-# attributable per-ISIN entirely to QUORVEXLTD (+90000); VELDRINPWR delta 0.
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
 reconciliation:
-  tradewise_total: 240000        # sum(taxable_profit): 60000 + 180000
-  summary_total: 240000          # no Summary sheet -> defaults to tradewise (no SUMMARY_MISMATCH)
-  ais_sft17_total: 690014        # AIS-reported total sale consideration (over-reported)
-  parser_fvc_total: 600014       # broker total sale consideration (authoritative)
+  tradewise_total: 240000.00
+  summary_total: 240000.00
+  ais_sft17_total: 690014.00
   deltas:
-    summary: 0
-    ais: 90000                   # ais_sft17_total - parser_fvc_total
-    dividend: 0
-  per_isin_ais_delta:
-    - {isin: INE951Z01301, name: VELDRINPWR, parser: 200007, ais: 200007, delta: 0}
-    - {isin: INE952Z01302, name: QUORVEXLTD, parser: 400007, ais: 490007, delta: 90000}
+    summary: 0.00
+    ais: 90000.00
+    dividend: null

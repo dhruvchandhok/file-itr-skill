@@ -1,134 +1,251 @@
 # expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-15/src.tsv
 # Edge corner: buyback_post_oct2024 (extra-columns). FY 2025-26 / AY 2026-27.
-# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
-# every invented buy/sell/buyback value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
-# all listed-equity STT-paid, no MF, no F&O -> business-income gate clear -> ITR-2 eligible.
-#
-# FORMAT VARIANT (extra-columns): both sheets carry surplus columns (Exchange, Sector, Remarks)
-# interspersed among the real ones. Header is mapped by NAME not position (Step 1.2), so the
-# extra columns are ignored and every real field still resolves to the correct value.
-#
-# Two buyback lots with record date >= 01-Oct-2024 (Step 7.1, post Finance (No.2) Act 2024):
-#   - ENTIRE buyback proceeds -> deemed dividend -> OS (os.deemed_dividend), NOT Schedule CG.
-#   - CG sale consideration treated as NIL; cost of acquisition becomes a CAPITAL LOSS,
-#     classified ST/LT by the holding period of the bought-back lot.
-#   - PYRONIXLAB held ~9m (entry 20-02-2025 -> record 18-11-2025) => STCL 150007 (111A).
-#   - GRANITEARC held ~4.5y (entry 05-05-2021 -> record 25-10-2025) => LTCL 250007 (112A).
-# UNLIKE case-3, the normal positive gains OUTWEIGH the buyback losses, so positive LTCG
-# survives set-off and the single Rs 1.25L 112A exemption IS applied once, after set-off.
+# Surplus columns (Exchange/Sector/Remarks) are header-mapped away. Unlike case-3 the ordinary gains
+# OUTWEIGH the buyback losses, so positive LTCG survives set-off and the single 1.25L exemption IS
+# applied once, AFTER set-off; residual STCL spills into 112A.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
 
 meta:
   fy: "2025-26"
   ay: "2026-27"
   form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
   tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
 
 blocking: []
-flags:
-  - {code: BUYBACK_POST_OCT2024, isin: INE933Z01210, severity: info, detail: {record_date: "2025-11-18", proceeds_to_os: 400007, capital_loss: 150007, term: short}}
-  - {code: BUYBACK_POST_OCT2024, isin: INE934Z01211, severity: info, detail: {record_date: "2025-10-25", proceeds_to_os: 600007, capital_loss: 250007, term: long}}
 
-# --- Step 0: business-income gate (no F&O/currency/commodity/intraday sheet) ---
+# --- Step 0: business-income gate ---
 business_income_gate:
-  fno_realized: 0.0
-  currency_realized: 0.0
-  commodity_realized: 0.0
-  intraday_realized: 0.0
   tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
 
-# --- Lot counts ---
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 79999.93
+  stcg_111a_gross_loss: 150007.00
+  stcg_111a_net: -70007.07
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 999999.86
+  ltcg_112a_gross_loss: 250007.00
+  ltcg_112a_net: 749992.86
+
 counts:
-  short_term_lots: 2       # AURICSPARK (normal gain) + PYRONIXLAB (buyback STCL)
-  long_term_lots: 3        # MONTECRISP + HELIXVANTA (normal gains) + GRANITEARC (buyback LTCL)
+  short_term_111a_lots: 2
+  long_term_112a_lots: 3
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
   grandfathered_lots: 0
   mutual_fund_lots: 0
   buyback_lots: 2
+  listed_equity_lots: 5
+  isin_missing_lots: 0
 
-# --- Per-lot classification ---
-# Normal lots: non-grandfathered -> taxable_profit == profit -> gain_used == profit.
-# Buyback lots: CG sale consideration = NIL; gain_used = -buy_value (capital loss);
-#               full buyback proceeds routed to OS as deemed dividend (see os.deemed_dividend).
+flags:
+  - code: "BUYBACK_POST_OCT2024"
+    severity: "info"
+    isin: "INE933Z01210"
+    detail:
+      record_date: "2025-11-18"
+      proceeds: 400007.00
+      capital_loss: -150007.00
+  - code: "BUYBACK_POST_OCT2024"
+    severity: "info"
+    isin: "INE934Z01211"
+    detail:
+      record_date: "2025-10-25"
+      proceeds: 600007.00
+      capital_loss: -250007.00
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
 lots:
   short_term:
-    - {symbol: AURICSPARK, isin: INE930Z01207, buy_value: 130007, sell_value: 210007, profit: 80000, gain_used: 80000, tax_treatment: 111A}
-    - {symbol: PYRONIXLAB, isin: INE933Z01210, buy_value: 150007, sell_value: 0, proceeds_to_os: 400007, gain_used: -150007, tax_treatment: 111A, buyback: true}
+    - symbol: "AURICSPARK"
+      isin: "INE930Z01207"
+      entry_date: "2025-01-15"
+      exit_date: "2025-11-10"
+      quantity: 90.00
+      buy_value: 130007.00
+      sell_value: 210007.00
+      profit: 80000.00
+      period_of_holding: "299 days"
+      period_of_holding_days: 299
+      fair_market_value: null
+      taxable_profit: 80000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 130007.00
+      gain_used: 79999.93
+    - symbol: "PYRONIXLAB"
+      isin: "INE933Z01210"
+      entry_date: "2025-02-20"
+      exit_date: "2025-11-18"
+      quantity: 120.00
+      buy_value: 150007.00
+      sell_value: 0.00
+      profit: -150007.00
+      period_of_holding: "271 days"
+      period_of_holding_days: 271
+      fair_market_value: null
+      taxable_profit: -150007.00
+      charges: 0.00
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: true
+      buyback_proceeds: 400007.00
+      coa: 150007.00
+      gain_used: -150007.00
   long_term:
-    - {symbol: MONTECRISP, isin: INE931Z01208, buy_value: 200007, sell_value: 700007, profit: 500000, gain_used: 500000, tax_treatment: 112A}
-    - {symbol: HELIXVANTA, isin: INE932Z01209, buy_value: 300007, sell_value: 800007, profit: 500000, gain_used: 500000, tax_treatment: 112A}
-    - {symbol: GRANITEARC, isin: INE934Z01211, buy_value: 250007, sell_value: 0, proceeds_to_os: 600007, gain_used: -250007, tax_treatment: 112A, buyback: true}
+    - symbol: "MONTECRISP"
+      isin: "INE931Z01208"
+      entry_date: "2021-06-20"
+      exit_date: "2025-08-15"
+      quantity: 200.00
+      buy_value: 200007.00
+      sell_value: 700007.00
+      profit: 500000.00
+      period_of_holding: "1517 days"
+      period_of_holding_days: 1517
+      fair_market_value: null
+      taxable_profit: 500000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 200007.00
+      gain_used: 499999.93
+    - symbol: "HELIXVANTA"
+      isin: "INE932Z01209"
+      entry_date: "2022-03-10"
+      exit_date: "2025-09-12"
+      quantity: 150.00
+      buy_value: 300007.00
+      sell_value: 800007.00
+      profit: 500000.00
+      period_of_holding: "1282 days"
+      period_of_holding_days: 1282
+      fair_market_value: null
+      taxable_profit: 500000.00
+      charges: 0.07
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 300007.00
+      gain_used: 499999.93
+    - symbol: "GRANITEARC"
+      isin: "INE934Z01211"
+      entry_date: "2021-05-05"
+      exit_date: "2025-10-25"
+      quantity: 100.00
+      buy_value: 250007.00
+      sell_value: 0.00
+      profit: -250007.00
+      period_of_holding: "1634 days"
+      period_of_holding_days: 1634
+      fair_market_value: null
+      taxable_profit: -250007.00
+      charges: 0.00
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: true
+      buyback_proceeds: 600007.00
+      coa: 250007.00
+      gain_used: -250007.00
+  slab_50aa: []
+  legacy_debt: []
 
-# --- Step 6.1: bucketed gains (pre set-off) ---
-buckets:
-  stcg_111a_gross_gain: 80000     # AURICSPARK
-  stcg_111a_gross_loss: 150007    # PYRONIXLAB buyback STCL
-  stcg_111a_net: -70007           # net short-term LOSS 70007
-  stcg_slab: 0.00                 # no debt-MF-50AA lots
-  ltcg_112a_gross_gain: 1000000   # MONTECRISP 500000 + HELIXVANTA 500000
-  ltcg_112a_gross_loss: 250007    # GRANITEARC buyback LTCL
-  ltcg_112a_net: 749993           # net long-term GAIN before STCL spill
-
-# --- Step 6.2: intra-head set-off (order load-bearing) ---
-# 1) Net STCG within 111A:  80000 - 150007 = -70007  (STCL 70007 available to spill)
-# 2) Net LTCG within 112A:  1000000 - 250007 = 749993 (LTCL sets off LTCG only)
-# 3) STCL spill to LTCG:    749993 - 70007 = 679986   (residual STCL absorbed by positive LTCG)
-# 4) No residual losses -> nothing carried forward.
-# Recorded magnitudes = loss actually absorbed by a POSITIVE target bucket:
+# --- Step 6.2: set-off applied BEFORE the exemption ---
 setoff:
-  stcl_applied_to_stcg: 80000     # positive STCG (AURICSPARK 80000) absorbed by PYRONIXLAB STCL
-  stcl_applied_to_ltcg: 70007     # residual STCL 70007 spilled onto positive LTCG
-  ltcl_applied_to_ltcg: 250007    # positive LTCG absorbs GRANITEARC LTCL
-  stcg_after_setoff: 0.00         # net short-term loss fully spilled to LTCG
-  ltcg_after_setoff: 679986.00    # 1000000 - 250007 (LTCL) - 70007 (STCL spill)
-
-# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
-exemption_112a: 125000.00         # min(125000, max(0, 679986))
-ltcg_112a_taxable: 554986.00      # 679986 - 125000
+  stcl_applied_to_stcg: 79999.93
+  stcl_applied_to_ltcg: 70007.07
+  ltcl_applied_to_ltcg: 250007.00
+  stcg_after_setoff: 0.00
+  ltcg_after_setoff: 679985.79
 
 # --- Step 8: ITR-2 Schedule CG map ---
-# Buyback lots carry sale_consideration = 0 for CG (proceeds went to OS); COA still counts.
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
 schedule_cg:
   stcg_111a:
-    full_value_consideration: 210007.00   # 210007 (AURICSPARK) + 0 (PYRONIXLAB buyback, CG-nil)
-    cost_of_acquisition: 280014.00        # 130007 + 150007
-    expenditure: 0.07                      # AURICSPARK charges (buyback lot has no CG charges)
-    gain: 0.00                             # net STCL, fully spilled to LTCG
+    full_value_consideration: 210007.00
+    cost_of_acquisition: 280014.00
+    expenditure: 0.07
+    gain: 0.00
     rate: 0.20
   stcg_slab:
     gain: 0.00
     rate: "slab"
   ltcg_112a:
-    sale_consideration: 1500014.00        # 700007 + 800007 + 0 (GRANITEARC buyback, CG-nil)
-    cost_of_acquisition: 750021.00        # 200007 + 300007 + 250007
-    gain_before_exemption: 679986.00      # after set-off
+    sale_consideration: 1500014.00
+    cost_of_acquisition: 750021.00
+    expenditure: 0.14
+    gain_before_exemption: 679985.79
     exemption: 125000.00
-    gain_taxable: 554986.00
+    gain_taxable: 554985.79
     rate: 0.125
     scripwise:
-      - {isin: INE931Z01208, name: MONTECRISP, sale_consideration: 700007, cost_of_acquisition: 200007, fmv_31jan2018: null, acquisition_cost: 200007, grandfathered: false}
-      - {isin: INE932Z01209, name: HELIXVANTA, sale_consideration: 800007, cost_of_acquisition: 300007, fmv_31jan2018: null, acquisition_cost: 300007, grandfathered: false}
-      - {isin: INE934Z01211, name: GRANITEARC, sale_consideration: 0, cost_of_acquisition: 250007, fmv_31jan2018: null, acquisition_cost: 250007, grandfathered: false, buyback: true}
+      - isin: "INE931Z01208"
+        name: "MONTECRISP"
+        sale_consideration: 700007.00
+        cost_of_acquisition: 200007.00
+        fmv_31jan2018: null
+        acquisition_cost: 200007.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE932Z01209"
+        name: "HELIXVANTA"
+        sale_consideration: 800007.00
+        cost_of_acquisition: 300007.00
+        fmv_31jan2018: null
+        acquisition_cost: 300007.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE934Z01211"
+        name: "GRANITEARC"
+        sale_consideration: 0.00
+        cost_of_acquisition: 250007.00
+        fmv_31jan2018: null
+        acquisition_cost: 250007.00
+        grandfathered: false
+        buyback: true
 
-# --- Step 8.4: Other Sources (buyback proceeds deemed dividend, slab-taxed) ---
+# --- Step 8.4: Other Sources ---
 os:
   equity_dividends: 0.00
-  deemed_dividend: 1000014.00     # 400007 (PYRONIXLAB) + 600007 (GRANITEARC)
+  deemed_dividend: 1000014.00
 
-# --- Step 6.4 / 8.5: carry-forward losses (all current-year losses fully absorbed) ---
-# STCL 150007: 80000 absorbed vs STCG + 70007 spilled to LTCG -> 0 carried.
-# LTCL 250007: fully absorbed within LTCG -> 0 carried.
+# --- Step 6.4 / 8.5: Schedule CFL ---
 schedule_cfl:
   stcl_bf: 0.00
   ltcl_bf: 0.00
   stcl_carry_forward: 0.00
   ltcl_carry_forward: 0.00
 
-# --- Step 9: reconciliation (no Summary sheet, no AIS provided) ---
-# No Summary sheet -> summary_total defaults to tradewise_total (Step 9.1), no SUMMARY_MISMATCH.
-# tradewise_total = sum of gain_used over ALL lots (buyback CG loss included, proceeds NOT):
-#   80000 + 500000 + 500000 - 150007 - 250007 = 679986.
-# No AIS provided -> ais_sft17_total is null (NOT 0), no AIS_MISMATCH.
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
 reconciliation:
-  tradewise_total: 679986.00
-  summary_total: 679986.00
+  tradewise_total: 1080000.00
+  summary_total: 1080000.00
   ais_sft17_total: null
-  deltas: {summary: 0.00, ais: 0.00, dividend: 0.00}
+  deltas:
+    summary: 0.00
+    ais: null
+    dividend: null

@@ -1,82 +1,148 @@
 # expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-4/src.tsv
 # Edge corner: debt_mf_post_apr2023_slab (clean-tsv). FY 2025-26 / AY 2026-27.
-# Method: references/capital-gains-parser.md (v0). All amounts INVENTED (synthetic watermark:
-# every invented buy/sell value == 7 mod 100). No lot grandfathered (all entries > 01-Feb-2018),
-# no listed-equity Tradewise sheet, no F&O -> business-income gate clear -> ITR-2 eligible.
-#
-# The Mutual Funds sheet carries THREE units, split by fund type (scheme-name keyword map, Step 5.4):
-#   - AXIOM LIQUID FUND  (LIQUID  -> debt)  : entry 12-06-2023 (>= 01-Apr-2023), held 953d (~2.6y).
-#   - MERIDIAN GILT FUND (GILT    -> debt)  : entry 05-09-2024 (>= 01-Apr-2023), held 523d (~1.4y).
-#   - ZENITH EQUITY FLEXICAP (EQUITY -> equity): entry 01-02-2023, held 1018d (~2.8y).
-#
-# Step 5.2 (Section 50AA): a debt/non-equity MF acquired ON/AFTER 01-Apr-2023 gets NO 112A,
-# NO LTCG rate, NO indexation and NO 12/24-month benefit — the ENTIRE gain is deemed SHORT-TERM
-# and taxed at the taxpayer's SLAB rate REGARDLESS of holding period. So both debt lots land in
-# the stcg_slab bucket with tax_treatment=SLAB_50AA (never 111A, never 112A), even though AXIOM
-# was held ~2.6 years. Each raises the info flag DEBT_MF_SLAB.
-# The equity MF (>12 months) is ordinary 112A LTCG and DOES draw the single 1.25L exemption;
-# that exemption is NEVER applied to the slab-taxed debt gains (Step 6.3).
+# Debt MF acquired on/after 01-Apr-2023 -> s.50AA: entire gain deemed SHORT-TERM at slab regardless
+# of holding period (never 111A, never 112A). Only the equity MF draws the single 1.25L exemption.
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
 
 meta:
   fy: "2025-26"
   ay: "2026-27"
   form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
   tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
 
 blocking: []
-flags:
-  - {code: DEBT_MF_SLAB, isin: INF111L01AB7, severity: info, detail: {scheme: "AXIOM LIQUID FUND", acquired: "2023-06-12", holding_days: 953, treatment: "SLAB_50AA", note: "acquired >= 01-Apr-2023; long holding does NOT convert to LTCG"}}
-  - {code: DEBT_MF_SLAB, isin: INF222G01CD7, severity: info, detail: {scheme: "MERIDIAN GILT FUND", acquired: "2024-09-05", holding_days: 523, treatment: "SLAB_50AA"}}
 
-# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+# --- Step 0: business-income gate ---
 business_income_gate:
-  fno_realized: 0.0
-  currency_realized: 0.0
-  commodity_realized: 0.0
-  intraday_realized: 0.0
   tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
 
-# --- Lot counts ---
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 0.00
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 0.00
+  stcg_slab: 179999.86
+  ltcg_112a_gross_gain: 179999.93
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 179999.93
+
 counts:
   short_term_111a_lots: 0
-  slab_50aa_lots: 2        # AXIOM (debt) + MERIDIAN (debt), Sec 50AA
-  long_term_112a_lots: 1   # ZENITH (equity MF, > 12 months)
+  long_term_112a_lots: 1
+  slab_50aa_lots: 2
+  legacy_debt_lots: 0
   grandfathered_lots: 0
   mutual_fund_lots: 3
   buyback_lots: 0
+  listed_equity_lots: 0
+  isin_missing_lots: 0
 
-# --- Step 5 / per-lot classification ---
-# Debt-MF-50AA lots: entire gain deemed short-term slab (holding period irrelevant).
-# Equity-MF lot: non-grandfathered -> taxable_profit == profit -> gain_used == profit.
+flags:
+  - code: "DEBT_MF_SLAB"
+    severity: "info"
+    isin: "INF111L01AB7"
+    detail:
+      symbol: "AXIOM LIQUID FUND"
+      entry_date: "2023-06-12"
+      holding_days: 953.00
+  - code: "DEBT_MF_SLAB"
+    severity: "info"
+    isin: "INF222G01CD7"
+    detail:
+      symbol: "MERIDIAN GILT FUND"
+      entry_date: "2024-09-05"
+      holding_days: 523.00
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
 lots:
-  slab_50aa:
-    - {symbol: "AXIOM LIQUID FUND",   isin: INF111L01AB7, buy_value: 240007, sell_value: 360007, profit: 120000, gain_used: 120000, holding_days: 953, asset_class: debt_mf, tax_treatment: SLAB_50AA}
-    - {symbol: "MERIDIAN GILT FUND",  isin: INF222G01CD7, buy_value: 150007, sell_value: 210007, profit: 60000,  gain_used: 60000,  holding_days: 523, asset_class: debt_mf, tax_treatment: SLAB_50AA}
+  short_term: []
   long_term:
-    - {symbol: "ZENITH EQUITY FLEXICAP FUND", isin: INF333E01EF7, buy_value: 300007, sell_value: 480007, profit: 180000, gain_used: 180000, holding_days: 1018, asset_class: equity_mf, tax_treatment: 112A}
+    - symbol: "ZENITH EQUITY FLEXICAP FUND"
+      isin: "INF333E01EF7"
+      entry_date: "2023-02-01"
+      exit_date: "2025-11-15"
+      quantity: 10180.00
+      buy_value: 300007.00
+      sell_value: 480007.00
+      profit: 180000.00
+      period_of_holding: "1018 days"
+      period_of_holding_days: 1018
+      fair_market_value: null
+      taxable_profit: 180000.00
+      charges: 0.07
+      asset_class: "equity_mf"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 300007.00
+      gain_used: 179999.93
+  slab_50aa:
+    - symbol: "AXIOM LIQUID FUND"
+      isin: "INF111L01AB7"
+      entry_date: "2023-06-12"
+      exit_date: "2026-01-20"
+      quantity: 9530.00
+      buy_value: 240007.00
+      sell_value: 360007.00
+      profit: 120000.00
+      period_of_holding: "953 days"
+      period_of_holding_days: 953
+      fair_market_value: null
+      taxable_profit: 120000.00
+      charges: 0.07
+      asset_class: "debt_mf"
+      tax_treatment: "SLAB_50AA"
+      grandfathered: false
+      buyback: false
+      coa: 240007.00
+      gain_used: 119999.93
+    - symbol: "MERIDIAN GILT FUND"
+      isin: "INF222G01CD7"
+      entry_date: "2024-09-05"
+      exit_date: "2026-02-10"
+      quantity: 5230.00
+      buy_value: 150007.00
+      sell_value: 210007.00
+      profit: 60000.00
+      period_of_holding: "523 days"
+      period_of_holding_days: 523
+      fair_market_value: null
+      taxable_profit: 60000.00
+      charges: 0.07
+      asset_class: "debt_mf"
+      tax_treatment: "SLAB_50AA"
+      grandfathered: false
+      buyback: false
+      coa: 150007.00
+      gain_used: 59999.93
+  legacy_debt: []
 
-# --- Step 6.1: bucketed gains (pre set-off) ---
-buckets:
-  stcg_111a_net: 0.00             # no listed-equity / equity-MF short-term lots
-  stcg_slab: 180000               # debt-MF-50AA: 120000 (AXIOM) + 60000 (MERIDIAN), slab-taxed
-  ltcg_112a_gross_gain: 180000    # ZENITH equity MF
-  ltcg_112a_gross_loss: 0
-  ltcg_112a_net: 180000
-
-# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+# --- Step 6.2: set-off applied BEFORE the exemption ---
 setoff:
-  stcl_applied_to_stcg: 0
-  stcl_applied_to_ltcg: 0
-  ltcl_applied_to_ltcg: 0
-  stcg_after_setoff: 0.00
-  ltcg_after_setoff: 180000.00
-
-# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
-# Applies ONLY to the 112A equity-MF gain; NEVER to the slab-taxed debt-MF gain.
-exemption_112a: 125000.00         # min(125000, max(0, 180000))
-ltcg_112a_taxable: 55000.00       # 180000 - 125000
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 179999.86
+  ltcg_after_setoff: 179999.93
 
 # --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
 schedule_cg:
   stcg_111a:
     full_value_consideration: 0.00
@@ -85,29 +151,44 @@ schedule_cg:
     gain: 0.00
     rate: 0.20
   stcg_slab:
-    gain: 180000.00               # debt-MF-50AA, carried to normal slab computation
+    gain: 179999.86
     rate: "slab"
-    # components (informational; Sec 50AA reports the net gain at slab):
-    full_value_consideration: 570014.00   # 360007 + 210007
-    cost_of_acquisition: 390014.00        # 240007 + 150007
   ltcg_112a:
     sale_consideration: 480007.00
     cost_of_acquisition: 300007.00
-    gain_before_exemption: 180000.00
+    expenditure: 0.07
+    gain_before_exemption: 179999.93
     exemption: 125000.00
-    gain_taxable: 55000.00
+    gain_taxable: 54999.93
     rate: 0.125
     scripwise:
-      - {isin: INF333E01EF7, name: "ZENITH EQUITY FLEXICAP FUND", sale_consideration: 480007, cost_of_acquisition: 300007, fmv_31jan2018: null, acquisition_cost: 300007, grandfathered: false}
+      - isin: "INF333E01EF7"
+        name: "ZENITH EQUITY FLEXICAP FUND"
+        sale_consideration: 480007.00
+        cost_of_acquisition: 300007.00
+        fmv_31jan2018: null
+        acquisition_cost: 300007.00
+        grandfathered: false
+        buyback: false
 
 # --- Step 8.4: Other Sources ---
 os:
   equity_dividends: 0.00
   deemed_dividend: 0.00
 
-# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+# --- Step 6.4 / 8.5: Schedule CFL ---
 schedule_cfl:
   stcl_bf: 0.00
   ltcl_bf: 0.00
   stcl_carry_forward: 0.00
   ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
+reconciliation:
+  tradewise_total: null
+  summary_total: null
+  ais_sft17_total: null
+  deltas:
+    summary: null
+    ais: null
+    dividend: null

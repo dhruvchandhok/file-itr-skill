@@ -1,143 +1,202 @@
 # expected.yaml — ground-truth Schedule-CG parse for fixtures/cg/case-7/src.tsv
 # Edge corner: charges_brokerage_in_cost (clean-tsv). FY 2025-26 / AY 2026-27.
-# Method: references/capital-gains-parser.md (v0), Step 4.3 (per-trade invariants A/B/C:
-# charges subtracted EXACTLY ONCE, only via the cost/expense path, never on top of Zerodha's
-# already-net Profit/Taxable Profit). All amounts INVENTED (synthetic watermark: every invented
-# buy/sell/FMV and each cost column == 7 mod 100; derived sums/gains are arithmetic results).
-#
-# THE POINT (Step 4.3, Invariant C — no double-charging):
-#   Every lot carries a non-trivial Brokerage + charges pair. The deductible `charges` for a lot
-#   is Brokerage + charges (STT excluded; none present here). Two DISJOINT paths, one per lot:
-#     * NON-GRANDFATHERED lot -> gain_used = taxable_profit (Zerodha ALREADY nets charges inside
-#       Profit; charges are informational). The parser must NOT re-subtract them. Reported in the
-#       schedule's `expenditure`/scrip columns, but the GAIN stays = taxable_profit.
-#     * GRANDFATHERED lot -> charges enter ONCE as transfer_expenses inside the 112A recompute
-#       (Step 4.1): LTCG_recomp = sell - COA - transfer_expenses.
-#   A lot is charged in one path or the other, never both.
-#
-# Three lots exercise the corner across 111A + 112A + grandfathering:
-#   HELIOSGRID  111A short, non-GF : buy 220007 sell 290007 profit 70000; Brok 1407 + chg 2107 =
-#               3514 deductible. Profit == Sell - Buy (Invariant A ok), Taxable == Profit
-#               (Invariant B ok). gain = 70000; the 3514 is REPORTED in expenditure but NEVER
-#               re-subtracted (a double-charge would wrongly give 66486).
-#   VANTABLUE   112A long, non-GF : buy 180007 sell 340007 profit 160000; Brok 1207 + chg 2807 =
-#               4014 deductible. Non-GF 112A -> gain = taxable_profit = 160000; the 4014 is NOT
-#               deducted again (charges already netted by Zerodha).
-#   ORICLESTEEL 112A long, GRANDFATHERED (entry 12-06-2016 < 01-Feb-2018): actual_cost 120007,
-#               FMV_31Jan2018 200007, sell 350007; Brok 807 + chg 2007 = 2814 transfer_expenses.
-#               COA = max(120007, min(200007, 350007)) = 200007.
-#               LTCG_recomp = 350007 - 200007 - 2814 = 147186. Sheet Taxable Profit = 147186
-#               (delta 0 -> cross-check passes, NO GRANDFATHER_MISMATCH). Charges subtracted ONCE
-#               here, via transfer_expenses only.
-#
-# Business-income gate clear (no F&O/currency/commodity/intraday sheet). No losses, no set-off.
+# This is the fixture the corrected rules change most:
+#   * Profit is GROSS of the charge columns, so non-grandfathered lots now deduct
+#     (Brokerage + charges) exactly once from taxable_profit.
+#   * ORICLESTEEL's Fair Market Value column is PER UNIT, so FMV_31Jan2018 = FMV/unit * quantity.
+#     That pushes COA to min(FMV_total, sell_value) = sell_value, and LTCG_recomp collapses to
+#     -transfer_expenses. The sheet's Taxable Profit no longer ties -> GRANDFATHER_MISMATCH (warn),
+#     and the recomputed value is authoritative.
+#   * The grandfathered lot's charges live ONLY inside LTCG_recomp and are excluded from
+#     schedule_cg.ltcg_112a.expenditure (which carries the non-grandfathered lot only).
+# Regenerated under the CORRECTED parser spec (references/capital-gains-parser.md):
+#   * Profit / Taxable Profit are GROSS of the itemized charges (section 4.3 Invariant A/C).
+#   * deductible_charges = every itemized charge EXCEPT STT, subtracted EXACTLY ONCE:
+#     non-grandfathered lots deduct them from taxable_profit; grandfathered lots already
+#     deducted them inside LTCG_recomp (section 4.1) and must NOT deduct again.
+#   * the Fair Market Value column is PER UNIT -> multiplied by quantity before max/min.
+#   * set-off first, then the single Rs 1,25,000 112A exemption (section 6).
+#   * output keys follow section 11 exactly (no top-level exemption_112a / ltcg_112a_taxable alias).
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
 
 meta:
   fy: "2025-26"
   ay: "2026-27"
   form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
   tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
 
 blocking: []
-flags: []   # Invariants A/B/C all hold; grandfather cross-check passes (delta 0) -> no flags
 
-# --- Step 0: business-income gate (no F&O/currency/commodity/intraday) ---
+# --- Step 0: business-income gate ---
 business_income_gate:
-  fno_realized: 0.0
-  currency_realized: 0.0
-  commodity_realized: 0.0
-  intraday_realized: 0.0
   tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
 
-# --- Lot counts ---
+# --- Step 6.1: bucketed gains (each lot's gain has its charges deducted exactly once) ---
+buckets:
+  stcg_111a_gross_gain: 66486.00
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 66486.00
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 155986.00
+  ltcg_112a_gross_loss: 2814.00
+  ltcg_112a_net: 153172.00
+
 counts:
-  short_term_111a_lots: 1    # HELIOSGRID
-  long_term_112a_lots: 2     # VANTABLUE (non-GF) + ORICLESTEEL (grandfathered)
-  stcg_slab_lots: 0
-  grandfathered_lots: 1      # ORICLESTEEL
+  short_term_111a_lots: 1
+  long_term_112a_lots: 2
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
+  grandfathered_lots: 1
   mutual_fund_lots: 0
   buyback_lots: 0
+  listed_equity_lots: 3
+  isin_missing_lots: 0
 
-# --- Step 4.3: per-trade charge handling (the crux) ---
-# deductible_charges = Brokerage + charges (STT excluded; none here).
-# path: how charges reach the gain. "netted_by_zerodha" = already inside taxable_profit,
-#       NOT re-subtracted. "transfer_expenses" = subtracted once in the 112A recompute.
+flags:
+  - code: "GRANDFATHER_MISMATCH"
+    severity: "warn"
+    isin: "INE743O01207"
+    detail:
+      recomputed: -2814.00
+      sheet: 147186.00
+      delta: -150000.00
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
 lots:
   short_term:
-    - {symbol: HELIOSGRID, isin: INE741H01207, entry: "2025-05-05", exit: "2025-11-20", holding_days: 199,
-       buy_value: 220007, sell_value: 290007, profit: 70000, taxable_profit: 70000,
-       brokerage: 1407, charges: 2107, deductible_charges: 3514, charge_path: netted_by_zerodha,
-       grandfathered: false, coa: 220007, gain_used: 70000, tax_treatment: 111A,
-       invariant_A_profit_eq_sell_minus_buy: true, invariant_B_taxable_eq_profit: true,
-       double_charge_would_wrongly_give: 66486}
+    - symbol: "HELIOSGRID"
+      isin: "INE741H01207"
+      entry_date: "2025-05-05"
+      exit_date: "2025-11-20"
+      quantity: 120.00
+      buy_value: 220007.00
+      sell_value: 290007.00
+      profit: 70000.00
+      period_of_holding: "199 days"
+      period_of_holding_days: 199
+      fair_market_value: null
+      taxable_profit: 70000.00
+      charges: 3514.00
+      asset_class: "equity"
+      tax_treatment: "111A"
+      grandfathered: false
+      buyback: false
+      coa: 220007.00
+      gain_used: 66486.00
   long_term:
-    - {symbol: VANTABLUE, isin: INE742V01207, entry: "2023-03-10", exit: "2025-09-15", holding_days: 920,
-       buy_value: 180007, sell_value: 340007, profit: 160000, taxable_profit: 160000,
-       brokerage: 1207, charges: 2807, deductible_charges: 4014, charge_path: netted_by_zerodha,
-       grandfathered: false, coa: 180007, gain_used: 160000, tax_treatment: 112A,
-       invariant_A_profit_eq_sell_minus_buy: true, invariant_B_taxable_eq_profit: true,
-       double_charge_would_wrongly_give: 155986}
-    - {symbol: ORICLESTEEL, isin: INE743O01207, entry: "2016-06-12", exit: "2025-08-08", holding_days: 3344,
-       actual_cost: 120007, fmv_31jan2018: 200007, sell_value: 350007, profit: 230000,
-       brokerage: 807, charges: 2007, transfer_expenses: 2814, charge_path: transfer_expenses,
-       grandfathered: true, coa: 200007, ltcg_recomp: 147186, sheet_taxable_profit: 147186,
-       grandfather_delta: 0, gain_used: 147186, tax_treatment: 112A}
+    - symbol: "VANTABLUE"
+      isin: "INE742V01207"
+      entry_date: "2023-03-10"
+      exit_date: "2025-09-15"
+      quantity: 90.00
+      buy_value: 180007.00
+      sell_value: 340007.00
+      profit: 160000.00
+      period_of_holding: "920 days"
+      period_of_holding_days: 920
+      fair_market_value: null
+      taxable_profit: 160000.00
+      charges: 4014.00
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: false
+      buyback: false
+      coa: 180007.00
+      gain_used: 155986.00
+    - symbol: "ORICLESTEEL"
+      isin: "INE743O01207"
+      entry_date: "2016-06-12"
+      exit_date: "2025-08-08"
+      quantity: 60.00
+      buy_value: 120007.00
+      sell_value: 350007.00
+      profit: 230000.00
+      period_of_holding: "3344 days"
+      period_of_holding_days: 3344
+      fair_market_value: 200007.00
+      taxable_profit: 147186.00
+      charges: 2814.00
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: true
+      buyback: false
+      coa: 350007.00
+      gain_used: -2814.00
+  slab_50aa: []
+  legacy_debt: []
 
-# --- Step 6.1: bucketed gains (pre set-off) ---
-buckets:
-  stcg_111a_gross_gain: 70000
-  stcg_111a_gross_loss: 0
-  stcg_111a_net: 70000
-  stcg_slab: 0.00
-  ltcg_112a_gross_gain: 307186    # VANTABLUE 160000 + ORICLESTEEL 147186
-  ltcg_112a_gross_loss: 0
-  ltcg_112a_net: 307186
-
-# --- Step 6.2: intra-head set-off (no losses in any bucket) ---
+# --- Step 6.2: set-off applied BEFORE the exemption ---
 setoff:
-  stcl_applied_to_stcg: 0
-  stcl_applied_to_ltcg: 0
-  ltcl_applied_to_ltcg: 0
-  stcg_after_setoff: 70000.00
-  ltcg_after_setoff: 307186.00
-
-# --- Step 6.3: single Rs 1,25,000 112A exemption, ONCE, AFTER set-off ---
-exemption_112a: 125000.00         # min(125000, max(0, 307186))
-ltcg_112a_taxable: 182186.00      # 307186 - 125000
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 2814.00
+  stcg_after_setoff: 66486.00
+  ltcg_after_setoff: 153172.00
 
 # --- Step 8: ITR-2 Schedule CG map ---
+# Step 6.3: the single Rs 1,25,000 112A exemption lives ONLY at
+# schedule_cg.ltcg_112a.exemption / .gain_taxable (no top-level alias).
 schedule_cg:
   stcg_111a:
-    full_value_consideration: 290007.00   # HELIOSGRID sell
-    cost_of_acquisition: 220007.00        # HELIOSGRID buy
-    expenditure: 3514.00                  # Brokerage 1407 + charges 2107 (REPORTED, not re-subtracted)
-    gain: 70000.00                        # = taxable_profit; charges already netted, NOT deducted again
+    full_value_consideration: 290007.00
+    cost_of_acquisition: 220007.00
+    expenditure: 3514.00
+    gain: 66486.00
     rate: 0.20
   stcg_slab:
     gain: 0.00
     rate: "slab"
   ltcg_112a:
-    sale_consideration: 690014.00         # 340007 + 350007
-    cost_of_acquisition: 380014.00        # 180007 (VANTABLUE buy) + 200007 (ORICLESTEEL recomputed COA)
-    gain_before_exemption: 307186.00      # 160000 + 147186
+    sale_consideration: 690014.00
+    cost_of_acquisition: 530014.00
+    expenditure: 4014.00
+    gain_before_exemption: 153172.00
     exemption: 125000.00
-    gain_taxable: 182186.00
+    gain_taxable: 28172.00
     rate: 0.125
-    # NOTE the charge arithmetic: sale_consideration - cost_of_acquisition = 310000, but
-    # gain_before_exemption = 307186. The 2814 gap is ORICLESTEEL's transfer_expenses, subtracted
-    # EXACTLY ONCE (grandfathered path). VANTABLUE's 4014 charges are NOT subtracted (already netted).
     scripwise:
-      - {isin: INE742V01207, name: VANTABLUE, sale_consideration: 340007, cost_of_acquisition: 180007, fmv_31jan2018: null, acquisition_cost: 180007, grandfathered: false}
-      - {isin: INE743O01207, name: ORICLESTEEL, sale_consideration: 350007, cost_of_acquisition: 200007, fmv_31jan2018: 200007, acquisition_cost: 120007, grandfathered: true}
+      - isin: "INE742V01207"
+        name: "VANTABLUE"
+        sale_consideration: 340007.00
+        cost_of_acquisition: 180007.00
+        fmv_31jan2018: null
+        acquisition_cost: 180007.00
+        grandfathered: false
+        buyback: false
+      - isin: "INE743O01207"
+        name: "ORICLESTEEL"
+        sale_consideration: 350007.00
+        cost_of_acquisition: 350007.00
+        fmv_31jan2018: 12000420.00
+        acquisition_cost: 120007.00
+        grandfathered: true
+        buyback: false
 
-# --- Step 8.4: Other Sources (no dividends, no buyback) ---
+# --- Step 8.4: Other Sources ---
 os:
   equity_dividends: 0.00
   deemed_dividend: 0.00
 
-# --- Step 6.4 / 8.5: carry-forward losses (none; no losses this year) ---
+# --- Step 6.4 / 8.5: Schedule CFL ---
 schedule_cfl:
   stcl_bf: 0.00
   ltcl_bf: 0.00
   stcl_carry_forward: 0.00
   ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (absent inputs stay null, never 0) ---
+reconciliation:
+  tradewise_total: 227186.00
+  summary_total: 227186.00
+  ais_sft17_total: null
+  deltas:
+    summary: 0.00
+    ais: null
+    dividend: null

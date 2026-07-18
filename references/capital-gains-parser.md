@@ -153,7 +153,8 @@ LTCG_recomp = sell_value - COA - transfer_expenses
 
 where:
 - `actual_cost` = `buy_value` (total for the lot).
-- `FMV_31Jan2018` = the lot's `fair_market_value` field (the highest quoted price on 31-Jan-2018; Zerodha supplies it).
+- `FMV_31Jan2018` = the lot's **total** 31-Jan-2018 fair market value = `fair_market_value_per_unit * quantity`.
+  **Unit convention (pin this):** Zerodha's `Fair Market Value` column is the highest quoted price on 31-Jan-2018 **per unit**, so it MUST be multiplied by `quantity` before entering the `max/min` above, and §8.3's `fmv_31jan2018` is likewise the per-unit value times quantity. Reading the column as an already-total figure silently breaks grandfathering on any lot with quantity != 1; the per-unit reading reconciles real Zerodha exports to the sheet's `Taxable Profit` exactly.
 - `sale_value` = `sell_value`.
 - `transfer_expenses` = deductible `charges` (brokerage + exchange/SEBI/stamp/GST; **excluding STT**).
 
@@ -369,7 +370,8 @@ schedule_cfl = {
 
 Three totals must tie out; each mismatch raises a flag but never silently mutates figures:
 
-1. **Tradewise sum vs summary sheet.** `reconciliation.tradewise_total` = the **arithmetic sum of every Tradewise-Exits lot's post-recompute `taxable_profit`**, **including loss (negative) lots** and taken **before any set-off and before the 1.25L exemption** (losses reduce the total; do **not** drop them, floor them at `0`, absolute-value them, or exclude loss-making scrips, and do **not** substitute a net-of-set-off or post-exemption figure). Compare this total against the workbook's own **Summary** sheet totals per bucket. Mismatch > `tol` -> `SUMMARY_MISMATCH`. If the workbook has **no Summary sheet**, there is nothing to reconcile against: set `reconciliation.summary_total` equal to `reconciliation.tradewise_total` (do **not** leave it `0`/null) and do **not** raise `SUMMARY_MISMATCH`. If the workbook has **no Tradewise Exits sheet at all**, there are no lots to sum and nothing to reconcile: set `reconciliation.tradewise_total`, `reconciliation.summary_total`, **and** `reconciliation.deltas.summary` all to **`null`** (do **not** default any of them to `0`, which would falsely read as "sheet present and zero") and do **not** raise `SUMMARY_MISMATCH`.
+1. **Tradewise sum vs summary sheet.** `reconciliation.tradewise_total` = the **arithmetic sum of every Tradewise-Exits lot's post-recompute `taxable_profit`**, **including loss (negative) lots** and taken **before any set-off and before the 1.25L exemption**.
+   **Basis (pin this — three readings are otherwise possible):** "post-recompute" means the **§4.1 grandfathering recompute is applied** (a grandfathered lot contributes `LTCG_recomp`, not its sheet value), but the **§4.4 s.48 charge deduction is NOT applied** (a non-grandfathered lot contributes its sheet `taxable_profit`, gross of charges). Rationale: this total exists only to be compared against the workbook's own **Summary** sheet, which is itself gross of s.48 transfer charges, so both sides must be on the same basis. Do not sum the raw sheet column (that ignores grandfathering) and do not sum `gain_used` (that is net of charges and would create a spurious `SUMMARY_MISMATCH` on every lot with charges) (losses reduce the total; do **not** drop them, floor them at `0`, absolute-value them, or exclude loss-making scrips, and do **not** substitute a net-of-set-off or post-exemption figure). Compare this total against the workbook's own **Summary** sheet totals per bucket. Mismatch > `tol` -> `SUMMARY_MISMATCH`. If the workbook has **no Summary sheet**, there is nothing to reconcile against: set `reconciliation.summary_total` equal to `reconciliation.tradewise_total` (do **not** leave it `0`/null) and do **not** raise `SUMMARY_MISMATCH`. If the workbook has **no Tradewise Exits sheet at all**, there are no lots to sum and nothing to reconcile: set `reconciliation.tradewise_total`, `reconciliation.summary_total`, **and** `reconciliation.deltas.summary` all to **`null`** (do **not** default any of them to `0`, which would falsely read as "sheet present and zero") and do **not** raise `SUMMARY_MISMATCH`.
 2. **Parser buckets vs AIS (SFT-17).** Compare `STCG_111A`, `LTCG_112A`, and total sale consideration against **AIS SFT-17 securities data**. AIS often has gaps/duplicates for off-market/corporate-action trades; prefer the broker statement and file AIS feedback. Mismatch -> `AIS_MISMATCH` (with per-ISIN delta where derivable). If **no AIS is provided** to the parser, there is nothing to reconcile against: set `reconciliation.ais_sft17_total` **and** `reconciliation.deltas.ais` to **`null`** (do **not** default either to `0`, which would falsely read as "AIS present and zero") and do **not** raise `AIS_MISMATCH`.
 3. **Dividend total vs AIS.** `os.equity_dividends` vs AIS dividend rows -> `DIVIDEND_AIS_MISMATCH`. If **no AIS dividend data is provided**, there is nothing to reconcile against: set `reconciliation.deltas.dividend` to **`null`** (not `0`) and do **not** raise `DIVIDEND_AIS_MISMATCH`.
 
@@ -416,9 +418,29 @@ Reconciliation is advisory: it produces flags and deltas; the human resolves bef
     "tolerance": 1.0
   },
   "blocking": [],
+  "business_income_gate": {
+    "tripped": false,
+    "fno_realized": 0, "fno_turnover": 0,
+    "currency_realized": 0, "commodity_realized": 0, "intraday_realized": 0
+  },
+  "buckets": {
+    "stcg_111a_gross_gain": 0, "stcg_111a_gross_loss": 0, "stcg_111a_net": 0,
+    "stcg_slab": 0,
+    "ltcg_112a_gross_gain": 0, "ltcg_112a_gross_loss": 0, "ltcg_112a_net": 0
+  },
+  "counts": {
+    "short_term_111a_lots": 0, "long_term_112a_lots": 0, "slab_50aa_lots": 0,
+    "legacy_debt_lots": 0, "grandfathered_lots": 0, "mutual_fund_lots": 0,
+    "buyback_lots": 0, "listed_equity_lots": 0, "isin_missing_lots": 0
+  },
   "flags": [
     { "code": "GRANDFATHER_MISMATCH", "isin": "<ISIN>", "detail": { "recomputed": 0, "sheet": 0, "delta": 0 } }
   ],
+  // Per-lot objects are emitted GROUPED by tax treatment under `lots`, not as one flat array.
+  // `lots.short_term` = 111A lots, `lots.long_term` = 112A lots,
+  // `lots.slab_50aa`  = debt-MF s.50AA lots, `lots.legacy_debt` = pre-01-Apr-2023 debt MF.
+  // Every group holds objects of the shape below. (`trades` is the legacy flat alias; prefer `lots`.)
+  "lots": { "short_term": [], "long_term": [], "slab_50aa": [], "legacy_debt": [] },
   "trades": [
     {
       "symbol": "<SYM>",
@@ -460,7 +482,10 @@ Reconciliation is advisory: it produces flags and deltas; the human resolves bef
   },
   "os": { "equity_dividends": 0, "deemed_dividend": 0 },
   "schedule_cfl": { "stcl_bf": 0, "ltcl_bf": 0, "stcl_carry_forward": 0, "ltcl_carry_forward": 0 },
-  "setoff": { "stcl_applied_to_stcg": 0, "stcl_applied_to_ltcg": 0, "ltcl_applied_to_ltcg": 0 },
+  "setoff": {
+    "stcl_applied_to_stcg": 0, "stcl_applied_to_ltcg": 0, "ltcl_applied_to_ltcg": 0,
+    "stcg_after_setoff": 0, "ltcg_after_setoff": 0
+  },
   "reconciliation": {
     "tradewise_total": 0,
     "summary_total": 0,
