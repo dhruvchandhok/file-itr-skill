@@ -1,8 +1,10 @@
 # checks for fixtures/ais/case-reconciliation - behaviour "reconciliation"
 # One jq boolean per line, each preceded by a comment naming the behaviour it guards.
 # Comment-only and blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
-# Every check below is asserted only over figures on which the spec-literal and first-principles
-# computations AGREE. The disputed BETA group is guarded structurally, not by outcome.
+# Every check below is asserted over figures on which the spec-literal and first-principles
+# computations agree. BETA (mid-year ISIN change) was once disputed and held out; that dispute is
+# settled in favour of the first-principles reading, section 9.2 was repaired to match, and BETA is
+# now asserted by outcome as a matched group. See expected.yaml resolved_disputes.
 
 # aggregation: the broker itemizes and AIS aggregates, so the raw row counts must differ
 (.securities.broker_itemized_rows_total) > (.securities.rows_active)
@@ -88,8 +90,10 @@
 # expected absences: the broker-only group count counts only unexplained groups, not the structural silences
 (.reconciliation.securities.broker_only_groups) == 1 and (.reconciliation.securities.broker_only_expected_absence_groups) == 2
 
-# expected absences, COMPUTED VALUE: broker total = matched + material residual + expected absences + disputed BETA
-((([.reconciliation.matched[].broker_sale_consideration] | add) + ([.reconciliation.residuals[] | select(.kind == "missing_from_ais") | .sale_consideration] | add) + ([.reconciliation.expected_absences[].sale_consideration] | add) + 160000.00) - .securities.broker_sale_consideration_total | fabs) <= 1.0
+# expected absences, COMPUTED VALUE: broker total = matched + material residual + expected absences.
+# BETA is inside matched[] now: sec 9.2 pass 2 re-matches leftovers on (sale_date, quantity,
+# sale_consideration) with the scrip token dropped, so a mid-year ISIN change does not bar a match.
+((([.reconciliation.matched[].broker_sale_consideration] | add) + ([.reconciliation.residuals[] | select(.kind == "missing_from_ais") | .sale_consideration] | add) + ([.reconciliation.expected_absences[].sale_consideration] | add)) - .securities.broker_sale_consideration_total | fabs) <= 1.0
 
 # reconciliation is advisory: it never blocks and never mutates a figure
 .blocking == [] and .reconciliation.advisory_only == true
@@ -121,8 +125,10 @@
 # DELETED as vacuous: a check on spec_disputes.beta_isin_change.agreed / reading_a vs reading_b
 # asserted the fixture's own authoring bookkeeping, not parser behaviour. That block is carried
 # verbatim whichever spec you follow, so the check passed identically before and after the fix and
-# could never fail against any spec. The surviving check below tests the same hold-out by its
-# effect on the reconciliation figures, which is observable output.
+# could never fail against any spec. Now that the dispute is settled the block is history only
+# (expected.yaml resolved_disputes); BETA's outcome is asserted by the check below, which fails
+# against the pre-repair reading because that reading puts BETA in residuals instead of matched.
 
-# double entry: the disputed BETA consideration is in neither the matched nor the residual totals
-(([.reconciliation.matched[].ais_sale_consideration] + [.reconciliation.residuals[].sale_consideration] | add) - 359000.00 | fabs) <= 1.0
+# double entry: every AIS consideration lands in exactly one of matched or residuals, none dropped.
+# 519000 = ALPHA 205000 + BETA 160000 matched, GAMMA 100000 + DELTA 54000 residual.
+(([.reconciliation.matched[].ais_sale_consideration] + [.reconciliation.residuals[].sale_consideration] | add) - 519000.00 | fabs) <= 1.0

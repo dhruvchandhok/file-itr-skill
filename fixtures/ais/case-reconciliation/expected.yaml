@@ -8,9 +8,9 @@
 #   (b) from first principles under the Income-tax Act and ordinary reconciliation practice,
 #       ignoring the spec.
 # The two readings AGREE on ALPHA, GAMMA, DELTA, EPSILON, ZETA, the Inactive-row exclusion and
-# every aggregate in `securities`. They DISAGREE on BETA (mid-year ISIN change). Per the fixture
-# protocol, only agreed figures are ground truth: BETA is held out of `reconciliation` and
-# recorded under `spec_disputes` instead. See that block for both computations.
+# every aggregate in `securities`. They once DISAGREED on BETA (mid-year ISIN change); that
+# dispute is now SETTLED in favour of reading (b) and the spec was repaired to match, so BETA is
+# ground truth inside `reconciliation.matched[]`. See `resolved_disputes` for the history.
 
 meta:
   fy: "2025-26"
@@ -121,20 +121,20 @@ securities:
   broker_itemized_rows_total: 9
   broker_sale_consideration_total: 543000.00
 
-# --- Reconciliation over the AGREED subset only (BETA excluded, see spec_disputes) ---
+# --- Reconciliation over every group, BETA included (dispute settled, see resolved_disputes) ---
 reconciliation:
-  scope_note: "BETA (mid-year ISIN change) is excluded from every count here because the spec-literal
-    and first-principles readings disagree on its outcome. Its two day-groups are held in
-    spec_disputes.beta_isin_change and are counted in neither the matched nor the residual figures."
+  scope_note: "BETA (mid-year ISIN change) is matched here under section 9.2 pass 2, which re-matches
+    pass-1 leftovers on (sale_date, quantity, sale_consideration) with the scrip token dropped.
+    Differing ISINs never bar a match. Its history is recorded in resolved_disputes.beta_isin_change."
   advisory_only: true                  # reconciliation produces flags and deltas, never mutates a figure
 
   securities:
-    matched_groups: 1                  # ALPHA: 4 broker fills vs 2 AIS legs, matched only after aggregation
+    matched_groups: 2                  # ALPHA (pass 1) and BETA (pass 2, across differing ISINs)
     ais_only_groups: 1                 # GAMMA
     broker_only_groups: 1              # DELTA (expected absences are NOT counted here)
     broker_only_expected_absence_groups: 2   # EPSILON, ZETA
     ambiguous_groups: 0
-    delta_consideration: 0.00          # over matched groups: 205000 AIS vs 205000 broker
+    delta_consideration: 0.00          # over matched groups: 365000 AIS vs 365000 broker
 
   matched:
     - key: "INE9AA01AZ19|2025-06-12"
@@ -146,6 +146,21 @@ reconciliation:
       matched_on: "scrip_and_day_key"
       broker_rows_aggregated: 4
       ais_rows_aggregated: 2
+    # BETA: one disposal reported under two ISINs after a mid-year corporate action. Pass 1 cannot
+    # match it; pass 2 drops the scrip token and matches on (sale_date, quantity, consideration).
+    - key: "INE7BB02ZQ25|2025-11-05"
+      ais_key: "INE7BB02ZQ25|2025-11-05"
+      broker_key: "INE7BB01ZQ27|2025-11-05"
+      ais_quantity: 250
+      broker_quantity: 250
+      ais_sale_consideration: 160000.00
+      broker_sale_consideration: 160000.00
+      delta_consideration: 0.00
+      matched_on: "alias_key_across_scrip_tokens"
+      matched_in_pass: 2
+      scrip_tokens_differ: true
+      broker_rows_aggregated: 2
+      ais_rows_aggregated: 1
 
   # Residual classification. Only missing_from_ais and not_in_broker are material.
   residuals:
@@ -221,56 +236,45 @@ flags_not_raised:
   - "RECON_AMBIGUOUS_MATCH"            # no ambiguity in the agreed subset
   - "DIVIDEND_DOUBLE_SURVIVING"        # SFT-015 was suppressed, so only one entry survived
 
-# --- Where the two independent computations disagree ---
-spec_disputes:
+# --- Settled disputes. Kept so a future reader can see this figure was contested and how it closed.
+resolved_disputes:
   beta_isin_change:
+    status: "resolved"
     description: "BETA MERCANTILE: 250 shares sold 05/11/2025 for Rs 1,60,000. The scrip's ISIN
       changed mid-year after a corporate action, so the broker reports INE7BB01ZQ27 and AIS reports
       INE7BB02ZQ25. One disposal, one date, one quantity, one consideration."
-    reading_a_spec_literal:
-      outcome: "unmatched"
-      matched_groups: 0
-      ais_only_groups: 1
-      broker_only_groups: 1
-      material_residuals_added: 2
-      material_consideration_added: 320000.00
-      derivation: "Section 9.2 step 1 resolves scrip by ISIN whenever BOTH sides carry one and falls
-        back to normalised name only when a side lacks an ISIN. Both sides carry an ISIN here, so no
-        fallback occurs and the two sides key to different scrips. Matching is then scoped 'within a
-        (scrip, day) key', so the (quantity, sale_consideration) alias key and the sale-date-proximity
-        tiebreak are never reachable across the two keys. Both groups fall through to residuals."
-    reading_b_first_principles:
-      outcome: "matched"
-      matched_groups: 1
-      ais_only_groups: 0
-      broker_only_groups: 0
-      material_residuals_added: 0
-      material_consideration_added: 0.00
-      delta_consideration: 0.00
-      derivation: "A corporate action that renumbers a security does not create a transaction. The
-        same 250 shares were sold once on 05/11/2025 for Rs 1,60,000 and appear once on each side.
-        Identity is established by same sale date, exact quantity and consideration within tolerance.
-        Reporting it as two unexplained gaps asserts two facts that are both false: an AIS disposal
-        with no broker counterpart (suggesting unreported income) and a broker disposal absent from
-        AIS (suggesting an AIS feedback filing). A reconciliation that manufactures material gaps out
-        of corporate actions is a false-alarm generator on precisely the returns it is meant to help."
-    agreed: false
-    verdict: "Readings disagree. Reading (b) is correct; the spec is defective. See defects[]."
+    was_disputed: true
+    disputed_between: "reading (a) spec-literal (unmatched, 2 material residuals, Rs 3,20,000) vs
+      reading (b) first principles (matched, 0 residuals, delta 0)."
+    resolution: "Reading (b) won. A corporate action that renumbers a security does not create a
+      transaction, so identity is established by same sale date, exact quantity and consideration
+      within tolerance. Reading (a) would have manufactured two false material gaps out of one
+      ordinary disposal: an AIS disposal with no broker counterpart, and a broker disposal absent
+      from AIS. Neither is true."
+    spec_repaired: true
+    spec_repair: "references/ais-tis-parser.md section 9.2 now runs matching in two passes. Pass 2,
+      'across differing scrip tokens', re-matches pass-1 leftovers on (sale_date, quantity,
+      sale_consideration) with the scrip token dropped entirely: 'Differing ISINs never bar a match'.
+      Defects D1 and D2 below are closed by that repair and retained for history."
+    ground_truth_now: "matched, in reconciliation.matched[] with delta_consideration 0.00"
 
 defects:
   - id: "D1"
+    status: "fixed"                    # closed by the section 9.2 two-pass repair
     where: "references/ais-tis-parser.md section 9.2"
-    summary: "The (quantity, sale_consideration) alias key and the sale-date-proximity tiebreak are
+    summary: "The (quantity, sale_consideration) alias key and the sale-date-proximity tiebreak were
       scoped 'within a (scrip, day) key', where steps 1-3 have already collapsed each side to at most
-      one group. Both are therefore unreachable: the group key is unique, so there is nothing to alias
-      and nothing to tie-break. The alias and the proximity signal are needed exactly where the spec
-      excludes them, across differing scrip identities."
+      one group. Both were therefore unreachable: the group key is unique, so there was nothing to
+      alias and nothing to tie-break. The alias and the proximity signal are needed exactly where the
+      spec excluded them, across differing scrip identities. Pass 2 now reaches them."
   - id: "D2"
+    status: "fixed"                    # closed by the section 9.2 two-pass repair
     where: "references/ais-tis-parser.md section 9.2 step 1"
-    summary: "Scrip resolution falls back to normalised name only when a side lacks an ISIN, never
+    summary: "Scrip resolution fell back to normalised name only when a side lacked an ISIN, never
       when the two sides carry DIFFERENT ISINs. Section 3.4 rule 6 identifies the mid-year ISIN change
-      as the reason ISIN is unsafe as a join key, and 9.2 cites that reason, but the rule as written is
-      ISIN-only matching in exactly that case. The rows it warns about are still dropped."
+      as the reason ISIN is unsafe as a join key, and 9.2 cited that reason, but the rule as written
+      was ISIN-only matching in exactly that case. Pass 2 now drops the scrip token instead of
+      rewriting a key, so the rows it warns about are no longer dropped."
   - id: "D3"
     where: "references/ais-tis-parser.md sections 9.3, 9.4, 11"
     summary: "Residuals are never classified. residuals[] has no declared shape, no kind vocabulary
