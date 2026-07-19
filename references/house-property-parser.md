@@ -78,15 +78,32 @@ internal consistency. So provenance is split into two classes:
 
 | Class | Values | Meaning |
 |---|---|---|
-| **evidence-backed** | `sale_deed`, `municipal_receipt`, `agreement`, `form16`, `certificate` | A document exists and the operator read it |
-| **asserted** | `operator_unverified` | Someone said so |
+| **evidence-backed** | `sale_deed`, `municipal_receipt`, `agreement`, `form16`, `certificate`, `bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`, `tax_residency_certificate`, `passport_stay_record` | A document exists and the operator read it |
+| **asserted** | `landlord_declaration` (unaccompanied), `operator_unverified` | Someone said so |
+
+**This enum is shared, and it is the union of both sides' values.** One `facts.yaml` feeds both this
+landlord-side spec and the tenant-side `rent-tds-hra-parser.md`, so the two must recognise exactly the
+same set. The first five evidence-backed values are the ones this spec consumes; the remaining six
+(`bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`, `tax_residency_certificate`,
+`passport_stay_record`) are the tenant-side spec's, and `landlord_declaration` is its asserted-class
+value. They are listed here so a tenant-side provenance on a shared facts file is **recognised, not
+flagged**, under this spec. The union is defined once and cross-referenced: `rent-tds-hra-parser.md`
+section 2.2 carries the same table from the other side, and **adding a provenance value requires
+updating both specs in the same change**.
 
 Rules:
 
 - `provenance` is **mandatory** on every fact. A fact supplied without one is treated as
   `operator_unverified`, and additionally raises `PROVENANCE_ABSENT` (warn).
-- An unrecognised provenance value is **not** promoted to evidence-backed. Treat as asserted and
-  raise `PROVENANCE_UNKNOWN` (warn).
+- An unrecognised provenance value, that is one outside the shared enum above, is **not** promoted to
+  evidence-backed. Treat as asserted and raise `PROVENANCE_UNKNOWN` (warn).
+- **Each parser validates provenance only for the facts it consumes, and passes every unrelated fact
+  through untouched and without warning.** The shared `facts.yaml` carries tenant-side facts this spec
+  never reads; they are neither validated, nor echoed, nor allowed to raise `PROVENANCE_UNKNOWN`,
+  `PROVENANCE_ABSENT` or `FACT_ASSERTED_UNVERIFIED` here. The provenance guards in this section and
+  the `assumptions[]` echo below bind the facts consumed in section 0.4 only. This is the same
+  discipline `rent-tds-hra-parser.md` section 2.2 states from the tenant side, so a facts file valid
+  for one spec never raises a spurious provenance flag under the other.
 - Every fact the parser consumes is echoed into `output.assumptions[]` with its value, its
   provenance and its evidence-backed boolean. The echo is unconditional: a fact used but not echoed
   is a defect.

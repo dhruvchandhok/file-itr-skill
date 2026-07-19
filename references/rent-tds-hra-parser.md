@@ -384,7 +384,17 @@ landlord_residential_status:
 
 A value one spec knows and the other does not would raise `PROVENANCE_UNKNOWN` on a perfectly good
 facts file, so **adding a provenance value requires updating both specs in the same change.** That
-constraint is the point of stating the enum jointly rather than twice.
+constraint is the point of stating the enum jointly rather than twice. `house-property-parser.md`
+section 0.3 now carries the same union table from the landlord side, so the enum is defined once and
+referenced from both, not asserted here and omitted there.
+
+**Each parser validates provenance only for the facts it consumes, and passes every unrelated fact
+through untouched and without warning.** The shared `facts.yaml` carries landlord-side facts this
+tenant-side spec never reads; they are neither validated, nor echoed, nor allowed to raise
+`PROVENANCE_UNKNOWN`, `PROVENANCE_ABSENT` or `FACT_ASSERTED_UNVERIFIED` here. The provenance guards
+above and the `assumptions[]` echo bind the facts consumed in section 2.3 only. `house-property-parser.md`
+section 0.3 states the mirror rule from the landlord side, so a facts file valid for one spec never
+raises a spurious provenance flag under the other.
 
 ### 2.3 Facts consumed
 
