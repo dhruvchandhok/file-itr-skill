@@ -1,0 +1,140 @@
+# SYNTHETIC expected output for fixtures/ais/case-absences.
+# Every figure below is invented and derived only from this directory's src.txt, tis.txt and
+# broker.tsv. Behaviour under test: structural absences (foreign, rental, MF redemption,
+# non-SFT broker) are EXPECTED, never unexplained residuals; post-Oct-2024 buyback is
+# dividend-taxed and deferred to capital-gains-parser, never double-counted.
+#
+# Written only from figures on which the two independent derivations agreed. Points of
+# disagreement are recorded in the verifier report, not encoded here as spec-literal.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+
+income:
+  # CALDERA reported twice (SFT-015 suppressed to "-", TDS-194 survives) -> counted once.
+  # Buyback proceeds of 235000 are NOT added here; they belong to capital-gains-parser s.7.
+  dividend: 27650
+  interest_savings: 6300
+  interest_deposit: null
+  other: null
+
+informational:
+  card_payments: 412700          # SFT-006 is an outflow, never income
+  securities_purchases: null
+
+securities:
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+  active_rows: 3
+  # HELIOS Market/Market + Market/Off on the same day is a split delivery: summed, not deduped.
+  day_groups:
+    - isin: "INE900Z01011"
+      sale_date: "2025-08-12"
+      quantity: 500
+      sale_consideration: 93750
+      asset_type: "Short term"
+      unit_fmv_present: true       # populated on a SHORT-TERM row; proves FMV is not a grandfathering signal
+      buyback_suspected: false
+    - isin: "INE900Y01019"
+      sale_date: "2025-11-05"
+      quantity: 250
+      sale_consideration: 235000
+      asset_type: "Long term"
+      unit_fmv_present: true
+      buyback_suspected: true
+  # Buyback consideration is excluded from the AIS side of capital-gains reconciliation.
+  ais_consideration_for_cg_recon: 93750
+  ais_consideration_all_rows: 328750
+
+buyback:
+  rows: 1
+  proceeds: 235000
+  added_to_ais_dividend_total: false
+  included_in_cg_recon_consideration: false
+  owner_spec: "capital-gains-parser.md section 7"
+  detected_from: "broker"          # AIS alone carries no buyback marker; a Market/Off long-term
+                                   # row is indistinguishable from an ordinary off-market transfer
+
+reconciliation:
+  securities:
+    matched_groups: 1
+    ais_only_groups: 0
+    broker_only_groups: 0
+    ambiguous_groups: 0
+    delta_consideration: 0
+  expected_absences:
+    - kind: "mf_redemption"
+      amount: 160564
+      reason: "MF redemption is not an SFT-reportable transaction and attracts no resident TDS; AIS never carries it"
+    - kind: "foreign_income"
+      amount: 553500
+      reason: "Foreign broker, bank and payer have no s.285BA or TDS-return obligation; disclosure route is Schedule FA/FSI/TR and Form 67"
+    - kind: "rental"
+      amount: 264000
+      reason: "No SFT class covers rent and no s.194-I or s.194-IB deduction was made on it"
+    - kind: "non_sft_broker"
+      amount: 350000
+      reason: "Unlisted-share transfer settled outside the CDSL/NSDL depository SFT feed"
+    - kind: "buyback"
+      amount: 235000
+      reason: "Excluded from AIS securities totals per the buyback rule; counterpart is owned by capital-gains-parser section 7, so it is expected, not unexplained"
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+salary:
+  zero_tds_employers: []
+  annexure2_gross: 1842000
+  tds192_deducted: 214500
+
+parts:
+  b3:
+    present: true                  # "No Transactions Present" is an empty section, not a failure
+    rows: []
+  b4:
+    present: true
+    refund_amount: 31480
+    refund_financial_year: "2023-24"
+    interest_244a: null
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: null
+    payer_paid_without_deduction: null
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: null
+    threshold_90pc: null
+    attracted: null
+
+flags:
+  - code: "BUYBACK_IN_AIS"
+    severity: "info"
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+  - code: "REFUND_244A_UNSPLIT"
+    severity: "warn"
+  - code: "S234C_RELIEF_UNEVIDENCED"
+    severity: "warn"
+  - code: "AIS_VALUE_NOT_ACCEPTED"
+    severity: "info"

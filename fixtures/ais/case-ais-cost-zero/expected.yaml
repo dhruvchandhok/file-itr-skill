@@ -1,0 +1,192 @@
+# SYNTHETIC expected output for fixtures/ais/case-ais-cost-zero/. All amounts invented.
+# Behaviour: ais-cost-zero. FY 2025-26 / AY 2026-27.
+#
+# DOUBLE ENTRY RESULT: the two passes AGREE on every figure, and DISAGREE on emission.
+#   (a) spec-literal (references/ais-tis-parser.md 3.4 rule 2 + 6.1 + 9.4 + 11):
+#       zero cost is correctly refused as a basis, broker is named as cost authority,
+#       AIS_ZERO_COST (info) is raised per row. But the spec defines NO output surface for a
+#       per-ISIN phantom-gain delta: securities{} carries only rows/day_groups/grandfathering,
+#       and reconciliation.securities carries delta_consideration (a CONSIDERATION delta),
+#       null in v0. Spec-literal therefore emits zero phantom-gain information.
+#   (b) first principles (s.48: gain = consideration - actual cost; the depository's field is
+#       its own book, 0 whenever the scrip entered the demat other than by a settled purchase):
+#       phantom delta per ISIN = true_cost - ais_cost. 112500 + 40500 = 153000.
+# The `securities.cost_basis` block below is pass (b). It is NOT in spec v0 and not in the
+# section-12 deferred list. That gap is the reported defect.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking: []
+
+securities:
+  # Active rows only in totals; the Inactive leg is retained with status per section 6.1 rule 1.
+  rows:
+    - serial: 1
+      sale_date: "2025-06-12"
+      isin: "INE001Z01011"
+      security_name: "VERIDIAN HELIOSTAT INDUSTRIES LIMITED"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 500
+      sale_consideration: 170000
+      cost_of_acquisition: 0
+      cost_of_acquisition_is_depository_basis: true
+      unit_fmv: 96.50
+      fair_market_value: 48250
+      indexed_coa: 0
+      status: "Active"
+    - serial: 2
+      sale_date: "2025-09-05"
+      isin: "INE002Y01019"
+      security_name: "QUANTIC ORCHARD FOODS # EQUITY SHARES"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 200
+      sale_consideration: 123000
+      cost_of_acquisition: 88000
+      cost_of_acquisition_is_depository_basis: true
+      unit_fmv: 210.25
+      fair_market_value: 42050
+      indexed_coa: 0
+      status: "Active"
+    - serial: 3
+      sale_date: "2026-01-20"
+      isin: "INE003X01017"
+      security_name: "NIMBUS FORGE METALS LIMITED"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 300
+      sale_consideration: 44400
+      cost_of_acquisition: 0
+      cost_of_acquisition_is_depository_basis: true
+      unit_fmv: 61.50
+      fair_market_value: 18450
+      indexed_coa: 0
+      status: "Active"
+    - serial: 4
+      sale_date: "2026-01-20"
+      isin: "INE003X01017"
+      security_name: "NIMBUS FORGE METALS LIMITED"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Short term"
+      quantity: 150
+      sale_consideration: 22200
+      cost_of_acquisition: 0
+      cost_of_acquisition_is_depository_basis: true
+      unit_fmv: 61.50
+      fair_market_value: 9225
+      indexed_coa: 0
+      status: "Active"
+    - serial: 5
+      sale_date: "2025-06-12"
+      isin: "INE001Z01011"
+      security_name: "VERIDIAN HELIOSTAT INDUSTRIES LIMITED"
+      security_class: "Listed Equity Share"
+      debit_type: "Off"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 500
+      sale_consideration: 170000
+      cost_of_acquisition: 0
+      cost_of_acquisition_is_depository_basis: true
+      unit_fmv: 96.50
+      fair_market_value: 48250
+      indexed_coa: 0
+      status: "Inactive"
+
+  # section 6.1 rule 4: aggregate per (isin, sale_date), after split-delivery summation.
+  day_groups:
+    - isin: "INE001Z01011"
+      sale_date: "2025-06-12"
+      quantity: 500
+      sale_consideration: 170000
+      ais_cost_of_acquisition: 0
+      legs: 1
+    - isin: "INE002Y01019"
+      sale_date: "2025-09-05"
+      quantity: 200
+      sale_consideration: 123000
+      ais_cost_of_acquisition: 88000
+      legs: 1
+    - isin: "INE003X01017"
+      sale_date: "2026-01-20"
+      quantity: 450
+      sale_consideration: 66600
+      ais_cost_of_acquisition: 0
+      legs: 2
+
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+  # ---- pass (b) only: NOT present in spec v0, NOT deferred in section 12 ----
+  cost_basis:
+    authority: "broker_statement"
+    ais_cost_usable_as_basis: false
+    fmv_substitution_permitted: false
+    fmv_substitution_reason: "UNIT FMV is the 31-Jan-2018 quote, populated on every row incl. short term; s.55(2)(ac) substitution needs a pre-01-02-2018 112A acquisition, unknowable from AIS"
+    zero_cost_rows_active: 3
+    zero_cost_isins:
+      - "INE001Z01011"
+      - "INE003X01017"
+    per_isin:
+      - isin: "INE001Z01011"
+        sale_consideration: 170000
+        ais_cost: 0
+        broker_cost: 112500
+        ais_implied_gain: 170000
+        true_gain: 57500
+        phantom_gain_delta: 112500
+        acquisition_route: "demat_transfer_in"
+      - isin: "INE002Y01019"
+        sale_consideration: 123000
+        ais_cost: 88000
+        broker_cost: 88000
+        ais_implied_gain: 35000
+        true_gain: 35000
+        phantom_gain_delta: 0
+        acquisition_route: "market_purchase"
+      - isin: "INE003X01017"
+        sale_consideration: 66600
+        ais_cost: 0
+        broker_cost: 40500
+        ais_implied_gain: 66600
+        true_gain: 26100
+        phantom_gain_delta: 40500
+        acquisition_route: "ipo_allotment"
+    phantom_gain_delta_total: 153000
+
+parts:
+  b3:
+    present: true
+    rows: []          # "No Transactions Present" is an empty section, not a parse failure
+
+counts:
+  securities_rows: 5
+  inactive_rows_excluded: 1
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    isin: "INE001Z01011"
+    serial: 1
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    isin: "INE003X01017"
+    serial: 3
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    isin: "INE003X01017"
+    serial: 4

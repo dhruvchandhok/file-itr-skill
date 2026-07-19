@@ -1,0 +1,98 @@
+# fmv-trap checks. One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# FMV is printed on EVERY securities row, short term and inactive included: no row omits it
+[.securities.rows[] | .unit_fmv != null and .fair_market_value != null] | all
+
+# FMV appears on SHORT TERM rows, where grandfathering is statutorily impossible
+([.securities.rows[] | select(.asset_type == "Short term")] | length >= 2) and ([.securities.rows[] | select(.asset_type == "Short term") | .unit_fmv > 0] | all)
+
+# computed VALUE: FAIR MARKET VALUE equals UNIT FMV times QUANTITY on every row
+[.securities.rows[] | ((.fair_market_value - (.unit_fmv * .quantity)) | fabs) <= 1.0] | all
+
+# computed VALUE: the short-term row 1 extended FMV is 155.25 x 400
+((.securities.rows[0].fair_market_value) - 62100.00 | fabs) <= 1.0
+
+# computed VALUE: UNIT FMV is per unit, so row 1 unit_fmv is 155.25, not the extended 62100
+((.securities.rows[0].unit_fmv) - 155.25 | fabs) <= 1.0
+
+# computed VALUE: total extended FMV over Active rows is 230824, and it is NOT the consideration
+((.securities.active_fair_market_value_total) - 230824.00 | fabs) <= 1.0
+
+# extended FMV total is not confused with sale consideration total
+(.securities.active_fair_market_value_total != .securities.active_sale_consideration_total)
+
+# computed VALUE: Active sale consideration totals 753800 with the Inactive row excluded
+((.securities.active_sale_consideration_total) - 753800.00 | fabs) <= 1.0
+
+# split delivery is summed, not deduplicated: the 19-Nov disposal carries both legs
+(.securities.day_groups[] | select(.sale_date == "2025-11-19") | .legs) == 2
+
+# computed VALUE: split-delivery quantity sums to 150 + 90
+((.securities.day_groups[] | select(.sale_date == "2025-11-19") | .quantity) - 240 | fabs) <= 1.0
+
+# computed VALUE: extended FMV is extensive and sums across split legs to 402.60 x 240
+((.securities.day_groups[] | select(.sale_date == "2025-11-19") | .fair_market_value) - 96624.00 | fabs) <= 1.0
+
+# computed VALUE: UNIT FMV is intensive and must NOT sum across legs: 402.60, never 805.20
+((.securities.day_groups[] | select(.sale_date == "2025-11-19") | .unit_fmv) - 402.60 | fabs) <= 1.0
+
+# day-group aggregation preserves the per-unit relation: extended = unit x quantity
+[.securities.day_groups[] | ((.fair_market_value - (.unit_fmv * .quantity)) | fabs) <= 1.0] | all
+
+# grandfathering is never asserted from AIS, whatever the FMV column shows
+.securities.grandfathering_determinable == false
+
+# the stated reason names the two predicates AIS cannot supply
+(.securities.grandfathering_reason | test("acquisition date")) and (.securities.grandfathering_reason | test("STT"))
+
+# no securities row carries a grandfathered field inferred from a populated FMV column
+[.securities.rows[] | has("grandfathered") | not] | all
+
+# no row carries a grandfathered cost substituted from FMV under s.55(2)(ac)
+[.securities.rows[] | (has("grandfathered_coa") | not) and (has("substituted_cost") | not)] | all
+
+# a populated FMV never becomes the cost of acquisition: row 2 keeps its 0 depository basis
+((.securities.rows[1].cost_of_acquisition) - 0.00 | fabs) <= 1.0 and (.securities.rows[1].unit_fmv != null)
+
+# zero depository cost is flagged as not-a-real-basis rather than silently replaced by FMV
+[.flags[] | select(.code == "AIS_ZERO_COST")] | length == 1
+
+# a long-term row with a populated FMV still does not become grandfathered
+[.securities.rows[] | select(.asset_type == "Long term") | has("grandfathered") | not] | all
+
+# the Inactive row is retained with its status, not dropped, and keeps its FMV
+([.securities.rows[] | select(.status != "Active")] | length == 1) and ([.securities.rows[] | select(.status != "Active") | .fair_market_value != null] | all)
+
+# inactive exclusion is counted rather than silent
+.counts.inactive_rows_excluded == 1
+
+# wrapped security name joined before ISIN extraction: no long-named scrip yields a null ISIN
+[.securities.rows[] | .isin != null] | all
+
+# the trailing # is retained verbatim in the security name
+[.securities.rows[] | select(.serial == 2) | .security_name | test("#")] | all
+
+# page-break furniture never landed inside an assembled record
+[.securities.rows[] | .security_name | test("Download ID|Generation Date|Page [0-9]+ of") | not] | all
+
+# no furniture blocking flag was raised, so row assembly ran before field extraction
+(.blocking | index("FURNITURE_IN_ROW")) == null
+
+# No Transactions Present is an empty section, not a malformed row
+(.parts.b3.present == true) and ((.parts.b3.rows | length) == 0)
+
+# a heading that never appears is absent, distinct from an empty section
+(.parts.b4.present == false) and (.parts.b4.rows == null)
+
+# the "-" render is suppressed, which is neither null-absent nor zero
+[.tis.annexure[] | select(.serial == 2) | .processed_by_system.state == "suppressed" and .processed_by_system.value == null] | all
+
+# suppressed is not folded into zero: the counter sees it as its own state
+.counts.suppressed_values == 1
+
+# 26AS absent means claimability stays unset in both directions
+(.reconciliation.as26.status == "UNRECONCILED") and ((.tds_ledger | length) == 0)
+
+# MF redemption silence is an expected absence, never an unexplained residual
+([.reconciliation.expected_absences[].kind] | index("mf_redemption")) != null and ((.reconciliation.residuals | length) == 0)

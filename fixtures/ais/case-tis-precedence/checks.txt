@@ -1,0 +1,97 @@
+# A bare "-" in Processed is state "suppressed": value is null, never 0
+[.tis.annexure[] | select(.processed.state == "suppressed") | .processed.value == null] | all
+
+# Suppressed and zero are different states and must never collapse into each other
+([.tis.annexure[] | select(.processed.state == "suppressed")] | length) == 3 and ([.tis.annexure[] | select(.accepted.state == "zero")] | length) == 1
+
+# A genuine 0 in Accepted is state "zero" carrying the integer 0, not null and not suppressed
+[.tis.annexure[] | select(.accepted.state == "zero") | .accepted.value == 0] | all
+
+# All four states are drawn from the closed set; no bare "SUPPRESSED" string leaks in as a value
+[.tis.annexure[] | (.reported, .processed, .accepted) | .state | IN("value","zero","suppressed","absent")] | all
+[.tis.annexure[] | (.reported, .processed, .accepted) | .value | (type == "number" or . == null)] | all
+
+# A row suppressed in both Processed and Accepted contributes nothing to any total
+[.tis.annexure[] | select(.processed.state == "suppressed" and .accepted.state != "value" and .accepted.state != "zero") | .contributes_to_total == false] | all
+
+# COMPUTED VALUE: savings interest is the surviving filing only, not the raw AIS sum of 63000
+((.income.interest_savings) - 31500 | fabs) <= 1.0
+
+# The raw AIS Part B2 outer amount still shows the undeduplicated 63000; the two must not be equal
+((([.parts.b2.rows[] | select(.information_code == "SFT-016(SB)") | .amount] | add)) - 63000 | fabs) <= 1.0
+(.income.interest_savings) != ([.parts.b2.rows[] | select(.information_code == "SFT-016(SB)") | .amount] | add)
+
+# COMPUTED VALUE: deposit interest resolves to a genuine 0 from Accepted, not to 12800 and not to null
+.income.interest_deposit == 0
+(.income.interest_deposit | type) == "number"
+
+# Resolution order: Accepted wins when it is state value or zero
+[.tis.annexure[] | select(.accepted.state == "value" or .accepted.state == "zero") | .resolved_from == "accepted"] | all
+
+# Resolution order: Processed is used only when Accepted is unusable
+[.tis.annexure[] | select(.resolved_from == "processed") | .accepted.state != "value" and .accepted.state != "zero" and (.processed.state == "value" or .processed.state == "zero")] | all
+
+# COMPUTED VALUE: dividend is counted once across SFT-015 and TDS-194, not doubled to 168000
+((.income.dividend) - 84000 | fabs) <= 1.0
+
+# Only one dividend filing survived deduplication, so DIVIDEND_DOUBLE_SURVIVING must not fire
+([.flags[] | select(.code == "DIVIDEND_DOUBLE_SURVIVING")] | length) == 0
+
+# TIS invariant T.1 holds only because suppressed rows are excluded from the annexure sum
+. as $d | [$d.tis.summary[] | select([$d.tis.annexure[] | select(.category == .category)] | length >= 0) | .category as $c | select([$d.tis.annexure[] | select(.category == $c)] | length > 0) | ((.processed.value // 0) - ([$d.tis.annexure[] | select(.category == $c) | .processed | select(.state == "value" or .state == "zero") | .value] | add // 0) | fabs) <= 1.0] | all
+((.tis.summary[] | select(.category == "Interest from savings bank") | .processed.value) - ([.tis.annexure[] | select(.category == "Interest from savings bank" and .contributes_to_total) | .resolved] | add) | fabs) <= 1.0
+((.tis.summary[] | select(.category == "Salary") | .processed.value) - ([.tis.annexure[] | select(.category == "Salary" and .contributes_to_total) | .resolved] | add) | fabs) <= 1.0
+
+# 26AS not supplied: every credit row is UNRECONCILED with null credit and null claimability
+.input_contract.as26_present == false
+[.tds_ledger[] | .status == "UNRECONCILED" and .credit_amount == null and .tds_credit_claimable == null] | all
+
+# Claimability is never asserted true and never asserted false on AIS alone
+[.tds_ledger[] | .tds_credit_claimable != true and .tds_credit_claimable != false] | all
+
+# AIS-side TDS is recorded even though the credit is not, so 26AS can be diffed against it later
+[.tds_ledger[] | .ais_tds != null and .as26_tds == null] | all
+
+# COMPUTED VALUE: AIS-side TDS total excludes the Inactive dividend entry (naive sum would be 226600)
+((.tds_ledger_total_ais) - 223200 | fabs) <= 1.0
+((.tds_ledger_total_ais) - ([.tds_ledger[] | .ais_tds] | add) | fabs) <= 1.0
+
+# One employer withholding produces one credit row: Ann.II must not open a second row on the same TAN
+([.tds_ledger[] | select(.tan == "MUMX24817Z")] | length) == 1
+([.tds_ledger[] | select(.information_code == "TDS-Ann.II-SAL")] | length) == 0
+
+# Inactive rows are retained with status but excluded from the Active dividend total
+([.parts.b1.rows[] | select(.information_code == "TDS-194") | .entries[] | select(.status != "Active")] | length) == 1
+((([.parts.b1.rows[] | select(.information_code == "TDS-194") | .entries[] | select(.status == "Active") | .tax_deducted] | add)) - 8400 | fabs) <= 1.0
+.counts.inactive_rows_excluded == 1
+
+# Reconciliation status mirrors the ledger: 26AS absent means UNRECONCILED, not clean
+.reconciliation.as26.status == "UNRECONCILED"
+
+# Suppressed cells are counted, so a consumer can see how much the department deduplicated
+.counts.suppressed_values == 10
+
+# TIS present means the cross-check ran; it must not report SKIPPED_NO_TIS
+.input_contract.tis_present == true and .tis.crosscheck.status != "SKIPPED_NO_TIS"
+
+# Credit-card settlement is never income even though its TIS Accepted cell is suppressed
+(.income | has("card_payments")) | not
+.informational.card_payments == 418000
+[.parts.b2.rows[] | select(.information_code == "SFT-006") | .is_income == false] | all
+
+# FMV is populated on short-term rows too, so it proves nothing about grandfathering
+[.securities.rows[] | .unit_fmv != null and .fair_market_value != null] | all
+.securities.grandfathering_determinable == false
+
+# Split delivery is summed, not deduplicated: 120 Market/Market plus 40 Market/Off
+((.securities.day_groups[] | select(.scrip == "INE774Z01019") | .quantity) - 160 | fabs) <= 1.0
+
+# B3 rendered "No Transactions Present" is an empty section; B4 never appeared at all
+.parts.b3.present == true and (.parts.b3.rows | length) == 0
+.parts.b4.present == false and .parts.b4.rows == null
+
+# No furniture token survived row assembly into any emitted string field
+[.. | strings | test("Download ID|Page [0-9]+ of [0-9]+|Generation Date")] | any | not
+
+# Nothing blocking in this case
+(.blocking | length) == 0

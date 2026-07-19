@@ -1,0 +1,44 @@
+### SYNTHETIC TIS RENDER. All values invented for fixture use. Not from any real document.
+### Simulates: pdftotext -layout tis.pdf out.txt   (AY 2026-27 / FY 2025-26)
+
+                             Taxpayer Information Summary (TIS)
+PAN                          Name                                        Financial Year
+AAAPZ1234Q                   ARJUN VARDHAN MEHRA                         2025-26
+
+SR. NO.   INFORMATION CATEGORY                            PROCESSED    ACCEPTED BY
+                                                          BY SYSTEM    TAXPAYER/
+                                                                       CONFIRMED
+                                                                       BY SOURCE
+1         Salary                                            1842000       1842000
+2         Dividend                                            27650         27650
+3         Interest from savings bank                           6300          6300
+4         Sale of securities and units of mutual fund        328750        328750
+5         Miscellaneous payment                              412700        412700
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Dividend
+
+SR. NO.  PART   INFORMATION DESCRIPTION   INFORMATION SOURCE     AMOUNT DESCRIPTION   REPORTED   PROCESSED   ACCEPTED BY
+                                                                                      BY         BY SYSTEM   TAXPAYER/
+                                                                                      SOURCE                 CONFIRMED
+                                                                                                             BY SOURCE
+1        SFT    Dividend                  CALDERA CEMENTS        Dividend amount         18400           -             -
+                                          LIMITED (DELX54321Y)
+2        TDS/   Dividend received         CALDERA CEMENTS        Amount paid or          18400       18400         18400
+         TCS    (Section 194)             LIMITED (DELX54321Y)   credited
+3        SFT    Dividend                  ORION MARITIME         Dividend amount          9250        9250          9250
+                                          LOGISTICS LIMITED
+                                          (BBBPY2468R)
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+SR. NO.  PART   INFORMATION DESCRIPTION   INFORMATION SOURCE     AMOUNT DESCRIPTION   REPORTED   PROCESSED   ACCEPTED BY
+                                                                                      BY         BY SYSTEM   TAXPAYER/
+                                                                                      SOURCE                 CONFIRMED
+                                                                                                             BY SOURCE
+1        SFT    Off market debit          DEPOSITORY SERVICES    Sale consideration     328750      328750        328750
+                transactions              (INDIA) LIMITED
+                                          (CCCPX1357S)

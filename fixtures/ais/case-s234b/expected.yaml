@@ -1,0 +1,375 @@
+# SYNTHETIC FIXTURE EXPECTATION. All identifiers and amounts invented for this test.
+# Behaviour under test: s.234B position, s.209 three-quantity split, s.207 three predicates.
+# Figures below are those on which the spec-literal derivation and the first-principles
+# statutory derivation AGREE. Disagreements are reported in the verifier output, not frozen here.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking:
+  - SALARY_WITHOUT_TDS
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 4
+    - kind: "tis"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 2
+  notes: []
+
+parts:
+  b1:
+    present: true
+    rows:
+      - information_code: "TDS-Ann.II-SAL"
+        information_desc: "Salary (TDS Annexure II)"
+        source_name: "NIMBUS SOFTWARE LABS PRIVATE LIMITED"
+        source_id: "MUMX12345Z"
+        source_id_kind: "tan"
+        count: 1
+        amount: 1860000
+        entries:
+          - serial: 1
+            quarter: "Q4"
+            date: "2026-03-31"
+            amount_paid: 1860000
+            tax_deducted: 0
+            tax_deposited: 0
+            status: "Active"
+            is_collection: false
+      - information_code: "TDS-Ann.II-SAL"
+        information_desc: "Salary (TDS Annexure II)"
+        source_name: "HARBOUR RETAIL VENTURES LIMITED"
+        source_id: "DELX54321Y"
+        source_id_kind: "tan"
+        count: 1
+        amount: 640000
+        entries:
+          - serial: 1
+            quarter: "Q4"
+            date: "2026-03-31"
+            amount_paid: 640000
+            tax_deducted: 0
+            tax_deposited: 0
+            status: "Active"
+            is_collection: false
+      - information_code: "TDS-192"
+        information_desc: "Salary received (Section 192)"
+        source_name: "HARBOUR RETAIL VENTURES LIMITED"
+        source_id: "DELX54321Y"
+        source_id_kind: "tan"
+        count: 4
+        amount: 640000
+        entries:
+          - serial: 1
+            quarter: "Q1"
+            date: "2025-06-30"
+            amount_paid: 160000
+            tax_deducted: 12500
+            tax_deposited: 12500
+            status: "Active"
+            is_collection: false
+          - serial: 2
+            quarter: "Q2"
+            date: "2025-09-30"
+            amount_paid: 160000
+            tax_deducted: 12500
+            tax_deposited: 12500
+            status: "Active"
+            is_collection: false
+          - serial: 3
+            quarter: "Q3"
+            date: "2025-12-31"
+            amount_paid: 160000
+            tax_deducted: 12500
+            tax_deposited: 12500
+            status: "Active"
+            is_collection: false
+          - serial: 4
+            quarter: "Q4"
+            date: "2026-03-31"
+            amount_paid: 160000
+            tax_deducted: 12500
+            tax_deposited: 12500
+            status: "Active"
+            is_collection: false
+          - serial: 5
+            quarter: "Q4"
+            date: "2026-03-31"
+            amount_paid: 160000
+            tax_deducted: 10000
+            tax_deposited: 10000
+            status: "Inactive"
+            is_collection: false
+  b2:
+    present: true
+    rows:
+      - information_code: "SFT-17-LES(M)"
+        sft_family: "securities"
+        source_name: "CENTRAL DEPOSITORY PLACEHOLDER SERVICES"
+        source_id: "AAAPZ4417Q"
+        source_id_kind: "pan"
+        count: 2
+        amount: 82500
+        is_income: false
+  b3:
+    present: true
+    rows:
+      - serial: 1
+        financial_year: "2025-26"
+        major_head: "0021"
+        minor_head: "100 Advance Tax"
+        tax: 40000
+        surcharge: 0
+        cess: 0
+        others: 0
+        total: 40000
+        date_of_deposit: "2025-09-15"
+        challan_ref: "chln_1"
+        payment_kind: "advance_tax"
+      - serial: 2
+        financial_year: "2025-26"
+        major_head: "0021"
+        minor_head: "100 Advance Tax"
+        tax: 60000
+        surcharge: 0
+        cess: 0
+        others: 0
+        total: 60000
+        date_of_deposit: "2025-12-15"
+        challan_ref: "chln_2"
+        payment_kind: "advance_tax"
+      - serial: 3
+        financial_year: "2025-26"
+        major_head: "0021"
+        minor_head: "300 Self Assessment"
+        tax: 85000
+        surcharge: 0
+        cess: 0
+        others: 0
+        total: 85000
+        date_of_deposit: "2026-07-20"
+        challan_ref: "chln_3"
+        payment_kind: "self_assessment"
+  b4:
+    present: true
+    rows: []
+
+tis:
+  present: true
+  summary:
+    - category: "Salary"
+      processed: { value: 2500000, state: "value" }
+      accepted: { value: 2500000, state: "value" }
+    - category: "Sale of securities and units of mutual fund"
+      processed: { value: 82500, state: "value" }
+      accepted: { value: 82500, state: "value" }
+  annexure:
+    - part: "TDS/TCS"
+      information_desc: "Salary (TDS Annexure II)"
+      source_id: "MUMX12345Z"
+      reported: { value: 1860000, state: "value" }
+      processed: { value: 1860000, state: "value" }
+      accepted: { value: 1860000, state: "value" }
+    - part: "TDS/TCS"
+      information_desc: "Salary (TDS Annexure II)"
+      source_id: "DELX54321Y"
+      reported: { value: 640000, state: "value" }
+      processed: { value: 640000, state: "value" }
+      accepted: { value: 640000, state: "value" }
+    - part: "TDS/TCS"
+      information_desc: "Salary received (Section 192)"
+      source_id: "DELX54321Y"
+      reported: { value: 640000, state: "value" }
+      processed: { value: null, state: "suppressed" }
+      accepted: { value: null, state: "suppressed" }
+  crosscheck:
+    status: "OK"
+    notes: []
+
+salary:
+  salary_by_tan:
+    - tan: "MUMX12345Z"
+      employer_name: "NIMBUS SOFTWARE LABS PRIVATE LIMITED"
+      annexure2_gross: 1860000
+      tds192_deducted: null
+      salary_without_withholding: 1860000
+    - tan: "DELX54321Y"
+      employer_name: "HARBOUR RETAIL VENTURES LIMITED"
+      annexure2_gross: 640000
+      tds192_deducted: 50000
+      salary_without_withholding: null
+  zero_tds_employers:
+    - tan: "MUMX12345Z"
+      employer_name: "NIMBUS SOFTWARE LABS PRIVATE LIMITED"
+      salary_without_withholding: 1860000
+      tds_deducted: 0
+      detection: "set_difference_ann2_minus_192"
+  tds192_without_annexure2: []
+
+income:
+  dividend: null
+  interest_savings: null
+  interest_deposit: null
+  other: null
+
+informational:
+  card_payments: null
+  securities_purchases: null
+
+securities:
+  rows:
+    - serial: 1
+      sale_date: "2025-08-12"
+      security_name: "ORIENT CABLE AND CONDUCTORS LIMITED # EQUITY SHARES"
+      isin: "INE402Z01011"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 150
+      sale_price_per_unit: 412.50
+      sale_consideration: 61875
+      cost_of_acquisition: 0
+      unit_fmv: 96.40
+      fair_market_value: 14460
+      indexed_coa: 0
+      status: "Active"
+    - serial: 2
+      sale_date: "2025-08-12"
+      security_name: "ORIENT CABLE AND CONDUCTORS LIMITED # EQUITY SHARES"
+      isin: "INE402Z01011"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Short term"
+      quantity: 50
+      sale_price_per_unit: 412.50
+      sale_consideration: 20625
+      cost_of_acquisition: 27300
+      unit_fmv: 96.40
+      fair_market_value: 4820
+      indexed_coa: 0
+      status: "Active"
+  day_groups:
+    - isin: "INE402Z01011"
+      sale_date: "2025-08-12"
+      quantity: 200
+      sale_consideration: 82500
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+tds_ledger:
+  - tan: "MUMX12345Z"
+    source_name: "NIMBUS SOFTWARE LABS PRIVATE LIMITED"
+    information_code: "TDS-Ann.II-SAL"
+    ais_tds: 0
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+  - tan: "DELX54321Y"
+    source_name: "HARBOUR RETAIL VENTURES LIMITED"
+    information_code: "TDS-Ann.II-SAL"
+    ais_tds: 0
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+  - tan: "DELX54321Y"
+    source_name: "HARBOUR RETAIL VENTURES LIMITED"
+    information_code: "TDS-192"
+    ais_tds: 50000
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+tds_ledger_total_ais: 50000
+
+taxes_paid:
+  advance_tax:
+    - challan_ref: "chln_1"
+      date_of_deposit: "2025-09-15"
+      total: 40000
+    - challan_ref: "chln_2"
+      date_of_deposit: "2025-12-15"
+      total: 60000
+  self_assessment:
+    - challan_ref: "chln_3"
+      date_of_deposit: "2026-07-20"
+      total: 85000
+  advance_tax_total: 100000
+
+refunds: []
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: 50000
+    payer_paid_without_deduction: 1860000
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    s208_liable: null
+    advance_tax_paid: 100000
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief:
+    - income_kind: "capital_gains"
+      arose_on: "2025-08-12"
+      remaining_instalments: null
+      whole_tax_paid_in_remaining: null
+      paid_by_31_march: null
+      relief_available: null
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences: []
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  b1_rows: 3
+  b2_rows: 1
+  b3_rows: 3
+  b4_rows: 0
+  securities_rows: 2
+  inactive_rows_excluded: 1
+  suppressed_values: 2
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+  - code: "S234C_RELIEF_UNEVIDENCED"
+    severity: "warn"
+
+todos: []

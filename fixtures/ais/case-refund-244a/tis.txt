@@ -1,0 +1,33 @@
+# SYNTHETIC FIXTURE. Hand-authored pdftotext -layout render of a TIS. Every value invented.
+# Present here for one reason: TIS has NO refund information category, so the Part B4 refund rows
+# have no TIS counterpart by construction, and section 4.5 T.2 (which scopes the one-to-one
+# correspondence to B1/B2) must not raise AIS_ROW_NOT_IN_TIS for them.
+
+                     Taxpayer Information Summary (TIS)
+
+PAN                       Name                                Financial Year
+AAAPZ1234Q                RAGHAV SYNTHETIC TESTCASE           2025-26
+
+SR. NO.   INFORMATION CATEGORY                          PROCESSED       ACCEPTED BY
+                                                        BY SYSTEM       TAXPAYER/
+                                                                        CONFIRMED
+                                                                        BY SOURCE
+1         Sale of securities and units of mutual fund     5,84,000        5,84,000
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+SR. NO.   PART   INFORMATION DESCRIPTION       INFORMATION SOURCE       AMOUNT           REPORTED     PROCESSED    ACCEPTED BY
+                                                                       DESCRIPTION      BY SOURCE    BY SYSTEM    TAXPAYER/
+                                                                                                                  CONFIRMED
+                                                                                                                  BY SOURCE
+1         SFT    Sale of listed equity share   GAMMA DEPOSITORY         Sale             5,84,000     5,84,000     5,84,000
+                                               SERVICES LIMITED         consideration
+                                               (CCCPX7788S)
+2         SFT    Sale of listed equity share   VINDHYA DEPOSITORY       Sale               96,000            -              -
+                                               LIMITED (BBBPY4455R)     consideration
+
+Download ID : TIS-SYN-0007                                              IP Address :
+Generation Date : 11/07/2026, 09:15:11                                                            Page 1 of 1

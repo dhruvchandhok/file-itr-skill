@@ -6,9 +6,15 @@ outputs/
 *.xls
 *.csv
 *.json16
+# Narrowed to extensions on purpose: core.ignorecase=true on macOS, so a bare
+# AIS* / 26AS* also matches fixture directories like fixtures/ais/ and silently
+# untracks them.
 Form16*.pdf
-AIS*
-26AS*
+AIS*.pdf
+AIS*.json
+TIS*.pdf
+26AS*.pdf
+26AS*.txt
 *ledger*
 *.local
 .DS_Store

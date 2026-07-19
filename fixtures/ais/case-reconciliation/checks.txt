@@ -1,0 +1,134 @@
+# checks for fixtures/ais/case-reconciliation - behaviour "reconciliation"
+# One jq boolean per line, each preceded by a comment naming the behaviour it guards.
+# Comment-only and blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Every check below is asserted over figures on which the spec-literal and first-principles
+# computations agree. BETA (mid-year ISIN change) was once disputed and held out; that dispute is
+# settled in favour of the first-principles reading, section 9.2 was repaired to match, and BETA is
+# now asserted by outcome as a matched group. See expected.yaml resolved_disputes.
+
+# aggregation: the broker itemizes and AIS aggregates, so the raw row counts must differ
+(.securities.broker_itemized_rows_total) > (.securities.rows_active)
+
+# aggregation: nine itemized broker rows collapse to five (scrip, day) groups
+(.securities.broker_day_groups | length) == 5
+
+# aggregation: the four ALPHA fills become ONE broker day-group, not four
+([.securities.broker_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12")] | length) == 1
+
+# aggregation: that broker group carries the summed quantity of all four fills
+([.securities.broker_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .source_rows] | add) == 4
+
+# aggregation, COMPUTED VALUE: the ALPHA broker day-group consideration is the sum of its four fills
+(([.securities.broker_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .sale_consideration] | add) - 205000.00 | fabs) <= 1.0
+
+# aggregation: AIS split-delivery legs (Market/Market + Market/Off) sum into one day-group, never deduplicated
+([.securities.ais_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .source_rows] | add) == 2
+
+# aggregation, COMPUTED VALUE: the two AIS legs sum to the same 205000 the broker group carries
+(([.securities.ais_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .sale_consideration] | add) - 205000.00 | fabs) <= 1.0
+
+# aggregation before matching: one-to-one row matching is structurally impossible here (4 broker rows vs 2 AIS rows)
+(([.securities.broker_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .source_rows] | add) != ([.securities.ais_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .source_rows] | add))
+
+# aggregation before matching: after aggregation the two sides tie out exactly
+((([.securities.ais_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .sale_consideration] | add) - ([.securities.broker_day_groups[] | select(.key == "INE9AA01AZ19|2025-06-12") | .sale_consideration] | add)) | fabs) <= 1.0
+
+# aggregation: inactive/superseded AIS rows are excluded from groups but retained in the row count
+(.securities.rows_total - .securities.rows_active) == .securities.inactive_rows_excluded and .securities.inactive_rows_excluded == 1
+
+# aggregation, COMPUTED VALUE: the AIS active total is the sum of its day-groups and excludes the superseded row
+(([.securities.ais_day_groups[].sale_consideration] | add) - .securities.ais_active_sale_consideration_total | fabs) <= 1.0
+
+# aggregation, COMPUTED VALUE: AIS active sale consideration is 465000, not 588000 (which would include the Inactive row)
+((.securities.ais_active_sale_consideration_total) - 465000.00 | fabs) <= 1.0
+
+# matching: the ALPHA group matched, and it matched with zero consideration delta
+(([.reconciliation.matched[] | select(.key == "INE9AA01AZ19|2025-06-12") | .delta_consideration] | add) | fabs) <= 1.0
+
+# matching: quantities agree on the matched group after aggregation on both sides
+([.reconciliation.matched[] | .ais_quantity == .broker_quantity] | all)
+
+# matching: the matched-group consideration delta reported at summary level is zero
+((.reconciliation.securities.delta_consideration) - 0.00 | fabs) <= 1.0
+
+# residual classification: exactly two residual kinds are material
+(.reconciliation.residual_kinds_material | sort) == ["missing_from_ais", "not_in_broker"]
+
+# residual classification: every residual carries a kind drawn from the material vocabulary
+([.reconciliation.residuals[] | .kind | IN("missing_from_ais", "not_in_broker")] | all)
+
+# residual classification: every residual carries an explicit materiality flag, and all are material
+([.reconciliation.residuals[] | has("material") and .material == true] | all)
+
+# residual classification: an AIS disposal with no broker counterpart is not_in_broker and material
+([.reconciliation.residuals[] | select(.scrip == "INE3CC01AB14") | .kind == "not_in_broker" and .material] | all)
+
+# residual classification: an SFT-reporting broker disposal absent from AIS is missing_from_ais and material
+([.reconciliation.residuals[] | select(.scrip == "INE4DD01AB12") | .kind == "missing_from_ais" and .material] | all)
+
+# residual classification, COMPUTED VALUE: material residual consideration is 100000 + 54000
+(([.reconciliation.residuals[] | select(.material) | .sale_consideration] | add) - 154000.00 | fabs) <= 1.0
+
+# residual classification: the material residual count agrees with the classified list
+(.reconciliation.material_residual_count) == ([.reconciliation.residuals[] | select(.material)] | length)
+
+# expected absences: a mutual-fund redemption is an expected absence, never a residual
+([.reconciliation.expected_absences[] | .kind] | index("mf_redemption")) != null
+
+# expected absences: a non-SFT-reporting broker is an expected absence, never a residual
+([.reconciliation.expected_absences[] | .kind] | index("non_sft_broker")) != null
+
+# expected absences: no expected-absence scrip leaks into residuals
+([.reconciliation.expected_absences[].scrip] as $e | [.reconciliation.residuals[] | .scrip | IN($e[]) | not] | all)
+
+# expected absences: none of them is material
+([.reconciliation.expected_absences[] | .material == false] | all)
+
+# expected absences, COMPUTED VALUE: their consideration is 36000 + 88000 and is excluded from the material total
+(([.reconciliation.expected_absences[].sale_consideration] | add) - 124000.00 | fabs) <= 1.0
+
+# expected absences: the broker-only group count counts only unexplained groups, not the structural silences
+(.reconciliation.securities.broker_only_groups) == 1 and (.reconciliation.securities.broker_only_expected_absence_groups) == 2
+
+# expected absences, COMPUTED VALUE: broker total = matched + material residual + expected absences.
+# BETA is inside matched[] now: sec 9.2 pass 2 re-matches leftovers on (sale_date, quantity,
+# sale_consideration) with the scrip token dropped, so a mid-year ISIN change does not bar a match.
+((([.reconciliation.matched[].broker_sale_consideration] | add) + ([.reconciliation.residuals[] | select(.kind == "missing_from_ais") | .sale_consideration] | add) + ([.reconciliation.expected_absences[].sale_consideration] | add)) - .securities.broker_sale_consideration_total | fabs) <= 1.0
+
+# reconciliation is advisory: it never blocks and never mutates a figure
+.blocking == [] and .reconciliation.advisory_only == true
+
+# ambiguity: nothing in the agreed subset is ambiguous, so RECON_AMBIGUOUS_MATCH must not fire
+(.reconciliation.securities.ambiguous_groups) == 0 and ((.flags_not_raised | index("RECON_AMBIGUOUS_MATCH")) != null)
+
+# row assembly: page-break furniture never lands inside an assembled record
+(.row_assembly.furniture_in_row == false) and ((.flags_not_raised | index("FURNITURE_IN_ROW")) != null)
+
+# row assembly: a record split across a page break is still assembled as one record with contiguous serials
+(.row_assembly.securities_records_assembled) == 5 and (.row_assembly.record_split_by_page_break) == 4
+
+# row assembly: the ISIN lands on a continuation line on every row, so it must be joined before extraction
+(.row_assembly.isin_on_continuation_line) == (.securities.rows_total)
+
+# FMV is not a grandfathering signal: it is populated on short-term rows and grandfathering stays undeterminable
+(.securities.fmv_populated_on_short_term_rows == true) and (.securities.grandfathering_determinable == false)
+
+# zero cost is not a real basis: AIS_ZERO_COST is info severity and never suppresses the row
+([.flags[] | select(.code == "AIS_ZERO_COST") | .severity == "info"] | all)
+
+# suppression: a "-" in Processed by System is SUPPRESSED, not zero, and the surviving entry is used once
+(.tis.dividend.sft015_processed_state == "suppressed") and ((.tis.dividend.resolved_dividend - 12000.00 | fabs) <= 1.0) and (.tis.dividend.double_counted == false)
+
+# 26AS not supplied: the credit ledger stays UNRECONCILED rather than being resolved from AIS
+(.reconciliation.as26.status == "UNRECONCILED") and (.input_contract.as26_present == false)
+
+# DELETED as vacuous: a check on spec_disputes.beta_isin_change.agreed / reading_a vs reading_b
+# asserted the fixture's own authoring bookkeeping, not parser behaviour. That block is carried
+# verbatim whichever spec you follow, so the check passed identically before and after the fix and
+# could never fail against any spec. Now that the dispute is settled the block is history only
+# (expected.yaml resolved_disputes); BETA's outcome is asserted by the check below, which fails
+# against the pre-repair reading because that reading puts BETA in residuals instead of matched.
+
+# double entry: every AIS consideration lands in exactly one of matched or residuals, none dropped.
+# 519000 = ALPHA 205000 + BETA 160000 matched, GAMMA 100000 + DELTA 54000 residual.
+(([.reconciliation.matched[].ais_sale_consideration] + [.reconciliation.residuals[].sale_consideration] | add) - 519000.00 | fabs) <= 1.0

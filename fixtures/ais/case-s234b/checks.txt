@@ -1,0 +1,50 @@
+# s.234B numerator is advance tax only; the 85,000 self-assessment challan is excluded
+((.advance_tax_predicates.s234b.advance_tax_paid) - 100000 | fabs) <= 1.0
+# advance_tax_total counts only minor-head-100 challans, same figure, computed from two challans
+((.taxes_paid.advance_tax_total) - 100000 | fabs) <= 1.0
+# the self-assessment challan is retained but never folded into the advance-tax bucket
+(.taxes_paid.self_assessment | length) == 1 and ([.taxes_paid.advance_tax[].challan_ref] | index("chln_3")) == null
+# assessed tax is already net of TDS, so it cannot be asserted while the tax step is unrun
+.advance_tax_predicates.s234b | (.assessed_tax == null) and (.threshold_90pc == null) and (.attracted == null)
+# s.234B bites only on an assessee liable under s.208, so the gate is a named emitted quantity
+.advance_tax_predicates.s234b | has("s208_liable")
+# no s.208 liability determination means no s.234B determination; attracted must not be asserted
+.advance_tax_predicates.s234b | (.s208_liable != null) or (.attracted == null)
+# when assessed_tax is non-null it must equal tax_on_total_income minus TDS minus reliefs
+.advance_tax_predicates.s234b | (.assessed_tax == null) or (.assessed_tax == (.tax_on_total_income - .tds_tcs - .reliefs_and_credits))
+# s.209 keeps three distinct quantities and does not collapse them into one
+.advance_tax_predicates.s209_tds | has("tds_required") and has("tds_actually_deducted") and has("payer_paid_without_deduction")
+# tds_actually_deducted is the Active TDS-192 sum, 50,000; the Inactive 10,000 row is excluded
+((.advance_tax_predicates.s209_tds.tds_actually_deducted) - 50000 | fabs) <= 1.0
+# payer_paid_without_deduction is the un-withheld SALARY, not a tax figure, and differs from both siblings
+((.advance_tax_predicates.s209_tds.payer_paid_without_deduction) - 1860000 | fabs) <= 1.0
+# the three s.209 quantities are not equal to one another where both are known
+.advance_tax_predicates.s209_tds | (.tds_actually_deducted != .payer_paid_without_deduction)
+# tds_required stays null: AIS cannot know what should have been deducted
+.advance_tax_predicates.s209_tds.tds_required == null
+# s.207 exemption needs all three predicates; exempt is null while any is null
+.advance_tax_predicates.s207_exemption | (.exempt == null) or (.exempt == (.is_resident and .age_60_plus_during_fy and .no_business_profession_income))
+# s.207 never derives exemption from age alone
+.advance_tax_predicates.s207_exemption | has("is_resident") and has("age_60_plus_during_fy") and has("no_business_profession_income")
+# zero-TDS employer reports the un-withheld salary and never a rupee unpaid-tax figure
+[.salary.zero_tds_employers[] | has("salary_without_withholding") and (has("unpaid_tax") | not) and (has("tax_exposure") | not)] | all
+# the zero-TDS employer has no resolved positive TDS-192 deduction, and blocks the return
+(.blocking | index("SALARY_WITHOUT_TDS")) != null and (.salary.zero_tds_employers | length) == 1
+# the un-withheld salary equals that employer's Annexure II gross
+((.salary.zero_tds_employers[0].salary_without_withholding) - 1860000 | fabs) <= 1.0
+# 26AS absent means no credit is asserted in either direction
+[.tds_ledger[] | .status == "UNRECONCILED" and .tds_credit_claimable == null and .credit_amount == null] | all
+# ledger AIS total excludes the Inactive row and does not double count the Annexure II leg
+((.tds_ledger_total_ais) - 50000 | fabs) <= 1.0
+# s.234C capital-gains relief stays null until the payment condition is evidenced
+[.advance_tax_predicates.s234c_cg_relief[] | .relief_available == null] | all
+# grandfathering is never asserted from AIS despite FMV populated on every securities row
+.securities.grandfathering_determinable == false and ([.securities.rows[] | .unit_fmv != null] | all)
+# split delivery is summed, not deduplicated: 150 + 50 = 200 in one day group
+(.securities.day_groups | length) == 1 and ((.securities.day_groups[0].quantity) - 200 | fabs) <= 1.0
+# empty B4 renders the sentinel: present true with an empty row list, not absent
+.parts.b4.present == true and (.parts.b4.rows | length) == 0
+# page furniture never lands inside an assembled record
+[.parts.b1.rows[].entries[] | .status] | index("Download ID") == null
+# the suppressed TIS value is neither zero nor null-absent
+([.tis.annexure[] | select(.processed.state == "suppressed") | .processed.value == null] | all) and (.counts.suppressed_values == 2)

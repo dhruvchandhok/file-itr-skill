@@ -1,0 +1,58 @@
+# SYNTHETIC AIS render. Every PAN, TAN, name, ISIN, amount and date below is invented for
+# fixture use. Not derived from any real Annual Information Statement. Layout mimics
+# `pdftotext -layout` output for AY 2026-27.
+# Behaviour under test: ais-cost-zero (COST OF ACQUISITION = 0 is a depository basis, not a
+# real cost; broker statement is authoritative; per-ISIN phantom-gain deltas must be emitted).
+
+PAN                    Name                             Financial Year
+AAAPZ1234Q             RAVIKA MENDONSA                  2025-26
+
+
+Part-B2 - Specified financial transaction (SFT)
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION CODE   INFORMATION DESCRIPTION           INFORMATION SOURCE                 COUNT   AMOUNT
+1         SFT-17-LES(M)      Sale of listed equity share       CENTRAL DEPOSITORY SERVICES        4       359600
+                             (Off market/On market)            (INDIA) LIMITED (MUMX44821Z)
+
+SR. NO.   DATE OF SALE/   SECURITY NAME                  SECURITY   DEBIT    CREDIT   ASSET   QUANTITY   SALE PRICE   SALES           COST OF       UNIT     FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER        (SECURITY CODE)                CLASS      TYPE     TYPE     TYPE               PER UNIT     CONSIDERATION   ACQUISITION   FMV      VALUE         ACQUISITION
+
+1         12/06/2025      VERIDIAN HELIOSTAT             Listed     Market   Market   Long    500        340.00       170000          0             96.50    48250         0                 Active
+                          INDUSTRIES LIMITED             Equity                       term
+Download ID : DL-2026-AXQ-7741                                                                                                        IP Address :
+Generation Date : 14/07/2026, 11:42:03                                                                                                Page 3 of 9
+
+PAN                    Name                             Financial Year
+AAAPZ1234Q             RAVIKA MENDONSA                  2025-26
+
+SR. NO.   DATE OF SALE/   SECURITY NAME                  SECURITY   DEBIT    CREDIT   ASSET   QUANTITY   SALE PRICE   SALES           COST OF       UNIT     FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER        (SECURITY CODE)                CLASS      TYPE     TYPE     TYPE               PER UNIT     CONSIDERATION   ACQUISITION   FMV      VALUE         ACQUISITION
+                          (INE001Z01011)                 Share
+
+2         05/09/2025      QUANTIC ORCHARD FOODS #        Listed     Market   Market   Short   200        615.00       123000          88000         210.25   42050         0                 Active
+                          EQUITY SHARES (INE002Y01019)   Equity                       term
+                                                         Share
+
+3         20/01/2026      NIMBUS FORGE METALS            Listed     Market   Market   Short   300        148.00       44400           0             61.50    18450         0                 Active
+                          LIMITED (INE003X01017)         Equity                       term
+                                                         Share
+
+4         20/01/2026      NIMBUS FORGE METALS            Listed     Market   Off      Short   150        148.00       22200           0             61.50    9225          0                 Active
+                          LIMITED (INE003X01017)         Equity                       term
+                                                         Share
+
+5         12/06/2025      VERIDIAN HELIOSTAT             Listed     Off      Market   Long    500        340.00       170000          0             96.50    48250         0                 Inactive
+                          INDUSTRIES LIMITED             Equity                       term
+                          (INE001Z01011)                 Share
+
+
+Part-B3 - Payment of Taxes
+
+SR. NO.   FINANCIAL YEAR   MAJOR HEAD   MINOR HEAD   TAX (A)   SURCHARGE (B)   EDUCATION CESS (C)   OTHERS (D)   TOTAL (A+B+C+D)   BSR CODE   DATE OF DEPOSIT   CHALLAN SERIAL NUMBER   CHALLAN IDENTIFICATION NUMBER
+
+                                                            No Transactions Present
+
+Download ID : DL-2026-AXQ-7741                                                                                                        IP Address :
+Generation Date : 14/07/2026, 11:42:03                                                                                                Page 4 of 9

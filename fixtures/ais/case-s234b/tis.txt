@@ -1,0 +1,41 @@
+== SYNTHETIC FIXTURE. Invented values only. Simulated `pdftotext -layout` render, TIS, AY 2026-27.
+== Companion to src.txt in the same directory. Exercises the three-value columns and the bare "-"
+== suppression render on a deduplicated row.
+
+                                   Taxpayer Information Summary (TIS)
+
+PAN                        Name                                              Financial Year
+AAAPZ1234Q                 RANJANA PLACEHOLDER TESTCASE                      2025-26
+
+
+                                                                                             ACCEPTED BY
+                                                                          PROCESSED BY       TAXPAYER/
+SR. NO.   INFORMATION CATEGORY                                            SYSTEM             CONFIRMED BY
+                                                                                             SOURCE
+1         Salary                                                              2,500,000          2,500,000
+2         Sale of securities and units of mutual fund                            82,500             82,500
+
+Download ID : TISDL-3H8P-2C6L                                            IP Address :
+Generation Date : 14/06/2026, 11:26:02                                                            Page 1 of 2
+
+PAN                        Name                                              Financial Year
+AAAPZ1234Q                 RANJANA PLACEHOLDER TESTCASE                      2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Salary
+
+                                                                                                          REPORTED BY   PROCESSED BY   ACCEPTED BY
+SR. NO.   PART    INFORMATION DESCRIPTION          INFORMATION SOURCE            AMOUNT DESCRIPTION        SOURCE        SYSTEM         TAXPAYER/
+                                                                                                                                        CONFIRMED BY
+                                                                                                                                        SOURCE
+1         TDS/    Salary (TDS Annexure II)         NIMBUS SOFTWARE LABS          Gross salary                1,860,000      1,860,000      1,860,000
+          TCS                                      PRIVATE LIMITED
+                                                   (MUMX12345Z)
+2         TDS/    Salary (TDS Annexure II)         HARBOUR RETAIL VENTURES         Gross salary                640,000        640,000        640,000
+          TCS                                      LIMITED (DELX54321Y)
+3         TDS/    Salary received (Section 192)    HARBOUR RETAIL VENTURES         Amount paid/credited        640,000              -              -
+          TCS                                      LIMITED (DELX54321Y)
+
+Download ID : TISDL-3H8P-2C6L                                            IP Address :
+Generation Date : 14/06/2026, 11:26:02                                                            Page 2 of 2

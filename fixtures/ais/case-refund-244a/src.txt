@@ -1,0 +1,74 @@
+# SYNTHETIC FIXTURE. Hand-authored pdftotext -layout render of an AIS. Every name, PAN, TAN, ISIN,
+# amount and date below is invented. Not derived from any real statement. Banner line only; the
+# parser's furniture stripper discards leading comment lines.
+
+                          Annual Information Statement (AIS)
+
+PAN                       Name                                Financial Year
+AAAPZ1234Q                RAGHAV SYNTHETIC TESTCASE           2025-26
+
+
+Part B2 - Specified Financial Transaction (SFT)
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                COUNT     AMOUNT
+1         SFT-17-LES(M)        Sale of listed equity share        GAMMA DEPOSITORY SERVICES            2     5,84,000
+                                                                  LIMITED (CCCPX7788S)
+
+SR. NO.   DATE OF SALE/   SECURITY NAME (SECURITY CODE)        SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES          COST OF       UNIT      FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER                                             CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION  ACQUISITION   FMV       VALUE         ACQUISITION
+1         12/06/2025      ADITYA VIKRAM SPECIALITY CHEMICALS #  Listed     Market   Market   Short       300      1,280.00    3,84,000       2,90,000      410.55    1,23,165      0                 Active
+                          EQUITY SHARES (INE774K01019)          Equity                       term
+                                                               Share
+2         05/09/2025      NIRVANA PORTS (INE668T01023)          Listed     Market   Off      Long        200      1,000.00    2,00,000              0      265.30       53,060      0                 Active
+                                                               Equity                        term
+                                                               Share
+
+Download ID : AIS-SYN-0007                                              IP Address :
+Generation Date : 11/07/2026, 09:14:52                                                            Page 1 of 3
+
+PAN                       Name                                Financial Year
+AAAPZ1234Q                RAGHAV SYNTHETIC TESTCASE           2025-26
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                COUNT     AMOUNT
+2         SFT-17-LES(M)        Sale of listed equity share        VINDHYA DEPOSITORY                   1       96,000
+                                                                  LIMITED (BBBPY4455R)
+
+SR. NO.   DATE OF SALE/   SECURITY NAME (SECURITY CODE)        SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES          COST OF       UNIT      FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER                                             CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION  ACQUISITION   FMV       VALUE         ACQUISITION
+1         21/01/2026      SARANYA TEXTILE MILLS LIMITED         Listed     Market   Market   Short        80      1,200.00       96,000       71,500      188.20       15,056      0                 Active
+                          (INE443C01015)                        Equity                       term
+                                                               Share
+
+
+Part B1 - Information relating to tax deducted or collected at source
+
+                                        No Transactions Present
+
+
+Part B3 - Information relating to payment of taxes
+
+                                        No Transactions Present
+
+
+Part B4 - Information relating to demand and refund
+
+Refund
+
+SR. NO.   FINANCIAL YEAR   MODE            NATURE OF REFUND        REFUND AMOUNT   DATE OF PAYMENT
+1         2022-23          ECS             REFUND OF EXCESS TAX          48,320    22/07/2025
+2         2023-24          ECS             REFUND OF EXCESS
+
+Download ID : AIS-SYN-0007                                              IP Address :
+Generation Date : 11/07/2026, 09:14:52                                                            Page 2 of 3
+
+PAN                       Name                                Financial Year
+AAAPZ1234Q                RAGHAV SYNTHETIC TESTCASE           2025-26
+
+SR. NO.   FINANCIAL YEAR   MODE            NATURE OF REFUND        REFUND AMOUNT   DATE OF PAYMENT
+                                           TAX                           12,675    14/02/2026
+3         2021-22          PAPER CHEQUE    REFUND OF EXCESS TAX           9,140    05/11/2024
+
+Download ID : AIS-SYN-0007                                              IP Address :
+Generation Date : 11/07/2026, 09:14:52                                                            Page 3 of 3

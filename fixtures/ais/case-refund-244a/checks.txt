@@ -1,0 +1,49 @@
+# refund-244a: every Part B4 refund row carries a PRIOR financial year, never FY 2025-26
+([.parts.b4.rows[] | .financial_year < "2025-26"] | all) and ((.parts.b4.rows | length) == 3)
+# refund-244a: the prior-year refund is never folded into current-year income
+([.income.dividend, .income.interest_savings, .income.interest_deposit, .income.other] | map(select(. != null)) | length) == 0
+# refund-244a: computed VALUE - the combined REFUND AMOUNT column totals 70135 across the three rows
+((([.refunds[].refund_amount] | add) - 70135) | fabs) <= 1.0
+# refund-244a: the page-2/page-3 split row reassembled to its full amount, not a truncated one
+((([.parts.b4.rows[] | select(.serial == 2) | .refund_amount] | add) - 12675) | fabs) <= 1.0
+# refund-244a: 244A interest is UNKNOWN, not zero, on every row - null never coerced to 0
+([.refunds[] | .interest_244a == null] | all) and ([.parts.b4.rows[] | .interest_244a == null] | all)
+# refund-244a: no row asserts a principal figure either; the combined column is not a principal
+([.refunds[] | (.principal == null) and (.refund_amount != null)] | all)
+# refund-244a: refund principal is not income
+([.refunds[] | .is_income == false] | all)
+# refund-244a: the unsplit mix is flagged rather than guessed
+([.flags[] | select(.code == "REFUND_244A_UNSPLIT")] | length) >= 1
+# refund-244a: REFUND_244A_UNSPLIT is a warn, and warns never enter blocking
+([.flags[] | select(.code == "REFUND_244A_UNSPLIT" and .severity == "warn")] | length) >= 1 and ((.blocking | index("REFUND_244A_UNSPLIT")) == null)
+# refund-244a: no fabricated 244A interest leaks into any flag detail as a rupee split
+([.flags[] | select(.code == "REFUND_244A_UNSPLIT") | .detail | (has("interest_244a") | not) and (has("principal") | not)] | all)
+# refund-244a: the human is pointed at the 143(1) intimation, the only document carrying the split
+([.refunds[] | .split_source_required | test("143\\(1\\)")] | all) and ((.todos | length) >= 1)
+# refund-244a: computed VALUE - two of the three refunds were RECEIVED inside FY 2025-26; only those
+# can carry current-year 244A interest. date_of_payment, not the FINANCIAL YEAR column, decides this.
+([.refunds[] | select(.date_of_payment >= "2025-04-01" and .date_of_payment <= "2026-03-31")] | length) == 2
+# refund-244a: a refund is not a TDS credit and never enters the credit ledger
+(.tds_ledger == []) and (.tds_ledger_total_ais == null)
+# refund-244a: a refund is not a tax payment and never enters advance tax
+(([.taxes_paid.advance_tax[], .taxes_paid.self_assessment[]] | length) == 0) and (.advance_tax_predicates.s234b.advance_tax_paid == null)
+# refund-244a: Part B4 is not a TIS category, so its rows must not be reported as missing from TIS
+([.flags[] | select(.code == "AIS_ROW_NOT_IN_TIS" or .code == "TIS_ROW_NOT_IN_AIS")] | length) == 0
+# refund-244a: refunds present, yet nothing about them blocks filing on its own
+.blocking == []
+
+# --- surrounding invariants that must survive alongside the B4 behaviour ---
+# 2.3: 'No Transactions Present' is an empty section (present, rows []), not an absent part
+(.parts.b1.present == true and (.parts.b1.rows | length) == 0 and .parts.b3.present == true and (.parts.b3.rows | length) == 0)
+# 2.4.2: no furniture token survived into any assembled record
+([.parts.b4.rows[], .securities.rows[] | tostring | test("Download ID|Generation Date|Page [0-9]+ of")] | any | not)
+# 4.2: a rendered '-' is suppressed, not zero, and resolution falls back to Reported (4.3)
+([.tis.annexure[] | select(.source_id == "BBBPY4455R") | .processed_by_system.state == "suppressed" and .processed_by_system.value == null and .resolved_value == 96000 and .resolved_from == "reported"] | all)
+# 3.4.1 / 6.2: FMV is on every row including short term, and never asserts grandfathering
+([.securities.rows[] | .unit_fmv != null and .fair_market_value != null] | all) and (.securities.grandfathering_determinable == false)
+# 3.4.1: FAIR MARKET VALUE is unit_fmv * quantity - computed VALUE check on the short-term row
+((([.securities.rows[] | select(.isin == "INE443C01015") | .fair_market_value] | add) - 15056) | fabs) <= 1.0
+# 3.4.2: a zero COST OF ACQUISITION is the depository's basis, flagged info, never a real basis
+([.flags[] | select(.code == "AIS_ZERO_COST" and .severity == "info")] | length) == 1
+# 0.4 / 7.5: 26AS not supplied means the credit ledger is UNRECONCILED, claimability neither true nor false
+(.reconciliation.as26.status == "UNRECONCILED") and (.input_contract.as26_present == false)

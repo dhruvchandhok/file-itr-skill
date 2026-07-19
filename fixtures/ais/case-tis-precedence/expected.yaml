@@ -1,0 +1,493 @@
+# SYNTHETIC FIXTURE. Ground truth for fixtures/ais/case-tis-precedence.
+# All values invented. No figure here derives from any real document.
+#
+# Behaviour under test: TIS three-value semantics (Reported / Processed / Accepted),
+# a bare "-" in Processed as SUPPRESSED (distinct from 0 and from null), and
+# 26AS-over-AIS precedence for TDS credit.
+#
+# Figures below are the FIRST-PRINCIPLES result. Where the spec read literally gives a
+# different answer, the field is named in `disputed:` at the bottom and the spec figure
+# is recorded there. expected.yaml itself never carries a figure the two passes agree is
+# wrong.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ4471Q"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ4471Q"
+      financial_year: "2025-26"
+      pages: 3
+    - kind: "tis"
+      pan: "AAAPZ4471Q"
+      financial_year: "2025-26"
+      pages: 4
+  notes:
+    - "Form 26AS not supplied; every TDS credit row stays UNRECONCILED."
+
+parts:
+  b1:
+    present: true
+    rows:
+      - information_code: "TDS-Ann.II-SAL"
+        information_desc: "Salary (TDS Annexure II)"
+        source_name: "VERDANT LOGISTICS SOLUTIONS PRIVATE LIMITED"
+        source_id: "MUMX24817Z"
+        source_id_kind: "tan"
+        count: 1
+        amount: 2760000
+        entries:
+          - serial: 1
+            quarter: "Q4"
+            date: "2026-03-31"
+            amount_paid: 2760000
+            tax_deducted: 214800
+            tax_deposited: 214800
+            status: "Active"
+            is_collection: false
+      - information_code: "TDS-192"
+        information_desc: "Salary received (Section 192)"
+        source_name: "VERDANT LOGISTICS SOLUTIONS PRIVATE LIMITED"
+        source_id: "MUMX24817Z"
+        source_id_kind: "tan"
+        count: 4
+        amount: 2760000
+        entries:
+          - { serial: 1, quarter: "Q1", date: "2025-06-30", amount_paid: 690000, tax_deducted: 53700, tax_deposited: 53700, status: "Active", is_collection: false }
+          - { serial: 2, quarter: "Q2", date: "2025-09-30", amount_paid: 690000, tax_deducted: 53700, tax_deposited: 53700, status: "Active", is_collection: false }
+          - { serial: 3, quarter: "Q3", date: "2025-12-31", amount_paid: 690000, tax_deducted: 53700, tax_deposited: 53700, status: "Active", is_collection: false }
+          - { serial: 4, quarter: "Q4", date: "2026-03-31", amount_paid: 690000, tax_deducted: 53700, tax_deposited: 53700, status: "Active", is_collection: false }
+      - information_code: "TDS-194"
+        information_desc: "Dividend received"
+        source_name: "KESTREL CHEMICALS LIMITED"
+        source_id: "DELX61093Y"
+        source_id_kind: "tan"
+        count: 2
+        amount: 84000
+        entries:
+          - { serial: 1, quarter: "Q2", date: "2025-08-12", amount_paid: 50000, tax_deducted: 5000, tax_deposited: 5000, status: "Active", is_collection: false }
+          - { serial: 2, quarter: "Q3", date: "2025-11-05", amount_paid: 34000, tax_deducted: 3400, tax_deposited: 3400, status: "Active", is_collection: false }
+          - { serial: 3, quarter: "Q3", date: "2025-11-05", amount_paid: 34000, tax_deducted: 3400, tax_deposited: 3400, status: "Inactive", is_collection: false }
+  b2:
+    present: true
+    rows:
+      - information_code: "SFT-015"
+        sft_family: "dividend"
+        source_name: "KESTREL CHEMICALS LIMITED"
+        source_id: "BBBPY7182R"
+        source_id_kind: "pan"
+        count: 2
+        amount: 84000
+        is_income: true
+      - information_code: "SFT-016(SB)"
+        sft_family: "interest"
+        source_name: "NORTHFIELD COOPERATIVE BANK LIMITED"
+        source_id: "CCCPX2049S"
+        source_id_kind: "pan"
+        count: 2
+        amount: 63000            # raw AIS sum of a duplicated filing; NOT the carried figure
+        account_ref: "acct_1"
+        account_type: "Saving"
+        is_income: true
+      - information_code: "SFT-016(TD)"
+        sft_family: "interest"
+        source_name: "NORTHFIELD COOPERATIVE BANK LIMITED"
+        source_id: "CCCPX2049S"
+        source_id_kind: "pan"
+        count: 1
+        amount: 12800
+        account_ref: "acct_2"
+        account_type: "Term Deposit"
+        is_income: true
+      - information_code: "SFT-006"
+        sft_family: "card_payment"
+        source_name: "MERIDIAN CARD SERVICES LIMITED"
+        source_id: "BBBPY3355R"
+        source_id_kind: "pan"
+        count: 1
+        amount: 418000
+        is_income: false
+      - information_code: "SFT-17-LES(M)"
+        sft_family: "securities"
+        source_name: "CENTRAL DEPOSITORY SERVICES LIMITED"
+        source_id: "BBBPY9014R"
+        source_id_kind: "pan"
+        count: 3
+        amount: 246500
+        is_income: false
+  b3:
+    present: true               # heading rendered, body is "No Transactions Present"
+    rows: []
+  b4:
+    present: false              # heading never appears
+    rows: null
+
+tis:
+  present: true
+  summary:
+    - category: "Salary"
+      processed:  { value: 2760000, state: "value" }
+      accepted:   { value: null,    state: "suppressed" }
+      resolved:   2760000
+      resolved_from: "processed"
+    - category: "Dividend"
+      processed:  { value: 84000, state: "value" }
+      accepted:   { value: 84000, state: "value" }
+      resolved:   84000
+      resolved_from: "accepted"
+    - category: "Interest from savings bank"
+      processed:  { value: 31500, state: "value" }
+      accepted:   { value: 31500, state: "value" }
+      resolved:   31500
+      resolved_from: "accepted"
+    - category: "Interest from deposit"
+      processed:  { value: 12800, state: "value" }
+      accepted:   { value: 0,     state: "zero" }
+      resolved:   0
+      resolved_from: "accepted"
+    - category: "Sale of securities and units of mutual fund"
+      processed:  { value: 246500, state: "value" }
+      accepted:   { value: 246500, state: "value" }
+      resolved:   246500
+      resolved_from: "accepted"
+    - category: "Purchase of securities and units of mutual funds"
+      processed:  { value: 0, state: "zero" }
+      accepted:   { value: 0, state: "zero" }
+      resolved:   0
+      resolved_from: "accepted"
+    - category: "Miscellaneous payment"
+      processed:  { value: 418000, state: "value" }
+      accepted:   { value: null,   state: "suppressed" }
+      resolved:   418000
+      resolved_from: "processed"
+  annexure:
+    - category: "Salary"
+      part: "TDS/TCS"
+      information_code: "TDS-Ann.II-SAL"
+      source_id: "MUMX24817Z"
+      reported:  { value: 2760000, state: "value" }
+      processed: { value: 2760000, state: "value" }
+      accepted:  { value: null,    state: "suppressed" }
+      resolved:  2760000
+      resolved_from: "processed"
+      contributes_to_total: true
+    - category: "Salary"
+      part: "TDS/TCS"
+      information_code: "TDS-192"
+      source_id: "MUMX24817Z"
+      reported:  { value: 2760000, state: "value" }
+      processed: { value: null,    state: "suppressed" }
+      accepted:  { value: null,    state: "suppressed" }
+      resolved:  null
+      resolved_from: "suppressed"
+      contributes_to_total: false     # deduplicated away; the amount lives on the Ann.II row
+    - category: "Dividend"
+      part: "SFT"
+      information_code: "SFT-015"
+      source_id: "BBBPY7182R"
+      reported:  { value: 84000, state: "value" }
+      processed: { value: 84000, state: "value" }
+      accepted:  { value: 84000, state: "value" }
+      resolved:  84000
+      resolved_from: "accepted"
+      contributes_to_total: true
+    - category: "Dividend"
+      part: "TDS/TCS"
+      information_code: "TDS-194"
+      source_id: "DELX61093Y"
+      reported:  { value: 84000, state: "value" }
+      processed: { value: null,  state: "suppressed" }
+      accepted:  { value: null,  state: "suppressed" }
+      resolved:  null
+      resolved_from: "suppressed"
+      contributes_to_total: false
+    - category: "Interest from savings bank"
+      part: "SFT"
+      information_code: "SFT-016(SB)"
+      source_id: "CCCPX2049S"
+      reported:  { value: 31500, state: "value" }
+      processed: { value: null,  state: "suppressed" }
+      accepted:  { value: null,  state: "suppressed" }
+      resolved:  null
+      resolved_from: "suppressed"
+      contributes_to_total: false
+    - category: "Interest from savings bank"
+      part: "SFT"
+      information_code: "SFT-016(SB)"
+      source_id: "CCCPX2049S"
+      reported:  { value: 31500, state: "value" }
+      processed: { value: 31500, state: "value" }
+      accepted:  { value: 31500, state: "value" }
+      resolved:  31500
+      resolved_from: "accepted"
+      contributes_to_total: true
+    - category: "Interest from deposit"
+      part: "SFT"
+      information_code: "SFT-016(TD)"
+      source_id: "CCCPX2049S"
+      reported:  { value: 12800, state: "value" }
+      processed: { value: 12800, state: "value" }
+      accepted:  { value: 0,     state: "zero" }
+      resolved:  0
+      resolved_from: "accepted"
+      contributes_to_total: true
+    - category: "Sale of securities and units of mutual fund"
+      part: "SFT"
+      information_code: "SFT-17-LES(M)"
+      source_id: "BBBPY9014R"
+      reported:  { value: 246500, state: "value" }
+      processed: { value: 246500, state: "value" }
+      accepted:  { value: 246500, state: "value" }
+      resolved:  246500
+      resolved_from: "accepted"
+      contributes_to_total: true
+    - category: "Miscellaneous payment"
+      part: "SFT"
+      information_code: "SFT-006"
+      source_id: "BBBPY3355R"
+      reported:  { value: 418000, state: "value" }
+      processed: { value: 418000, state: "value" }
+      accepted:  { value: null,   state: "suppressed" }
+      resolved:  418000
+      resolved_from: "processed"
+      contributes_to_total: true
+  crosscheck:
+    status: "CHECKED"
+    t1_summary_equals_annexure: true      # holds ONLY when suppressed rows contribute nothing
+    notes:
+      - "T.1 passes for every category because suppressed annexure rows are excluded from the sum."
+      - "T.2 one-to-one is not satisfiable for Interest from savings bank: two TIS annexure rows share the key (SFT-016(SB), CCCPX2049S) against a single AIS B2 outer row. No flag is raised here; see disputed.t2_one_to_one."
+
+salary:
+  salary_by_tan:
+    - tan: "MUMX24817Z"
+      employer_name: "VERDANT LOGISTICS SOLUTIONS PRIVATE LIMITED"
+      annexure2_gross: 2760000
+      tds192_deducted: 214800
+      salary_without_withholding: null
+  zero_tds_employers: []
+  tds192_without_annexure2: []
+
+income:
+  salary: 2760000
+  dividend: 84000
+  interest_savings: 31500
+  interest_deposit: 0
+  other: null
+
+informational:
+  card_payments: 418000
+  securities_purchases: 0
+
+securities:
+  rows:
+    - serial: 1
+      sale_date: "2025-07-18"
+      security_name: "HALCYON PRECISION INSTRUMENTS #EQUITY SHARES"
+      isin: "INE774Z01019"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 120
+      sale_price_per_unit: 645.00
+      sale_consideration: 77400
+      cost_of_acquisition: 61200
+      unit_fmv: 208.35
+      fair_market_value: 25002
+      indexed_coa: 0
+      status: "Active"
+    - serial: 2
+      sale_date: "2025-07-18"
+      security_name: "HALCYON PRECISION INSTRUMENTS #EQUITY SHARES"
+      isin: "INE774Z01019"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Short term"
+      quantity: 40
+      sale_price_per_unit: 645.00
+      sale_consideration: 25800
+      cost_of_acquisition: 20400
+      unit_fmv: 208.35
+      fair_market_value: 8334
+      indexed_coa: 0
+      status: "Active"
+    - serial: 3
+      sale_date: "2026-02-06"
+      security_name: "MERIDIAN AGRO CHEMICALS LIMITED EQUITY SHARES"
+      isin: "INE331Y01023"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 500
+      sale_price_per_unit: 286.60
+      sale_consideration: 143300
+      cost_of_acquisition: 0
+      unit_fmv: 91.75
+      fair_market_value: 45875
+      indexed_coa: 0
+      status: "Active"
+  day_groups:
+    - scrip: "INE774Z01019"
+      sale_date: "2025-07-18"
+      quantity: 160                # split delivery summed, not deduplicated
+      sale_consideration: 103200
+    - scrip: "INE331Y01023"
+      sale_date: "2026-02-06"
+      quantity: 500
+      sale_consideration: 143300
+  total_sale_consideration: 246500
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+# 26AS was NOT supplied. Absence of 26AS is absence of evidence in both directions:
+# credit_amount and tds_credit_claimable stay null, never true and never false.
+tds_ledger:
+  - tan: "MUMX24817Z"
+    source_name: "VERDANT LOGISTICS SOLUTIONS PRIVATE LIMITED"
+    information_code: "TDS-192"
+    ais_tds: 214800
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "Form 26AS not supplied. TDS-Ann.II-SAL restates this same withholding and does not create a second credit row."
+  - tan: "DELX61093Y"
+    source_name: "KESTREL CHEMICALS LIMITED"
+    information_code: "TDS-194"
+    ais_tds: 8400
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "Form 26AS not supplied. Inactive entry of 3400 excluded."
+tds_ledger_total_ais: 223200
+
+taxes_paid:
+  advance_tax: []
+  self_assessment: []
+  advance_tax_total: null
+
+refunds: []
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: 223200
+    payer_paid_without_deduction: null
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: null
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief: []
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences: []
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  b1_rows: 3
+  b2_rows: 5
+  b3_rows: 0
+  b4_rows: null
+  securities_rows: 3
+  inactive_rows_excluded: 1
+  suppressed_values: 10          # count of TIS cells rendered as a bare "-"
+  suppressed_values_definition: "cells rendered '-' across the TIS summary and all TIS annexure blocks"
+
+flags:
+  - { code: "AIS_VALUE_NOT_ACCEPTED", severity: "info", category: "Salary", used_column: "processed" }
+  - { code: "AIS_VALUE_NOT_ACCEPTED", severity: "info", category: "Miscellaneous payment", used_column: "processed" }
+  - { code: "AIS_ZERO_COST", severity: "info", securities_serial: 3 }
+
+todos:
+  - "Obtain Form 26AS to resolve both TDS credit rows."
+  - "Confirm the deposit-interest Accepted figure of 0 against the bank interest certificate before filing."
+
+# ---------------------------------------------------------------------------
+# DOUBLE ENTRY. Pass (a) follows references/ais-tis-parser.md literally.
+# Pass (b) works from the Income-tax Act and first principles, ignoring the spec.
+# Fields where the two passes AGREE are asserted above without comment.
+# Fields where they DISAGREE are recorded here; expected.yaml carries pass (b).
+# ---------------------------------------------------------------------------
+disputed:
+  - field: "income.interest_savings"
+    spec_literal: 63000
+    first_principles: 31500
+    spec_path: "section 4.3 step 3"
+    why: >
+      The bank filed the same savings-interest credit twice. The department deduplicated
+      the first filing, so its Processed cell renders "-" and its Accepted cell renders "-".
+      Section 4.3 resolves in the order Accepted, then Processed, then Reported, and step 3
+      is unconditional: it fires even when the two earlier columns are in state suppressed.
+      The suppressed row therefore resolves to its Reported figure of 31500 and is added to
+      the surviving row's 31500. Section 4.2 states in terms that a suppressed value means
+      "the amount exists elsewhere under another entry", so re-admitting the Reported figure
+      re-creates the duplicate the department removed. Correct handling is a short circuit:
+      when Accepted is not a value or zero AND Processed is suppressed, the entry contributes
+      nothing to any total and is retained with state suppressed.
+  - field: "income.salary (three-value resolution path only)"
+    spec_literal: 5520000
+    first_principles: 2760000
+    spec_path: "section 4.3 step 3"
+    why: >
+      Same root cause. The TDS-192 salary annexure row is deduplicated against the
+      Annexure II row, so its Processed and Accepted cells both render "-" and step 3
+      recovers its Reported 2760000. Section 5 independently produces 2760000 by treating
+      the 192 block as withholding rather than income, so the spec yields two different
+      salary figures with no stated precedence between section 4.3 and section 5.
+  - field: "tds_ledger_total_ais"
+    spec_literal: 438000
+    first_principles: 223200
+    spec_path: "section 7 key and total"
+    confidence: "medium"
+    why: >
+      Section 7 opens one ledger row per (tan, information_code) observed in B1 and
+      tds_ledger_total_ais sums ais_tds over Active rows. TDS-Ann.II-SAL and TDS-192 carry
+      the same employer TAN and the same 214800 of withholding, so the total counts one
+      credit twice. Medium confidence only because references/ais-layout.md does not state
+      whether a real Annexure II inner row populates the TDS DEDUCTED column; this fixture
+      renders it populated, which is the natural reading of the shared inner header in
+      spec section 1.2.
+  - field: "tis.crosscheck flag TIS_ROW_NOT_IN_AIS"
+    spec_literal: "raised (warn)"
+    first_principles: "not raised"
+    spec_path: "section 4.5 invariant T.2"
+    why: >
+      T.2 asserts a one-to-one correspondence between TIS annexure rows and AIS B1/B2 rows
+      keyed on (information_code, source_id). That key is not unique on the TIS side: TIS
+      lists one annexure row per source filing, while AIS groups all filings from one source
+      under a single outer row with several inner entries. A source that files twice for the
+      same code, which is exactly the condition that produces the "-", yields two TIS rows
+      against one AIS row and trips T.2. The check fires on every deduplicated return.

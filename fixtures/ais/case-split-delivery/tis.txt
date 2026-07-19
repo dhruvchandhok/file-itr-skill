@@ -1,0 +1,49 @@
+*** SYNTHETIC FIXTURE. Every name, PAN, TAN, amount and date below is invented.
+*** No part of this file is derived from any real Taxpayer Information Summary.
+*** Simulates: pdftotext -layout TIS.pdf out.txt   (AY 2026-27 / FY 2025-26)
+*** Present only to supply the dividend Processed-by-System suppression that the
+*** split-delivery rule must be contrasted against. The securities table has no
+*** such suppression column, which is the point.
+
+                                 Taxpayer Information Summary
+
+PAN                          Name                                  Financial Year
+AAAPZ1234Q                   SYNTHETIC TAXPAYER                     2025-26
+
+                                                                            ACCEPTED BY
+                                                     PROCESSED BY           TAXPAYER/
+SR. NO.  INFORMATION CATEGORY                        SYSTEM                 CONFIRMED BY
+                                                                            SOURCE
+1        Dividend                                    18000                  18000
+2        Sale of securities and units of mutual      248255                 248255
+         fund
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Dividend
+
+                                                                                              REPORTED   PROCESSED   ACCEPTED BY
+SR. NO.  PART   INFORMATION DESCRIPTION   INFORMATION SOURCE        AMOUNT DESCRIPTION         BY         BY          TAXPAYER/
+                                                                                              SOURCE     SYSTEM      CONFIRMED BY
+                                                                                                                     SOURCE
+1        SFT    Dividend                  HELIOS PAPER MILLS        Amount paid/credited       18000      18000       18000
+                                          LIMITED (BBBPY7412R)
+2        TDS/   Dividend received         HELIOS PAPER MILLS        Amount paid/credited       18000      -           -
+         TCS    (Section 194)             LIMITED (DELX23456Y)
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+                                                                                              REPORTED   PROCESSED   ACCEPTED BY
+SR. NO.  PART   INFORMATION DESCRIPTION   INFORMATION SOURCE        AMOUNT DESCRIPTION         BY         BY          TAXPAYER/
+                                                                                              SOURCE     SYSTEM      CONFIRMED BY
+                                                                                                                     SOURCE
+1        SFT    Sale of listed equity     STAR DEPOSITORY           Sale consideration         248255     248255      248255
+                share (Market)            SERVICES LIMITED
+                                          (BLRX45678W)
+
+Download ID : SYNTHETIC-DL-0002                                    IP Address :
+Generation Date : 04/07/2026, 11:44:19                                                              Page 2 of 2

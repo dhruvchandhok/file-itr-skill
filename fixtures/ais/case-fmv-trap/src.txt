@@ -1,0 +1,55 @@
+# SYNTHETIC AIS render - fixtures/ais/case-fmv-trap/src.txt
+# Behaviour under test: fmv-trap. UNIT FMV / FAIR MARKET VALUE appear on EVERY securities row,
+# short term and long term alike, and prove nothing about acquisition date or STT.
+# Every PAN, TAN, ISIN, name, date and amount below is INVENTED. Not a real taxpayer document.
+# Simulates: pdftotext -layout ais.pdf out.txt
+
+PAN                    Name                                 Financial Year
+AAAPZ1234Q             RAVI TEJASWI MENON                   2025-26
+
+                                    Annual Information Statement
+
+PART B2 - Specified Financial Transaction (SFT)
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION           INFORMATION SOURCE            COUNT     AMOUNT
+1         SFT-17-LES(M)        Sale of listed equity share       NATIONAL SECURITIES           5         753800.00
+                               (Market/Off market)               DEPOSITORY SERVICES
+                                                                 (MUMX54321Z)
+
+SR. NO.   DATE OF SALE/   SECURITY NAME              SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES           COST OF        UNIT FMV   FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER        (SECURITY CODE)            CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION   ACQUISITION               VALUE         ACQUISITION
+1         14/07/2025      HELIOS CEMENT LTD          Listed     Market   Market   Short    400        812.50       325000.00       298000.00      155.25     62100.00      0.00              Active
+                          (INE404A01015)             Equity                       term
+                                                     Share
+2         02/09/2025      ORCHID VALLEY AGRO         Listed     Market   Market   Long     250        640.00       160000.00       0.00           288.40     72100.00      0.00              Active
+                          PROCESSORS # EQUITY        Equity                       term
+                          SHARES (INE773C01029)      Share
+3         19/11/2025      SUNDARAM HARBOUR           Listed     Market   Market   Long     150        1120.00      168000.00       141000.00      402.60     60390.00      0.00              Active
+
+Download ID : AISDL-QX7-2026                                        IP Address :
+Generation Date : 12/06/2026, 11:42:31                              Page 2 of 3
+
+PAN                    Name                                 Financial Year
+AAAPZ1234Q             RAVI TEJASWI MENON                   2025-26
+
+SR. NO.   DATE OF SALE/   SECURITY NAME              SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES           COST OF        UNIT FMV   FAIR MARKET   INDEXED COST OF   STATUS
+          TRANSFER        (SECURITY CODE)            CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION   ACQUISITION               VALUE         ACQUISITION
+                          LOGISTICS LIMITED          Equity                       term
+                          (INE521D01033)             Share
+4         19/11/2025      SUNDARAM HARBOUR           Listed     Market   Off      Long     90         1120.00      100800.00       84600.00       402.60     36234.00      0.00              Active
+                          LOGISTICS LIMITED          Equity                       term
+                          (INE521D01033)             Share
+5         05/01/2026      PELICAN MICRO ALLOYS       Listed     Market   Market   Short    60         300.00       18000.00        17400.00       91.15      5469.00       0.00              Inactive
+                          LTD (INE118B01011)         Equity                       term
+                                                     Share
+
+PART B3 - Payment of Taxes
+
+SR. NO.   FINANCIAL YEAR   MAJOR HEAD   MINOR HEAD   TAX (A)   SURCHARGE (B)   EDUCATION CESS (C)   OTHERS (D)   TOTAL (A+B+C+D)   BSR CODE   DATE OF DEPOSIT   CHALLAN SERIAL NUMBER   CHALLAN IDENTIFICATION NUMBER
+
+                                                              No Transactions Present
+
+Download ID : AISDL-QX7-2026                                        IP Address :
+Generation Date : 12/06/2026, 11:42:31                              Page 3 of 3

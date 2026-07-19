@@ -1,0 +1,127 @@
+### SYNTHETIC FIXTURE. Every value below is invented. Not derived from any real document. ###
+### Simulated `pdftotext -layout` render of a TIS PDF, AY 2026-27 / FY 2025-26.          ###
+### A bare "-" is the suppression marker: deduplicated away, NOT zero.                   ###
+
+
+                            TAXPAYER INFORMATION SUMMARY (TIS)
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+
+SR. NO.   INFORMATION CATEGORY                              PROCESSED     ACCEPTED BY
+                                                            BY SYSTEM     TAXPAYER/
+                                                                          CONFIRMED
+                                                                          BY SOURCE
+1         Salary                                            2760000       -
+2         Dividend                                          84000         84000
+3         Interest from savings bank                        31500         31500
+4         Interest from deposit                             12800         0
+5         Sale of securities and units of mutual fund       246500        246500
+6         Purchase of securities and units of mutual funds  0             0
+7         Miscellaneous payment                             418000        -
+
+Download ID : TS-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:24:07                                                     Page 1 of 4
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Salary
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        TDS/   Salary (TDS Annexure II)       VERDANT LOGISTICS SOLUTIONS     Salary amount    2760000     2760000     -
+         TCS                                   PRIVATE LIMITED
+                                               (MUMX24817Z)
+2        TDS/   Salary received (Section 192)  VERDANT LOGISTICS SOLUTIONS     Salary amount    2760000     -           -
+         TCS                                   PRIVATE LIMITED
+                                               (MUMX24817Z)
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Dividend
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        SFT    Dividend                       KESTREL CHEMICALS LIMITED       Dividend amount  84000       84000       84000
+                                               (BBBPY7182R)
+2        TDS/   Dividend received              KESTREL CHEMICALS LIMITED       Dividend amount  84000       -           -
+         TCS                                   (DELX61093Y)
+
+Download ID : TS-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:24:07                                                     Page 2 of 4
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Interest from savings bank
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        SFT    Interest from savings bank     NORTHFIELD COOPERATIVE BANK     Interest amount  31500       -           -
+                                               LIMITED
+                                               (CCCPX2049S)
+2        SFT    Interest from savings bank     NORTHFIELD COOPERATIVE BANK     Interest amount  31500       31500       31500
+                                               LIMITED
+                                               (CCCPX2049S)
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Interest from deposit
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        SFT    Interest from deposit          NORTHFIELD COOPERATIVE BANK     Interest amount  12800       12800       0
+                                               LIMITED
+                                               (CCCPX2049S)
+
+Download ID : TS-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:24:07                                                     Page 3 of 4
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        SFT    Sale of securities             CENTRAL DEPOSITORY SERVICES     Sale             246500      246500      246500
+                (listed equity share)          LIMITED                          consideration
+                                               (BBBPY9014R)
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Purchase of securities and units of mutual funds
+
+                                                          No Transactions Present
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Miscellaneous payment
+
+SR. NO.  PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT           REPORTED    PROCESSED   ACCEPTED BY
+                                                                               DESCRIPTION      BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                        CONFIRMED
+                                                                                                                        BY SOURCE
+1        SFT    Payment made for credit card   MERIDIAN CARD SERVICES LIMITED  Payment amount   418000      418000      -
+                bill                           (BBBPY3355R)
+
+Download ID : TS-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:24:07                                                     Page 4 of 4

@@ -1,0 +1,283 @@
+# expected.yaml - SYNTHETIC ground truth for fixtures/ais/case-reconciliation/
+# SYNTHETIC: every amount, name, PAN, TAN, ISIN and date is invented. Not real taxpayer data.
+# FY 2025-26 / AY 2026-27. Behaviour under test: securities reconciliation between the broker
+# statement (source of truth for capital gains) and AIS (counterparty).
+#
+# DOUBLE ENTRY. Every figure below was computed twice, independently:
+#   (a) by following references/ais-tis-parser.md section 9 literally, and
+#   (b) from first principles under the Income-tax Act and ordinary reconciliation practice,
+#       ignoring the spec.
+# The two readings AGREE on ALPHA, GAMMA, DELTA, EPSILON, ZETA, the Inactive-row exclusion and
+# every aggregate in `securities`. They once DISAGREED on BETA (mid-year ISIN change); that
+# dispute is now SETTLED in favour of reading (b) and the spec was repaired to match, so BETA is
+# ground truth inside `reconciliation.matched[]`. See `resolved_disputes` for the history.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "ais-tis-pdftotext-layout + broker statement"
+  tolerance: 1.0
+  tol_consideration: 1.0
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  broker_present: true
+
+# --- Row assembly (section 2). Proves furniture stripping and wrap joining ran. ---
+row_assembly:
+  # Serial 4's record is interrupted by a full page break. Between its first physical line and its
+  # continuation lie: Download ID, Generation Date/Page, the PAN band, its value line, and the
+  # 3-line repeated SR. NO. header. All 7 are furniture and must be deleted, not blanked.
+  furniture_lines_inside_record_4: 7
+  furniture_in_row: false              # FURNITURE_IN_ROW must not fire
+  securities_records_assembled: 5      # serials 1..5, contiguous
+  record_split_by_page_break: 4        # serial 4 has its continuation lines on the next page
+  isin_on_continuation_line: 5         # serials 1..5 all carry the ISIN on a continuation line
+
+# --- Securities normalisation (section 6.1), before any matching ---
+securities:
+  rows_total: 5
+  rows_active: 4
+  inactive_rows_excluded: 1            # serial 3 is a superseded duplicate of serial 1
+  split_delivery_legs_summed: 2        # serials 1 and 2 are two legs of one disposal, not a duplicate
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+  fmv_populated_on_short_term_rows: true   # UNIT FMV is present on serials 1,2,3,5 which are Short term
+  ais_active_sale_consideration_total: 465000.00
+  zero_cost_rows_active: 2             # Active serials 1 and 4 carry COST OF ACQUISITION 0; not a real basis
+
+  # AIS day-groups, aggregated per (scrip, sale_date) AFTER excluding Inactive and AFTER summing
+  # split-delivery legs. Both readings produce exactly this list.
+  ais_day_groups:
+    - key: "INE9AA01AZ19|2025-06-12"
+      scrip: "INE9AA01AZ19"
+      sale_date: "2025-06-12"
+      source_rows: 2
+      quantity: 500
+      sale_consideration: 205000.00
+    - key: "INE7BB02ZQ25|2025-11-05"
+      scrip: "INE7BB02ZQ25"
+      sale_date: "2025-11-05"
+      source_rows: 1
+      quantity: 250
+      sale_consideration: 160000.00
+    - key: "INE3CC01AB14|2026-01-20"
+      scrip: "INE3CC01AB14"
+      sale_date: "2026-01-20"
+      source_rows: 1
+      quantity: 80
+      sale_consideration: 100000.00
+
+  # Broker day-groups. Nine itemized rows collapse to five groups. This aggregation MUST happen
+  # before matching: four ALPHA fills against two AIS legs cannot match one-to-one.
+  broker_day_groups:
+    - key: "INE9AA01AZ19|2025-06-12"
+      scrip: "INE9AA01AZ19"
+      sale_date: "2025-06-12"
+      source_rows: 4
+      quantity: 500
+      sale_consideration: 205000.00
+      asset_class: "equity"
+      reports_via_sft: true
+    - key: "INE7BB01ZQ27|2025-11-05"
+      scrip: "INE7BB01ZQ27"
+      sale_date: "2025-11-05"
+      source_rows: 2
+      quantity: 250
+      sale_consideration: 160000.00
+      asset_class: "equity"
+      reports_via_sft: true
+    - key: "INE4DD01AB12|2025-08-08"
+      scrip: "INE4DD01AB12"
+      sale_date: "2025-08-08"
+      source_rows: 1
+      quantity: 60
+      sale_consideration: 54000.00
+      asset_class: "equity"
+      reports_via_sft: true
+    - key: "INE5EE01AB10|2025-12-15"
+      scrip: "INE5EE01AB10"
+      sale_date: "2025-12-15"
+      source_rows: 1
+      quantity: 1200
+      sale_consideration: 36000.00
+      asset_class: "equity_mf"
+      reports_via_sft: false
+    - key: "ZETAOFF|2026-03-03"
+      scrip: "ZETAOFF"
+      sale_date: "2026-03-03"
+      source_rows: 1
+      quantity: 40
+      sale_consideration: 88000.00
+      asset_class: "foreign_equity"
+      reports_via_sft: false
+
+  broker_groups_total: 5
+  broker_itemized_rows_total: 9
+  broker_sale_consideration_total: 543000.00
+
+# --- Reconciliation over every group, BETA included (dispute settled, see resolved_disputes) ---
+reconciliation:
+  scope_note: "BETA (mid-year ISIN change) is matched here under section 9.2 pass 2, which re-matches
+    pass-1 leftovers on (sale_date, quantity, sale_consideration) with the scrip token dropped.
+    Differing ISINs never bar a match. Its history is recorded in resolved_disputes.beta_isin_change."
+  advisory_only: true                  # reconciliation produces flags and deltas, never mutates a figure
+
+  securities:
+    matched_groups: 2                  # ALPHA (pass 1) and BETA (pass 2, across differing ISINs)
+    ais_only_groups: 1                 # GAMMA
+    broker_only_groups: 1              # DELTA (expected absences are NOT counted here)
+    broker_only_expected_absence_groups: 2   # EPSILON, ZETA
+    ambiguous_groups: 0
+    delta_consideration: 0.00          # over matched groups: 365000 AIS vs 365000 broker
+
+  matched:
+    - key: "INE9AA01AZ19|2025-06-12"
+      ais_quantity: 500
+      broker_quantity: 500
+      ais_sale_consideration: 205000.00
+      broker_sale_consideration: 205000.00
+      delta_consideration: 0.00
+      matched_on: "scrip_and_day_key"
+      broker_rows_aggregated: 4
+      ais_rows_aggregated: 2
+    # BETA: one disposal reported under two ISINs after a mid-year corporate action. Pass 1 cannot
+    # match it; pass 2 drops the scrip token and matches on (sale_date, quantity, consideration).
+    - key: "INE7BB02ZQ25|2025-11-05"
+      ais_key: "INE7BB02ZQ25|2025-11-05"
+      broker_key: "INE7BB01ZQ27|2025-11-05"
+      ais_quantity: 250
+      broker_quantity: 250
+      ais_sale_consideration: 160000.00
+      broker_sale_consideration: 160000.00
+      delta_consideration: 0.00
+      matched_on: "alias_key_across_scrip_tokens"
+      matched_in_pass: 2
+      scrip_tokens_differ: true
+      broker_rows_aggregated: 2
+      ais_rows_aggregated: 1
+
+  # Residual classification. Only missing_from_ais and not_in_broker are material.
+  residuals:
+    - kind: "not_in_broker"            # AIS reports a disposal the broker statement does not show
+      material: true
+      scrip: "INE3CC01AB14"
+      sale_date: "2026-01-20"
+      quantity: 80
+      sale_consideration: 100000.00
+      reason: "AIS securities day-group with no broker counterpart; possible unreported disposal or
+        a second demat account. Resolve before filing."
+    - kind: "missing_from_ais"         # broker shows a SFT-reportable disposal AIS does not carry
+      material: true
+      scrip: "INE4DD01AB12"
+      sale_date: "2025-08-08"
+      quantity: 60
+      sale_consideration: 54000.00
+      reason: "Broker day-group from an SFT-reporting broker with no AIS counterpart; report the gain
+        and consider AIS feedback."
+
+  residual_kinds_material: ["missing_from_ais", "not_in_broker"]
+  material_residual_count: 2
+  material_residual_consideration: 154000.00
+
+  # Structural silences. NOT residuals, NOT flags. Excluded from residuals[] entirely.
+  expected_absences:
+    - kind: "mf_redemption"
+      scrip: "INE5EE01AB10"
+      sale_date: "2025-12-15"
+      sale_consideration: 36000.00
+      material: false
+      reason: "AIS carries only MF dividend/IDCW (SFT-015 / TDS-194K); redemptions never appear."
+    - kind: "non_sft_broker"
+      scrip: "ZETAOFF"
+      sale_date: "2026-03-03"
+      sale_consideration: 88000.00
+      material: false
+      reason: "Foreign share held with a broker that does not report through CDSL/NSDL SFT; AIS is
+        structurally silent on foreign holdings and on non-SFT brokers."
+
+  expected_absence_count: 2
+  expected_absence_consideration: 124000.00
+
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+# --- Three-value resolution evidence from tis.txt (section 4) ---
+tis:
+  present: true
+  crosscheck_status: "RUN"
+  securities_processed: 465000.00      # agrees with the AIS active aggregate
+  dividend:
+    sft015_processed_state: "suppressed"   # rendered "-": deduplicated away, NOT zero
+    tds194_processed: 12000.00
+    resolved_dividend: 12000.00            # the surviving entry only; never the sum of both
+    double_counted: false
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    count: 2
+  - code: "RECON_RESIDUAL_MATERIAL"
+    severity: "warn"
+    count: 2
+  - code: "AIS_VALUE_NOT_ACCEPTED"
+    severity: "info"
+    count: 0
+
+flags_not_raised:
+  - "FURNITURE_IN_ROW"                 # page-break furniture was stripped before assembly
+  - "ROW_ASSEMBLY_GAP"                 # serials 1..5 contiguous
+  - "RECON_AMBIGUOUS_MATCH"            # no ambiguity in the agreed subset
+  - "DIVIDEND_DOUBLE_SURVIVING"        # SFT-015 was suppressed, so only one entry survived
+
+# --- Settled disputes. Kept so a future reader can see this figure was contested and how it closed.
+resolved_disputes:
+  beta_isin_change:
+    status: "resolved"
+    description: "BETA MERCANTILE: 250 shares sold 05/11/2025 for Rs 1,60,000. The scrip's ISIN
+      changed mid-year after a corporate action, so the broker reports INE7BB01ZQ27 and AIS reports
+      INE7BB02ZQ25. One disposal, one date, one quantity, one consideration."
+    was_disputed: true
+    disputed_between: "reading (a) spec-literal (unmatched, 2 material residuals, Rs 3,20,000) vs
+      reading (b) first principles (matched, 0 residuals, delta 0)."
+    resolution: "Reading (b) won. A corporate action that renumbers a security does not create a
+      transaction, so identity is established by same sale date, exact quantity and consideration
+      within tolerance. Reading (a) would have manufactured two false material gaps out of one
+      ordinary disposal: an AIS disposal with no broker counterpart, and a broker disposal absent
+      from AIS. Neither is true."
+    spec_repaired: true
+    spec_repair: "references/ais-tis-parser.md section 9.2 now runs matching in two passes. Pass 2,
+      'across differing scrip tokens', re-matches pass-1 leftovers on (sale_date, quantity,
+      sale_consideration) with the scrip token dropped entirely: 'Differing ISINs never bar a match'.
+      Defects D1 and D2 below are closed by that repair and retained for history."
+    ground_truth_now: "matched, in reconciliation.matched[] with delta_consideration 0.00"
+
+defects:
+  - id: "D1"
+    status: "fixed"                    # closed by the section 9.2 two-pass repair
+    where: "references/ais-tis-parser.md section 9.2"
+    summary: "The (quantity, sale_consideration) alias key and the sale-date-proximity tiebreak were
+      scoped 'within a (scrip, day) key', where steps 1-3 have already collapsed each side to at most
+      one group. Both were therefore unreachable: the group key is unique, so there was nothing to
+      alias and nothing to tie-break. The alias and the proximity signal are needed exactly where the
+      spec excluded them, across differing scrip identities. Pass 2 now reaches them."
+  - id: "D2"
+    status: "fixed"                    # closed by the section 9.2 two-pass repair
+    where: "references/ais-tis-parser.md section 9.2 step 1"
+    summary: "Scrip resolution fell back to normalised name only when a side lacked an ISIN, never
+      when the two sides carry DIFFERENT ISINs. Section 3.4 rule 6 identifies the mid-year ISIN change
+      as the reason ISIN is unsafe as a join key, and 9.2 cited that reason, but the rule as written
+      was ISIN-only matching in exactly that case. Pass 2 now drops the scrip token instead of
+      rewriting a key, so the rows it warns about are no longer dropped."
+  - id: "D3"
+    where: "references/ais-tis-parser.md sections 9.3, 9.4, 11"
+    summary: "Residuals are never classified. residuals[] has no declared shape, no kind vocabulary
+      (missing_from_ais / not_in_broker are never named anywhere in the spec), and no materiality
+      field. Section 11.1 check (8) dereferences .kind on a residual, a field the schema never
+      defines. Section 9.3 supplies only the exclusion half of the classification."

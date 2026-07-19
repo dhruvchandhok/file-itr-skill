@@ -1,0 +1,162 @@
+# SYNTHETIC FIXTURE - case-zero-tds-employer - expected parser output.
+# SYNTHETIC: every name, PAN, TAN and amount is invented. No real taxpayer data.
+#
+# Figures below are the agreed output of a double-entry computation. Spec-literal and
+# first-principles DISAGREE on detection; the agreed set is the first-principles one.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking:
+  - SALARY_WITHOUT_TDS
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+
+salary:
+  salary_by_tan:
+    # No TDS-192 block at all. The case the spec's set difference does catch.
+    - tan: "MUMX12345Z"
+      employer_name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+      annexure2_gross: 1450000
+      tds192_block_present: false
+      tds192_active_entries: 0
+      tds192_deducted_state: "absent"
+      tds192_deducted: null
+      withholding_evidenced: false
+      salary_without_withholding: 1450000
+    # TDS-192 block present, four Active quarters, each deducting a resolved 0.
+    # Key IS in the 192 map, so the spec's set difference misses this employer.
+    - tan: "DELX54321Y"
+      employer_name: "SEABIRD LOGISTICS INDIA LIMITED"
+      annexure2_gross: 620000
+      tds192_block_present: true
+      tds192_active_entries: 4
+      tds192_deducted_state: "zero"
+      tds192_deducted: 0
+      withholding_evidenced: false
+      salary_without_withholding: 620000
+    # TDS-192 block present; the only Active quarter has TDS DEDUCTED "-" (suppressed),
+    # the only numeric quarter is Inactive and excluded. No resolved positive amount.
+    - tan: "BLRX98765W"
+      employer_name: "QUILLMARK EDUCATION SERVICES PRIVATE LIMITED"
+      annexure2_gross: 380000
+      tds192_block_present: true
+      tds192_active_entries: 1
+      tds192_deducted_state: "suppressed"
+      tds192_deducted: null
+      withholding_evidenced: false
+      salary_without_withholding: 380000
+    # Control. Resolved positive withholding across four Active quarters.
+    - tan: "MUMX67890Z"
+      employer_name: "HARBOURSTONE CAPITAL ADVISORS LIMITED"
+      annexure2_gross: 2100000
+      tds192_block_present: true
+      tds192_active_entries: 4
+      tds192_deducted_state: "value"
+      tds192_deducted: 214000
+      withholding_evidenced: true
+      salary_without_withholding: 0
+
+  zero_tds_employers:
+    - tan: "MUMX12345Z"
+      employer_name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+      salary_without_withholding: 1450000
+      tds_deducted_state: "absent"
+      tds_deducted: null
+      detection: "no_tds192_block"
+    - tan: "DELX54321Y"
+      employer_name: "SEABIRD LOGISTICS INDIA LIMITED"
+      salary_without_withholding: 620000
+      tds_deducted_state: "zero"
+      tds_deducted: 0
+      detection: "tds192_block_present_resolved_zero"
+    - tan: "BLRX98765W"
+      employer_name: "QUILLMARK EDUCATION SERVICES PRIVATE LIMITED"
+      salary_without_withholding: 380000
+      tds_deducted_state: "suppressed"
+      tds_deducted: null
+      detection: "tds192_block_present_no_resolved_amount"
+
+  zero_tds_employer_count: 3
+  salary_without_withholding_total: 2450000
+  withholding_resolved_zero_total: 2070000
+  withholding_unresolved_total: 380000
+  tds192_without_annexure2: []
+
+tds_ledger:
+  - tan: "DELX54321Y"
+    information_code: "TDS-192"
+    ais_tds: 0
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+  - tan: "BLRX98765W"
+    information_code: "TDS-192"
+    ais_tds: null
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+  - tan: "MUMX67890Z"
+    information_code: "TDS-192"
+    ais_tds: 214000
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+
+tds_ledger_total_ais: 214000
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: 214000
+    payer_paid_without_deduction: 2450000
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: 0
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief: []
+
+parts:
+  b1:
+    present: true
+    row_count: 8
+  b3:
+    present: true
+    rows: []
+  b4:
+    present: true
+    rows: []
+
+securities:
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+counts:
+  inactive_rows_excluded: 1
+  suppressed_values: 14
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+  - code: "S234C_RELIEF_UNEVIDENCED"
+    severity: "warn"

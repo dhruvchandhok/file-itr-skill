@@ -1,0 +1,150 @@
+SYNTHETIC FIXTURE - case-zero-tds-employer - AIS layout render (pdftotext -layout).
+SYNTHETIC: every name, PAN, TAN, ISIN, date and amount below is invented for testing.
+Not derived from any real Annual Information Statement.
+
+Annual Information Statement (AIS)
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+PART B1 - TAX DEDUCTED OR COLLECTED AT SOURCE
+
+Salary
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+1         TDS-Ann.II-SAL       Salary (TDS Annexure II)           NORTHWIND ANALYTICS PRIVATE                  1        1450000
+                                                                  LIMITED (MUMX12345Z)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q4(Jan-Mar)      31/03/2026                          1450000              -               -    Active
+
+2         TDS-Ann.II-SAL       Salary (TDS Annexure II)           SEABIRD LOGISTICS INDIA                      1         620000
+                                                                  LIMITED (DELX54321Y)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q4(Jan-Mar)      31/03/2026                           620000              -               -    Active
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:22:41                                              Page 1 of 4
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+3         TDS-Ann.II-SAL       Salary (TDS Annexure II)           QUILLMARK EDUCATION SERVICES                 1         380000
+                                                                  PRIVATE LIMITED (BLRX98765W)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q4(Jan-Mar)      31/03/2026                           380000              -               -    Active
+
+4         TDS-Ann.II-SAL       Salary (TDS Annexure II)           HARBOURSTONE CAPITAL ADVISORS                1        2100000
+                                                                  LIMITED (MUMX67890Z)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q4(Jan-Mar)      31/03/2026                          2100000              -               -    Active
+
+Salary received (Section 192)
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+5         TDS-192              Salary received (Section 192)      SEABIRD LOGISTICS INDIA                      4         620000
+                                                                  LIMITED (DELX54321Y)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q1(Apr-Jun)      30/06/2025                           155000              0               0    Active
+          2         Q2(Jul-Sep)      30/09/2025                           155000              0               0    Active
+          3         Q3(Oct-Dec)      31/12/2025                           155000              0               0    Active
+          4         Q4(Jan-Mar)      31/03/2026                           155000              0               0    Active
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:22:41                                              Page 2 of 4
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+6         TDS-192              Salary received (Section 192)      QUILLMARK EDUCATION SERVICES                 1         190000
+                                                                  PRIVATE LIMITED (BLRX98765W)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q2(Jul-Sep)      30/09/2025                           190000              -               -    Active
+          2         Q1(Apr-Jun)      30/06/2025                           190000           3800            3800    Inactive
+
+7         TDS-192              Salary received (Section 192)      HARBOURSTONE CAPITAL ADVISORS                4        2100000
+                                                                  LIMITED (MUMX67890Z)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q1(Apr-Jun)      30/06/2025                           525000          53500           53500    Active
+          2         Q2(Jul-Sep)      30/09/2025                           525000          53500           53500    Active
+          3         Q3(Oct-Dec)      31/12/2025                           525000          53500           53500    Active
+          4         Q4(Jan-Mar)      31/03/2026                           525000          53500           53500    Active
+
+Dividend
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+8         TDS-194              Dividend received                  MERIDIAN SYNTHETIC MILLS                     1              -
+                                                                  LIMITED (CCCPX4321S)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q3(Oct-Dec)      12/11/2025                                -              -               -    Active
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES portal
+and the TDS/TCS information displayed under Part B1, the information displayed in Form26AS on TRACES
+portal shall prevail.
+
+PART B2 - SPECIFIED FINANCIAL TRANSACTION (SFT)
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:22:41                                              Page 3 of 4
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                          COUNT     AMOUNT
+9         SFT-015              Dividend                           MERIDIAN SYNTHETIC MILLS                     1           7400
+                                                                  LIMITED (CCCPX4321S)
+
+          SR. NO.   REPORTED ON        DIVIDEND AMOUNT   STATUS
+          1         12/11/2025                    7400   Active
+
+10        SFT-17-LES(M)        Sale of securities                 CENTRAL DEPOSITORY SYNTHETIC                 3         418600
+                                                                  LIMITED (BBBPY7788R)
+
+          SR. NO. | DATE OF SALE/ TRANSFER | SECURITY NAME (SECURITY CODE) | SECURITY CLASS | DEBIT TYPE |
+          CREDIT TYPE | ASSET TYPE | QUANTITY | SALE PRICE PER UNIT | SALES CONSIDERATION |
+          COST OF ACQUISITION | UNIT FMV | FAIR MARKET VALUE | INDEXED COST OF ACQUISITION | STATUS
+
+          1    14/08/2025   NORTHWIND ANALYTICS SYNTHETIC ENGINEERING   Listed        Market   Market   Short    200    612.00    122400
+                            # EQUITY SHARES (INE000SYN01)               Equity Share                    term
+                                    0     318.50      63700         0    Active
+          2    14/08/2025   NORTHWIND ANALYTICS SYNTHETIC ENGINEERING   Listed        Market   Off      Short    100    612.00     61200
+                            # EQUITY SHARES (INE000SYN01)               Equity Share                    term
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:22:41                                              Page 4 of 4
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+                                    0     318.50      31850         0    Active
+          3    03/02/2026   QUILLMARK EDUCATION SERVICES SYNTHETIC     Listed        Market   Market   Long     500    470.00    235000
+                            HOLDINGS EQUITY SHARES (INE000SYN02)       Equity Share                    term
+                               181500     240.75     120375         0    Active
+
+PART B3 - PAYMENT OF TAXES
+
+SR. NO. | FINANCIAL YEAR | MAJOR HEAD | MINOR HEAD | TAX (A) | SURCHARGE (B) | EDUCATION CESS (C) |
+OTHERS (D) | TOTAL (A+B+C+D) | BSR CODE | DATE OF DEPOSIT | CHALLAN SERIAL NUMBER |
+CHALLAN IDENTIFICATION NUMBER
+
+                                          No Transactions Present
+
+PART B4 - DEMAND AND REFUND
+
+Refund
+
+SR. NO. | FINANCIAL YEAR | MODE | NATURE OF REFUND | REFUND AMOUNT | DATE OF PAYMENT
+
+                                          No Transactions Present
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:22:41                                              Page 4 of 4

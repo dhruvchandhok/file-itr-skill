@@ -1,0 +1,135 @@
+### SYNTHETIC FIXTURE. Every value below is invented. Not derived from any real document. ###
+### Simulated `pdftotext -layout` render of an AIS PDF, AY 2026-27 / FY 2025-26.         ###
+### Behaviour under test: TIS three-value semantics, "-" as suppressed, 26AS precedence. ###
+
+
+                                    ANNUAL INFORMATION STATEMENT
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+
+PART B1 - INFORMATION RELATING TO TAX DEDUCTED OR COLLECTED AT SOURCE
+
+Salary
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+1         TDS-Ann.II-SAL       Salary (TDS Annexure II)         VERDANT LOGISTICS SOLUTIONS            1        2760000
+                                                                PRIVATE LIMITED
+                                                                (MUMX24817Z)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q4(Jan-Mar)      31/03/2026               2760000                214800         214800          Active
+
+2         TDS-192              Salary received (Section 192)   VERDANT LOGISTICS SOLUTIONS            4        2760000
+                                                                PRIVATE LIMITED
+                                                                (MUMX24817Z)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q1(Apr-Jun)      30/06/2025               690000                 53700          53700           Active
+          2         Q2(Jul-Sep)      30/09/2025               690000                 53700          53700           Active
+          3         Q3(Oct-Dec)      31/12/2025               690000                 53700          53700           Active
+          4         Q4(Jan-Mar)      31/03/2026               690000                 53700          53700           Active
+
+Dividend
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+3         TDS-194              Dividend received                KESTREL CHEMICALS LIMITED              2        84000
+                                                                (DELX61093Y)
+
+          SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+          1         Q2(Jul-Sep)      12/08/2025               50000                  5000           5000            Active
+          2         Q3(Oct-Dec)      05/11/2025               34000                  3400           3400            Active
+          3         Q3(Oct-Dec)      05/11/2025               34000                  3400           3400            Inactive
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES portal
+and the TDS/TCS information as displayed under Part B1, the information as displayed in Form26AS on
+TRACES portal shall be considered for the purpose of filing of ITR and for other tax compliance purposes.
+
+Download ID : DL-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:22:31                                                     Page 1 of 3
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+
+PART B2 - INFORMATION RELATING TO SPECIFIED FINANCIAL TRANSACTION (SFT)
+
+Dividend
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+1         SFT-015              Dividend                         KESTREL CHEMICALS LIMITED              2        84000
+                                                                (BBBPY7182R)
+
+          SR. NO.   REPORTED ON      DIVIDEND AMOUNT   STATUS
+          1         12/08/2025       50000             Active
+          2         05/11/2025       34000             Active
+
+Interest from savings bank
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+2         SFT-016(SB)          Interest from savings bank       NORTHFIELD COOPERATIVE BANK            2        63000
+                                                                LIMITED
+                                                                (CCCPX2049S)
+
+          SR. NO.   REPORTED ON      ACCOUNT NUMBER    ACCOUNT TYPE    INTEREST AMOUNT   STATUS
+          1         30/06/2025       XXXXXXXX4417      Saving          31500             Active
+          2         31/03/2026       XXXXXXXX4417      Saving          31500             Active
+
+Interest from deposit
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+3         SFT-016(TD)          Interest from deposit            NORTHFIELD COOPERATIVE BANK            1        12800
+                                                                LIMITED
+                                                                (CCCPX2049S)
+
+          SR. NO.   REPORTED ON      ACCOUNT NUMBER    ACCOUNT TYPE    INTEREST AMOUNT   STATUS
+          1         31/03/2026       XXXXXXXX9022      Term Deposit    12800             Active
+
+Miscellaneous payment
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+4         SFT-006              Payment made for credit card     MERIDIAN CARD SERVICES LIMITED         1        418000
+                               bill                             (BBBPY3355R)
+
+          SR. NO.   REPORTED ON      Total payment     STATUS
+          1         31/03/2026       418000            Active
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION          INFORMATION SOURCE                     COUNT    AMOUNT
+5         SFT-17-LES(M)        Sale of securities               CENTRAL DEPOSITORY SERVICES            3        246500
+                               (listed equity share)            LIMITED
+                                                                (BBBPY9014R)
+
+SR. NO.  DATE OF SALE/  SECURITY NAME              SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES          COST OF        UNIT     FAIR MARKET   INDEXED COST OF   STATUS
+         TRANSFER       (SECURITY CODE)            CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION  ACQUISITION    FMV      VALUE         ACQUISITION
+1        18/07/2025     HALCYON PRECISION          Listed     Market   Market   Short    120        645.00       77400          61200          208.35   25002         0                 Active
+                        INSTRUMENTS #EQUITY        Equity                       term
+                        SHARES (INE774Z01019)      Share
+2        18/07/2025     HALCYON PRECISION          Listed     Market   Off      Short    40         645.00       25800          20400          208.35   8334          0                 Active
+                        INSTRUMENTS #EQUITY        Equity                       term
+                        SHARES (INE774Z01019)      Share
+3        06/02/2026     MERIDIAN AGRO CHEMICALS    Listed     Market   Market   Long     500        286.60       143300         0              91.75    45875         0                 Active
+
+Download ID : DL-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:22:31                                                     Page 2 of 3
+
+PAN                     Name                                    Financial Year
+AAAPZ4471Q              A SYNTHETIC TAXPAYER                     2025-26
+
+SR. NO.  DATE OF SALE/  SECURITY NAME              SECURITY   DEBIT    CREDIT   ASSET    QUANTITY   SALE PRICE   SALES          COST OF        UNIT     FAIR MARKET   INDEXED COST OF   STATUS
+         TRANSFER       (SECURITY CODE)            CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION  ACQUISITION    FMV      VALUE         ACQUISITION
+                        LIMITED EQUITY SHARES      Equity                       term
+                        (INE331Y01023)             Share
+
+
+PART B3 - INFORMATION RELATING TO PAYMENT OF TAXES
+
+SR. NO.  FINANCIAL YEAR  MAJOR HEAD  MINOR HEAD  TAX (A)  SURCHARGE (B)  EDUCATION CESS (C)  OTHERS (D)  TOTAL (A+B+C+D)  BSR CODE  DATE OF DEPOSIT  CHALLAN SERIAL NUMBER  CHALLAN IDENTIFICATION NUMBER
+
+                                                          No Transactions Present
+
+
+Download ID : DL-AB92-QK41                                      IP Address :
+Generation Date : 12/07/2026, 14:22:31                                                     Page 3 of 3

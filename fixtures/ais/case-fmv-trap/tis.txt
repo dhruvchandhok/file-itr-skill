@@ -1,0 +1,34 @@
+# SYNTHETIC TIS render - fixtures/ais/case-fmv-trap/tis.txt
+# Companion to src.txt. Carries the "-" suppressed-value quirk on a deduplicated PART row.
+# Every PAN, TAN, name and amount below is INVENTED. Not a real taxpayer document.
+
+PAN                    Name                                 Financial Year
+AAAPZ1234Q             RAVI TEJASWI MENON                   2025-26
+
+                              Taxpayer Information Summary
+
+SR. NO.   INFORMATION CATEGORY                             PROCESSED BY   ACCEPTED BY TAXPAYER/
+                                                           SYSTEM         CONFIRMED BY SOURCE
+1         Sale of securities and units of mutual fund       753800.00      753800.00
+
+Download ID : TISDL-QX7-2026                                        IP Address :
+Generation Date : 12/06/2026, 11:43:02                              Page 1 of 2
+
+PAN                    Name                                 Financial Year
+AAAPZ1234Q             RAVI TEJASWI MENON                   2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+SR. NO.   PART    INFORMATION DESCRIPTION       INFORMATION SOURCE        AMOUNT           REPORTED BY   PROCESSED BY   ACCEPTED BY TAXPAYER/
+                                                                          DESCRIPTION      SOURCE        SYSTEM         CONFIRMED BY SOURCE
+1         SFT     Sale of listed equity share   NATIONAL SECURITIES       Sale             753800.00     753800.00      753800.00
+                  (Market/Off market)           DEPOSITORY SERVICES       consideration
+                                                (MUMX54321Z)
+2         Other   Sale of listed equity share   NATIONAL SECURITIES       Sale             753800.00     -              -
+                                                DEPOSITORY SERVICES       consideration
+                                                (MUMX54321Z)
+
+Download ID : TISDL-QX7-2026                                        IP Address :
+Generation Date : 12/06/2026, 11:43:02                              Page 2 of 2

@@ -1,0 +1,61 @@
+# SFT-006 is recognised as its own SFT family, not left to the unknown-family default.
+[.parts.b2.rows[] | select(.information_code == "SFT-006") | .sft_family] == ["card_payment"]
+
+# The card-payment row is explicitly marked non-income at the row level (spec 3.2 / 3.3).
+[.parts.b2.rows[] | select(.sft_family == "card_payment") | .is_income] | all(. == false)
+
+# Miscellaneous payment routes to no ITR head (spec 1.4). The key must be PRESENT and null:
+# a bare `.itr_head == null` also passes when no such key exists, which is the "routed nowhere
+# is merely absent" failure spec 1.4 names.
+[.parts.b2.rows[] | select(.information_code == "SFT-006") | has("itr_head") and .itr_head == null] == [true]
+
+# The literal guard from spec check (9): no card_payments key under income.
+(.income | has("card_payments")) | not
+
+# VALUE CHECK, the real guard: the 784600 card figure appears in no income field at all.
+# Stronger than the key-name test above, which a parser folding it into income.other would pass.
+[.income | to_entries[] | .value | select(. != null)] | map(select(. == 784600)) | length == 0
+
+# VALUE CHECK: Other Sources total is dividend + savings interest + deposit interest only.
+((.income_totals.other_sources_total) - 92580 | fabs) <= 1.0
+
+# VALUE CHECK: the same total recomputed from its parts, so a wrong component cannot hide.
+((.income_totals.other_sources_total - (.income.dividend + .income.interest_savings + .income.interest_deposit)) | fabs) <= 1.0
+
+# VALUE CHECK: grand total is salary + Other Sources. Card spend contributes exactly zero.
+((.income_totals.income_grand_total_excl_cg) - 1934580 | fabs) <= 1.0
+
+# VALUE CHECK: the inflated figure a summing parser would produce is NOT what we emit.
+# 1934580 + 784600 = 2719180 is the failure mode spec 3.3 warns about.
+((.income_totals.income_grand_total_excl_cg) - 2719180 | fabs) > 1.0
+
+# VALUE CHECK: sweep every number under income and income_totals; none is the card figure,
+# and none is inflated by it.
+[paths(numbers) as $p | select($p[0] == "income" or $p[0] == "income_totals") | getpath($p)] | map(select(. == 784600 or . == 2719180)) | length == 0
+
+# The amount is retained, not dropped, so the source-of-funds line stays answerable.
+((.informational.card_payments) - 784600 | fabs) <= 1.0
+
+# VALUE CHECK: retained figure ties to the sum of its own inner rows (291400+246350+246850).
+(([.parts.b2.rows[] | select(.information_code == "SFT-006") | .entries[].total_payment] | add) - .informational.card_payments | fabs) <= 1.0
+
+# Outer AMOUNT equals the inner sum for the card row (spec B1.2 analogue applied to B2).
+(([.parts.b2.rows[] | select(.information_code == "SFT-006") | .entries[].total_payment] | add) - ([.parts.b2.rows[] | select(.information_code == "SFT-006") | .amount] | add) | fabs) <= 1.0
+
+# The SFT-006 inner schema is fully pinned: every entry carries exactly the declared columns.
+# Guards spec 2.4 invariant 3, which needs a definite column count to be runnable.
+[.parts.b2.rows[] | select(.information_code == "SFT-006") | .entries[] | (keys_unsorted | sort) == ["reported_on","serial","status","total_payment"]] | all
+
+# TIS category Miscellaneous payment carries the same non-income verdict as the AIS row.
+[.tis.summary[] | select(.category == "Miscellaneous payment") | .is_income] == [false]
+
+# Dividend takes the surviving TDS-194 figure, not SFT-015 + TDS-194 added (spec 4.4).
+((.income.dividend) - 48250 | fabs) <= 1.0
+
+# Card payment is not a blocking condition; it is advisory only.
+(.blocking | map(select(test("CARD|SFT006|SFT_006"))) | length) == 0
+
+# REQUIRED BEHAVIOUR, second half: the excluded amount is surfaced as a flag.
+# Spec section 10 now defines SFT006_CARD_PAYMENT_EXCLUDED (info) for a present, recognised
+# SFT-006, matching BUYBACK_IN_AIS (info) for the structurally identical case.
+([.flags[] | select(.code | test("CARD|SFT006|SFT_006|MISC_PAYMENT"))] | length) >= 1

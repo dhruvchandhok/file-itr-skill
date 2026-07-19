@@ -1,0 +1,59 @@
+SYNTHETIC FIXTURE - case-zero-tds-employer - TIS layout render (pdftotext -layout).
+SYNTHETIC: every name, PAN, TAN and amount below is invented for testing.
+
+Taxpayer Information Summary (TIS)
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+SR. NO.   INFORMATION CATEGORY                    PROCESSED    ACCEPTED BY
+                                                  BY SYSTEM    TAXPAYER/
+                                                               CONFIRMED
+                                                               BY SOURCE
+1         Salary                                    4550000      4550000
+2         Dividend                                     7400         7400
+3         Sale of securities and units of              418600       418600
+          mutual fund
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:24:03                                              Page 1 of 2
+
+PAN                      Name                                      Financial Year
+AAAPZ1234Q               RAMESH SYNTHETIC TAXPAYER                 2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Salary
+
+SR. NO.   PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT          REPORTED   PROCESSED   ACCEPTED BY
+                                                                                DESCRIPTION     BY SOURCE  BY SYSTEM   TAXPAYER/
+                                                                                                                       CONFIRMED
+                                                                                                                       BY SOURCE
+1         TDS/   Salary (TDS Annexure II)        NORTHWIND ANALYTICS PRIVATE     Gross salary     1450000     1450000      1450000
+          TCS                                    LIMITED (MUMX12345Z)
+2         TDS/   Salary (TDS Annexure II)        SEABIRD LOGISTICS INDIA         Gross salary      620000      620000       620000
+          TCS                                    LIMITED (DELX54321Y)
+3         TDS/   Salary (TDS Annexure II)        QUILLMARK EDUCATION SERVICES    Gross salary      380000      380000       380000
+          TCS                                    PRIVATE LIMITED (BLRX98765W)
+4         TDS/   Salary (TDS Annexure II)        HARBOURSTONE CAPITAL ADVISORS   Gross salary     2100000     2100000      2100000
+          TCS                                    LIMITED (MUMX67890Z)
+5         TDS/   Salary received (Section 192)   SEABIRD LOGISTICS INDIA         Salary            620000           -            -
+          TCS                                    LIMITED (DELX54321Y)
+6         TDS/   Salary received (Section 192)   QUILLMARK EDUCATION SERVICES    Salary            190000           -            -
+          TCS                                    PRIVATE LIMITED (BLRX98765W)
+7         TDS/   Salary received (Section 192)   HARBOURSTONE CAPITAL ADVISORS   Salary           2100000           -            -
+          TCS                                    LIMITED (MUMX67890Z)
+
+Dividend
+
+SR. NO.   PART   INFORMATION DESCRIPTION        INFORMATION SOURCE              AMOUNT          REPORTED   PROCESSED   ACCEPTED BY
+                                                                                DESCRIPTION     BY SOURCE  BY SYSTEM   TAXPAYER/
+                                                                                                                       CONFIRMED
+                                                                                                                       BY SOURCE
+1         SFT    Dividend                       MERIDIAN SYNTHETIC MILLS        Dividend            7400        7400         7400
+                                                LIMITED (CCCPX4321S)
+2         TDS/   Dividend received              MERIDIAN SYNTHETIC MILLS        Dividend            7400           -            -
+          TCS                                   LIMITED (CCCPX4321S)
+
+Download ID : AISDLXQ7K2M9                                        IP Address :
+Generation Date : 19/07/2026, 14:24:03                                              Page 2 of 2
