@@ -7,8 +7,8 @@
 #
 # Written from the AGREED figures of the double entry in
 # loop-state/out/sft006-not-income-double-entry.md. Both derivations agree on every rupee.
-# They disagree on flag surfacing: spec section 10 defines no flag for a present SFT-006, so
-# none is invented here. checks.txt carries that assertion and it fails by design.
+# They disagreed on flag surfacing; that gap is now closed. Spec section 10 defines
+# SFT006_CARD_PAYMENT_EXCLUDED (info) and it is carried below.
 
 meta:
   assessment_year: "2026-27"
@@ -285,8 +285,9 @@ counts:
   inactive_rows_excluded: 0
   suppressed_values: 5
 
-# Spec-literal flags. No entry names the 784600 card payment, because spec section 10 defines
-# none for a present SFT-006. Derivation (b) says one is required. That gap is the finding.
+# Spec-literal flags. The 784600 card payment is named by SFT006_CARD_PAYMENT_EXCLUDED, so the
+# exclusion is stated rather than silent: a dropped amount and an added one would otherwise look
+# identical in the output.
 flags:
   - code: "AIS_ZERO_COST"
     severity: "info"
@@ -294,5 +295,10 @@ flags:
   - code: "AIS_ZERO_COST"
     severity: "info"
     row: 2
+  - code: "SFT006_CARD_PAYMENT_EXCLUDED"
+    severity: "info"
+    information_code: "SFT-006"
+    excluded_amount: 784600
+    retained_at: "informational.card_payments"
 
 todos: []

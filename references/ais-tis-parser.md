@@ -156,7 +156,7 @@ Each outer row expands into an **inner** table whose header depends on the infor
 | `TDS-194K` and other **collection** codes | `SR. NO. \| DATE OF RECEIPT/ DEBIT \| AMOUNT RECEIVED/DEBITED \| TAX COLLECTED \| TCS DEPOSITED \| STATUS` |
 | `SFT-015` (dividend) | `SR. NO. \| REPORTED ON \| DIVIDEND AMOUNT \| STATUS` |
 | `SFT-016(SB)` / term deposit block (interest) | `SR. NO. \| REPORTED ON \| ACCOUNT NUMBER \| ACCOUNT TYPE \| INTEREST AMOUNT \| STATUS` |
-| `SFT-006` (credit card) | `SR. NO. \| REPORTED ON \| ... \| Total payment` |
+| `SFT-006` (credit card) | `SR. NO. \| REPORTED ON \| MODE OF PAYMENT \| Total payment` (exactly four columns, no `STATUS`; see 3.3) |
 | `SFT-017` / `SFT-17-LES(M)` | the securities table, section 3.4 |
 
 Parser rule: **select the inner schema by information code, not by column count.** Column counts
@@ -218,6 +218,11 @@ stripping whitespace inside the token before comparison.
 | Sale of securities and units of mutual fund | Capital Gains | Reconciled against the broker statement, never used as the CG source of truth. |
 | Purchase of securities and units of mutual funds | none | Informational. Never income. |
 | Miscellaneous payment | **none** | See section 3.3. Not income. |
+
+The routed head is emitted as `itr_head` on every B2 row and every TIS summary row, alongside
+`is_income`. A category routing to **none** emits `itr_head: null` and `is_income: false`, which is
+what makes "routed nowhere" assertable instead of merely absent. The two verdicts must agree between
+the AIS row and its TIS category: one document is not allowed to make a payment income.
 
 ---
 
@@ -348,7 +353,8 @@ b2_row = {
   count:             int|null,
   amount:            int|null,
   entries:           [ ... ],          # schema per sft_family
-  is_income:         bool              # FALSE for card_payment; see 3.3
+  is_income:         bool,             # FALSE for card_payment; see 3.3
+  itr_head:          string|null       # routed per 1.4; null when the category routes to none
 }
 ```
 
@@ -370,7 +376,21 @@ per account and is written out as a stable per-document surrogate (`acct_1`, `ac
 Rule: **`is_income = false`, and it never enters any income total.** A parser that sums SFT rows
 into income inflates total income by the taxpayer's annual card spend. It is retained in the output
 (the department may query the source of funds) under `informational.card_payments`, never under
-`income`.
+`income`. Emitting it raises `SFT006_CARD_PAYMENT_EXCLUDED` (info), naming the excluded amount:
+an amount silently dropped from income and an amount wrongly added to it look identical in the
+output unless the exclusion is stated. The flag is advisory and never blocks.
+
+The inner entry emitted per 1.2, exactly these four keys:
+
+```
+sft006_entry = { serial: int, reported_on: date, total_payment: int, status: "Active"|string }
+```
+
+`MODE OF PAYMENT` is read to satisfy the 2.4 invariant 3 column count and then discarded; it has no
+bearing on any figure. The rendered table carries **no `STATUS` column**, so no status is reported
+for these rows. `status` is emitted as `"Active"` to keep the entry shape uniform across SFT
+families. That is a schema default, not a value read off the document, so no SFT-006 row may be
+excluded from a total on the strength of it.
 
 Any future SFT family whose `is_income` cannot be determined defaults to **`false` with flag
 `SFT_FAMILY_UNKNOWN`** (warn). Defaulting an unknown to income is the more damaging error only in
@@ -1193,6 +1213,7 @@ without human resolution**. All others populate `output.flags[]` and are advisor
 | `RECON_AMBIGUOUS_MATCH` | warn | Broker/AIS day-group match ambiguous after tiebreak (section 9.2). |
 | `RECON_RESIDUAL_MATERIAL` | warn | Residual classified `missing_from_ais` or `not_in_broker`; resolve before filing (section 9.4). |
 | `BUYBACK_IN_AIS` | info | Buyback proceeds present in AIS; owned by `capital-gains-parser.md` section 7, not double-counted. |
+| `SFT006_CARD_PAYMENT_EXCLUDED` | info | SFT-006 credit-card settlement present; retained in `informational.card_payments` and excluded from every income total (section 3.3). |
 
 Severity `info` items are recorded in `flags[]` with `"severity": "info"`; they never block and never
 require resolution.
@@ -1259,6 +1280,10 @@ becomes v1.
     "interest_savings": null,
     "interest_deposit": null,
     "other": null
+  },
+  "income_totals": {
+    "other_sources_total": null,
+    "income_grand_total_excl_cg": null
   },
   "informational": {
     "card_payments": null,
@@ -1352,6 +1377,18 @@ becomes v1.
 }
 ```
 
+`income_totals` is the only place income is summed, so "never enters any income total" (3.3) has a
+single testable referent:
+
+```
+other_sources_total        = sum of income.dividend, income.interest_savings,
+                             income.interest_deposit, income.other, skipping nulls
+income_grand_total_excl_cg = sum of salary.salary_by_tan[].annexure2_gross + other_sources_total
+```
+
+Only rows with `is_income == true` may reach either figure. A row whose `itr_head` is `null` reaches
+neither, and `informational` is not an addend of anything.
+
 ### 11.1 Example jq checks
 
 ```bash
@@ -1387,8 +1424,13 @@ jq -e '.advance_tax_predicates.s209_tds
 jq -e '[.reconciliation.expected_absences[].kind] as $e
        | [.reconciliation.residuals[]? | .kind | IN($e[]) | not] | all' out.json
 
-# (9) Credit-card settlement is never income
-jq -e '.income | has("card_payments") | not' out.json
+# (9) Credit-card settlement is never income: the retained card figure appears nowhere under
+# income or income_totals, and the exclusion is stated rather than silent.
+jq -e '.informational.card_payments as $c
+       | ($c == null)
+         or (([paths(numbers) as $p | select($p[0] == "income" or $p[0] == "income_totals")
+               | getpath($p)] | map(select(. == $c)) | length) == 0
+             and ([.flags[] | select(.code == "SFT006_CARD_PAYMENT_EXCLUDED")] | length) >= 1)' out.json
 ```
 
 ---

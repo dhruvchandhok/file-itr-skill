@@ -4,8 +4,10 @@
 # The card-payment row is explicitly marked non-income at the row level (spec 3.2 / 3.3).
 [.parts.b2.rows[] | select(.sft_family == "card_payment") | .is_income] | all(. == false)
 
-# Miscellaneous payment routes to no ITR head (spec 1.4).
-[.parts.b2.rows[] | select(.information_code == "SFT-006") | .itr_head] == [null]
+# Miscellaneous payment routes to no ITR head (spec 1.4). The key must be PRESENT and null:
+# a bare `.itr_head == null` also passes when no such key exists, which is the "routed nowhere
+# is merely absent" failure spec 1.4 names.
+[.parts.b2.rows[] | select(.information_code == "SFT-006") | has("itr_head") and .itr_head == null] == [true]
 
 # The literal guard from spec check (9): no card_payments key under income.
 (.income | has("card_payments")) | not
@@ -54,6 +56,6 @@
 (.blocking | map(select(test("CARD|SFT006|SFT_006"))) | length) == 0
 
 # REQUIRED BEHAVIOUR, second half: the excluded amount is surfaced as a flag.
-# EXPECTED TO FAIL. Spec section 10 defines no flag for a present, recognised SFT-006,
-# though it defines BUYBACK_IN_AIS (info) for the structurally identical case.
+# Spec section 10 now defines SFT006_CARD_PAYMENT_EXCLUDED (info) for a present, recognised
+# SFT-006, matching BUYBACK_IN_AIS (info) for the structurally identical case.
 ([.flags[] | select(.code | test("CARD|SFT006|SFT_006|MISC_PAYMENT"))] | length) >= 1
