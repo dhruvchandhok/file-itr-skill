@@ -2,8 +2,7 @@
 # Behaviour: fmv-trap. FY 2025-26 / AY 2026-27.
 # All PANs, TANs, ISINs, names, dates and amounts are INVENTED. Not a real taxpayer document.
 #
-# Written only from figures on which the two independent passes agreed
-# (loop-state/out/fmv-trap-double-entry.md):
+# Written only from figures on which the two independent passes agreed:
 #   (a) references/ais-tis-parser.md sections 2.x, 3.4, 4.2, 6.1, 6.2 read literally;
 #   (b) s.45 / s.48 / s.55(2)(ac) / s.112A(3) from first principles, spec ignored.
 # Both passes: UNIT FMV is the scrip 31-Jan-2018 price printed on EVERY row, short term

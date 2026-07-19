@@ -5,8 +5,8 @@
 # high-value-transaction report under s.285BA / Rule 114E, not income. It must be excluded from
 # every income total and surfaced.
 #
-# Written from the AGREED figures of the double entry in
-# loop-state/out/sft006-not-income-double-entry.md. Both derivations agree on every rupee.
+# Written from the AGREED figures of a double entry: the spec read literally, and s.285BA /
+# Rule 114E from first principles with the spec ignored. Both agree on every rupee.
 # They disagreed on flag surfacing; that gap is now closed. Spec section 10 defines
 # SFT006_CARD_PAYMENT_EXCLUDED (info) and it is carried below.
 

@@ -1453,7 +1453,7 @@ Named here so a later iteration adds behaviour without renegotiating shape.
 
 ## Notes / provenance
 
-- Layout facts are taken from `loop-state/ais-layout.md`, a structural description authored from one
+- Layout facts are taken from `references/ais-layout.md`, a structural description authored from one
   real AY 2026-27 statement. The format carries **no version stamp**, so section ordering is
   observed-not-guaranteed and every rule here keys on labels.
 - Statutory rules are pinned to **AY 2026-27 / FY 2025-26**. Re-verify against the Income Tax

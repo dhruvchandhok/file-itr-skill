@@ -476,7 +476,7 @@ disputed:
       Section 7 opens one ledger row per (tan, information_code) observed in B1 and
       tds_ledger_total_ais sums ais_tds over Active rows. TDS-Ann.II-SAL and TDS-192 carry
       the same employer TAN and the same 214800 of withholding, so the total counts one
-      credit twice. Medium confidence only because loop-state/ais-layout.md does not state
+      credit twice. Medium confidence only because references/ais-layout.md does not state
       whether a real Annexure II inner row populates the TDS DEDUCTED column; this fixture
       renders it populated, which is the natural reading of the shared inner header in
       spec section 1.2.

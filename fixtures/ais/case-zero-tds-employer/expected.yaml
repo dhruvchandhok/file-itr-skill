@@ -1,8 +1,7 @@
 # SYNTHETIC FIXTURE - case-zero-tds-employer - expected parser output.
 # SYNTHETIC: every name, PAN, TAN and amount is invented. No real taxpayer data.
 #
-# Figures below are the agreed output of the double-entry computation recorded in
-# loop-state/out/case-zero-tds-employer.double-entry.txt. Spec-literal and
+# Figures below are the agreed output of a double-entry computation. Spec-literal and
 # first-principles DISAGREE on detection; the agreed set is the first-principles one.
 
 meta:

@@ -56,7 +56,7 @@ done
 # Nothing may reference the real-document drop zone. This script names it, so it is exempt.
 for f in $files; do
   [ -f "$f" ] || continue
-  case "$f" in loop-state/pii-scan.sh) continue;; esac
+  case "$f" in tools/pii-scan.sh) continue;; esac
   grep -q 'Desktop/itr' "$f" && note "$f: references the real-document path"
 done
 
