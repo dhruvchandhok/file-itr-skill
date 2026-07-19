@@ -932,21 +932,34 @@ therefore fails structurally, not occasionally.
 Mandatory order:
 
 1. **Aggregate the broker rows** into day-level groups keyed by `(scrip, sale_date)`, summing
-   quantity and consideration. `scrip` resolves by ISIN when both sides carry one, falling back to
-   normalised name, **because a corporate action can change the ISIN mid-year** (section 3.4 rule 6)
-   and ISIN-only matching drops those rows.
+   quantity and consideration. Each side keys on its own `scrip` token: its ISIN where the row
+   carries one, else its normalised name. The two sides may therefore key the same holding
+   differently, **because a corporate action can change the ISIN mid-year** (section 3.4 rule 6);
+   that divergence is resolved at match time by pass 2 below, never by rewriting a key.
 2. **Aggregate the AIS rows** the same way, after the split-delivery summation of section 3.4 rule 4.
 3. **Only then** match group to group.
 
-Matching within a `(scrip, day)` key:
+Matching then runs in **two passes**. Pass 2 is not optional: scrip identity is not stable across
+the two sides, so a single same-key pass drops exactly the rows section 3.4 rule 6 warns about.
 
-- Primary alias key: `(quantity, sale_consideration)` with tolerance (`quantity` exact,
-  `sale_consideration` within `tol_consideration`, default 1 rupee).
-- **Bare equality on that pair collides** on same-day trades: two lots of the same scrip with the
-  same quantity and near-identical consideration are common intraday. Break ties by
-  **sale-date proximity** on the underlying rows, nearest first; where proximity also ties, mark the
-  group `ambiguous` and raise `RECON_AMBIGUOUS_MATCH` (warn) rather than picking arbitrarily.
-- Unmatched on either side yields a residual, see 9.3.
+**Pass 1, identical key.** Match a broker group to the AIS group carrying the identical
+`(scrip, sale_date)` key. Where more than one group shares a key, disambiguate on the primary alias
+key `(quantity, sale_consideration)` with tolerance (`quantity` exact, `sale_consideration` within
+`tol_consideration`, default 1 rupee).
+
+**Pass 2, across differing scrip tokens.** Groups left unmatched by pass 1 are **not yet
+residuals**. Re-match those leftovers on `(sale_date, quantity, sale_consideration)`, **dropping the
+scrip token from the key entirely**, with the same tolerance. Differing ISINs never bar a match: a
+corporate action that renumbers a security does not create a transaction, so the alias key and the
+tiebreak below must be reachable across scrip identities, which is the only place they do any work.
+Normalised-name equality **confirms** such a match where available; it is not required for one.
+
+**Tiebreak, both passes.** Bare equality on the alias pair collides: two lots with the same quantity
+and near-identical consideration are common intraday. Break ties by **sale-date proximity** on the
+underlying rows, nearest first; where proximity also ties, mark the group `ambiguous` and raise
+`RECON_AMBIGUOUS_MATCH` (warn) rather than picking arbitrarily.
+
+Only groups still unmatched after pass 2 become residuals, see 9.3 and 9.4.
 
 ### 9.3 Expected absences are NOT residuals
 
@@ -966,12 +979,50 @@ Emit these under `reconciliation.expected_absences[]` with a `reason`, and **exc
 
 ### 9.4 Residual handling
 
+A residual is a group still unmatched after **both** passes of 9.2, or a matched group whose figures
+disagree. Every residual **must** carry a `kind` drawn from this closed vocabulary and an explicit
+`material` boolean. An unclassified residual is not a valid output.
+
+| `kind` | Raised when | `material` |
+|---|---|---|
+| `missing_from_ais` | Broker group from an SFT-reporting broker with no AIS counterpart | **true** |
+| `not_in_broker` | AIS group with no broker counterpart | **true** |
+| `ais_cost_zero` | Matched group whose AIS `cost_of_acquisition` is `0` (section 3.4 rule 2) | false |
+| `cost_basis_differs` | Matched group where the two cost bases differ beyond `tol_consideration` | false |
+| `term_split_differs` | Matched group where AIS and broker disagree on short vs long term | false |
+
+Only `missing_from_ais` and `not_in_broker` are **material**: each asserts either unreported income
+or an AIS misreport, and must be resolved before filing. Raise `RECON_RESIDUAL_MATERIAL` (warn) once
+per material residual. The other three annotate a group that **did** match; the broker stays the
+authority (9.1), so they never change a figure and never block.
+
+A broker group with no AIS counterpart is `missing_from_ais` only when the broker reports through
+CDSL/NSDL SFT. Where it does not, it is an expected absence under 9.3 and never reaches this table.
+`broker_only_groups` counts unexplained broker groups only; the structural silences are counted
+separately under `broker_only_expected_absence_groups` so the two can never be conflated.
+
+An expected absence carries `amount`, the silenced value, for every `kind`. Where the absence is a
+securities day-group it also carries `scrip`, `sale_date` and `sale_consideration`, the last
+restating `amount` under the securities name; rental and foreign-income absences carry `amount`
+alone, having no scrip.
+
 ```
 "reconciliation": {
+  "advisory_only": true,
   "securities": { "matched_groups": null, "ais_only_groups": null, "broker_only_groups": null,
+                  "broker_only_expected_absence_groups": null,
                   "ambiguous_groups": null, "delta_consideration": null },
-  "expected_absences": [ { "kind": "foreign_income|rental|mf_redemption|non_sft_broker", "reason": "" } ],
-  "residuals": [],
+  "expected_absences": [ { "kind": "foreign_income|rental|mf_redemption|non_sft_broker|buyback",
+                           "material": false, "amount": null, "reason": "",
+                           "scrip": "", "sale_date": "", "sale_consideration": null } ],
+  "expected_absence_count": null,
+  "expected_absence_consideration": null,
+  "residuals": [ { "kind": "missing_from_ais|not_in_broker|ais_cost_zero|cost_basis_differs|term_split_differs",
+                   "material": null, "scrip": "", "sale_date": "", "quantity": null,
+                   "sale_consideration": null, "reason": "" } ],
+  "residual_kinds_material": ["missing_from_ais", "not_in_broker"],
+  "material_residual_count": null,
+  "material_residual_consideration": null,
   "as26": { "status": "UNRECONCILED", "note": "26AS not supplied" }
 }
 ```
@@ -1026,6 +1077,7 @@ without human resolution**. All others populate `output.flags[]` and are advisor
 | `TDS_NOT_IN_26AS` | warn | AIS TDS row absent from a supplied 26AS; credit withheld. |
 | `S234C_RELIEF_UNEVIDENCED` | warn | s.234C capital-gains relief condition not evidenced; relief left `null`. |
 | `RECON_AMBIGUOUS_MATCH` | warn | Broker/AIS day-group match ambiguous after tiebreak (section 9.2). |
+| `RECON_RESIDUAL_MATERIAL` | warn | Residual classified `missing_from_ais` or `not_in_broker`; resolve before filing (section 9.4). |
 | `BUYBACK_IN_AIS` | info | Buyback proceeds present in AIS; owned by `capital-gains-parser.md` section 7, not double-counted. |
 
 Severity `info` items are recorded in `flags[]` with `"severity": "info"`; they never block and never
@@ -1137,15 +1189,23 @@ becomes v1.
     "s234c_cg_relief": []
   },
   "reconciliation": {
+    "advisory_only": true,
     "securities": {
       "matched_groups": null,
       "ais_only_groups": null,
       "broker_only_groups": null,
+      "broker_only_expected_absence_groups": null,
       "ambiguous_groups": null,
       "delta_consideration": null
     },
+    "matched": [],
     "expected_absences": [],
+    "expected_absence_count": null,
+    "expected_absence_consideration": null,
     "residuals": [],
+    "residual_kinds_material": ["missing_from_ais", "not_in_broker"],
+    "material_residual_count": null,
+    "material_residual_consideration": null,
     "as26": { "status": "UNRECONCILED", "note": "26AS not supplied" }
   },
   "counts": {

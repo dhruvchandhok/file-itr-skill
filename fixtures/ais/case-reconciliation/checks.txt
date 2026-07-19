@@ -118,8 +118,11 @@
 # 26AS not supplied: the credit ledger stays UNRECONCILED rather than being resolved from AIS
 (.reconciliation.as26.status == "UNRECONCILED") and (.input_contract.as26_present == false)
 
-# double entry: the disputed group is recorded with both computations and is excluded from the agreed counts
-(.spec_disputes.beta_isin_change.agreed == false) and (.spec_disputes.beta_isin_change.reading_a_spec_literal.matched_groups != .spec_disputes.beta_isin_change.reading_b_first_principles.matched_groups)
+# DELETED as vacuous: a check on spec_disputes.beta_isin_change.agreed / reading_a vs reading_b
+# asserted the fixture's own authoring bookkeeping, not parser behaviour. That block is carried
+# verbatim whichever spec you follow, so the check passed identically before and after the fix and
+# could never fail against any spec. The surviving check below tests the same hold-out by its
+# effect on the reconciliation figures, which is observable output.
 
 # double entry: the disputed BETA consideration is in neither the matched nor the residual totals
 (([.reconciliation.matched[].ais_sale_consideration] + [.reconciliation.residuals[].sale_consideration] | add) - 359000.00 | fabs) <= 1.0
