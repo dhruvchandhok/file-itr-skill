@@ -117,13 +117,14 @@ blocking unless deed-backed tightens the severity, never loosens it.
 | `actual_rent_received` | amount | Received **or receivable** for the let period |
 | `vacancy_months` | number | s.23(1)(c) |
 | `unrealised_rent` | amount + Rule-4 evidence flags | Section 3.2 |
-| `municipal_taxes_paid_by_owner` | amount | **Paid** in the year, by the **owner**. Section 3.4. |
+| `municipal_taxes_paid_by_owner` | amount | **Paid** in the year, by the **owner**. Section 3.3. |
 | `completion_date` | date | Pre-construction and the 5-year rule |
 | `borrow_date` | date | Cap ladder, and the 1999 rung |
 | `loan_purpose` | `acquisition_construction` \| `repair_renovation` | Cap ladder |
 | `pre_construction_interest_total` | amount | Aggregate to completion, not per year |
-| `regime` | `old` \| `new_115bac` | Section 3.7 |
-| `principal_repaid_80c_eligible` | derived from certificate | Section 3.8 |
+| `other_self_occupied_properties` | list of `{property_id, interest_debited_property_level, loan_purpose, borrow_date, completion_date, shares{}}` | The co-owner's other nil-AV property, for the aggregate ceiling. Optional. Section 3.4. |
+| `regime` | `old` \| `new_115bac` | Section 3.8 |
+| `principal_repaid_80c_eligible` | derived from certificate | Section 3.10 |
 | `stamp_duty_and_registration` | amount | 80C(2), year of payment |
 | `sold_within_5_years` | boolean | 80C clawback |
 
@@ -382,7 +383,7 @@ gav = expected_rent      # expected rent ALONE. There is no actual rent to compa
 
 **Self-occupied** (`property_use: self_occupied`): annual value is **nil** under s.23(2), so
 `gav = 0`, `nav = 0`, `standard_deduction_24a = 0`, and the only deduction is s.24(b) interest
-subject to the section 3.5 ladder. The head is therefore always a loss or nil.
+subject to the section 3.4 ladder. The head is therefore always a loss or nil.
 
 Two self-occupied properties may be treated as nil-AV. That came from **Finance (No. 2) Act 2019**
 (effective AY 2020-21). **Finance Act 2025 separately amended s.23(2)** to remove the occupation
@@ -421,7 +422,9 @@ For a **self-occupied** (nil-AV) property, the cap is a **ladder**, not a consta
 
 Evaluate rungs 1 to 3 first; **any** of them lands the Rs 30,000 cap. Emit the rung that applied as
 `cap_rung` and raise `CAP_LADDER_30K` (warn) with the triggering condition, since a taxpayer
-expecting Rs 2,00,000 will otherwise read the output as an error.
+expecting Rs 2,00,000 will otherwise read the output as an error. The flag is raised **once per
+co-owner for each self-occupied property** on a 30,000 rung, and its `detail.cap` carries that
+property's **own ceiling**, 30000, not whatever ceiling the aggregation below leaves it.
 
 The 5-year test runs from the **end of the financial year in which the capital was borrowed**, not
 from the borrowing date itself. Where `completion_date` is absent the rung cannot be decided:
@@ -429,9 +432,44 @@ from the borrowing date itself. Where `completion_date` is absent the rung canno
 
 **The cap is AGGREGATE across both nil-AV self-occupied properties, and it is per co-owner.** It is
 not per property and not per loan. Two self-occupied properties with separate loans share one
-Rs 2,00,000 ceiling for that co-owner. Where the ladder puts the two properties on different rungs,
-the aggregate ceiling is the **lower** of the applicable rungs for the combined claim, and this is
-flagged `CAP_RUNG_CONFLICT` (warn) for human confirmation rather than resolved silently.
+Rs 2,00,000 ceiling for that co-owner.
+
+The ladder and the aggregate ceiling are **two different limbs of s.24** and must not be collapsed
+into one. The first and second provisos fix each property's **own** ceiling from the rungs above;
+the **third proviso** caps the **aggregate** of those deductions at **Rs 2,00,000 flat**. So a
+Rs 30,000 rung limits only the property sitting on it and never drags the other property down to
+Rs 30,000 as well. Taking the aggregate ceiling to be the lower of the two rungs understates the
+deduction by up to Rs 1,70,000 per co-owner.
+
+Per co-owner, over that co-owner's self-occupied properties:
+
+```
+own_ceiling(p)    = the rung from the table above, for property p
+claim(p)          = min( gross_interest(p) + pre_construction_instalment(p), own_ceiling(p) )
+aggregate_ceiling = 200000                          # third proviso, flat, per co-owner
+```
+
+The aggregate ceiling is then **allocated greedily in a pinned order**: the property this
+certificate covers first, then `other_self_occupied_properties[]` in the order the facts file
+supplies them. Each property takes `min(claim(p), remaining)` and reduces `remaining` by what it
+took; `combined_allowed` is the sum. The total is `min(sum of claim(p), 200000)` whatever the order,
+so the order is pinned only to make the per-property split reproducible across implementations.
+
+`cap_applied` for a property is `min(own_ceiling(p), remaining_before(p))`, so for every property
+after the first it is an **intermediate remainder**, not a rung constant. Anything asserting that
+`cap_applied` is always either Rs 30,000 or Rs 2,00,000 cannot express the third proviso.
+
+Where the ladder puts the co-owner's self-occupied properties on **different rungs**, raise
+`CAP_RUNG_CONFLICT` (warn) per co-owner. The flag records the divergence for human confirmation; it
+does **not** lower the aggregate ceiling.
+
+`other_self_occupied_properties` is **optional**. When it is absent the co-owner has one
+self-occupied property and the aggregate ceiling simply never binds below `own_ceiling`. Absence
+here is not a guess about ownership, only a statement that no second nil-AV property was declared,
+so it is not blocking; the fact is echoed into `assumptions[]` either way.
+
+For a let-out or deemed let-out property nothing is capped, so
+`interest_24b.aggregate_across_self_occupied` is `null` alongside `cap_applied`.
 
 ### 3.5 Pre-construction interest
 
@@ -487,7 +525,7 @@ per_co_owner.gav                    = property.gav * share
 per_co_owner.municipal_taxes_paid   = property.municipal_taxes_paid * share
 per_co_owner.nav                    = per_co_owner.gav - per_co_owner.municipal_taxes_paid
 per_co_owner.standard_deduction_24a = per_co_owner.nav * 0.30
-per_co_owner.interest_24b           = per co-owner, section 3.4 and 3.6, then capped per 3.5
+per_co_owner.interest_24b           = per co-owner, section 3.6 entitlement, then capped per 3.4
 ```
 
 The first four lines are linear, so property-then-split and split-then-compute agree exactly; the
@@ -540,13 +578,19 @@ this parser does not own:
 
 ```
 setoff = {
-  hp_loss:                    number|null,
+  hp_loss:                    number|null,   # HEAD total for this co-owner, all their properties
   s71_3a_cap:                 200000,
   loss_eligible_for_setoff:   number|null,   # min(hp_loss, cap), old regime only
   loss_carry_forward_s71b:    number|null,   # balance, 8 AYs, HP income only
   brought_forward_hp_loss:    number|null    # from last year's ITR; old regime only
 }
 ```
+
+`hp_loss` is a **head** figure, not a property figure: s.71 operates on the head, so it is this
+co-owner's `schedule_hp.income_from_house_property` for the certificate property **plus** the income
+of each property in `other_self_occupied_properties` (nil annual value, so minus that property's
+allowed interest from 3.4). With no other property declared the two coincide. `schedule_hp` itself
+stays property-level throughout.
 
 Raise `HP_LOSS_EXCEEDS_71_3A_CAP` (info) when the loss exceeds the cap, so the carry-forward is
 noticed at preparation time rather than next year.
@@ -634,7 +678,7 @@ are advisory. Severity `info` items never block.
 | `UNREALISED_RENT_RULE4_UNEVIDENCED` | warn | Rule-4 conditions not all evidenced; not excluded from actual rent (3.2) |
 | `RENT_SPLIT_NOT_SHARE_SPLIT` | warn | Asserted rent split differs from ownership shares; shares used (2.4) |
 | `CAP_LADDER_30K` | warn | Rs 30,000 rung applied; which rung recorded (3.4) |
-| `CAP_RUNG_CONFLICT` | warn | Two self-occupied properties on different rungs; lower ceiling used (3.4) |
+| `CAP_RUNG_CONFLICT` | warn | Two self-occupied properties on different rungs; each keeps its own rung and the aggregate ceiling is unchanged (3.4) |
 | `INTEREST_CLAIMANT_NOT_OWNER` | warn | Co-borrower not on the deed; interest nil (3.6) |
 | `INTEREST_OWNER_NOT_BORROWER` | warn | Co-owner not a borrower; interest nil (3.6) |
 | `BORROWER_NOT_ON_CERTIFICATE` | warn | Facts file claims a borrower the certificate does not name (3.6) |
@@ -727,9 +771,18 @@ are advisory. Severity `info` items never block.
         "gross": null,
         "pre_construction_instalment": null,
         "pre_construction_instalment_index": null,
+        "own_ceiling": null,
         "cap_applied": null,
         "cap_rung": "pre_1999|repair_renovation|not_completed_5y|standard|none_letout",
-        "allowed": null
+        "allowed": null,
+        "aggregate_across_self_occupied": {
+          "ceiling": 200000,
+          "combined_allowed": null,
+          "properties": [
+            { "property_id": "<ref>", "rung": "standard", "own_ceiling": 0,
+              "claim": 0, "cap_applied": 0, "allowed": 0 }
+          ]
+        }
       },
       "deduction_80c": {
         "principal_repaid": null,
@@ -780,11 +833,14 @@ jq -e 'if .property.use != "self_occupied"
                             and .interest_24b.cap_rung == "none_letout"] | all
        else true end' out.json
 
-# (6) Self-occupied cap is the ladder, and allowed never exceeds it
+# (6) Self-occupied: allowed never exceeds the ceiling applied, that ceiling never exceeds the
+# property's own rung, and the aggregate never exceeds the third proviso's Rs 2,00,000.
+# cap_applied may be an intermediate remainder, so it is NOT asserted to be a rung constant (3.4).
 jq -e 'if .property.use == "self_occupied"
        then [.co_owners[] | select(.interest_24b.allowed != null)
-             | (.interest_24b.cap_applied == 30000 or .interest_24b.cap_applied == 200000)
-               and .interest_24b.allowed <= .interest_24b.cap_applied] | all
+             | .interest_24b.allowed <= .interest_24b.cap_applied
+               and .interest_24b.cap_applied <= .interest_24b.own_ceiling
+               and .interest_24b.aggregate_across_self_occupied.combined_allowed <= 200000] | all
        else true end' out.json
 
 # (7) Pre-construction instalments sit INSIDE the cap, not on top of it
@@ -843,7 +899,7 @@ Named here so a later iteration adds behaviour without renegotiating shape.
 | Deferred | Section it will land in | Why not v0 |
 |---|---|---|
 | The tenant side: s.194-IB / s.195 withholding, Form 26QC / 27Q, HRA u/s 10(13A) | new sibling spec | Different document (`rent-agreement-layout.md`), different assessee, different fork (landlord residential status). Sharing a spec would blur which side each rule binds. |
-| Multi-property aggregation, and which two properties take the nil-AV treatment | 3.2 | v0 fixes one property's chain. The choice across properties is an optimisation over the whole return, and it needs the tax step. |
+| **Which** properties take the nil-AV treatment where more than two exist, and aggregation of the let-out chain across properties | 3.2 | v0 fixes one property's chain. The choice across properties is an optimisation over the whole return, and it needs the tax step. The s.24(b) aggregate ceiling across self-occupied properties is **not** deferred: it is computed in 3.4 from `other_self_occupied_properties`. |
 | Multiple loans on one property, and joint-loan interest split diverging from ownership share | 1, 3.7 | v0 pins one certificate to one property. The split rule needs a second evidence source the certificate does not carry. |
 | s.25A arrears and unrealised rent **received** in a later year (taxable, less 30%) | 3.2, 5 | Field is present and `null` in the schema so adding it changes no consumer. Needs prior-year figures this parser is not given. |
 | Applying s.71(3A) and s.71B, and the Rs 1,50,000 80C ceiling | 3.9, 3.10 | Both need other heads' income and the full Chapter VIA set. Asserting a figure here would fabricate one. |
