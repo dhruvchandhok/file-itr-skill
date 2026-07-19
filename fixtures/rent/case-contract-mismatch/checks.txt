@@ -23,7 +23,7 @@
 .contract_reconciliation.x1_split_sums == true and (((.contract_reconciliation.contract_net_to_landlord + .contract_reconciliation.contract_tds_amount) - .document.agreement.license_fee_monthly) | fabs) <= 1.0
 
 # OCR cross-check X3: three restatements of the monthly fee agree, so the fee survived OCR
-([.document.cross_checks[] | select(.id == "X3") | .agree] | all) and ([.document.cross_checks[] | select(.id == "X3") | .values | unique | length] | all(. == 1))
+([.document.cross_checks[] | select(.id == "X3")] as $x3 | ($x3 | length) == 1 and ($x3 | all(.agree)) and ($x3[0].values | unique | length) == 1)
 
 # A failed split is classified as contract-defective or OCR-misread, never merged into one mismatch
 (if .contract_reconciliation.x1_split_sums == false or .contract_reconciliation.x2_rate_consistent == false then (.contract_reconciliation.conclusion == "contract_defective" or .contract_reconciliation.conclusion == "ocr_misread") else true end)
