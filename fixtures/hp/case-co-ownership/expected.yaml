@@ -167,6 +167,12 @@ flags:
   - code: "INTEREST_CLAIMANT_NOT_OWNER"
     severity: "warn"
     co_owner: "CO-C"
+  - code: "PRINCIPAL_CLAIMANT_NOT_BORROWER"   # 3.10: CO-B owns but did not borrow, 80C principal nil
+    severity: "warn"
+    co_owner: "CO-B"
+  - code: "PRINCIPAL_CLAIMANT_NOT_OWNER"      # 3.10: CO-C borrowed but is not on the deed, 80C ineligible
+    severity: "warn"
+    co_owner: "CO-C"
 
 interpretations: []
 

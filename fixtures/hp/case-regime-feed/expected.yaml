@@ -6,9 +6,11 @@
 # Written only from figures on which the two independent passes agreed:
 #   (a) references/house-property-parser.md sections 3.1 to 3.10 read literally;
 #   (b) s.23, s.24, s.26, s.71(3A), s.71B and s.115BAC from first principles, spec ignored.
-# The two passes agreed on every rupee figure below, on both limbs. They diverged only on
-# OUTPUT SHAPE, and that divergence is recorded under `gap` at the foot of this file rather
-# than being resolved into a figure.
+# The two passes agreed on every rupee figure below, on both limbs. They ONCE diverged on
+# OUTPUT SHAPE: the spec emitted one arm and could not carry the old-regime figures. That
+# limitation was the defect and has been repaired (spec 3.8 and the section 5 schema now require
+# the per-regime pair). The old-arm figures are therefore frozen above, and the history is kept
+# in the resolved note at the foot of this file rather than deleted.
 
 meta:
   fy: "2025-26"
@@ -49,8 +51,16 @@ letout:
         standard_deduction_24a: 61560      # 30% of NAV, never of GAV
         interest_borrowed_capital_24b: 456000
         income_from_house_property: -312360
+      schedule_hp_by_regime:                # RESOLVED: both arms emitted, let-out uncapped in both
+        old:
+          interest_borrowed_capital_24b: 456000
+          income_from_house_property: -312360
+        new_115bac:
+          interest_borrowed_capital_24b: 456000
+          income_from_house_property: -312360
       interest_24b:
         gross: 456000
+        allowed_old_regime: 456000         # RESOLVED: uncapped for let-out in the old arm too
         cap_applied: null                  # let-out interest is uncapped in both regimes
         cap_rung: "none_letout"
         allowed: 456000
@@ -66,6 +76,9 @@ letout:
         loss_eligible_for_setoff: 0        # s.115BAC bars set-off against other heads
         loss_carry_forward_s71b: 312360    # per the pinned interpretation, not settled law
         brought_forward_hp_loss: 0         # b/f HP loss is old regime only
+        loss_eligible_for_setoff_old_regime: 200000   # RESOLVED: min(312360, s.71(3A) 200000)
+        loss_carry_forward_s71b_old_regime: 112360    # RESOLVED: 312360 - 200000, 8 AYs u/s 71B
+        brought_forward_hp_loss_old_regime: 150000    # RESOLVED: facts.yaml b/f loss, undenied
 
     - ref: "sunita"
       share: 0.4
@@ -76,8 +89,16 @@ letout:
         standard_deduction_24a: 41040
         interest_borrowed_capital_24b: 304000
         income_from_house_property: -208240
+      schedule_hp_by_regime:
+        old:
+          interest_borrowed_capital_24b: 304000
+          income_from_house_property: -208240
+        new_115bac:
+          interest_borrowed_capital_24b: 304000
+          income_from_house_property: -208240
       interest_24b:
         gross: 304000
+        allowed_old_regime: 304000
         cap_applied: null
         cap_rung: "none_letout"
         allowed: 304000
@@ -93,6 +114,9 @@ letout:
         loss_eligible_for_setoff: 0
         loss_carry_forward_s71b: 208240
         brought_forward_hp_loss: 0
+        loss_eligible_for_setoff_old_regime: 200000   # min(208240, 200000)
+        loss_carry_forward_s71b_old_regime: 8240      # 208240 - 200000
+        brought_forward_hp_loss_old_regime: 150000
 
   interpretations:
     - code: "PINNED_INTERPRETATION"
@@ -104,6 +128,23 @@ letout:
     - CHARGES_UNALLOCATED            # warn, charges 3500 in neither 24(b) nor 80C
     - BORROWER_LIST_NOT_OWNERSHIP    # info, two names on the certificate
     - HP_LOSS_EXCEEDS_71_3A_CAP      # info, both co-owner losses exceed 200000
+
+  # RESOLVED: head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5)
+  regimes:
+    old:
+      interest_24b_allowed: 760000            # 456000 + 304000
+      income_from_house_property: -520600     # -312360 + -208240
+      loss_eligible_for_setoff: 400000        # 200000 + 200000
+      loss_carry_forward_s71b: 120600         # 112360 + 8240
+      brought_forward_hp_loss: 150000
+      deduction_80c_eligible: true
+    new_115bac:
+      interest_24b_allowed: 760000
+      income_from_house_property: -520600
+      loss_eligible_for_setoff: 0             # s.115BAC bars inter-head set-off
+      loss_carry_forward_s71b: 520600         # 312360 + 208240, pinned interpretation
+      brought_forward_hp_loss: 0
+      deduction_80c_eligible: false
 
 # ---------------------------------------------------------------------------
 # Limb 2: self-occupied, new regime  (cert-sop.txt + facts-sop.yaml)
@@ -129,8 +170,18 @@ self_occupied:
         standard_deduction_24a: 0
         interest_borrowed_capital_24b: 0
         income_from_house_property: 0
+      schedule_hp_by_regime:                # RESOLVED: new arm disallows, old arm allows min(245000,200000)
+        old:
+          interest_borrowed_capital_24b: 200000
+          income_from_house_property: -200000
+        new_115bac:
+          interest_borrowed_capital_24b: 0
+          income_from_house_property: 0
       interest_24b:
         gross: 245000               # retained so the old-regime comparison can use it
+        own_ceiling: 200000         # rung 4 ceiling, the old arm's input
+        allowed_old_regime: 200000  # RESOLVED: min(245000, 200000) against a nil annual value
+        cap_applied: null           # nothing capped: the new regime refused the deduction outright
         cap_rung: "standard"        # rung 4: post-1999, acquisition, completed in time
         allowed: 0                  # disallowed outright, not capped
       deduction_80c:
@@ -144,17 +195,44 @@ self_occupied:
         loss_eligible_for_setoff: 0
         loss_carry_forward_s71b: 0
         brought_forward_hp_loss: 0
+        loss_eligible_for_setoff_old_regime: 200000   # RESOLVED: old arm allows the 200000, no other-head loss here
+        loss_carry_forward_s71b_old_regime: 0
+        brought_forward_hp_loss_old_regime: 120000    # RESOLVED: facts-sop.yaml b/f loss, denied under new only
 
   flags:
     - SOP_INTEREST_DISALLOWED_115BAC   # info
 
+  # RESOLVED: head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5)
+  regimes:
+    old:
+      interest_24b_allowed: 200000
+      income_from_house_property: -200000
+      loss_eligible_for_setoff: 200000
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: 120000
+      deduction_80c_eligible: true
+    new_115bac:
+      interest_24b_allowed: 0
+      income_from_house_property: 0
+      loss_eligible_for_setoff: 0
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: 0
+      deduction_80c_eligible: false
+
 # ---------------------------------------------------------------------------
-# gap: what the spec does not emit
+# resolved: the single-arm limitation, and its repair
 # ---------------------------------------------------------------------------
-# The spec produces ONE arm, selected by facts.regime, not a per-regime pair. No figure is
-# recorded here for the old-regime arm because the spec has no field to carry one. The two
-# passes agree these figures exist and are needed; only the Act-side pass can state them:
+# The defect. The spec once produced ONE arm, selected by facts.regime, not a per-regime pair.
+# Under a declared new regime the old-arm figures were dropped and could not be reconstructed by
+# any downstream consumer. The clearest casualty was brought_forward_hp_loss: 150000 sits in
+# facts.yaml (120000 in facts-sop.yaml), is denied by the new regime, and once dropped is gone.
 #
+# The repair. Spec 3.8 and the section 5 schema now require both arms on every run:
+# schedule_hp_by_regime.old / .new_115bac, the interest_24b.allowed_old_regime and setoff
+# *_old_regime siblings, and the head-level output.regimes summary. All are frozen above and
+# enforced by the checks (checks.txt lines 36-45, checks-sop.txt lines 24-30).
+#
+# The old-arm figures the pair now carries (previously unrecordable, hence this history):
 #   self_occupied, old regime:  interest allowed = min(245000, 200000) = 200000
 #                               income_from_house_property = -200000
 #   letout, old regime:         rajiv  loss_eligible_for_setoff = 200000 (s.71(3A) ceiling)
@@ -162,6 +240,3 @@ self_occupied:
 #                                      brought_forward_hp_loss  = 150000 (facts.yaml)
 #                               sunita loss_eligible_for_setoff = 200000
 #                                      loss_carry_forward_s71b  = 8240
-#
-# The brought-forward figure is the hard loss: 150000 is present in facts.yaml, is dropped
-# from a new-regime run, and cannot be reconstructed by any downstream consumer.

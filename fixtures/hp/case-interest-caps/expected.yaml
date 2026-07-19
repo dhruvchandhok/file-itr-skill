@@ -7,9 +7,11 @@
 #   (b) s.23(2), s.24 with its first, second and third provisos, s.26, s.71(3A), s.71B and
 #       s.80C from first principles, spec ignored.
 #
-# THE TWO PASSES DISAGREED on the aggregate s.24(b) ceiling across the two nil-AV self-occupied
-# properties. Every figure that depends on that ceiling is therefore recorded below as DISPUTED
-# with both readings shown, and NO agreed value is asserted for it. See the disputed block.
+# The two passes ONCE DISAGREED on the aggregate s.24(b) ceiling across the two nil-AV
+# self-occupied properties. That dispute is now settled: the flat-Rs-2,00,000 reading won and
+# spec 3.4 was repaired to match (third proviso, flat aggregate ceiling). The figures that
+# depend on the ceiling are therefore frozen above, and the history is kept in the resolved
+# block at the foot of this file rather than deleted.
 
 meta:
   fy: "2025-26"
@@ -66,12 +68,18 @@ co_owners:
       annual_value: 0
       standard_deduction_24a: 0
       arrears_unrealised_rent_25a: null
-      # interest_borrowed_capital_24b and income_from_house_property: DISPUTED, see below
+      interest_borrowed_capital_24b: 190000   # RESOLVED: this property's allowed, min(gross, own_ceiling)
+      income_from_house_property: -190000     # 0 - 0 - 190000, property-level (PROP-A only)
     interest_24b:
       gross: 190000                 # 380000 x 0.5, accrual not paid
       pre_construction_instalment: 0
+      own_ceiling: 200000           # second-proviso rung for PROP-A
       cap_rung: "standard"
-      # cap_applied and allowed: DISPUTED, see below
+      cap_applied: 200000           # RESOLVED: min(own_ceiling, remaining) for the first property
+      allowed: 190000               # RESOLVED: min(claim, remaining) = min(190000, 200000)
+      aggregate_across_self_occupied:
+        ceiling: 200000             # RESOLVED: third proviso, flat, per co-owner (spec 3.4 repaired)
+        combined_allowed: 200000    # min(190000 + 30000, 200000); PROP-B contributes 10000
     deduction_80c:
       principal_repaid: 60000       # 120000 x 0.5, no charges folded in
       stamp_duty_and_registration: 0
@@ -79,10 +87,11 @@ co_owners:
       eligible: true
       clawback_risk: false
     setoff:
+      hp_loss: -200000              # RESOLVED: HEAD loss across both self-occupied properties
       s71_3a_cap: 200000
+      loss_eligible_for_setoff: 200000   # RESOLVED: min(200000, cap 200000), exactly exhausts s.71(3A)
       loss_carry_forward_s71b: 0    # agreed: the loss is at or under the cap on both readings
       brought_forward_hp_loss: 0
-      # hp_loss and loss_eligible_for_setoff: DISPUTED, see below
 
   - ref: "PRIYA_S_IYER"
     share: 0.5
@@ -94,10 +103,18 @@ co_owners:
       annual_value: 0
       standard_deduction_24a: 0
       arrears_unrealised_rent_25a: null
+      interest_borrowed_capital_24b: 190000
+      income_from_house_property: -190000
     interest_24b:
       gross: 190000
       pre_construction_instalment: 0
+      own_ceiling: 200000
       cap_rung: "standard"
+      cap_applied: 200000
+      allowed: 190000
+      aggregate_across_self_occupied:
+        ceiling: 200000
+        combined_allowed: 200000
     deduction_80c:
       principal_repaid: 60000
       stamp_duty_and_registration: 0
@@ -105,7 +122,9 @@ co_owners:
       eligible: true
       clawback_risk: false
     setoff:
+      hp_loss: -200000
       s71_3a_cap: 200000
+      loss_eligible_for_setoff: 200000
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: 0
 
@@ -127,31 +146,37 @@ flags:
 interpretations: []                 # old regime, not let out
 
 # ---------------------------------------------------------------------------------------------
-# DISPUTED. No agreed figure exists for these lines, so none is frozen here.
+# RESOLVED. The aggregate s.24(b) ceiling was once disputed; it is now frozen above. History kept.
 #
-# Spec pass, house-property-parser.md 3.4: "Where the ladder puts the two properties on different
-# rungs, the aggregate ceiling is the LOWER of the applicable rungs for the combined claim."
-#   aggregate ceiling per co-owner  = 30000
-#   combined s.24(b) allowed        = 30000
-#   hp_loss per co-owner            = -30000
-#   loss_eligible_for_setoff        = 30000
+# The dispute. Two independent passes read the third proviso differently:
 #
-# Act pass, s.24 provisos read directly:
-#   first proviso  caps a s.23(2) property at Rs 30,000
-#   second proviso caps a post-01-04-1999 acquisition loan completed in time at Rs 2,00,000
-#   third proviso  caps the AGGREGATE of the first and second proviso deductions at Rs 2,00,000
-#   so:  PROP-B individually limited to 30000; PROP-A individually limited to 200000;
-#        combined = min(190000,200000) + min(45000,30000) = 220000, aggregate-limited to 200000
-#   aggregate ceiling per co-owner  = 200000
-#   combined s.24(b) allowed        = 200000
-#   hp_loss per co-owner            = -200000
-#   loss_eligible_for_setoff        = 200000 (exactly exhausts s.71(3A)), carry forward 0
+#   Superseded spec reading (house-property-parser.md 3.4, as it once stood): "Where the ladder
+#   puts the two properties on different rungs, the aggregate ceiling is the LOWER of the
+#   applicable rungs for the combined claim."
+#     aggregate ceiling per co-owner  = 30000
+#     combined s.24(b) allowed        = 30000
+#     hp_loss per co-owner            = -30000
+#     loss_eligible_for_setoff        = 30000
 #
-# Difference: Rs 1,70,000 per co-owner, Rs 3,40,000 across the two. The spec understates.
-# Checks 20, 21 and 22 in checks.txt encode the Act pass and fail against spec-derived output.
+#   Winning reading (s.24 provisos read directly), now the frozen ground truth above:
+#     first proviso  caps a s.23(2) property at Rs 30,000
+#     second proviso caps a post-01-04-1999 acquisition loan completed in time at Rs 2,00,000
+#     third proviso  caps the AGGREGATE of the first and second proviso deductions at Rs 2,00,000 flat
+#     so:  PROP-B individually limited to 30000; PROP-A individually limited to 200000;
+#          combined = min(190000,200000) + min(45000,30000) = 220000, aggregate-limited to 200000
+#     aggregate ceiling per co-owner  = 200000
+#     combined s.24(b) allowed        = 200000
+#     hp_loss per co-owner            = -200000
+#     loss_eligible_for_setoff        = 200000 (exactly exhausts s.71(3A)), carry forward 0
 #
-# Secondary disagreement, not resolved by either pass: even taking the spec's aggregate ceiling,
-# the spec gives no rule ALLOCATING that ceiling between the two properties, and the v0 schema
-# carries no field for the other property's claim. The actual output used the most charitable
-# reading, allowed_this_property = min(gross, ceiling). A different implementation could as
-# defensibly return 0 for this property. That allocation gap is a second finding.
+# Resolution. The flat-200000 reading won: the lower-of-the-rungs reading understated the
+# deduction by Rs 1,70,000 per co-owner (Rs 3,40,000 across the two). Spec 3.4 was repaired to
+# say the third proviso caps the aggregate at Rs 2,00,000 flat and that a 30,000 rung limits only
+# the property on it, never dragging the other down. Checks 18-20 (the defect witnesses) encode
+# the winning reading and now pass against spec-faithful output.
+#
+# Allocation, once a secondary open question, is now pinned by 3.4: the aggregate ceiling is
+# allocated greedily in a pinned order (this certificate's property first), each property taking
+# min(claim, remaining). PROP-A takes 190000, PROP-B takes the remaining 10000; this property's
+# allowed is min(gross, own_ceiling) = 190000, and its property-level income is -190000 while the
+# HEAD loss aggregating both properties is -200000.
