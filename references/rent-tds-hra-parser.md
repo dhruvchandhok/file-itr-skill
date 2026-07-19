@@ -639,6 +639,15 @@ Procedure, in order:
    | `CONTRACT_RATE_BELOW_STATUTE` | Contractual rate lower | **blocking** | Following the contract creates the s.201 exposure in section 3.6. It blocks **filing**, and it does **not** null `tds_amount`: the statutory figure was computed at step (4) without reference to the contract, and nulling it because the contract is wrong is the contract being consumed by the back door |
    | `CONTRACT_RATE_ABOVE_STATUTE` | Contractual rate higher | warn | Over-deduction is not the tenant's default, but whatever was deducted **must still be deposited**: deducted-not-deposited runs at 1.5% per month |
 
+   These rows are **independently triggered**, so several fire on one contract: here the clause both
+   names Form 26QC / s.194-IB against a non-resident (`CONTRACT_RATE_WRONG_SECTION`) and states 5%
+   against a 31.2% floor (`CONTRACT_RATE_BELOW_STATUTE`). Emit **every** matching row as its own
+   entry in `flags[]` at its own severity. The scalar `contract_reconciliation.divergence` is a
+   summary of that set, not a substitute for it: it carries the **most severe** matching
+   classification, a blocking row outranking a warn row, so where both fire `divergence` is
+   `below_statute`. Collapsing to `wrong_section` would report a filing-blocking under-deduction as a
+   mere warn and drop the more consequential finding.
+
 6. **Net-of-tax clauses.** Where the clause makes the rent net to the landlord with the tax borne by
    the tenant, s.195A grosses the income up for the purposes of deduction under Chapter XVII-B:
 
