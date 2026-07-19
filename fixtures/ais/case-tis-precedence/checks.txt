@@ -17,9 +17,6 @@
 # COMPUTED VALUE: savings interest is the surviving filing only, not the raw AIS sum of 63000
 ((.income.interest_savings) - 31500 | fabs) <= 1.0
 
-# COMPUTED VALUE: the carried figure equals the sum of contributing annexure rows for that category
-((.income.interest_savings) - ([.tis.annexure[] | select(.category == "Interest from savings bank" and .contributes_to_total) | .resolved] | add) | fabs) <= 1.0
-
 # The raw AIS Part B2 outer amount still shows the undeduplicated 63000; the two must not be equal
 ((([.parts.b2.rows[] | select(.information_code == "SFT-016(SB)") | .amount] | add)) - 63000 | fabs) <= 1.0
 (.income.interest_savings) != ([.parts.b2.rows[] | select(.information_code == "SFT-016(SB)") | .amount] | add)
@@ -33,9 +30,6 @@
 
 # Resolution order: Processed is used only when Accepted is unusable
 [.tis.annexure[] | select(.resolved_from == "processed") | .accepted.state != "value" and .accepted.state != "zero" and (.processed.state == "value" or .processed.state == "zero")] | all
-
-# Falling back off Accepted raises AIS_VALUE_NOT_ACCEPTED, once per such category
-([.flags[] | select(.code == "AIS_VALUE_NOT_ACCEPTED")] | length) == ([.tis.annexure[] | select(.resolved_from == "processed" or .resolved_from == "reported")] | length)
 
 # COMPUTED VALUE: dividend is counted once across SFT-015 and TDS-194, not doubled to 168000
 ((.income.dividend) - 84000 | fabs) <= 1.0

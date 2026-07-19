@@ -529,9 +529,29 @@ Resolution order for any figure carried into the return:
 
 1. `Accepted by Taxpayer / Confirmed by Source` when it is in state `value` or `zero`.
 2. Else `Processed by System` when in state `value` or `zero`.
-3. Else `Reported by Source`.
-4. If the chosen value came from step 2 or 3, raise `AIS_VALUE_NOT_ACCEPTED` (info) recording which
-   column was used.
+3. Else, when `Processed by System` is in state `suppressed` **and the amount is accounted for
+   elsewhere**, the row resolves to **nothing**: it carries no amount and enters no total. Section
+   4.2 defines `-` as "the amount exists elsewhere under another entry", so where that holds,
+   falling through to `Reported by Source` resurrects the very figure the deduplication removed and
+   double-counts it. The amount is accounted for elsewhere when **another row in the same category
+   resolves, under steps 1 or 2, to this row's `Reported by Source` figure within `tol`**.
+4. Else `Reported by Source`. A `-` whose amount **no** surviving row carries is not a deduplication
+   of anything: dropping it would silently delete a genuinely reported figure, which is the
+   symmetric error to double-counting one.
+5. If the chosen value came from step 2 or 4, raise `AIS_VALUE_NOT_ACCEPTED` (info) recording which
+   column was used. Step 3 raises nothing, because no value was carried.
+
+Steps 3 and 4 are the two halves of one test, and both directions cost money: step 3 alone
+double-counts every deduplicated filing, step 4 alone deletes every unmatched `-`. Resolve steps 1
+and 2 across the whole category **before** evaluating step 3, since step 3 asks what the other rows
+of the category resolved to.
+
+Each resolved row records its own outcome, so a consumer never re-derives it: the resolved amount,
+which column it came from, and whether it contributes to its category total. A row that resolved to
+nothing under step 3 carries no amount and does **not** contribute; it must not be resolved as `0`
+either, since `0` would enter the total as a summand and assert an amount the document does not
+carry. **Only** contributing rows enter a category total, and that exclusion is what keeps invariant
+T.1 of section 4.5 true.
 
 Never sum across the three columns. Never average them. Where `Reported` and `Processed` disagree
 by more than `tol`, that is the **expected** signature of deduplication, not an error; record
@@ -554,9 +574,16 @@ When TIS is present, per category:
 
 - **T.1** TIS summary `PROCESSED BY SYSTEM` for a category equals the sum of that category's TIS
   annexure `PROCESSED BY SYSTEM` rows, within `tol`. Violation raises `TIS_INTERNAL_MISMATCH` (warn).
-- **T.2** TIS annexure per-source rows correspond one-to-one with AIS B1/B2 rows for the same
-  `(information_code, source_id)`. A TIS row with no AIS counterpart raises `TIS_ROW_NOT_IN_AIS`
-  (warn); the reverse raises `AIS_ROW_NOT_IN_TIS` (warn). Neither mutates a figure.
+- **T.2** Every TIS annexure row maps to an AIS B1/B2 row on `(information_code, source_id)`, and
+  every AIS B1/B2 row maps to at least one TIS annexure row. The mapping is **many-to-one, not
+  one-to-one**: AIS folds a source's filings into a single outer row with its own inner entries,
+  while TIS lists one annexure row per reported filing, so a source that filed the same figure twice
+  shows two TIS rows against one AIS row and carries `-` in `Processed` on the deduplicated one.
+  Match on **key presence, never on row counts**; equal cardinality is not required and its absence
+  is not a finding. A TIS row whose key has no AIS row raises `TIS_ROW_NOT_IN_AIS` (warn); an AIS row
+  whose key has no TIS row raises `AIS_ROW_NOT_IN_TIS` (warn). Neither mutates a figure. The TIS
+  annexure carries no information-code column, so derive the code from the annexure `PART` and
+  `INFORMATION DESCRIPTION` within the category before keying.
 
 When TIS is absent, all of section 4.5 is **skipped**, `tis_crosscheck.status = "SKIPPED_NO_TIS"`,
 and none of these flags may be raised.
