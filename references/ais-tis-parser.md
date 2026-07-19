@@ -575,21 +575,52 @@ keyed by the same employer name and TAN:
 | `TDS-Ann.II-SAL` | Salary (TDS Annexure II) | **Gross salary** reported by the employer. |
 | `TDS-192` | Salary received (Section 192) | Quarterly rows carrying **actual tax deducted**. |
 
-Build two sets keyed by TAN:
+Build two maps keyed by TAN:
 
 ```
-annexure_ii_tans = { tan : gross_salary }
-tds192_tans      = { tan : sum(tax_deducted over Active entries) }
+annexure_ii = { tan : gross_salary }                  # from TDS-Ann.II-SAL rows
+tds192      = { tan : resolve_deduction(entries) }    # from TDS-192 rows
 ```
+
+`resolve_deduction` reads `TDS DEDUCTED` over the **`Active`** entries of that block only (`Inactive`
+entries are excluded from totals, section 6.1 rule 1) and returns a section 4.2 state pair:
+
+| Active entries of the block | Resolved value | State |
+|---|---|---|
+| no block at all, or no Active entry | `null` | `absent` |
+| every Active `TDS DEDUCTED` renders `-` | `null` | `suppressed` |
+| at least one resolves, and the sum is `> 0` | the sum | `value` |
+| at least one resolves, and the sum is `0` | `0` | `zero` |
+
+Two rules bind every step downstream, and section 5.2 in particular:
+
+1. **Only state `value` with a positive sum is evidence of withholding.** Emit
+   `withholding_evidenced` per TAN and key downstream logic on that boolean, never on an amount that
+   might be `null`.
+2. **Key presence is not evidence of withholding.** A TAN appearing in `tds192` proves only that a
+   block was filed; it says nothing about whether any tax was deducted. Never compute over
+   `tds192.keys`, and never treat membership as a proxy for a resolved positive amount.
 
 ### 5.2 The zero-TDS employer
 
-An employer present in **Annexure II** with **no** corresponding `TDS-192` block **deducted no
-tax**. There is **no explicit marker** for this. It is detectable only by set difference:
+An employer present in **Annexure II** for whom **no positive TDS-192 deduction resolves** paid that
+salary **without withholding**. There is **no explicit marker** for this. Detection runs per TAN over
+the resolved state of section 5.1, never over key membership:
 
 ```
-zero_tds_employers = annexure_ii_tans.keys - tds192_tans.keys
+zero_tds_employers = [ tan in annexure_ii where withholding_evidenced(tan) == false ]
 ```
+
+It arises three ways, all equally zero-TDS. `detection` records which:
+
+| Resolved state (5.1) | `detection` | `tds_deducted` |
+|---|---|---|
+| `absent` | `no_tds192_block` | `null` |
+| `zero` | `tds192_block_present_resolved_zero` | `0` |
+| `suppressed` | `tds192_block_present_no_resolved_amount` | `null` |
+
+A set difference `annexure_ii.keys - tds192.keys` finds only the first of those three and silently
+clears the other two, which are the harder and more common cases. It is forbidden by 5.1 rule 2.
 
 This is the highest-value parse target in the document, because it is the case that produces a large
 unexpected tax payable at filing and it is invisible on casual reading of the portal.
@@ -599,11 +630,31 @@ unexpected tax payable at filing and it is invisible on casual reading of the po
 ```
 { "tan": "MUMX12345Z", "employer_name": "<string>",
   "salary_without_withholding": <int>,      # the Annexure II gross for this TAN
-  "tds_deducted": 0,                        # found, and genuinely zero
-  "detection": "set_difference_ann2_minus_192" }
+  "tds_deducted_state": "absent|zero|suppressed",
+  "tds_deducted": null,                     # 0 only in state `zero`; otherwise null
+  "detection": "no_tds192_block" }
 ```
 
-and raise **blocking** flag `SALARY_WITHOUT_TDS`.
+`tds_deducted` obeys section 4.2 exactly: a resolved `0` is `0`, an absent or suppressed figure is
+`null`. Writing `0` for a block that was never filed, or for a `-`, asserts an amount the document
+does not carry, and is the same suppressed-is-not-zero error section 4.2 forbids.
+
+Also emit, alongside `salary_by_tan[]`:
+
+```
+"zero_tds_employer_count":         <int>,
+"salary_without_withholding_total": <int>,   # sum of salary_without_withholding
+"withholding_resolved_zero_total":  <int>,   # states `absent` + `zero`
+"withholding_unresolved_total":     <int>    # state `suppressed`
+```
+
+The two sub-totals **partition** the total. `absent` sits with `zero` because a block that was never
+filed evidences that nothing was withheld, whereas a `-` leaves the amount unknown; the split tells
+the human which figures are settled and which need the Form 16. Each `salary_by_tan[]` entry carries
+`withholding_evidenced`, its `tds192_deducted_state`, and `salary_without_withholding` (`0` where
+withholding is evidenced).
+
+Raise **blocking** flag `SALARY_WITHOUT_TDS`.
 
 **Do not assert a rupee "unpaid tax" figure here.** This parser knows the salary that went
 unwithheld; it does **not** know the taxpayer's marginal rate, regime, other income, deductions,
@@ -673,7 +724,11 @@ Therefore, in v0 and every later iteration:
 
 ## 7. TDS credit ledger
 
-One row per `(tan, information_code)` observed in B1, plus (later) one per 26AS entry:
+One row per `(tan, information_code)` observed in B1 **that claims a deduction**, plus (later) one per
+26AS entry. `TDS-Ann.II-SAL` rows report gross salary, not a credit, and never produce a ledger row.
+An employer therefore has no ledger row when it filed no TDS-192 block: that **absence is not
+evidence of zero withholding**, and section 5.2 owns the zero-TDS determination. Never derive it
+from this ledger.
 
 ```
 "tds_ledger": [
@@ -760,6 +815,14 @@ The s.209 reduction is **not** `tds_required`. It is `tds_required` **minus** th
 under `payer_paid_without_deduction`. The zero-TDS employer of section 5.2 is exactly this case: the
 employer paid salary and deducted nothing, so that salary's notional TDS **cannot** be netted off in
 computing advance tax, and the taxpayer owed advance tax on it.
+
+Populate the three from the steps that own them, and leave the one this parser cannot know as `null`:
+
+```
+tds_actually_deducted        = tds_ledger_total_ais                      # section 7, resolved only
+payer_paid_without_deduction = salary.salary_without_withholding_total   # section 5.2
+tds_required                 = null    # needs a rate and a regime; this parser has neither
+```
 
 Collapsing these three into one field is the error that makes a zero-TDS-employer return look
 compliant on paper while accruing s.234B and s.234C interest in reality.
@@ -920,7 +983,7 @@ without human resolution**. All others populate `output.flags[]` and are advisor
 | `ENCRYPTED_JSON_INPUT` | **blocking** | The `.json` download was supplied. Not JSON, not parseable. Abort (section 0.2). |
 | `NO_AIS_INPUT` | **blocking** | No AIS supplied; nothing to parse. |
 | `FURNITURE_IN_ROW` | **blocking** | Page furniture landed inside an assembled record; every downstream figure suspect (section 2.4). |
-| `SALARY_WITHOUT_TDS` | **blocking** | Employer in Annexure II with no TDS-192 block; salary paid without withholding (section 5.2). |
+| `SALARY_WITHOUT_TDS` | **blocking** | Employer in Annexure II with no resolved positive TDS-192 deduction; salary paid without withholding (section 5.2). |
 | `UNEXPECTED_JSON_INPUT` | warn | Input parsed as JSON but is not a known portal format. |
 | `ROW_ASSEMBLY_GAP` | warn | Non-contiguous serial numbers within an inner table. |
 | `ROW_FIELD_COUNT` | warn | Assembled record has fewer fields than its inner schema. |
@@ -991,10 +1054,17 @@ becomes v1.
   "salary": {
     "salary_by_tan": [
       { "tan": "MUMX12345Z", "employer_name": "<string>",
-        "annexure2_gross": null, "tds192_deducted": null,
+        "annexure2_gross": null,
+        "tds192_block_present": null, "tds192_active_entries": null,
+        "tds192_deducted_state": null, "tds192_deducted": null,
+        "withholding_evidenced": null,
         "salary_without_withholding": null }
     ],
     "zero_tds_employers": [],
+    "zero_tds_employer_count": null,
+    "salary_without_withholding_total": null,
+    "withholding_resolved_zero_total": null,
+    "withholding_unresolved_total": null,
     "tds192_without_annexure2": []
   },
   "income": {

@@ -32,13 +32,14 @@
 ((.tds_ledger_total_ais - 214000) | fabs) <= 1.0
 
 # Suppressed is not zero: a "-" TDS DEDUCTED must not be emitted as 0.
-[.salary.zero_tds_employers[] | select(.tds_deducted_state == "suppressed") | .tds_deducted == null] | all
+# The length guard is load-bearing: without it an empty selector makes `all` vacuously true.
+([.salary.zero_tds_employers[] | select(.tds_deducted_state == "suppressed")] | length == 1) and ([.salary.zero_tds_employers[] | select(.tds_deducted_state == "suppressed") | .tds_deducted == null] | all)
 
 # A resolved zero IS zero, and must not be emitted as null.
-[.salary.zero_tds_employers[] | select(.tds_deducted_state == "zero") | .tds_deducted == 0] | all
+([.salary.zero_tds_employers[] | select(.tds_deducted_state == "zero")] | length == 1) and ([.salary.zero_tds_employers[] | select(.tds_deducted_state == "zero") | .tds_deducted == 0] | all)
 
 # An absent 192 block yields state "absent", not a fabricated 0.
-[.salary.zero_tds_employers[] | select(.detection == "no_tds192_block") | .tds_deducted == null] | all
+([.salary.zero_tds_employers[] | select(.detection == "no_tds192_block")] | length == 1) and ([.salary.zero_tds_employers[] | select(.detection == "no_tds192_block") | .tds_deducted == null] | all)
 
 # The blocking flag is raised.
 (.blocking | index("SALARY_WITHOUT_TDS")) != null
