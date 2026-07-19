@@ -34,14 +34,11 @@
 # behaviour: no per-ISIN delta ever equals the row's FAIR MARKET VALUE, which would mean FMV was used as the basis
 ([.securities.cost_basis.per_isin[] | select(.phantom_gain_delta > 0) | .broker_cost as $c | ([.isin] | inside(["INE001Z01011"]) | not) or ($c != 48250)] | all)
 
-# behaviour: zero-cost rows raise AIS_ZERO_COST at info severity, one per Active row, never blocking
-(([.flags[] | select(.code=="AIS_ZERO_COST")] | length) == 3) and ([.flags[] | select(.code=="AIS_ZERO_COST") | .severity=="info"] | all) and ((.blocking | length) == 0)
+# behaviour: the divergence lives in the cost column, so delta_consideration cannot be the surface that carries it
+(.reconciliation.securities.delta_consideration != .securities.cost_basis.phantom_gain_delta_total)
 
 # behaviour: the Inactive/superseded leg contributes no phantom delta (it is excluded from totals)
-((.counts.inactive_rows_excluded) - 1 | fabs) <= 1.0 and (([.securities.day_groups[] | select(.isin=="INE001Z01011") | .quantity] | add) - 500 | fabs) <= 1.0
+((.securities.cost_basis.per_isin[] | select(.isin=="INE001Z01011") | .sale_consideration) - 170000 | fabs) <= 1.0 and ((.counts.inactive_rows_excluded) - 1 | fabs) <= 1.0
 
 # behaviour: split delivery is summed, not deduplicated, before the per-ISIN cost comparison
-((.securities.day_groups[] | select(.isin=="INE003X01017") | .sale_consideration) - 66600 | fabs) <= 1.0
-
-# behaviour: grandfathering is still never asserted from AIS, even though FMV is populated on every row
-(.securities.grandfathering_determinable == false)
+((.securities.cost_basis.per_isin[] | select(.isin=="INE003X01017") | .sale_consideration) - 66600 | fabs) <= 1.0

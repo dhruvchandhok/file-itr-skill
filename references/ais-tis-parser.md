@@ -690,7 +690,20 @@ Normalisation:
 1. Exclude non-`Active` rows from totals, retain them with `status`.
 2. Sum split-delivery legs per section 3.4 rule 4.
 3. Strip the trailing `#` for matching; retain verbatim in `security_name`.
-4. Aggregate per `(isin_or_name, sale_date)` into the day-level shape consumed by section 9.2.
+4. Aggregate per `(isin_or_name, sale_date)` into the day-level shape consumed by section 9.2 and
+   by section 6.3. A day group carries **at least** these fields; a consuming step may add to it:
+
+```
+day_group = {
+  isin:                    string|null,   # null where the row carried no SECURITY CODE
+  security_name:           string,
+  sale_date:               date,
+  quantity:                number,
+  sale_consideration:      number,
+  ais_cost_of_acquisition: number|null,   # summed over the group's Active legs
+  legs:                    int            # split-delivery legs summed into this group, section 3.4 rule 4
+}
+```
 
 ### 6.2 s.112A grandfathering: what AIS can and cannot tell you
 
@@ -719,6 +732,61 @@ Therefore, in v0 and every later iteration:
   statement's entry date, and cross-checked there.
 - If a later iteration is tempted to infer grandfathering from a populated FMV column, this section
   is the reason it must not.
+
+### 6.3 Cost-basis divergence: the phantom gain
+
+Refusing the AIS `COST OF ACQUISITION` of `0` as a basis (section 3.4 rule 2) is only half the job.
+The figure a reader takes off such a row is a gain computed against that `0`, overstated by the
+whole of the real cost. That overstatement is **per scrip** and must be emitted as its own quantity.
+`reconciliation.securities.delta_consideration` cannot carry it: consideration is the figure AIS and
+the broker agree on, and the divergence is entirely in the cost column.
+
+Emit `securities.cost_basis`, one `per_isin` entry per distinct scrip appearing in the Active day
+groups of 6.1 rule 4, with the broker statement as the cost authority (9.1):
+
+```
+"cost_basis": {
+  "authority": "broker_statement",
+  "ais_cost_usable_as_basis": false,
+  "fmv_substitution_permitted": false,
+  "fmv_substitution_reason": string,
+  "zero_cost_rows_active": int,          # Active sec_rows whose cost_of_acquisition == 0
+  "zero_cost_isins": [ string ],
+  "per_isin": [ { "isin": string, "sale_consideration": int,
+                  "ais_cost": int|null, "broker_cost": int|null,
+                  "ais_implied_gain": int|null, "true_gain": int|null,
+                  "phantom_gain_delta": int|null,
+                  "acquisition_route": string|null } ],   # from the broker statement, else null
+  "phantom_gain_delta_total": int|null
+}
+```
+
+Definitions, binding on every later iteration:
+
+```
+ais_implied_gain          = sale_consideration - ais_cost
+true_gain                 = sale_consideration - broker_cost
+phantom_gain_delta        = broker_cost - ais_cost
+phantom_gain_delta_total  = sum of phantom_gain_delta over per_isin
+```
+
+1. `phantom_gain_delta` is `broker_cost - ais_cost` on **every** scrip, not only the zero-cost ones.
+   An agreeing cost yields `0`; an AIS cost *above* the broker's yields a negative delta, which is
+   an understatement and equally worth seeing. Emitting the delta only where AIS reads `0` hides
+   that direction entirely.
+2. Amounts are the **day-group** figures, so split-delivery legs are summed before the comparison
+   (3.4 rule 4) and never compared leg by leg.
+3. Non-`Active` rows contribute to nothing here, per 6.1 rule 1, including to
+   `zero_cost_rows_active`.
+4. **`fmv_substitution_permitted` is `false` unconditionally.** Substituting `FAIR MARKET VALUE`
+   for the missing cost is the tempting repair and it is wrong: s.55(2)(ac) substitution needs a
+   pre-01-02-2018 acquisition of a 112A asset, which section 6.2 establishes is unknowable from AIS.
+   The FMV column is populated on every row regardless of acquisition date.
+5. Where no broker statement was supplied, `broker_cost`, `true_gain`, `phantom_gain_delta` and
+   `phantom_gain_delta_total` are `null`, never `0`: the divergence is then unmeasured, not absent.
+
+This block reports; it never repairs. The broker statement remains the basis carried into the
+return (9.1), and `securities.rows[].cost_of_acquisition` keeps the AIS figure verbatim.
 
 ---
 
@@ -987,7 +1055,7 @@ disagree. Every residual **must** carry a `kind` drawn from this closed vocabula
 |---|---|---|
 | `missing_from_ais` | Broker group from an SFT-reporting broker with no AIS counterpart | **true** |
 | `not_in_broker` | AIS group with no broker counterpart | **true** |
-| `ais_cost_zero` | Matched group whose AIS `cost_of_acquisition` is `0` (section 3.4 rule 2) | false |
+| `ais_cost_zero` | Matched group whose AIS `cost_of_acquisition` is `0` (section 3.4 rule 2); the rupee divergence is carried per scrip in `securities.cost_basis` (section 6.3), not here | false |
 | `cost_basis_differs` | Matched group where the two cost bases differ beyond `tol_consideration` | false |
 | `term_split_differs` | Matched group where AIS and broker disagree on short vs long term | false |
 
@@ -1154,7 +1222,17 @@ becomes v1.
     "rows": [],
     "day_groups": [],
     "grandfathering_determinable": false,
-    "grandfathering_reason": "AIS carries no acquisition date and no STT attestation"
+    "grandfathering_reason": "AIS carries no acquisition date and no STT attestation",
+    "cost_basis": {
+      "authority": "broker_statement",
+      "ais_cost_usable_as_basis": false,
+      "fmv_substitution_permitted": false,
+      "fmv_substitution_reason": "",
+      "zero_cost_rows_active": null,
+      "zero_cost_isins": [],
+      "per_isin": [],
+      "phantom_gain_delta_total": null
+    }
   },
   "tds_ledger": [],
   "tds_ledger_total_ais": null,
