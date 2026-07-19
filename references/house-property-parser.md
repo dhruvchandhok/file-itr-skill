@@ -935,7 +935,7 @@ jq -e '. as $r
                | ((.deduction_80c.principal_repaid
                    - (if (.is_owner and .is_borrower)
                       then ($r.certificate.repayment_principal * .share) else 0 end))
-                  | length) <= 1] | all)' out.json
+                  | fabs) <= 1] | all)' out.json
 
 # (9b) The 80C gate is the same owner-AND-borrower gate as s.24(b) (3.6, 3.10)
 jq -e '[.co_owners[] | select(.is_owner == false or .is_borrower == false)
