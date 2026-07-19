@@ -1,0 +1,144 @@
+# SYNTHETIC - every amount, name, PAN, TAN, ISIN, account mask and date below is invented.
+# Simulated `pdftotext -layout` render of an AIS for FY 2025-26 / AY 2026-27.
+# Behaviour under test: sft006-not-income. SFT-006 credit-card settlement appears under
+# Miscellaneous payment and must be excluded from every income total and surfaced.
+
+Annual Information Statement
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+
+PART B1 - Information relating to tax deducted or collected at source
+
+Salary
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+1         TDS-Ann.II-SAL       Salary (TDS Annexure II)           HALLOWFIELD SYSTEMS INDIA              1          1842000
+                                                                  PRIVATE LIMITED
+                                                                  (MUMX12345Z)
+
+2         TDS-192              Salary received (Section 192)      HALLOWFIELD SYSTEMS INDIA              4          1842000
+                                                                  PRIVATE LIMITED (MUMX12345Z)
+
+    SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+    1         Q1(Apr-Jun)      30/06/2025                            460500          54100           54100   Active
+    2         Q2(Jul-Sep)      30/09/2025                            460500          54100           54100   Active
+    3         Q3(Oct-Dec)      31/12/2025                            460500          54100           54100   Active
+
+Download ID : AIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 1 of 4
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+    SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+    4         Q4(Jan-Mar)      31/03/2026                            460500          54100           54100   Active
+
+Dividend
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+3         TDS-194              Dividend received (Section 194)    ZENVARO INDUSTRIES LIMITED               2          48250
+                                                                  (BBBPY4417R)
+
+    SR. NO.   QUARTER          DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+    1         Q2(Jul-Sep)      18/08/2025                             28900           2890            2890   Active
+    2         Q4(Jan-Mar)      06/02/2026                             19350           1935            1935   Active
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES portal
+and the TDS/TCS information displayed under Part B1 of AIS, the information displayed in Form26AS on
+TRACES portal shall be considered for filing of return of income and for other tax compliance purposes.
+
+
+PART B2 - Information relating to specified financial transaction (SFT)
+
+Dividend
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+1         SFT-015              Dividend                           ZENVARO INDUSTRIES LIMITED               2              -
+                                                                  (BBBPY4417R)
+
+    SR. NO.   REPORTED ON      DIVIDEND AMOUNT   STATUS
+    1         18/08/2025                     -   Active
+    2         06/02/2026                     -   Active
+
+Interest from savings bank
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+2         SFT-016(SB)          Interest from savings bank         KESTREL COOPERATIVE BANK                 1          12430
+                                                                  LIMITED (CCCPX8802S)
+
+    SR. NO.   REPORTED ON      ACCOUNT NUMBER    ACCOUNT TYPE   INTEREST AMOUNT   STATUS
+    1         31/03/2026       XXXXXX4471        Saving                   12430   Active
+
+Interest from deposit
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+3         SFT-016              Interest from deposit              KESTREL COOPERATIVE BANK                 1          31900
+                                                                  LIMITED (CCCPX8802S)
+
+    SR. NO.   REPORTED ON      ACCOUNT NUMBER    ACCOUNT TYPE    INTEREST AMOUNT   STATUS
+    1         31/03/2026       XXXXXX9130        Term Deposit              31900   Active
+
+Download ID : AIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 2 of 4
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+Miscellaneous payment
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+4         SFT-006              Payment against credit card        VERIDIAN COMMERCE BANK                   3         784600
+                                                                  LIMITED (BBBPY7215R)
+
+    SR. NO.   REPORTED ON      MODE OF PAYMENT      Total payment
+    1         30/06/2025       Other than cash             291400
+    2         30/09/2025       Other than cash             246350
+    3         31/03/2026       Other than cash             246850
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION CODE     INFORMATION DESCRIPTION            INFORMATION SOURCE                     COUNT        AMOUNT
+5         SFT-17-LES(M)        Sale of securities                 NATIONAL DEPOSITORY SERVICES             3         309240
+                                                                  (CCCPX3390S)
+
+    SR. NO. | DATE OF SALE/ | SECURITY NAME (SECURITY CODE) | SECURITY | DEBIT  | CREDIT | ASSET | QUANTITY | SALE PRICE | SALES         | COST OF     | UNIT   | FAIR MARKET | INDEXED COST OF | STATUS
+              TRANSFER                                       CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION   ACQUISITION   FMV      VALUE         ACQUISITION
+    1       14/07/2025      ORCHID CHEMWORKS AND ALLIED       Listed     Market   Market   Short      120        842.50        101100             0     318.40       38208               0   Active
+                            INDUSTRIES # EQUITY SHARES        Equity                       term
+                            (INE7QM4X01027)                   Share
+    2       14/07/2025      ORCHID CHEMWORKS AND ALLIED       Listed     Market   Off      Short       40        842.50         33700             0     318.40       12736               0   Active
+                            INDUSTRIES # EQUITY SHARES        Equity                       term
+                            (INE7QM4X01027)                   Share
+
+Download ID : AIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 3 of 4
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+    SR. NO. | DATE OF SALE/ | SECURITY NAME (SECURITY CODE) | SECURITY | DEBIT  | CREDIT | ASSET | QUANTITY | SALE PRICE | SALES         | COST OF     | UNIT   | FAIR MARKET | INDEXED COST OF | STATUS
+              TRANSFER                                       CLASS      TYPE     TYPE     TYPE                PER UNIT     CONSIDERATION   ACQUISITION   FMV      VALUE         ACQUISITION
+    3       09/01/2026      BRAMLEY TEXTILE MILLS             Listed     Market   Market   Long       250        697.76        174440         62500     205.15       51288               0   Active
+                            (INE2VB9L01015)                   Equity                       term
+                                                              Share
+
+
+PART B3 - Information relating to payment of taxes
+
+SR. NO. | FINANCIAL YEAR | MAJOR HEAD | MINOR HEAD | TAX (A) | SURCHARGE (B) | EDUCATION CESS (C) | OTHERS (D) | TOTAL (A+B+C+D) | BSR CODE | DATE OF DEPOSIT | CHALLAN SERIAL NUMBER | CHALLAN IDENTIFICATION NUMBER
+
+                                                        No Transactions Present
+
+
+PART B4 - Information relating to demand and refund
+
+Refund
+
+SR. NO. | FINANCIAL YEAR | MODE | NATURE OF REFUND | REFUND AMOUNT | DATE OF PAYMENT
+
+                                                        No Transactions Present
+
+Download ID : AIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 4 of 4

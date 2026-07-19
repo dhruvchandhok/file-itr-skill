@@ -1,0 +1,148 @@
+### SYNTHETIC AIS RENDER. Every name, PAN, TAN, ISIN, amount and date below is invented for
+### fixture use. Not derived from, and not comparable to, any real Annual Information Statement.
+### Simulates: pdftotext -layout ais.pdf out.txt   (AY 2026-27 / FY 2025-26)
+### Case: structural absences (foreign, rental, MF redemption, non-SFT broker) + post-Oct-2024 buyback.
+
+                                  Annual Information Statement
+PAN                          Name                                        Financial Year
+AAAPZ1234Q                   ARJUN VARDHAN MEHRA                         2025-26
+
+Part B1 - Information relating to tax deducted or collected at source
+
+Salary
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+1        TDS-Ann.II-   Salary (TDS Annexure II)          NORTHWIND ANALYTICS               1     1842000
+         SAL                                             PRIVATE LIMITED
+                                                         (MUMX12345Z)
+
+  SR. NO.   QUARTER        DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+  1         Q4(Jan-Mar)    31/03/2026                            1842000         214500          214500   Active
+
+2        TDS-192       Salary received (Section 192)     NORTHWIND ANALYTICS               4     1842000
+                                                         PRIVATE LIMITED
+                                                         (MUMX12345Z)
+
+  SR. NO.   QUARTER        DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+  1         Q1(Apr-Jun)    30/06/2025                             460500          53625           53625   Active
+  2         Q2(Jul-Sep)    30/09/2025                             460500          53625           53625   Active
+
+Download ID : DL-AY2627-QX7K                                       IP Address :
+Generation Date : 04/07/2026, 11:42:08                                              Page 1 of 4
+
+                                  Annual Information Statement
+PAN                          Name                                        Financial Year
+AAAPZ1234Q                   ARJUN VARDHAN MEHRA                         2025-26
+
+  SR. NO.   QUARTER        DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+  3         Q3(Oct-Dec)    31/12/2025                             460500          53625           53625   Active
+  4         Q4(Jan-Mar)    31/03/2026                             460500          53625           53625   Active
+
+Dividend
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+3        TDS-194       Dividend received (Section 194)   CALDERA CEMENTS                   1       18400
+                                                         LIMITED (DELX54321Y)
+
+  SR. NO.   QUARTER        DATE OF PAYMENT/CREDIT   AMOUNT PAID/CREDITED   TDS DEDUCTED   TDS DEPOSITED   STATUS
+  1         Q2(Jul-Sep)    18/08/2025                              18400           1840            1840   Active
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES portal
+and the TDS/TCS information displayed under Part B1, the information displayed in Form26AS shall be
+considered for the purpose of filing of ITR and for the purpose of computation of pre-paid taxes.
+
+Part B2 - Information relating to specified financial transaction (SFT)
+
+Dividend
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+1        SFT-015       Dividend                          CALDERA CEMENTS                   1       18400
+                                                         LIMITED (DELX54321Y)
+
+  SR. NO.   REPORTED ON     DIVIDEND AMOUNT   STATUS
+  1         18/08/2025                18400   Active
+
+2        SFT-015       Dividend                          ORION MARITIME                    1        9250
+                                                         LOGISTICS LIMITED
+                                                         (BBBPY2468R)
+
+  SR. NO.   REPORTED ON     DIVIDEND AMOUNT   STATUS
+  1         06/02/2026                 9250   Active
+
+Interest from savings bank
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+3        SFT-016(SB)   Interest from savings bank        SOUTHRIDGE COOPERATIVE            1        6300
+                                                         BANK LIMITED
+                                                         (CCCPX1357S)
+
+  SR. NO.   REPORTED ON     ACCOUNT NUMBER   ACCOUNT TYPE   INTEREST AMOUNT   STATUS
+  1         31/03/2026      XXXXXX4417       Saving                    6300   Active
+
+Download ID : DL-AY2627-QX7K                                       IP Address :
+Generation Date : 04/07/2026, 11:42:08                                              Page 2 of 4
+
+                                  Annual Information Statement
+PAN                          Name                                        Financial Year
+AAAPZ1234Q                   ARJUN VARDHAN MEHRA                         2025-26
+
+Miscellaneous payment
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+4        SFT-006       Payment made in respect of        MERIDIAN CARD SERVICES            1      412700
+                       credit card                       LIMITED (CCCPX1357S)
+
+  SR. NO.   REPORTED ON     Total payment
+  1         31/03/2026             412700
+
+Sale of securities and units of mutual fund
+
+SR. NO.  INFORMATION   INFORMATION DESCRIPTION           INFORMATION SOURCE              COUNT    AMOUNT
+         CODE
+5        SFT-17-       Off market debit transactions     DEPOSITORY SERVICES               3      328750
+         LES(M)                                          (INDIA) LIMITED
+                                                         (CCCPX1357S)
+
+  SR. NO. | DATE OF SALE/ | SECURITY NAME (SECURITY CODE)      | SECURITY | DEBIT  | CREDIT | ASSET | QUANTITY | SALE PRICE | SALES        | COST OF     | UNIT   | FAIR MARKET | INDEXED COST OF | STATUS
+            TRANSFER                                             CLASS      TYPE     TYPE     TYPE               PER UNIT     CONSIDERATION  ACQUISITION   FMV      VALUE         ACQUISITION
+  1         12/08/2025     HELIOS INFRASTRUCTURE DEVELOPERS      Listed     Market   Market   Short       400        187.50          75000             0    96.40        38560                 0   Active
+                           LIMITED # EQUITY SHARES               Equity
+                           (INE900Z01011)                        Share                        term
+  2         12/08/2025     HELIOS INFRASTRUCTURE DEVELOPERS      Listed     Market   Off      Short       100        187.50          18750         21000    96.40         9640                 0   Active
+                           LIMITED # EQUITY SHARES (INE900Z01011) Equity
+                                                                 Share                        term
+
+Download ID : DL-AY2627-QX7K                                       IP Address :
+Generation Date : 04/07/2026, 11:42:08                                              Page 3 of 4
+
+                                  Annual Information Statement
+PAN                          Name                                        Financial Year
+AAAPZ1234Q                   ARJUN VARDHAN MEHRA                         2025-26
+
+  SR. NO. | DATE OF SALE/ | SECURITY NAME (SECURITY CODE)      | SECURITY | DEBIT  | CREDIT | ASSET | QUANTITY | SALE PRICE | SALES        | COST OF     | UNIT   | FAIR MARKET | INDEXED COST OF | STATUS
+            TRANSFER                                             CLASS      TYPE     TYPE     TYPE               PER UNIT     CONSIDERATION  ACQUISITION   FMV      VALUE         ACQUISITION
+  3         05/11/2025     VELDT PHARMA LIMITED EQUITY           Listed     Market   Off      Long        250        940.00         235000             0   402.00       100500                 0   Active
+                           SHARES (INE900Y01019)                 Equity
+                                                                 Share                        term
+
+Part B3 - Information relating to payment of taxes
+
+SR. NO. | FINANCIAL YEAR | MAJOR HEAD | MINOR HEAD | TAX (A) | SURCHARGE (B) | EDUCATION CESS (C) | OTHERS (D) | TOTAL (A+B+C+D) | BSR CODE | DATE OF DEPOSIT | CHALLAN SERIAL NUMBER | CHALLAN IDENTIFICATION NUMBER
+
+                                                   No Transactions Present
+
+Part B4 - Information relating to demand and refund
+
+Refund
+
+SR. NO. | FINANCIAL YEAR | MODE            | NATURE OF REFUND | REFUND AMOUNT | DATE OF PAYMENT
+1         2023-24          ECS              Refund of Income     31480           09/10/2024
+                                            Tax
+
+Download ID : DL-AY2627-QX7K                                       IP Address :
+Generation Date : 04/07/2026, 11:42:08                                              Page 4 of 4

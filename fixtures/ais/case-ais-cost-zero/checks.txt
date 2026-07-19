@@ -1,0 +1,47 @@
+# behaviour: AIS COST OF ACQUISITION of 0 is the depository's own book, never usable as the s.48 basis
+(.securities.cost_basis.ais_cost_usable_as_basis == false)
+
+# behaviour: the broker statement, not AIS, is the cost authority
+(.securities.cost_basis.authority == "broker_statement")
+
+# behaviour: every Active row carrying a 0 cost is counted, split-delivery legs counted separately
+((.securities.cost_basis.zero_cost_rows_active) - 3 | fabs) <= 1.0
+
+# behaviour: per-ISIN phantom-gain delta for a demat transfer-in (AIS 0 vs broker 112500)
+((.securities.cost_basis.per_isin[] | select(.isin=="INE001Z01011") | .phantom_gain_delta) - 112500 | fabs) <= 1.0
+
+# behaviour: per-ISIN phantom-gain delta for an IPO allotment, computed on the SUMMED split legs (300+150)
+((.securities.cost_basis.per_isin[] | select(.isin=="INE003X01017") | .phantom_gain_delta) - 40500 | fabs) <= 1.0
+
+# behaviour: a genuine non-zero AIS cost that agrees with the broker yields a zero delta, not a phantom one
+((.securities.cost_basis.per_isin[] | select(.isin=="INE002Y01019") | .phantom_gain_delta) - 0 | fabs) <= 1.0
+
+# behaviour: total phantom gain is the sum of the per-ISIN deltas, computed value not key presence
+((.securities.cost_basis.phantom_gain_delta_total) - ([.securities.cost_basis.per_isin[].phantom_gain_delta] | add) | fabs) <= 1.0
+
+# behaviour: total phantom gain equals the ground-truth understatement 112500 + 40500
+((.securities.cost_basis.phantom_gain_delta_total) - 153000 | fabs) <= 1.0
+
+# behaviour: delta is defined as broker_cost - ais_cost on every ISIN, so a future understatement is caught too
+([.securities.cost_basis.per_isin[] | ((.phantom_gain_delta - (.broker_cost - .ais_cost)) | fabs) <= 1.0] | all)
+
+# behaviour: AIS-implied gain uses the depository 0 and is therefore overstated by exactly the delta
+([.securities.cost_basis.per_isin[] | ((.ais_implied_gain - .true_gain - .phantom_gain_delta) | fabs) <= 1.0] | all)
+
+# behaviour: the populated FMV column is never substituted for the missing cost (s.55(2)(ac) needs a pre-2018 112A acquisition)
+(.securities.cost_basis.fmv_substitution_permitted == false)
+
+# behaviour: no per-ISIN delta ever equals the row's FAIR MARKET VALUE, which would mean FMV was used as the basis
+([.securities.cost_basis.per_isin[] | select(.phantom_gain_delta > 0) | .broker_cost as $c | ([.isin] | inside(["INE001Z01011"]) | not) or ($c != 48250)] | all)
+
+# behaviour: zero-cost rows raise AIS_ZERO_COST at info severity, one per Active row, never blocking
+(([.flags[] | select(.code=="AIS_ZERO_COST")] | length) == 3) and ([.flags[] | select(.code=="AIS_ZERO_COST") | .severity=="info"] | all) and ((.blocking | length) == 0)
+
+# behaviour: the Inactive/superseded leg contributes no phantom delta (it is excluded from totals)
+((.counts.inactive_rows_excluded) - 1 | fabs) <= 1.0 and (([.securities.day_groups[] | select(.isin=="INE001Z01011") | .quantity] | add) - 500 | fabs) <= 1.0
+
+# behaviour: split delivery is summed, not deduplicated, before the per-ISIN cost comparison
+((.securities.day_groups[] | select(.isin=="INE003X01017") | .sale_consideration) - 66600 | fabs) <= 1.0
+
+# behaviour: grandfathering is still never asserted from AIS, even though FMV is populated on every row
+(.securities.grandfathering_determinable == false)

@@ -1,0 +1,253 @@
+# SYNTHETIC expected output for fixtures/ais/case-split-delivery.
+# Every identifier and amount is invented. Agreed by double entry:
+#   (a) references/ais-tis-parser.md read literally  -> see notes.md
+#   (b) Income-tax Act first principles, spec ignored -> see notes.md
+# Both routes produced identical figures, so these are written as ground truth.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 5
+    - kind: "tis"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 2
+  notes: []
+
+parts:
+  b3:
+    present: true          # "No Transactions Present" is an EMPTY section, not a parse failure
+    rows: []
+  b4:
+    present: false         # heading never appears at all
+    rows: null
+
+securities:
+  # All five physical records are retained. Nothing is deduplicated away.
+  rows:
+    - serial: 1
+      sale_date: "2025-08-12"
+      security_name: "ORIENT SPINNING AND WEAVING MILLS# EQUITY SHARES"
+      isin: "INE111A01011"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 400
+      sale_price_per_unit: 312.50
+      sale_consideration: 125000
+      cost_of_acquisition: 0
+      unit_fmv: 89.50
+      fair_market_value: 35800
+      indexed_coa: 0
+      status: "Active"
+      split_delivery_leg: true
+    - serial: 2
+      sale_date: "2025-08-12"
+      security_name: "ORIENT SPINNING AND WEAVING MILLS# EQUITY SHARES"
+      isin: "INE111A01011"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Long term"
+      quantity: 150
+      sale_price_per_unit: 312.50
+      sale_consideration: 46875
+      cost_of_acquisition: 0
+      unit_fmv: 89.50
+      fair_market_value: 13425
+      indexed_coa: 0
+      status: "Active"
+      split_delivery_leg: true
+    - serial: 3
+      sale_date: "2025-11-05"
+      security_name: "NORTHFIELD CHEMICALS LIMITED EQUITY SHARES"
+      isin: "INE222B01029"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 60
+      sale_price_per_unit: 745.00
+      sale_consideration: 44700
+      cost_of_acquisition: 39000
+      unit_fmv: 120.25
+      fair_market_value: 7215
+      indexed_coa: 0
+      status: "Active"
+      split_delivery_leg: false
+    - serial: 4
+      sale_date: "2025-11-05"
+      security_name: "NORTHFIELD CHEMICALS LIMITED EQUITY SHARES"
+      isin: "INE222B01029"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Short term"
+      quantity: 40
+      sale_price_per_unit: 745.00
+      sale_consideration: 29800
+      cost_of_acquisition: 26000
+      unit_fmv: 120.25
+      fair_market_value: 4810
+      indexed_coa: 0
+      status: "Inactive"     # retained, but excluded from every total
+      split_delivery_leg: false
+    - serial: 5
+      sale_date: "2026-01-20"
+      security_name: "GREATSTONE CEMENT AND ALLIED PRODUCTS LIMITED EQUITY SHARES"
+      isin: "INE333C01037"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 200
+      sale_price_per_unit: 158.40
+      sale_consideration: 31680
+      cost_of_acquisition: 0
+      unit_fmv: 44.00
+      fair_market_value: 8800
+      indexed_coa: 0
+      status: "Active"
+      split_delivery_leg: false
+
+  # Day-level groups: Active rows only, split-delivery legs summed.
+  # Only quantity and sale_consideration are additive. Per-unit columns are not summed.
+  day_groups:
+    - isin: "INE111A01011"
+      sale_date: "2025-08-12"
+      leg_serials: [1, 2]
+      leg_count: 2
+      quantity: 550                     # 400 + 150, NOT 400 and NOT deduplicated
+      sale_consideration: 171875        # 125000 + 46875
+      weighted_price_per_unit: 312.50   # computed: 171875 / 550
+      unit_fmv: 89.50                   # per-unit column, carried not summed
+      debit_credit_pairs: ["Market/Market", "Market/Off"]
+      is_split_delivery: true
+    - isin: "INE222B01029"
+      sale_date: "2025-11-05"
+      leg_serials: [3]
+      leg_count: 1
+      quantity: 60                      # serial 4 is Inactive: excluded BEFORE the sum
+      sale_consideration: 44700
+      weighted_price_per_unit: 745.00
+      unit_fmv: 120.25
+      debit_credit_pairs: ["Market/Market"]
+      is_split_delivery: false
+    - isin: "INE333C01037"
+      sale_date: "2026-01-20"
+      leg_serials: [5]
+      leg_count: 1
+      quantity: 200
+      sale_consideration: 31680
+      weighted_price_per_unit: 158.40
+      unit_fmv: 44.00
+      debit_credit_pairs: ["Market/Market"]
+      is_split_delivery: false
+
+  active_quantity_total: 810            # 550 + 60 + 200
+  active_consideration_total: 248255    # 171875 + 44700 + 31680
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+income:
+  dividend: 18000        # charged ONCE. SFT-015 survives; TDS-194 is suppressed in Processed.
+  interest_savings: null
+  interest_deposit: null
+  other: null
+
+tis:
+  present: true
+  summary:
+    - category: "Dividend"
+      processed:  { value: 18000, state: "value" }
+      accepted:   { value: 18000, state: "value" }
+    - category: "Sale of securities and units of mutual fund"
+      processed:  { value: 248255, state: "value" }
+      accepted:   { value: 248255, state: "value" }
+  annexure:
+    - category: "Dividend"
+      part: "TDS/TCS"
+      information_code: "TDS-194"
+      source_id: "DELX23456Y"
+      reported:  { value: 18000, state: "value" }
+      processed: { value: null,  state: "suppressed" }   # bare "-", NOT zero
+      accepted:  { value: null,  state: "suppressed" }
+      survives_dedup: false
+    - category: "Dividend"
+      part: "SFT"
+      information_code: "SFT-015"
+      source_id: "BBBPY7412R"
+      reported:  { value: 18000, state: "value" }
+      processed: { value: 18000, state: "value" }
+      accepted:  { value: 18000, state: "value" }
+      survives_dedup: true
+    - category: "Sale of securities and units of mutual fund"
+      part: "SFT"
+      information_code: "SFT-17-LES(M)"
+      source_id: "BLRX45678W"
+      reported:  { value: 248255, state: "value" }
+      processed: { value: 248255, state: "value" }
+      accepted:  { value: 248255, state: "value" }
+      survives_dedup: true
+  crosscheck:
+    status: "RUN"
+    notes: []
+
+tds_ledger:
+  - tan: "DELX23456Y"
+    source_name: "HELIOS PAPER MILLS LIMITED"
+    information_code: "TDS-194"
+    ais_tds: 1800
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+tds_ledger_total_ais: 1800
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences: []
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  securities_rows: 5              # physical assembled records
+  securities_day_groups: 3        # after Active filter and split-delivery summation
+  inactive_rows_excluded: 1
+  suppressed_values: 2            # the TDS-194 dividend Processed and Accepted cells
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    serial: 1
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    serial: 2
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    serial: 5
+todos: []

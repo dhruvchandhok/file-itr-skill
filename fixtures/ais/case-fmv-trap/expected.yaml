@@ -1,0 +1,272 @@
+# SYNTHETIC expected output for fixtures/ais/case-fmv-trap/src.txt + tis.txt
+# Behaviour: fmv-trap. FY 2025-26 / AY 2026-27.
+# All PANs, TANs, ISINs, names, dates and amounts are INVENTED. Not a real taxpayer document.
+#
+# Written only from figures on which the two independent passes agreed
+# (loop-state/out/fmv-trap-double-entry.md):
+#   (a) references/ais-tis-parser.md sections 2.x, 3.4, 4.2, 6.1, 6.2 read literally;
+#   (b) s.45 / s.48 / s.55(2)(ac) / s.112A(3) from first principles, spec ignored.
+# Both passes: UNIT FMV is the scrip 31-Jan-2018 price printed on EVERY row, short term
+# included; it proves none of the four s.112A predicates; grandfathering is undeterminable
+# from AIS because the document carries no acquisition date and no STT attestation.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 3
+    - kind: "tis"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 2
+  notes: []
+
+parts:
+  b1: { present: false, rows: null }
+  b2:
+    present: true
+    rows:
+      - information_code: "SFT-17-LES(M)"
+        sft_family: "securities"
+        source_name: "NATIONAL SECURITIES DEPOSITORY SERVICES"
+        source_id: "MUMX54321Z"
+        source_id_kind: "tan"
+        count: 5
+        amount: 753800.00
+        is_income: false
+  # section 2.3: body rendered "No Transactions Present" -> empty section, not a parse failure
+  b3: { present: true, rows: [] }
+  # heading never appears at all -> absent, not empty
+  b4: { present: false, rows: null }
+
+tis:
+  present: true
+  summary:
+    - category: "Sale of securities and units of mutual fund"
+      processed_by_system: { value: 753800.00, state: "value" }
+      accepted: { value: 753800.00, state: "value" }
+  annexure:
+    - serial: 1
+      part: "SFT"
+      source_id: "MUMX54321Z"
+      reported_by_source: { value: 753800.00, state: "value" }
+      processed_by_system: { value: 753800.00, state: "value" }
+      accepted: { value: 753800.00, state: "value" }
+    # the "-" render: deduplicated away. suppressed, which is neither null nor 0
+    - serial: 2
+      part: "Other"
+      source_id: "MUMX54321Z"
+      reported_by_source: { value: 753800.00, state: "value" }
+      processed_by_system: { value: null, state: "suppressed" }
+      accepted: { value: null, state: "suppressed" }
+  crosscheck:
+    status: "OK"
+    notes: []
+
+salary:
+  salary_by_tan: []
+  zero_tds_employers: []
+  tds192_without_annexure2: []
+
+income:
+  dividend: null
+  interest_savings: null
+  interest_deposit: null
+  other: null
+
+informational:
+  card_payments: null
+  securities_purchases: null
+
+securities:
+  # UNIT FMV / FAIR MARKET VALUE are populated on every row below, Short term rows included.
+  # No row carries a `grandfathered` key: AIS cannot establish any of the four s.112A predicates.
+  rows:
+    - serial: 1
+      sale_date: "2025-07-14"
+      security_name: "HELIOS CEMENT LTD"
+      isin: "INE404A01015"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 400
+      sale_price_per_unit: 812.50
+      sale_consideration: 325000.00
+      cost_of_acquisition: 298000.00
+      unit_fmv: 155.25
+      fair_market_value: 62100.00
+      indexed_coa: 0.00
+      status: "Active"
+    - serial: 2
+      sale_date: "2025-09-02"
+      security_name: "ORCHID VALLEY AGRO PROCESSORS # EQUITY SHARES"
+      isin: "INE773C01029"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 250
+      sale_price_per_unit: 640.00
+      sale_consideration: 160000.00
+      cost_of_acquisition: 0.00
+      unit_fmv: 288.40
+      fair_market_value: 72100.00
+      indexed_coa: 0.00
+      status: "Active"
+    - serial: 3
+      sale_date: "2025-11-19"
+      security_name: "SUNDARAM HARBOUR LOGISTICS LIMITED"
+      isin: "INE521D01033"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Long term"
+      quantity: 150
+      sale_price_per_unit: 1120.00
+      sale_consideration: 168000.00
+      cost_of_acquisition: 141000.00
+      unit_fmv: 402.60
+      fair_market_value: 60390.00
+      indexed_coa: 0.00
+      status: "Active"
+    - serial: 4
+      sale_date: "2025-11-19"
+      security_name: "SUNDARAM HARBOUR LOGISTICS LIMITED"
+      isin: "INE521D01033"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Long term"
+      quantity: 90
+      sale_price_per_unit: 1120.00
+      sale_consideration: 100800.00
+      cost_of_acquisition: 84600.00
+      unit_fmv: 402.60
+      fair_market_value: 36234.00
+      indexed_coa: 0.00
+      status: "Active"
+    - serial: 5
+      sale_date: "2026-01-05"
+      security_name: "PELICAN MICRO ALLOYS LTD"
+      isin: "INE118B01011"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 60
+      sale_price_per_unit: 300.00
+      sale_consideration: 18000.00
+      cost_of_acquisition: 17400.00
+      unit_fmv: 91.15
+      fair_market_value: 5469.00
+      indexed_coa: 0.00
+      status: "Inactive"
+
+  # Active rows only, split-delivery legs summed (rows 3 + 4 are one disposal, not a duplicate).
+  # quantity / sale_consideration / fair_market_value are extensive and sum.
+  # unit_fmv is INTENSIVE and does not: it stays 402.60, never 805.20.
+  day_groups:
+    - isin: "INE404A01015"
+      sale_date: "2025-07-14"
+      legs: 1
+      quantity: 400
+      sale_consideration: 325000.00
+      unit_fmv: 155.25
+      fair_market_value: 62100.00
+    - isin: "INE773C01029"
+      sale_date: "2025-09-02"
+      legs: 1
+      quantity: 250
+      sale_consideration: 160000.00
+      unit_fmv: 288.40
+      fair_market_value: 72100.00
+    - isin: "INE521D01033"
+      sale_date: "2025-11-19"
+      legs: 2
+      quantity: 240
+      sale_consideration: 268800.00
+      unit_fmv: 402.60
+      fair_market_value: 96624.00
+
+  active_sale_consideration_total: 753800.00
+  active_fair_market_value_total: 230824.00
+
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+tds_ledger: []
+tds_ledger_total_ais: null
+
+taxes_paid:
+  advance_tax: []
+  self_assessment: []
+  advance_tax_total: null
+
+refunds: []
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: null
+    payer_paid_without_deduction: null
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: null
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief: []
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences:
+    - kind: "mf_redemption"
+      reason: "AIS carries only MF dividend/IDCW; redemptions never appear"
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  b1_rows: 0
+  b2_rows: 1
+  b3_rows: 0
+  b4_rows: null
+  securities_rows: 5
+  inactive_rows_excluded: 1
+  suppressed_values: 1
+
+flags:
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    serial: 2
+    note: "depository basis rendered 0; not a real cost, and not the FMV either"
+
+todos: []

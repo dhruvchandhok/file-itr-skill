@@ -1,0 +1,89 @@
+# split delivery: the two legs are summed, not deduplicated (400 + 150 = 550, never 400)
+(([.securities.day_groups[] | select(.isin=="INE111A01011") | .quantity][0]) - 550 | fabs) <= 1.0
+
+# split delivery: consideration of both legs is summed (125000 + 46875)
+(([.securities.day_groups[] | select(.isin=="INE111A01011") | .sale_consideration][0]) - 171875 | fabs) <= 1.0
+
+# split delivery: both physical legs survive as rows; neither is dropped as a duplicate
+([.securities.rows[] | select(.isin=="INE111A01011")] | length) == 2
+
+# split delivery: the group records both settlement pairs, proving no leg was collapsed away
+([.securities.day_groups[] | select(.isin=="INE111A01011") | .debit_credit_pairs][0] | sort) == ["Market/Market","Market/Off"]
+
+# split delivery: a Market/Off leg is a genuine second leg, so leg_count is 2 for one disposal
+(([.securities.day_groups[] | select(.isin=="INE111A01011") | .leg_count][0]) - 2 | fabs) <= 1.0
+
+# computed value: weighted price per unit is derived from the SUMMED group, 171875 / 550 = 312.50
+((([.securities.day_groups[] | select(.isin=="INE111A01011") | .sale_consideration][0]) / ([.securities.day_groups[] | select(.isin=="INE111A01011") | .quantity][0])) - 312.50 | fabs) <= 1.0
+
+# computed value: the stored weighted price agrees with consideration/quantity recomputed from the group
+([.securities.day_groups[] | (.sale_consideration / .quantity) - .weighted_price_per_unit | fabs <= 0.01] | all)
+
+# per-unit columns are never summed across legs: group unit_fmv equals the leg value, not 2x it
+(([.securities.day_groups[] | select(.isin=="INE111A01011") | .unit_fmv][0]) - 89.50 | fabs) <= 1.0
+
+# ordering: inactive rows are excluded BEFORE split-delivery summation (60, never 100)
+(([.securities.day_groups[] | select(.isin=="INE222B01029") | .quantity][0]) - 60 | fabs) <= 1.0
+
+# ordering: the inactive Market/Off leg contributes no consideration (44700, never 74500)
+(([.securities.day_groups[] | select(.isin=="INE222B01029") | .sale_consideration][0]) - 44700 | fabs) <= 1.0
+
+# ordering: the excluded row is retained with its status, and counted
+(([.securities.rows[] | select(.status!="Active")] | length) == .counts.inactive_rows_excluded) and (.counts.inactive_rows_excluded == 1)
+
+# non-split disposals are unaffected by the rule
+(([.securities.day_groups[] | select(.isin=="INE333C01037") | .quantity][0]) - 200 | fabs) <= 1.0
+
+# aggregation: 5 physical rows, 1 inactive, split pair collapses to one group => 3 day groups
+(.counts.securities_day_groups == 3) and ((.securities.day_groups | length) == 3) and (.counts.securities_rows == 5)
+
+# totals: active consideration sums every Active leg once (171875 + 44700 + 31680)
+((.securities.active_consideration_total) - 248255 | fabs) <= 1.0
+
+# totals: the stated total equals the sum recomputed from the day groups
+(((.securities.day_groups | map(.sale_consideration) | add) - .securities.active_consideration_total) | fabs) <= 1.0
+
+# totals: active quantity sums split legs once each (550 + 60 + 200)
+((.securities.active_quantity_total) - 810 | fabs) <= 1.0
+
+# contrast: dividend duplication IS resolved by Processed by System, so dividend is charged once
+((.income.dividend) - 18000 | fabs) <= 1.0
+
+# contrast: the deduplicated dividend leg is "suppressed", never zero and never null-as-absent
+([.tis.annexure[] | select(.information_code=="TDS-194") | .processed.state=="suppressed" and .processed.value==null] | all)
+
+# contrast: exactly one dividend leg survives dedup, so the surviving figure is not doubled
+([.tis.annexure[] | select(.category=="Dividend" and .survives_dedup)] | length) == 1
+
+# contrast: one leg is suppressed, so DIVIDEND_DOUBLE_SURVIVING must NOT be raised
+([.flags[].code] | index("DIVIDEND_DOUBLE_SURVIVING")) == null
+
+# contrast: the securities table carries no suppression at all; split delivery is not a dedup event
+([.securities.rows[] | has("processed") or has("suppressed")] | any | not)
+
+# FMV is populated on EVERY row, short term and long term alike
+([.securities.rows[] | .unit_fmv != null and .fair_market_value != null] | all)
+
+# FMV on every row still proves nothing: grandfathering is never asserted from AIS
+(.securities.grandfathering_determinable == false)
+
+# indexed cost of acquisition is 0 throughout for post-2023 disposals, and that raises nothing
+([.securities.rows[] | .indexed_coa == 0] | all) and (([.flags[].code] | index("INDEXED_COA_ZERO")) == null)
+
+# zero AIS cost is flagged info per row, never treated as a real basis
+([.securities.rows[] | select(.cost_of_acquisition == 0) | .serial] | sort) == ([.flags[] | select(.code=="AIS_ZERO_COST") | .serial] | sort)
+
+# "No Transactions Present" is an empty section: present true, rows []
+(.parts.b3.present == true) and ((.parts.b3.rows | length) == 0)
+
+# a heading that never appears is a different state: present false, rows null
+(.parts.b4.present == false) and (.parts.b4.rows == null)
+
+# page-break furniture split a securities record; assembly must have rejoined it cleanly
+((.blocking | index("FURNITURE_IN_ROW")) == null) and ([.securities.rows[] | .security_name | test("Download ID|Page [0-9]+ of|Generation Date") | not] | all)
+
+# the wrapped security name and its ISIN were joined before extraction, on every row
+([.securities.rows[] | .isin != null and (.security_name | test("EQUITY SHARES"))] | all)
+
+# 26AS not supplied: the TDS credit stays UNRECONCILED with null claimability, never true or false
+([.tds_ledger[] | .status=="UNRECONCILED" and .tds_credit_claimable==null and .credit_amount==null] | all)

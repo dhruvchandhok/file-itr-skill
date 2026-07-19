@@ -1,0 +1,305 @@
+# SYNTHETIC ground truth for fixtures/ais/case-refund-244a/src.txt (+ tis.txt).
+# Behaviour under test: refund-244a. Part B4 refund rows carry a PRIOR financial year and mix
+# refund principal with s.244A interest in one column. Principal is not income, 244A interest is,
+# and AIS gives no basis to split them. Flag, never guess.
+# Every amount, name, PAN, ISIN and date is invented. Not real taxpayer data.
+#
+# DOUBLE ENTRY (both passes agreed on every figure below):
+#  (a) references/ais-tis-parser.md read literally: 3.6 rule 1 (prior FY, never folded into the
+#      current year), 3.6 rule 2 (interest_244a null, REFUND_244A_UNSPLIT warn), 2.3 (empty-section
+#      sentinel), 4.2/4.3 (suppressed `-` falls back to Reported, AIS_VALUE_NOT_ACCEPTED info),
+#      3.4 rule 2 (zero cost is not a basis), 6.2 (grandfathering never asserted from AIS).
+#  (b) Income-tax Act, spec ignored: a refund of tax is the taxpayer's own money returned, outside
+#      the charge in s.4/s.5. Only s.244A interest is income, chargeable under s.56. Splitting the
+#      combined figure needs the s.244A computation base (refund determined, period from 1 April of
+#      the AY / date of filing to date of grant, 0.5% per month, assessee-attributable exclusions).
+#      AIS carries none of it, so the interest is UNKNOWN, not zero. Source is the s.143(1)
+#      intimation for the prior AY.
+#  Residual gap, NOT encoded here because the spec does not state it: once ascertained, 244A
+#  interest is taxable in the YEAR OF RECEIPT. date_of_payment, not the FINANCIAL YEAR column,
+#  decides which return it belongs to. Rows 1 and 2 were received inside FY 2025-26; row 3 was not.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 3
+    - kind: "tis"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 1
+  notes:
+    - "26AS not supplied; TDS credit ledger stays UNRECONCILED (section 0.4)."
+
+parts:
+  # B1 and B3 rendered the literal 'No Transactions Present' sentinel: present, empty, not absent.
+  b1:
+    present: true
+    rows: []
+  b2:
+    present: true
+    rows:
+      - information_code: "SFT-17-LES(M)"
+        sft_family: "securities"
+        source_name: "GAMMA DEPOSITORY SERVICES LIMITED"
+        source_id: "CCCPX7788S"
+        source_id_kind: "pan"
+        count: 2
+        amount: 584000
+        is_income: false
+      - information_code: "SFT-17-LES(M)"
+        sft_family: "securities"
+        source_name: "VINDHYA DEPOSITORY LIMITED"
+        source_id: "BBBPY4455R"
+        source_id_kind: "pan"
+        count: 1
+        amount: 96000
+        is_income: false
+  b3:
+    present: true
+    rows: []
+  b4:
+    present: true
+    rows:
+      # Row 2 was reassembled across the page 2 / page 3 break: 'REFUND OF EXCESS' on page 2,
+      # 'TAX  12,675  14/02/2026' after the header band on page 3.
+      - serial: 1
+        financial_year: "2022-23"
+        mode: "ECS"
+        nature: "REFUND OF EXCESS TAX"
+        refund_amount: 48320
+        date_of_payment: "2025-07-22"
+        interest_244a: null
+      - serial: 2
+        financial_year: "2023-24"
+        mode: "ECS"
+        nature: "REFUND OF EXCESS TAX"
+        refund_amount: 12675
+        date_of_payment: "2026-02-14"
+        interest_244a: null
+      - serial: 3
+        financial_year: "2021-22"
+        mode: "PAPER CHEQUE"
+        nature: "REFUND OF EXCESS TAX"
+        refund_amount: 9140
+        date_of_payment: "2024-11-05"
+        interest_244a: null
+
+tis:
+  present: true
+  summary:
+    - category: "Sale of securities and units of mutual fund"
+      processed_by_system: { value: 584000, state: "value" }
+      accepted_or_confirmed: { value: 584000, state: "value" }
+  annexure:
+    - serial: 1
+      part: "SFT"
+      information_desc: "Sale of listed equity share"
+      source_name: "GAMMA DEPOSITORY SERVICES LIMITED"
+      source_id: "CCCPX7788S"
+      amount_desc: "Sale consideration"
+      reported_by_source: { value: 584000, state: "value" }
+      processed_by_system: { value: 584000, state: "value" }
+      accepted_or_confirmed: { value: 584000, state: "value" }
+      resolved_value: 584000
+      resolved_from: "accepted"
+    - serial: 2
+      part: "SFT"
+      information_desc: "Sale of listed equity share"
+      source_name: "VINDHYA DEPOSITORY LIMITED"
+      source_id: "BBBPY4455R"
+      amount_desc: "Sale consideration"
+      reported_by_source: { value: 96000, state: "value" }
+      processed_by_system: { value: null, state: "suppressed" }
+      accepted_or_confirmed: { value: null, state: "suppressed" }
+      resolved_value: 96000
+      resolved_from: "reported"
+  crosscheck:
+    status: "RUN"
+    notes:
+      - "T.1 holds: summary processed 584000 equals the sum of annexure processed rows in state value."
+      - "T.2 is scoped to B1/B2 rows. Part B4 refunds are not a TIS information category and are out of its scope."
+
+salary:
+  salary_by_tan: []
+  zero_tds_employers: []
+  tds192_without_annexure2: []
+
+# No dividend and no interest block appears anywhere in this AIS: not found is null, never 0.
+# The refund figures never reach any of these keys. A refund is not income; the 244A interest
+# inside it is, but its amount is unknown from AIS.
+income:
+  dividend: null
+  interest_savings: null
+  interest_deposit: null
+  other: null
+
+informational:
+  card_payments: null
+  securities_purchases: null
+
+securities:
+  rows:
+    - serial: 1
+      sale_date: "2025-06-12"
+      security_name: "ADITYA VIKRAM SPECIALITY CHEMICALS # EQUITY SHARES"
+      isin: "INE774K01019"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 300
+      sale_price_per_unit: 1280.00
+      sale_consideration: 384000
+      cost_of_acquisition: 290000
+      unit_fmv: 410.55
+      fair_market_value: 123165
+      indexed_coa: 0
+      status: "Active"
+    - serial: 2
+      sale_date: "2025-09-05"
+      security_name: "NIRVANA PORTS"
+      isin: "INE668T01023"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Off"
+      asset_type: "Long term"
+      quantity: 200
+      sale_price_per_unit: 1000.00
+      sale_consideration: 200000
+      cost_of_acquisition: 0
+      unit_fmv: 265.30
+      fair_market_value: 53060
+      indexed_coa: 0
+      status: "Active"
+    - serial: 1
+      sale_date: "2026-01-21"
+      security_name: "SARANYA TEXTILE MILLS LIMITED"
+      isin: "INE443C01015"
+      security_class: "Listed Equity Share"
+      debit_type: "Market"
+      credit_type: "Market"
+      asset_type: "Short term"
+      quantity: 80
+      sale_price_per_unit: 1200.00
+      sale_consideration: 96000
+      cost_of_acquisition: 71500
+      unit_fmv: 188.20
+      fair_market_value: 15056
+      indexed_coa: 0
+      status: "Active"
+  day_groups: []
+  grandfathering_determinable: false
+  grandfathering_reason: "AIS carries no acquisition date and no STT attestation"
+
+tds_ledger: []
+tds_ledger_total_ais: null
+
+taxes_paid:
+  advance_tax: []
+  self_assessment: []
+  advance_tax_total: 0
+
+# The refund ledger. refund_amount is the COMBINED principal + 244A interest figure as rendered;
+# it is not a principal figure and must never be treated as one.
+refunds:
+  - serial: 1
+    financial_year: "2022-23"
+    refund_amount: 48320
+    date_of_payment: "2025-07-22"
+    interest_244a: null
+    principal: null
+    is_income: false
+    split_source_required: "intimation u/s 143(1) for AY 2023-24"
+  - serial: 2
+    financial_year: "2023-24"
+    refund_amount: 12675
+    date_of_payment: "2026-02-14"
+    interest_244a: null
+    principal: null
+    is_income: false
+    split_source_required: "intimation u/s 143(1) for AY 2024-25"
+  - serial: 3
+    financial_year: "2021-22"
+    refund_amount: 9140
+    date_of_payment: "2024-11-05"
+    interest_244a: null
+    principal: null
+    is_income: false
+    split_source_required: "intimation u/s 143(1) for AY 2022-23"
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: null
+    payer_paid_without_deduction: null
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: null
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief: []
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences: []
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  b1_rows: 0
+  b2_rows: 2
+  b3_rows: 0
+  b4_rows: 3
+  securities_rows: 3
+  inactive_rows_excluded: 0
+  suppressed_values: 2
+
+flags:
+  - code: "REFUND_244A_UNSPLIT"
+    severity: "warn"
+    detail:
+      b4_rows: 3
+      combined_total: 70135
+      note: "REFUND AMOUNT mixes principal with s.244A interest; the split is not derivable from AIS."
+  - code: "AIS_ZERO_COST"
+    severity: "info"
+    detail:
+      isin: "INE668T01023"
+  - code: "AIS_VALUE_NOT_ACCEPTED"
+    severity: "info"
+    detail:
+      source_id: "BBBPY4455R"
+      column_used: "reported"
+
+todos:
+  - "Obtain the principal / s.244A interest split from the s.143(1) intimation for each prior AY listed in refunds[]."

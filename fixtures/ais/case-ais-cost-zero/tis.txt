@@ -1,0 +1,18 @@
+# SYNTHETIC TIS render. All values invented. Included to carry the `-` suppression quirk and
+# to confirm TIS says nothing about cost of acquisition (it reports consideration only).
+
+SR. NO.   INFORMATION CATEGORY                          PROCESSED BY   ACCEPTED BY TAXPAYER/
+                                                        SYSTEM         CONFIRMED BY SOURCE
+1         Sale of securities and units of mutual fund    359600         359600
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+SR. NO.   PART   INFORMATION DESCRIPTION        INFORMATION SOURCE            AMOUNT DESCRIPTION      REPORTED BY   PROCESSED BY   ACCEPTED BY TAXPAYER/
+                                                                                                      SOURCE        SYSTEM         CONFIRMED BY SOURCE
+1         SFT    Sale of listed equity share    CENTRAL DEPOSITORY            Sale consideration      359600        359600         359600
+                                                SERVICES (INDIA)
+                                                LIMITED (MUMX44821Z)
+2         SFT    Sale of listed equity share    NATIONAL SECURITIES           Sale consideration      170000        -              -
+                                                DEPOSITORY LIMITED
+                                                (DELX31007Y)

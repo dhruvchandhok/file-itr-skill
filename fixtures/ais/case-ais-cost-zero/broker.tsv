@@ -1,0 +1,6 @@
+# SYNTHETIC broker statement extract. All values invented. This is the COST AUTHORITY for the
+# per-ISIN phantom-gain delta. Column set is the minimum the AIS spec's section 9.1 needs.
+isin	security_name	sale_date	quantity	sale_consideration	true_cost_of_acquisition	acquisition_route
+INE001Z01011	VERIDIAN HELIOSTAT INDUSTRIES LIMITED	2025-06-12	500	170000	112500	demat_transfer_in
+INE002Y01019	QUANTIC ORCHARD FOODS # EQUITY SHARES	2025-09-05	200	123000	88000	market_purchase
+INE003X01017	NIMBUS FORGE METALS LIMITED	2026-01-20	450	66600	40500	ipo_allotment

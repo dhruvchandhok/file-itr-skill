@@ -1,0 +1,85 @@
+*** SYNTHETIC FIXTURE. Every name, PAN, TAN, ISIN, date and amount below is invented.
+*** No part of this file is derived from any real Annual Information Statement.
+*** Simulates: pdftotext -layout AIS.pdf out.txt   (AY 2026-27 / FY 2025-26)
+*** Behaviour under test: split delivery (Market/Market + Market/Off = one disposal).
+
+                                     Annual Information Statement
+
+PAN                          Name                                  Financial Year
+AAAPZ1234Q                   SYNTHETIC TAXPAYER                     2025-26
+
+
+PART B1 - Information relating to tax deducted or collected at source
+
+Dividend
+
+SR. NO.  INFORMATION CODE  INFORMATION DESCRIPTION           INFORMATION SOURCE                    COUNT   AMOUNT
+1        TDS-194           Dividend received (Section 194)   HELIOS PAPER MILLS                     1      18000
+                                                             LIMITED (DELX23456Y)
+
+     SR. NO.  QUARTER        DATE OF PAYMENT/CREDIT  AMOUNT PAID/CREDITED  TDS DEDUCTED  TDS DEPOSITED  STATUS
+     1        Q2(Jul-Sep)    22/09/2025              18000                 1800          1800           Active
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES portal
+and the TDS/TCS information displayed under Part B1, the information as displayed in Form26AS shall be
+considered for the purpose of filing of ITR and for other tax compliance purposes.
+
+
+PART B2 - Information relating to specified financial transaction (SFT)
+
+Dividend
+
+SR. NO.  INFORMATION CODE  INFORMATION DESCRIPTION           INFORMATION SOURCE                    COUNT   AMOUNT
+1        SFT-015           Dividend                          HELIOS PAPER MILLS                     1      18000
+                                                             LIMITED (BBBPY7412R)
+
+     SR. NO.  REPORTED ON   DIVIDEND AMOUNT  STATUS
+     1        24/09/2025    18000            Active
+
+
+Sale of securities and units of mutual fund
+
+SR. NO.  INFORMATION CODE  INFORMATION DESCRIPTION           INFORMATION SOURCE                    COUNT   AMOUNT
+1        SFT-17-LES(M)     Sale of listed equity share       STAR DEPOSITORY SERVICES               5      248255
+                           (Market)                          LIMITED (BLRX45678W)
+
+     SR. NO.  DATE OF SALE/  SECURITY NAME              SECURITY  DEBIT   CREDIT  ASSET   QUANTITY  SALE PRICE  SALES          COST OF      UNIT     FAIR MARKET  INDEXED COST OF  STATUS
+              TRANSFER       (SECURITY CODE)            CLASS     TYPE    TYPE    TYPE              PER UNIT    CONSIDERATION  ACQUISITION  FMV      VALUE        ACQUISITION
+     1        12/08/2025     ORIENT SPINNING AND        Listed    Market  Market  Long    400       312.50      125000         0            89.50    35800        0                Active
+                            WEAVING MILLS#              Equity                    term
+                            EQUITY SHARES               Share
+                            (INE111A01011)
+
+Download ID : SYNTHETIC-DL-0001                                    IP Address :
+Generation Date : 04/07/2026, 11:42:07                                                              Page 3 of 5
+
+PAN                          Name                                  Financial Year
+AAAPZ1234Q                   SYNTHETIC TAXPAYER                     2025-26
+
+     SR. NO.  DATE OF SALE/  SECURITY NAME              SECURITY  DEBIT   CREDIT  ASSET   QUANTITY  SALE PRICE  SALES          COST OF      UNIT     FAIR MARKET  INDEXED COST OF  STATUS
+              TRANSFER       (SECURITY CODE)            CLASS     TYPE    TYPE    TYPE              PER UNIT    CONSIDERATION  ACQUISITION  FMV      VALUE        ACQUISITION
+     2        12/08/2025     ORIENT SPINNING AND        Listed    Market  Off     Long    150       312.50      46875          0            89.50    13425        0                Active
+                            WEAVING MILLS#              Equity                    term
+                            EQUITY SHARES
+                            (INE111A01011)
+     3        05/11/2025     NORTHFIELD CHEMICALS       Listed    Market  Market  Short   60        745.00      44700          39000        120.25   7215         0                Active
+                            LIMITED EQUITY SHARES       Equity                    term
+                            (INE222B01029)              Share
+     4        05/11/2025     NORTHFIELD CHEMICALS       Listed    Market  Off     Short   40        745.00      29800          26000        120.25   4810         0                Inactive
+                            LIMITED EQUITY SHARES       Equity                    term
+                            (INE222B01029)              Share
+     5        20/01/2026     GREATSTONE CEMENT AND      Listed    Market  Market  Long    200       158.40      31680          0            44.00    8800         0                Active
+                            ALLIED PRODUCTS LIMITED     Equity                    term
+                            EQUITY SHARES               Share
+                            (INE333C01037)
+
+
+PART B3 - Information relating to payment of taxes
+
+SR. NO.  FINANCIAL YEAR  MAJOR HEAD  MINOR HEAD  TAX (A)  SURCHARGE (B)  EDUCATION CESS (C)  OTHERS (D)  TOTAL (A+B+C+D)  BSR CODE  DATE OF DEPOSIT  CHALLAN SERIAL NUMBER  CHALLAN IDENTIFICATION NUMBER
+
+                                                            No Transactions Present
+
+
+Download ID : SYNTHETIC-DL-0001                                    IP Address :
+Generation Date : 04/07/2026, 11:42:07                                                              Page 5 of 5

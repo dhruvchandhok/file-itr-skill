@@ -1,0 +1,54 @@
+# SYNTHETIC - every amount, name, PAN, TAN and date below is invented.
+# Simulated `pdftotext -layout` render of the TIS for the same synthetic taxpayer as src.txt.
+# Present so the SFT-006 -> "Miscellaneous payment" category routing (spec 1.4) is exercised
+# and so the TIS cross-check of spec 4.5 is not skipped.
+
+Taxpayer Information Summary (TIS)
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+                                                        PROCESSED             ACCEPTED BY
+SR. NO.   INFORMATION CATEGORY                          BY                    TAXPAYER/
+                                                        SYSTEM                CONFIRMED
+                                                                              BY SOURCE
+1         Salary                                          1842000                1842000
+2         Dividend                                          48250                  48250
+3         Interest from savings bank                        12430                  12430
+4         Interest from deposit                             31900                  31900
+5         Sale of securities and units of mutual fund      309240                 309240
+6         Purchase of securities and units of mutual funds       -                      -
+7         Miscellaneous payment                            784600                 784600
+
+Download ID : TIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 1 of 2
+
+PAN                        Name                                          Financial Year
+AAAPZ1234Q                 RANVIR T MASCARENHAS                          2025-26
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Miscellaneous payment
+
+SR. NO.   PART   INFORMATION DESCRIPTION       INFORMATION SOURCE          AMOUNT          REPORTED    PROCESSED   ACCEPTED BY
+                                                                           DESCRIPTION     BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                   CONFIRMED
+                                                                                                                   BY SOURCE
+1         SFT    Payment against credit card   VERIDIAN COMMERCE BANK      Total payment      784600      784600        784600
+                                               LIMITED (BBBPY7215R)
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Dividend
+
+SR. NO.   PART   INFORMATION DESCRIPTION       INFORMATION SOURCE          AMOUNT          REPORTED    PROCESSED   ACCEPTED BY
+                                                                           DESCRIPTION     BY SOURCE   BY SYSTEM   TAXPAYER/
+                                                                                                                   CONFIRMED
+                                                                                                                   BY SOURCE
+1         TDS/   Dividend received             ZENVARO INDUSTRIES          Dividend            48250       48250         48250
+          TCS    (Section 194)                 LIMITED (BBBPY4417R)
+2         SFT    Dividend                      ZENVARO INDUSTRIES          Dividend            48250           -             -
+                                               LIMITED (BBBPY4417R)
+
+Download ID : TIS-DL-QX7K2M                                          IP Address :
+Generation Date : 12/07/2026, 09:41:33                                                        Page 2 of 2

@@ -1,0 +1,115 @@
+SYNTHETIC AIS RENDER - fixtures/ais/case-reconciliation/src.txt
+SYNTHETIC: every amount, name, PAN, TAN, ISIN and date below is invented for this fixture.
+Simulates `pdftotext -layout` output of an Annual Information Statement, AY 2026-27 / FY 2025-26.
+Exercises: broker-vs-AIS securities reconciliation (aggregate per (scrip, day) before matching,
+alias on (quantity, consideration) with sale-date proximity across a mid-year ISIN change,
+residual classification). Layout quirks reproduced: wrapped security names with the ISIN landing
+on either physical line, wrapped SECURITY CLASS and ASSET TYPE, page-break furniture interrupting
+a record, an Inactive superseded row, "-" for a suppressed value, "No Transactions Present" for an
+empty part, and UNIT FMV / FAIR MARKET VALUE populated on EVERY row including short-term ones.
+
+
+                                 Annual Information Statement
+                                        (AIS)
+
+PAN                       Name                                    Financial Year
+AAAPZ1234Q                SYNTHETIC TAXPAYER                      2025-26
+Aadhaar                   XXXX XXXX 1234
+
+
+PART B1 - Information relating to tax deducted or collected at source
+
+Dividend
+
+SR. NO.   INFORMATION   INFORMATION DESCRIPTION      INFORMATION SOURCE          COUNT   AMOUNT
+          CODE
+1         TDS-194       Dividends received           ALPHA POWER GENERATION              12000
+                                                     AND TRANSMISSION LIMITED
+                                                     (MUMX12345Z)                 2
+
+     SR. NO.   QUARTER          DATE OF             AMOUNT PAID/    TDS         TDS         STATUS
+                                PAYMENT/CREDIT      CREDITED        DEDUCTED    DEPOSITED
+     1         Q2(Jul-Sep)      18/08/2025          7000            700         700         Active
+     2         Q4(Jan-Mar)      06/02/2026          5000            500         500         Active
+
+Note - If there is variation between the TDS/TCS information as displayed in Form26AS on TRACES
+portal and TDS/TCS information displayed under Part B1, the information displayed in Form 26AS on
+TRACES portal may be considered for the purpose of filing of ITR and for computing tax.
+
+
+PART B2 - Information relating to specified financial transaction (SFT)
+
+Dividend
+
+SR. NO.   INFORMATION   INFORMATION DESCRIPTION      INFORMATION SOURCE          COUNT   AMOUNT
+          CODE
+1         SFT-015       Dividend                     ALPHA POWER GENERATION              12000
+                                                     AND TRANSMISSION LIMITED
+                                                     (MUMX12345Z)                 2
+
+     SR. NO.   REPORTED ON        DIVIDEND AMOUNT     STATUS
+     1         18/08/2025         7000                Active
+     2         06/02/2026         5000                Active
+
+
+Sale of securities and units of mutual fund
+
+SR. NO.   INFORMATION      INFORMATION DESCRIPTION       INFORMATION SOURCE       COUNT   AMOUNT
+          CODE
+1         SFT-17-LES(M)    Sale of securities            CENTRAL SYNTHETIC                465000
+                           (Listed Equity Share)         DEPOSITORY LIMITED
+                                                         (AAAPZ1234Q.SFT)          4
+
+SR. NO.  DATE OF      SECURITY NAME                  SECURITY  DEBIT   CREDIT  ASSET   QUANTITY  SALE PRICE  SALES          COST OF      UNIT FMV  FAIR MARKET  INDEXED COST OF  STATUS
+         SALE/        (SECURITY CODE)                CLASS     TYPE    TYPE    TYPE              PER UNIT    CONSIDERATION  ACQUISITION            VALUE        ACQUISITION
+         TRANSFER
+1        12/06/2025   ALPHA POWER GENERATION AND     Listed    Market  Market  Short   300       410.00      123000         0            118.50    35550        0                Active
+                      TRANSMISSION LIMITED #         Equity                    term
+                      EQUITY SHARES (INE9AA01AZ19)   Share
+2        12/06/2025   ALPHA POWER GENERATION AND     Listed    Market  Off     Short   200       410.00      82000          61000        118.50    23700        0                Active
+                      TRANSMISSION LIMITED #         Equity                    term
+                      EQUITY SHARES (INE9AA01AZ19)   Share
+3        12/06/2025   ALPHA POWER GENERATION AND     Listed    Market  Market  Short   300       410.00      123000         0            118.50    35550        0                Inactive
+                      TRANSMISSION LIMITED #         Equity                    term
+                      EQUITY SHARES (INE9AA01AZ19)   Share
+4        05/11/2025   BETA MERCANTILE LIMITED        Listed    Market  Market  Long    250       640.00      160000         0            240.00    60000        0                Active
+
+Download ID : SYNTH-AIS-0001                                    IP Address :
+Generation Date : 15/07/2026, 11:42:07                                              Page 3 of 5
+
+PAN                       Name                                    Financial Year
+AAAPZ1234Q                SYNTHETIC TAXPAYER                      2025-26
+
+SR. NO.  DATE OF      SECURITY NAME                  SECURITY  DEBIT   CREDIT  ASSET   QUANTITY  SALE PRICE  SALES          COST OF      UNIT FMV  FAIR MARKET  INDEXED COST OF  STATUS
+         SALE/        (SECURITY CODE)                CLASS     TYPE    TYPE    TYPE              PER UNIT    CONSIDERATION  ACQUISITION            VALUE        ACQUISITION
+         TRANSFER
+                      EQUITY SHARES                  Equity                    term
+                      (INE7BB02ZQ25)                 Share
+5        20/01/2026   GAMMA INFRA PROJECTS LIMITED   Listed    Market  Market  Short   80        1250.00     100000         74000        96.00     7680         0                Active
+                      EQUITY SHARES (INE3CC01AB14)   Equity                    term
+                                                     Share
+
+
+Purchase of securities and units of mutual funds
+
+SR. NO.   INFORMATION      INFORMATION DESCRIPTION       INFORMATION SOURCE       COUNT   AMOUNT
+          CODE
+                                        No Transactions Present
+
+
+PART B3 - Information relating to payment of taxes
+
+SR. NO. | FINANCIAL YEAR | MAJOR HEAD | MINOR HEAD | TAX (A) | SURCHARGE (B) | EDUCATION CESS (C) |
+OTHERS (D) | TOTAL (A+B+C+D) | BSR CODE | DATE OF DEPOSIT | CHALLAN SERIAL NUMBER |
+CHALLAN IDENTIFICATION NUMBER
+                                        No Transactions Present
+
+
+PART B4 - Information relating to demand and refund
+
+Refund
+SR. NO. | FINANCIAL YEAR | MODE | NATURE OF REFUND | REFUND AMOUNT | DATE OF PAYMENT
+                                        No Transactions Present
+
+Download ID : SYNTH-AIS-0001                                    IP Address :
+Generation Date : 15/07/2026, 11:42:07                                              Page 4 of 5

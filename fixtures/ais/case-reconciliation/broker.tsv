@@ -1,0 +1,17 @@
+# SYNTHETIC broker statement - fixtures/ais/case-reconciliation/broker.tsv
+# SYNTHETIC: every symbol, ISIN, amount and date is invented. Not real trade data.
+# Broker ITEMIZES; AIS AGGREGATES. Rows 1-4 are four fills of one 500-share disposal that AIS
+# reports as two split-delivery legs. Rows 5-6 sell a scrip whose ISIN changed mid-year after a
+# corporate action, so the broker's ISIN differs from the one AIS reports it under.
+# EPSILON is a mutual-fund redemption and ZETA is a foreign share held with a broker that does not
+# report through CDSL/NSDL SFT; AIS is structurally silent on both.
+Symbol	ISIN	Asset Class	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Reports Via SFT
+ALPHAPWR	INE9AA01AZ19	equity	2025-02-10	2025-06-12	120	44000	49200	yes
+ALPHAPWR	INE9AA01AZ19	equity	2025-02-10	2025-06-12	180	66000	73800	yes
+ALPHAPWR	INE9AA01AZ19	equity	2025-03-04	2025-06-12	150	55000	61500	yes
+ALPHAPWR	INE9AA01AZ19	equity	2025-03-04	2025-06-12	50	18000	20500	yes
+BETAMERC	INE7BB01ZQ27	equity	2023-09-14	2025-11-05	150	82000	96000	yes
+BETAMERC	INE7BB01ZQ27	equity	2023-09-14	2025-11-05	100	54000	64000	yes
+DELTACHEM	INE4DD01AB12	equity	2025-05-02	2025-08-08	60	41000	54000	yes
+EPSLIQF	INE5EE01AB10	equity_mf	2024-11-19	2025-12-15	1200	34000	36000	no
+ZETAOFF	-	foreign_equity	2024-06-25	2026-03-03	40	70000	88000	no

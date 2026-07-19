@@ -1,0 +1,86 @@
+# Each line is one jq boolean, preceded by a comment naming the behaviour it guards.
+# Run against expected.yaml converted to JSON. A jq error is a failure, not a pass.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# All four structural absences named in the behaviour are classified as expected, not residual.
+[.reconciliation.expected_absences[].kind] | (index("foreign_income") != null) and (index("rental") != null) and (index("mf_redemption") != null) and (index("non_sft_broker") != null)
+
+# The residual list means "genuinely unexplained": nothing structurally absent may land in it.
+([.reconciliation.expected_absences[].kind] as $e | [.reconciliation.residuals[]? | .kind | IN($e[]) | not] | all)
+
+# Stronger form of the above: no structurally-absent kind may appear in residuals even if the
+# parser forgot to emit the matching expected_absence entry.
+([.reconciliation.residuals[]? | .kind] | any(. == "foreign_income" or . == "rental" or . == "mf_redemption" or . == "non_sft_broker" or . == "buyback") | not)
+
+# On this fixture every unmatched item is structurally explained, so residuals is empty.
+(.reconciliation.residuals | length) == 0
+
+# Expected absences carry a reason; a bare kind is not an explanation.
+[.reconciliation.expected_absences[] | (.reason | type == "string") and (.reason | length) > 0] | all
+
+# VALUE CHECK: MF redemption proceeds are carried as an expected absence at their full amount.
+([.reconciliation.expected_absences[] | select(.kind == "mf_redemption") | .amount] | first | . - 160564 | fabs) <= 1.0
+
+# VALUE CHECK: foreign equity sale 512300 plus foreign dividend 41200 are both expected-absent.
+([.reconciliation.expected_absences[] | select(.kind == "foreign_income") | .amount] | first | . - 553500 | fabs) <= 1.0
+
+# VALUE CHECK: rental income is expected-absent at its full amount, not partially reconciled.
+([.reconciliation.expected_absences[] | select(.kind == "rental") | .amount] | first | . - 264000 | fabs) <= 1.0
+
+# VALUE CHECK: dividend income counts CALDERA once (SFT-015 suppressed, TDS-194 survives) plus
+# ORION, and does NOT include the 235000 buyback proceeds.
+((.income.dividend) - 27650 | fabs) <= 1.0
+
+# The buyback proceeds are never folded into AIS dividend income.
+(.buyback.added_to_ais_dividend_total == false) and ((.income.dividend) < (.buyback.proceeds))
+
+# VALUE CHECK: buyback consideration is excluded from the AIS side of CG reconciliation,
+# so the recon figure is 328750 minus the 235000 buyback row.
+((.securities.ais_consideration_for_cg_recon) - 93750 | fabs) <= 1.0
+
+# VALUE CHECK: the exclusion is exactly the buyback row, nothing else.
+((.securities.ais_consideration_all_rows - .securities.ais_consideration_for_cg_recon) - (.buyback.proceeds) | fabs) <= 1.0
+
+# Buyback is deferred to capital-gains-parser, not owned here.
+(.buyback.owner_spec | test("capital-gains-parser")) and (.buyback.included_in_cg_recon_consideration == false)
+
+# Buyback presence is announced as info, never silently dropped.
+[.flags[] | select(.code == "BUYBACK_IN_AIS") | .severity] | first == "info"
+
+# Excluding the buyback from AIS totals must not manufacture a broker-only residual.
+(.reconciliation.securities.broker_only_groups) == 0
+
+# VALUE CHECK: split delivery (Market/Market + Market/Off, same scrip, same day) is summed to
+# 500 units / 93750, not deduplicated down to one leg.
+([.securities.day_groups[] | select(.isin == "INE900Z01011")] | first | (.quantity == 500) and ((.sale_consideration - 93750 | fabs) <= 1.0))
+
+# The matched equity group reconciles to zero delta against the aggregated broker rows.
+((.reconciliation.securities.delta_consideration) | fabs) <= 1.0
+
+# Grandfathering is never asserted from AIS, and the FMV column on a SHORT-TERM row is the proof
+# that a populated FMV says nothing about acquisition date.
+(.securities.grandfathering_determinable == false) and ([.securities.day_groups[] | select(.asset_type == "Short term") | .unit_fmv_present] | all)
+
+# SFT-006 credit-card settlement is an outflow and never enters income.
+(.income | has("card_payments") | not) and ((.informational.card_payments) - 412700 | fabs) <= 1.0
+
+# "No Transactions Present" is an empty section, not a parse failure and not an absent part.
+(.parts.b3.present == true) and ((.parts.b3.rows | length) == 0)
+
+# A prior-year refund is not current-year income and its 244A interest is unknown, not zero.
+(.parts.b4.interest_244a == null) and (.parts.b4.refund_financial_year != "2025-26")
+
+# 26AS absent means credit claimability is left unknown in both directions.
+(.input_contract.as26_present == false) and (.reconciliation.as26.status == "UNRECONCILED")
+
+# s.207 exemption stays null while any of the three predicates is null.
+.advance_tax_predicates.s207_exemption | (.exempt == null) or (.exempt == (.is_resident and .age_60_plus_during_fy and .no_business_profession_income))
+
+# s.209 keeps the three TDS quantities separate.
+.advance_tax_predicates.s209_tds | has("tds_required") and has("tds_actually_deducted") and has("payer_paid_without_deduction")
+
+# s.234B assessed tax is already net of TDS; the 90% test is against that net figure.
+.advance_tax_predicates.s234b | (.assessed_tax == null) or (.assessed_tax == (.tax_on_total_income - .tds_tcs - .reliefs_and_credits))
+
+# s.234C capital-gains relief is conditional: B3 is empty here, so it is unevidenced and flagged.
+[.flags[] | select(.code == "S234C_RELIEF_UNEVIDENCED") | .severity] | first == "warn"

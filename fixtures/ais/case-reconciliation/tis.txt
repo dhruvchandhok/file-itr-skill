@@ -1,0 +1,53 @@
+SYNTHETIC TIS RENDER - fixtures/ais/case-reconciliation/tis.txt
+SYNTHETIC: every amount, name, PAN, TAN and date below is invented for this fixture.
+Companion Taxpayer Information Summary for src.txt. Reproduces the three-value columns, the bare
+"-" that means SUPPRESSED (deduplicated away, not zero), and the "TDS/ TCS" PART token that wraps.
+
+
+                          Taxpayer Information Summary
+                                     (TIS)
+
+PAN                       Name                                    Financial Year
+AAAPZ1234Q                SYNTHETIC TAXPAYER                      2025-26
+
+
+SR. NO.   INFORMATION CATEGORY                          PROCESSED   ACCEPTED BY
+                                                        BY SYSTEM   TAXPAYER/
+                                                                    CONFIRMED
+                                                                    BY SOURCE
+1         Dividend                                      12000       12000
+2         Sale of securities and units of mutual fund    465000      465000
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Dividend
+
+SR. NO.  PART   INFORMATION       INFORMATION SOURCE        AMOUNT           REPORTED   PROCESSED   ACCEPTED BY
+                DESCRIPTION                                 DESCRIPTION      BY SOURCE  BY SYSTEM   TAXPAYER/
+                                                                                                    CONFIRMED
+                                                                                                    BY SOURCE
+1        SFT    Dividend          ALPHA POWER GENERATION    Dividend         12000      -           -
+                                  AND TRANSMISSION LIMITED
+                                  (MUMX12345Z)
+2        TDS/   Dividends         ALPHA POWER GENERATION    Dividend         12000      12000       12000
+         TCS    received          AND TRANSMISSION LIMITED
+                                  (MUMX12345Z)
+
+
+Annexure to Taxpayer Information Summary (TIS)
+
+Sale of securities and units of mutual fund
+
+SR. NO.  PART   INFORMATION       INFORMATION SOURCE        AMOUNT           REPORTED   PROCESSED   ACCEPTED BY
+                DESCRIPTION                                 DESCRIPTION      BY SOURCE  BY SYSTEM   TAXPAYER/
+                                                                                                    CONFIRMED
+                                                                                                    BY SOURCE
+1        SFT    Sale of           CENTRAL SYNTHETIC         Sale             465000     465000      465000
+                securities        DEPOSITORY LIMITED        consideration
+                (Listed Equity    (AAAPZ1234Q.SFT)
+                Share)
+
+
+Download ID : SYNTH-TIS-0001                                    IP Address :
+Generation Date : 15/07/2026, 11:44:19                                              Page 2 of 2
