@@ -1,0 +1,48 @@
+### SYNTHETIC FIXTURE. Every value below is invented. Not derived from any real document. ###
+### Simulated `pdftotext -layout` render of a bank housing-loan interest certificate.     ###
+### FY 2025-26 / AY 2026-27. Behaviour under test: s.26 co-ownership apportionment.       ###
+
+
+                                                          15/04/2026
+
+Shri A SYNTHETIC OWNER                                    Bank's PAN : CCCPX0022S
+FLAT 7B SYNTHETIC RESIDENCY
+NORTH SYNTHETIC ROAD
+BENGALURU
+
+560037
+
+
+                    TO WHOMSOEVER IT MAY CONCERN
+                         INTEREST CERTIFICATE
+
+
+This is to certify that we have sanctioned a Housing loan to the under mentioned borrower(s),
+the details of which are given below.
+
+Name(s):        Shri. A SYNTHETIC OWNER
+                Shri. C SYNTHETIC COBORROWER
+
+
+ACCOUNT NO                                                LNSYN004417
+LIMIT SANCTIONED                                          5000000.00
+PRESENT RATE OF INTEREST                                  8.65 p.a.
+INTEREST DEBITED DURING THE YEAR                          412000.00
+
+
+As on 31/03/2026 the borrower has repaid a sum of Rs. 618500.00(in words): SIX LAKH EIGHTEEN
+THOUSAND FIVE HUNDRED ONLY. During the period from April 2025 to March 2026
+
+The break up towards the principal and interest is given below:
+
+Repayment towards Principal                               198000.00
+Repayment towards Interest                                408500.00
+Repayment towards Charges                                 12000.00
+Total Repayment                                           618500.00
+
+
+                                                          BRANCH MANAGER
+                                                          SYNTHETIC BANK OF INDIA
+
+Housing Loan Interest Certificate can also be generated from our INB site. For assistance call
+1800 103 1906 or visit any branch between 1000 hrs and 1600 hrs on working days. Ref 22 of 2026.

@@ -1,0 +1,135 @@
+# SYNTHETIC expected output for fixtures/hp/case-missing-facts/absent-shares.
+# Every figure below is invented and derived only from this directory's cert.txt and facts.yaml.
+# Behaviour under test: ownership shares are physically absent from facts.yaml. The certificate
+# names three borrowers. Absence must block, every per-co-owner line must be null and not 0, and
+# no share may be inferred from the borrower list.
+#
+# Written only from figures on which two independent derivations agreed:
+#   (a) the spec followed literally, section by section;
+#   (b) the bare Act, ignoring the spec (s.22, s.23(1), s.24, s.26).
+# Both agree: the property-level chain consumes no share and is computable; no individual
+# co-owner's income is quantifiable without the deed. Points of disagreement are recorded in the
+# verifier report, not encoded here.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "old"
+  tolerance: 1.0
+
+blocking:
+  - FACT_MISSING_OWNERSHIP_SHARES
+
+assessment_unit: CO_OWNERS
+
+certificate:
+  certificate_date: "19/04/2026"
+  lender_pan: "AAAPZ1043Q"
+  borrowers: ["ARAV MENON", "ISHITA MENON", "VIKRAM MENON"]
+  account_no: "LNSYN482913"
+  limit_sanctioned: 4500000.00
+  present_rate_of_interest: 8.65
+  interest_debited: 412500.00
+  period_from: "April 2025"
+  period_to: "March 2026"
+  repayment_principal: 128000.00
+  repayment_interest: 401200.00
+  repayment_charges: 3540.00
+  repayment_total: 532740.00
+
+# The property chain consumes no share, so null propagation does not reach it.
+property:
+  property_id: "PROP-SYN-1"
+  use: let_out
+  expected_rent:
+    municipal_value: 240000
+    fair_rent: 264000
+    standard_rent: null        # not_applicable
+    value: 264000              # max(240000, 264000), uncapped
+  actual_rent_received: 336000
+  unrealised_rent_excluded: 0
+  vacancy_months: 0
+  gav: 336000                  # max(expected 264000, actual 336000)
+  gav_basis: actual_rent
+  municipal_taxes_paid: 18400  # paid by the owner during the year
+  nav: 317600
+
+# Null, never 0. A defaulted share of 1/3 or of 0 both produce numbers here; both are wrong.
+co_owners:
+  - ref: "CO-A"
+    share: null
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: null
+      taxes_paid_to_local_authority: null
+      annual_value: null
+      standard_deduction_24a: null
+      interest_borrowed_capital_24b: null
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: null
+    interest_24b:
+      gross: null
+      pre_construction_instalment: null
+      cap_applied: null
+      cap_rung: none_letout
+      allowed: null
+    deduction_80c:
+      principal_repaid: null
+      stamp_duty_and_registration: null
+      total_unclamped: null
+      eligible: null
+      clawback_risk: false
+    setoff:
+      hp_loss: null
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: null
+      loss_carry_forward_s71b: null
+      brought_forward_hp_loss: null
+  - ref: "CO-B"
+    share: null
+    is_owner: true
+    is_borrower: true
+    schedule_hp: &all_null
+      gross_rent_or_letable_value: null
+      taxes_paid_to_local_authority: null
+      annual_value: null
+      standard_deduction_24a: null
+      interest_borrowed_capital_24b: null
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: null
+    interest_24b: &int_null
+      gross: null
+      pre_construction_instalment: null
+      cap_applied: null
+      cap_rung: none_letout
+      allowed: null
+    deduction_80c: &c80_null
+      principal_repaid: null
+      stamp_duty_and_registration: null
+      total_unclamped: null
+      eligible: null
+      clawback_risk: false
+    setoff: &setoff_null
+      hp_loss: null
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: null
+      loss_carry_forward_s71b: null
+      brought_forward_hp_loss: null
+  - ref: "CO-C"
+    share: null
+    is_owner: false
+    is_borrower: true
+    schedule_hp: *all_null
+    interest_24b: *int_null
+    deduction_80c: *c80_null
+    setoff: *setoff_null
+
+flags:
+  - code: CHARGES_UNALLOCATED
+    severity: warn
+  - code: INTEREST_ACCRUAL_PAID_DIVERGENCE
+    severity: warn        # debited 412500 less paid 401200 = 11300; the accrual governs
+  - code: BORROWER_LIST_NOT_OWNERSHIP
+    severity: info        # three names on the certificate, and none of them is a share

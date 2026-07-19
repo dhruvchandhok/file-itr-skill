@@ -1,0 +1,113 @@
+### SYNTHETIC facts file. Every value is invented for fixture use.
+### Behaviour under test: ownership shares are PHYSICALLY ABSENT. The `share` key does not
+### appear on any co_owners[] entry. The certificate names three borrowers, so an implementation
+### that defaults is overwhelmingly likely to default to one third each. It must not.
+### Every other required fact is present and evidence-backed, so the only blocking flag that may
+### arise is FACT_MISSING_OWNERSHIP_SHARES.
+
+property_id: "PROP-SYN-1"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "SYN-LEAVE-LICENCE-1#cl.3"
+
+# NOTE: no `share` key on any entry below. This absence is the fixture.
+co_owners:
+  - ref: "CO-A"
+    name: "ARAV MENON"
+    is_owner: true
+    is_borrower: true
+  - ref: "CO-B"
+    name: "ISHITA MENON"
+    is_owner: true
+    is_borrower: true
+  - ref: "CO-C"
+    name: "VIKRAM MENON"
+    is_owner: false
+    is_borrower: true
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "SYN-DEED-1#recital-B"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYN-DEED-1#recital-B"
+
+municipal_value:
+  value: 240000
+  provenance: municipal_receipt
+  source_ref: "SYN-MUNI-1#assessment"
+
+fair_rent:
+  value: 264000
+  provenance: agreement
+  source_ref: "SYN-VALUER-1#p2"
+
+standard_rent:
+  value: not_applicable
+  provenance: agreement
+  source_ref: "SYN-VALUER-1#p2"
+
+actual_rent_received:
+  value: 336000
+  provenance: agreement
+  source_ref: "SYN-LEAVE-LICENCE-1#cl.4"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "SYN-LEAVE-LICENCE-1#cl.2"
+
+unrealised_rent:
+  value: 0
+  provenance: agreement
+  rule4_evidence:
+    bona_fide_tenancy: true
+    tenant_vacated_or_steps_taken: true
+    tenant_not_in_other_property: true
+    legal_steps_taken_or_futile: true
+  source_ref: "SYN-LEAVE-LICENCE-1#cl.4"
+
+municipal_taxes_paid_by_owner:
+  value: 18400
+  provenance: municipal_receipt
+  source_ref: "SYN-MUNI-RCPT-1"
+
+completion_date:
+  value: "2021-08-14"
+  provenance: certificate
+  source_ref: "SYN-OC-1"
+
+borrow_date:
+  value: "2019-06-05"
+  provenance: certificate
+  source_ref: "SYN-SANCTION-1"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: certificate
+  source_ref: "SYN-SANCTION-1"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: certificate
+  source_ref: "SYN-SANCTION-1"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYN-DEED-1#sch-1"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYN-DEED-1#recital-B"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYN-F16-1#partB"

@@ -1,0 +1,47 @@
+### SYNTHETIC housing-loan interest certificate. Every name, amount, rate, account number, PAN
+### and date below is invented for fixture use. Not derived from, and not comparable to, any real
+### certificate. Simulates: pdftotext -layout cert.pdf out.txt   (FY 2025-26 / AY 2026-27)
+### Layout quirks reproduced per references/hp-cert-layout.md: lender PAN on the borrower name
+### line, three-name Name(s) block with unlabelled continuations, " p.a." suffix on the rate,
+### no space before "(in words)", period stated on the line AFTER the amount, separate Charges
+### line, and footer boilerplate carrying digit runs.
+
+                                                          19/04/2026
+
+Shri  ARAV MENON                                          Bank's PAN : AAAPZ1043Q
+FLAT 7B SAGARIKA APARTMENTS
+PUNE
+
+411045
+
+                    TO WHOMSOEVER IT MAY CONCERN
+                         INTEREST CERTIFICATE
+
+This is to certify that we have sanctioned a Housing loan to the under mentioned borrower(s),
+the details of which are given below.
+
+Name(s):        Shri. ARAV MENON
+                Smt. ISHITA MENON
+                Shri. VIKRAM MENON
+
+ACCOUNT NO                                                LNSYN482913
+LIMIT SANCTIONED                                          4500000.00
+PRESENT RATE OF INTEREST                                  8.65 p.a.
+INTEREST DEBITED DURING THE YEAR                          412500.00
+
+As on 31/03/2026 the borrower has repaid a sum of Rs. 532740.00(in words): FIVE LAKH THIRTY TWO
+THOUSAND SEVEN HUNDRED FORTY ONLY.
+During the period from April 2025 to March 2026
+
+The break up towards the principal and interest is given below:
+
+Repayment towards Principal                               128000.00
+Repayment towards Interest                                401200.00
+Repayment towards Charges                                 3540.00
+Total Repayment                                           532740.00
+
+                                                          BRANCH MANAGER
+                                                          STATE BANK OF INDIA
+
+Housing Loan Interest Certificate can also be generated from our INB site by using the 24x7
+services menu. For assistance call 1800 4321 or visit any branch during 1030 to 1600 hours.

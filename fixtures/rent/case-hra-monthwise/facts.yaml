@@ -1,0 +1,110 @@
+# SYNTHETIC facts file - fixtures/rent/case-hra-monthwise/facts.yaml
+# Behaviour under test: hra-monthwise. Every value below is INVENTED.
+# Provenance model per references/rent-tds-hra-parser.md section 2.2 (shared with
+# house-property-parser.md section 0.3): every fact carries a provenance, and the
+# evidence-backed / asserted split is what distinguishes an absent fact from a wrong one.
+#
+# Deliberately complete: no fact is omitted, because any FACT_MISSING_* is blocking and
+# would null the HRA feed, which is the object under test.
+
+landlord_residential_status:
+  value: resident
+  provenance: passport_stay_record
+  source_ref: "SYN-DOC-STAY-01"
+
+landlord_pan:
+  value: AAAPZ1234Q
+  provenance: agreement
+  source_ref: "SYN-DOC-AGR-01"
+
+landlord_shares:
+  value:
+    - ref: "RAMESH VARDHAN PILLAI"
+      share: 1.0
+  provenance: agreement
+  source_ref: "SYN-DOC-AGR-01"
+
+# The agreement evidences the contract, never the payment. September is the broken first
+# month at a proportionate fee; April to August are pre-tenancy months with no rent at all.
+rent_paid_by_month:
+  value:
+    "2025-04": 0
+    "2025-05": 0
+    "2025-06": 0
+    "2025-07": 0
+    "2025-08": 0
+    "2025-09": 26000
+    "2025-10": 52000
+    "2025-11": 52000
+    "2025-12": 52000
+    "2026-01": 52000
+    "2026-02": 52000
+    "2026-03": 52000
+  provenance: bank_statement
+  source_ref: "SYN-DOC-BANK-01"
+
+# Occupation, not tenure. The term runs to 14-08-2026; only these months fall in the FY.
+occupancy_months_in_fy:
+  value: ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+  provenance: rent_receipt
+  source_ref: "SYN-DOC-RCPT-01"
+
+premises_city:
+  value: Bengaluru
+  provenance: agreement
+  source_ref: "SYN-DOC-AGR-01"
+
+# Rule 2A salary is basic + DA entering retirement benefits + commission on turnover.
+# Constant across the FY: one employer, no revision, so no salary-driven segment boundary.
+salary_components_by_period:
+  value:
+    - from: "2025-04"
+      to: "2026-03"
+      basic: 60000
+      da: 15000
+      da_in_retirement_benefits: true
+      commission_on_turnover: 5000
+  provenance: salary_slip
+  source_ref: "SYN-DOC-SLIP-01"
+
+hra_received_by_period:
+  value:
+    - from: "2025-04"
+      to: "2026-03"
+      amount: 45000
+  provenance: salary_slip
+  source_ref: "SYN-DOC-SLIP-01"
+
+tds_actually_deducted:
+  value: 6760
+  provenance: form_26as
+  source_ref: "SYN-DOC-26AS-01"
+
+tds_actually_deposited:
+  value:
+    amount: 6760
+    date: "2026-04-20"
+  provenance: form_26as
+  source_ref: "SYN-DOC-26AS-01"
+
+statement_filed:
+  value:
+    form: "26QC"
+    date: "2026-04-20"
+  provenance: form_26as
+  source_ref: "SYN-DOC-26AS-01"
+
+landlord_total_income_band:
+  value: unknown
+  provenance: operator_unverified
+  source_ref: null
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+  source_ref: null
+
+net_of_tax_contract:
+  value: false
+  provenance: agreement
+  source_ref: "SYN-DOC-AGR-01"

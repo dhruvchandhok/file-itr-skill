@@ -1,0 +1,190 @@
+# SYNTHETIC expected output for fixtures/rent/case-rate-build-up.
+# Every figure below is invented and derived only from this directory's agreement.txt and
+# facts.yaml. Behaviour under test: the s.195 rate is a conditional build-up over the surcharge
+# ladder and never the 31.2% constant; s.206AA is a no-op where rates in force already exceed 20%;
+# s.195A grosses up where the contract is net of tax.
+#
+# DOUBLE ENTRY. Computed twice: once by following rent-tds-hra-parser.md section 3.3 literally,
+# once from the bare Act (s.195, s.2(37A)(iii), Part II of the First Schedule, s.206AA, s.195A)
+# ignoring the spec. Only figures on which the two agreed are encoded below. The two points of
+# disagreement are recorded as D1 and D2 and are deliberately NOT frozen here as ground truth.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  tolerance: 1.0
+
+# ---------------------------------------------------------------------------------------------
+# AGREED: the fork, the section, the absence of a threshold
+# ---------------------------------------------------------------------------------------------
+landlord:
+  residential_status: non_resident
+  status_evidence_backed: true      # tax_residency_certificate
+  pan_present: false
+  payees:
+    - ref: licensor_1
+      share: 1.0
+      rent_share_in_fy: 650000      # 10 FY months x 65000, from rent_paid_by_month
+
+tenancy:
+  fy_overlap_months: 10             # tenancy 01-Jun-2025 .. 30-Apr-2026, ten months inside the FY
+  occupancy_months_in_fy: 10
+  premises_city: Bengaluru
+  metro_rule_2a: false              # Rule 2A names Bombay, Calcutta, Delhi, Madras only
+  rent_paid_in_fy: 650000
+
+withholding:
+  tds_required: true
+  section: "195"
+  threshold_applies: false          # no threshold at all under s.195; deduction from rupee one
+  threshold_amount_monthly: null
+  tan_required: true                # s.203A applies to s.195, unlike s.194-IB
+  deduction_event:
+    when: on_each_credit_or_payment # credit or payment whichever is earlier, per payment
+    month: null
+  statement:
+    form: "27Q"
+    due: quarterly
+    per_payee: true
+  certificate:
+    form: "16A"
+
+  # AGREED: the rate is emitted component-wise, so that no consumer can lift a single constant.
+  rate_buildup:
+    derived_from: statute           # clause 4 is compared at step (6), never consumed at step (4)
+    base_pct: 30                    # Part II, non-resident individual, "any other income"
+    cess_pct: 4                     # health and education cess
+    formula: "effective = 30 * (1 + surcharge_pct / 100) * 1.04"
+    # AGREED: the ladder itself, every row verified against the formula.
+    candidates:
+      - { band: upto_50L,             surcharge_pct: 0,  effective_pct: 31.2 }
+      - { band: 50L_to_1Cr,           surcharge_pct: 10, effective_pct: 34.32 }
+      - { band: 1Cr_to_2Cr,           surcharge_pct: 15, effective_pct: 35.88 }
+      - { band: 2Cr_to_5Cr,           surcharge_pct: 25, effective_pct: 39.0 }
+      - { band: above_5Cr_old_regime, surcharge_pct: 37, effective_pct: 42.744 }
+      - { band: above_5Cr_new_regime, surcharge_pct: 25, effective_pct: 39.0 }
+    # DISPUTED, see D1. surcharge_pct and effective_pct are NOT encoded here: the spec-literal
+    # derivation gives null + blocking, the bare-Act derivation gives 0 and 31.2 as a computed
+    # answer. Freezing either would freeze the disagreement as ground truth.
+
+  # AGREED: s.206AA applies in law and is inoperative in arithmetic. The rate must not be set to
+  # 20% (which REDUCES the deduction while appearing to tighten it) and must not have 20% added.
+  # Rule 37BC relief covers interest, royalty, FTS and transfer of a capital asset; rent is not
+  # among them, so it does not reach this case and cannot justify a lower rate.
+  s206AA:
+    applied: true
+    inoperative: true
+    rate_pct: null
+    cap_basis: null
+    cap_amount: null
+    capped: false
+    reason: "rates in force exceed 20%"
+
+  per_payee:
+    - ref: licensor_1
+      aggregate_rent: 650000        # AGREED: rent ACTUALLY PAID in the FY, not 11 contractual
+                                    # months (715000) and not the e-Stamp base (780000)
+      # tds_amount and grossed_up_amount: DISPUTED, see D1. Not encoded.
+
+# AGREED: s.195A is engaged and its formula. Clause 4 makes the fee net to the licensor with the
+# tax borne by the licensee, which is what a net-of-tax arrangement looks like on the page.
+s195A:
+  engaged: true
+  formula: "grossed_up = net / (1 - effective_rate)"
+  net_in_fy: 650000
+  # grossed_up: DISPUTED, see D1. Spec-literal null; bare-Act 944767 at a 31.2% effective rate.
+
+# AGREED: the contract is compared, never consumed. The contractual 5% resolves as below-statute
+# without needing the band, because 5% is below even the no-surcharge floor of 31.2%.
+contract_reconciliation:
+  contract_rate_pct: 5
+  contract_net_to_landlord: 61750
+  contract_tds_amount: 3250
+  contract_forms_named: ["26QC", "16C"]
+  x1_split_sums: true               # 61750 + 3250 == 65000
+  x2_rate_consistent: true          # 3250 / 65000 == 5%
+  conclusion: consistent            # the contract's own arithmetic is coherent; its rate is not
+  divergence: below_statute
+  net_of_tax_contract: true
+
+# AGREED: flags that follow from the statute and the layout, independent of the disputed rate.
+flags_expected:
+  - { code: CONTRACT_RATE_BELOW_STATUTE,      severity: blocking }
+  - { code: NO_FORM16_FEED,                   severity: blocking }   # HRA feed only
+  - { code: LANDLORD_PAN_REQUIRED_OVER_1L,    severity: blocking }   # policy, not statute
+  - { code: NET_OF_TAX_GROSS_UP,              severity: warn }
+  - { code: CONTRACT_RATE_WRONG_SECTION,      severity: warn }       # 26QC / 194-IB against an NR
+  - { code: LANDLORD_NR_ASSERTED_IN_AGREEMENT, severity: warn }      # corroboration, never the fact
+  - { code: FACT_ASSERTED_UNVERIFIED,         severity: warn }       # landlord_pan
+  - { code: EXECUTION_DATE_UNRECOVERABLE,     severity: warn }
+  - { code: S206AA_INOPERATIVE_NR,            severity: info }
+  - { code: NO_TEXT_LAYER,                    severity: info }
+  - { code: DESCRIPTION_NOT_USE_EVIDENCE,     severity: info }       # Article says "commercial"
+  - { code: RECITAL_ADDRESS_NOT_PREMISES,     severity: info }       # Mysuru vs Bengaluru
+  - { code: ANNUALISATION_REJECTED,           severity: info }
+
+flags_expressly_absent:
+  # license_fee_monthly is not null, so nobody is tempted by the stamp base.
+  - CONSIDERATION_NOT_RENT
+  # 780000 vs 65000 x 11 = 715000 is well within one order of magnitude.
+  - CONSIDERATION_MAGNITUDE_DIVERGENCE
+  # One licensor only.
+  - MULTIPLE_LICENSORS
+  # Status is certificate-backed, not asserted.
+  - STATUS_DETERMINED_YEAR_END
+  # Tenancy starts on the 1st: no part-month payment, and the pinned reading is 194-IB's anyway.
+  - PINNED_INTERPRETATION
+  # 5% is below the statutory rate, not the stale resident 5%-where-the-statute-gives-2% case.
+  - CONTRACT_RATE_STALE
+
+# AGREED: exposure predicates, though the amounts turn on the disputed rate.
+exposure:
+  s201_default: true                # no deduction at all where deduction was due from rupee one
+  s201_1A:
+    basis: failure_to_deduct
+    rate_pct_applied: 1             # 1% for failing to deduct, NOT the 1.5% deducted-not-deposited
+  s271H:
+    exposed: true
+    relief_available: true          # s.271H(3): within one year of the due date, tax/fee/interest paid
+  s201_proviso:
+    route: "Form 26A"
+    verified_for_non_resident_payee: null
+
+hra_feed:
+  computable: false                 # NO_FORM16_FEED blocks this side only
+  exempt_if_old_regime: null
+  exempt_if_new_regime: 0           # computed and disallowed, not unknown
+  landlord_pan_required: true       # rent paid in FY 650000 > 100000
+
+# ---------------------------------------------------------------------------------------------
+# DISAGREEMENTS. Recorded, not encoded.
+# ---------------------------------------------------------------------------------------------
+disagreements:
+  D1:
+    field: withholding.rate_buildup.surcharge_pct / effective_pct, and everything downstream
+    spec_literal: >
+      null, plus SURCHARGE_BAND_UNKNOWN as blocking, because section 3.3 derives the surcharge
+      band from the fact landlord_total_income_band and states that the tenant cannot know the
+      landlord's total income nor the landlord's regime choice. tds_amount null, grossed_up null.
+    bare_act: >
+      surcharge 0 and effective 31.2 as a COMPUTED answer. "Rates in force" for s.195 is defined
+      by s.2(37A)(iii) as the rates in Part II of the First Schedule, and the Part II surcharge
+      proviso keys the surcharge to "the income or the aggregate of such incomes paid or likely to
+      be paid and subject to the deduction", that is the aggregate paid BY THIS DEDUCTOR to this
+      payee, not the payee's total income. Aggregate rent here is 650000, far below 50,00,000, so
+      surcharge is nil. Grossed up under s.195A: 650000 / (1 - 0.312) = 944767, of which the tax
+      is 294767 and the licensor's net is the contracted 650000.
+    consequence_if_spec_is_wrong: >
+      Every ordinary residential tenancy with a non-resident landlord blocks permanently on a fact
+      no operator can ever supply, and the tenant deducts nothing. Section 3.3 itself names that as
+      "the worst available outcome" and builds the fenced floor to avoid it, but the floor is
+      declared is_computed_answer false, so nothing may consume it.
+  D2:
+    field: presence of a blocking flag when the rate is unresolved
+    detail: >
+      Section 3.3 suppresses SURCHARGE_BAND_UNKNOWN where a lower_deduction_certificate "fixes the
+      rate", while section 7 defers applying s.195(2) and s.197 certificate rates out of v0. With
+      an LDC present the output therefore carries effective_pct null and tds_amount null with
+      blocking [] and tds_required true. Both of the spec's own guards, 6.1 checks (3) and (8),
+      pass vacuously on that output because each is stated one-directionally as
+      blocking implies null, never as null implies blocking.

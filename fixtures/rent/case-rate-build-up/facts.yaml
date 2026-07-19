@@ -1,0 +1,89 @@
+# SYNTHETIC facts file for fixtures/rent/case-rate-build-up.
+# Every value below is invented for fixture use. Behaviour under test: the s.195 rate is emitted
+# as a conditional build-up over the surcharge ladder, never as the 31.2% constant; s.206AA is a
+# no-op where rates in force already exceed 20%; s.195A gross-up where the contract is net of tax.
+#
+# The landlord is NON-RESIDENT and the total income band is genuinely unknown to the tenant, which
+# is the normal state of the world. Landlord PAN is absent, which is what puts s.206AA in play at
+# all and lets the fixture prove the no-op rather than assert it.
+
+landlord_residential_status:
+  value: non_resident
+  provenance: tax_residency_certificate
+  source_ref: "SYN-TRC-2025-26-A"
+
+landlord_pan:
+  value: absent
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-NOTE-1"
+
+landlord_shares:
+  value:
+    - ref: "licensor_1"
+      share: 1.0
+  provenance: agreement
+  source_ref: "SYN-AGR-CL-RECITAL"
+
+# Rent ACTUALLY paid. The agreement can never seed this (spec 0.1). Tenancy runs 01-Jun-2025 to
+# 30-Apr-2026, so ten of the eleven months fall inside FY 2025-26. 10 x 65000 = 650000.
+rent_paid_by_month:
+  value:
+    "2025-06": 65000
+    "2025-07": 65000
+    "2025-08": 65000
+    "2025-09": 65000
+    "2025-10": 65000
+    "2025-11": 65000
+    "2025-12": 65000
+    "2026-01": 65000
+    "2026-02": 65000
+    "2026-03": 65000
+  provenance: bank_statement
+  source_ref: "SYN-BANK-STMT-Q1Q4"
+
+occupancy_months_in_fy:
+  value: ["2025-06", "2025-07", "2025-08", "2025-09", "2025-10",
+          "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+  provenance: rent_receipt
+  source_ref: "SYN-RCPT-BUNDLE-1"
+
+premises_city:
+  value: "Bengaluru"
+  provenance: agreement
+  source_ref: "SYN-AGR-SUMMARY-3"
+
+# The tenant does not know the landlord's total income, and cannot. This is the normal value.
+landlord_total_income_band:
+  value: unknown
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-NOTE-2"
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-NOTE-3"
+
+# Clause 4 makes the fee net to the licensor with the tax borne by the licensee: s.195A gross-up.
+net_of_tax_contract:
+  value: true
+  provenance: agreement
+  source_ref: "SYN-AGR-CL-4"
+
+tds_actually_deducted:
+  value: none
+  provenance: bank_statement
+  source_ref: "SYN-BANK-STMT-Q1Q4"
+
+tds_actually_deposited:
+  value: none
+  provenance: form_26as
+  source_ref: "SYN-26AS-2025-26"
+
+statement_filed:
+  value: none
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-NOTE-4"
+
+# No form16-parser output is supplied with this fixture: the behaviour under test is the
+# withholding rate build-up, which does not depend on salary components. The HRA feed is
+# expected to be blocked by NO_FORM16_FEED while the withholding object is still emitted.

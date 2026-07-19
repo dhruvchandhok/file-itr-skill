@@ -1,0 +1,132 @@
+# SYNTHETIC FIXTURE. Facts file for fixtures/hp/case-co-ownership.
+# Every value invented. No figure, name or identifier here derives from any real document.
+#
+# Behaviour under test: s.26 apportionment by the DEED share, not by the certificate's
+# borrower list, not by who banks the rent. Three parties are deliberately misaligned:
+#
+#   A  owner 60% AND borrower          -> full entitlement on its 60% share
+#   B  owner 40%, NOT a borrower       -> share of GAV/NAV, but NIL s.24(b)
+#   C  borrower, NOT on the deed       -> share 0, nothing anywhere
+#
+# The certificate names A and C. The deed names A and B. Neither document can correct
+# the other, and "two names on the certificate" must not become a 50:50 split.
+
+property_id: "PROP-SYNTH-1"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#recital-2"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-1#schedule-B"
+
+co_owners:
+  value:
+    - ref: "CO-A"
+      name: "A SYNTHETIC OWNER"
+      share: 0.60
+      is_owner: true
+      is_borrower: true
+    - ref: "CO-B"
+      name: "B SYNTHETIC OWNER"
+      share: 0.40
+      is_owner: true
+      is_borrower: false
+    - ref: "CO-C"
+      name: "C SYNTHETIC COBORROWER"
+      share: 0.00
+      is_owner: false
+      is_borrower: true
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-1#schedule-B"
+
+# The whole rent is credited to A's account. This is a collection arrangement,
+# not an ownership fact, and s.26 does not follow it.
+rent_split_asserted:
+  value:
+    - ref: "CO-A"
+      share: 1.00
+    - ref: "CO-B"
+      share: 0.00
+    - ref: "CO-C"
+      share: 0.00
+  provenance: operator_unverified
+  source_ref: "operator note: rent credited to A's account only"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-1#schedule-B"
+
+municipal_value:
+  value: 300000
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-1#assessment"
+
+fair_rent:
+  value: 340000
+  provenance: certificate
+  source_ref: "SYNTH-VALUER-1#para-4"
+
+standard_rent:
+  value: not_applicable
+  provenance: agreement
+  source_ref: "no rent-control notification for this ward"
+
+actual_rent_received:
+  value: 480000
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-3"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-1"
+
+unrealised_rent:
+  value: 0
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-3"
+
+municipal_taxes_paid_by_owner:
+  value: 36000
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-1#receipt"
+
+completion_date:
+  value: "2019-11-20"
+  provenance: certificate
+  source_ref: "SYNTH-OC-1"
+
+borrow_date:
+  value: "2018-06-10"
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-1"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-1#clause-1"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-1#annexure"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYNTH-F16-1#part-B"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-1#endorsement"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-1#schedule-B"

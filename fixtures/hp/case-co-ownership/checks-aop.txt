@@ -1,0 +1,29 @@
+# jq booleans for the facts-aop.yaml variant of this case, run against out-aop.json.
+# Behaviour: shares not definite and ascertainable, so s.26 fails and the unit is an AOP.
+
+# s.26 fails and the failure is blocking, not a warn
+([.blocking[] | select(. == "SHARES_NOT_ASCERTAINABLE")] | length) == 1
+(.blocking | length) > 0
+
+# The assessment unit changes; an AOP is a different assessee with its own return
+.assessment_unit == "AOP"
+
+# Not approximated by splitting anyway: every per-co-owner figure is null, never 0
+[.co_owners[] | .schedule_hp | to_entries[] | .value == null] | all
+[.co_owners[] | .interest_24b.allowed == null and .deduction_80c.principal_repaid == null] | all
+[.co_owners[] | .setoff.hp_loss == null and .setoff.loss_eligible_for_setoff == null] | all
+
+# Null, not zero, is the point: no co-owner carries a numeric income figure
+[.co_owners[] | (.schedule_hp.income_from_house_property | type) != "number"] | all
+
+# The operator's asserted 0.50/0.50 summed to 1 and still must not be used
+[.co_owners[] | .share == null] | all
+
+# The asserted share is flagged as unverified rather than accepted quietly
+([.flags[] | select(.code == "FACT_ASSERTED_UNVERIFIED" and .detail.fact == "ownership_shares")] | length) == 1
+[.assumptions[] | select(.fact == "ownership_shares") | .evidence_backed == false] | all
+
+# A certificate borrower absent from the deed is flagged, and the certificate does not
+# get to add him to the ownership list
+([.flags[] | select(.code == "CERT_NAME_NOT_IN_FACTS")] | length) == 1
+([.co_owners[] | select(.ref == "CO-C")] | length) == 0

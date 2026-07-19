@@ -1,0 +1,140 @@
+# SYNTHETIC facts file for fixtures/hp/case-interest-caps/cert.txt
+# Behaviour under test: interest-caps. The s.24(b) ladder (Rs 30,000 rungs vs Rs 2,00,000),
+# the AGGREGATE ceiling across two nil-AV self-occupied properties per co-owner, the
+# uncapped let-out position, and the s.71(3A) / s.71B set-off hooks.
+# Every name, PAN, date, share and amount below is INVENTED. Not a real taxpayer document.
+#
+# Shape: two co-owners, both owner AND borrower, definite 50:50 shares, old regime.
+# Property A (this certificate) is on ladder rung 4  -> Rs 2,00,000.
+# Property B (the co-owners' second self-occupied property, separate repair loan, no
+# certificate in v0 scope) is on ladder rung 2 -> Rs 30,000.
+# The two rungs differ, which is exactly the CAP_RUNG_CONFLICT case in spec section 3.4.
+
+property_id:
+  value: PROP-A-SYNTH
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#sch1"
+
+property_use:
+  value: self_occupied
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#recital-3"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#cl-4"
+
+co_owners:
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#cl-4"
+  value:
+    - ref: ARJUN_S_IYER
+      share: 0.5
+      is_owner: true
+      is_borrower: true
+    - ref: PRIYA_S_IYER
+      share: 0.5
+      is_owner: true
+      is_borrower: true
+
+deemed_owner_s27:
+  value: false
+  basis: none
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#cl-4"
+
+# Nil annual value u/s 23(2); these limbs are carried but not consumed for a self-occupied
+# property, per spec section 3.2.
+municipal_value:
+  value: 0
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-A#2025-26"
+fair_rent:
+  value: 0
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-A#2025-26"
+standard_rent:
+  value: not_applicable
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-A#2025-26"
+actual_rent_received:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#recital-3"
+vacancy_months:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#recital-3"
+unrealised_rent:
+  value: 0
+  rule4_bona_fide: false
+  rule4_vacated: false
+  rule4_no_other_property: false
+  rule4_legal_steps: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#recital-3"
+
+municipal_taxes_paid_by_owner:
+  value: 0
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-A#receipt-2025"
+
+# Ladder inputs for THIS property. Borrowed FY 2015-16, so the 5-year test runs from
+# 31-03-2016 to 31-03-2021; completion 20-08-2017 is inside it. Rung 4.
+borrow_date:
+  value: "2015-06-10"
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-A#p1"
+completion_date:
+  value: "2017-08-20"
+  provenance: certificate
+  source_ref: "SYNTH-OC-A#p1"
+loan_purpose:
+  value: acquisition_construction
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-A#p1"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: certificate
+  source_ref: "SYNTH-SANCTION-A#p2"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYNTH-F16-A#part-b"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#stamp"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-A#cl-9"
+
+brought_forward_hp_loss:
+  value: 0
+  provenance: form16
+  source_ref: "SYNTH-ITR-PY#schedule-cfl"
+
+# The second nil-AV self-occupied property, held in the same 50:50 shares. Its loan is a
+# repair-and-renovation loan, which is ladder rung 2 whatever its date. The spec asserts an
+# AGGREGATE ceiling across both properties per co-owner (section 3.4) but defers multi-property
+# handling (section 6) and gives the schema no field to carry this, so it is supplied here as
+# the minimum a conforming implementation would need.
+other_self_occupied_properties:
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-B#cl-4"
+  value:
+    - property_id: PROP-B-SYNTH
+      property_use: self_occupied
+      interest_debited_property_level: 90000
+      loan_purpose: repair_renovation
+      borrow_date: "2022-05-01"
+      completion_date: "2022-11-30"
+      shares:
+        ARJUN_S_IYER: 0.5
+        PRIYA_S_IYER: 0.5

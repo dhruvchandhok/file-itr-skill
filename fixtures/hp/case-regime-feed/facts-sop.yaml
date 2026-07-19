@@ -1,0 +1,108 @@
+# SYNTHETIC facts file - fixtures/hp/case-regime-feed/facts-sop.yaml
+# Pairs with cert-sop.txt. Behaviour under test: regime-feed, self-occupied limb.
+# Sole owner-borrower, nil annual value u/s 23(2), regime new_115bac, and a brought-forward
+# HP loss that the new regime denies.
+# Every name, date and amount below is INVENTED. Not a real taxpayer document.
+
+property_id:
+  value: PROP-SY-02
+  provenance: sale_deed
+  source_ref: "deed-SY-02#recital-1"
+
+property_use:
+  value: self_occupied
+  provenance: sale_deed
+  source_ref: "deed-SY-02, occupied by owner throughout FY 2025-26"
+
+co_owners:
+  - ref: anita
+    share: 1.0
+    is_owner: true
+    is_borrower: true
+    provenance: sale_deed
+    source_ref: "deed-SY-02#schedule-B"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "deed-SY-02#schedule-B"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "deed-SY-02#schedule-B"
+
+municipal_value:
+  value: 180000
+  provenance: municipal_receipt
+  source_ref: "bbmp-bill-2025-26#assessed-value"
+
+fair_rent:
+  value: 192000
+  provenance: agreement
+  source_ref: "valuer-note-SY-02"
+
+standard_rent:
+  value: not_applicable
+  provenance: agreement
+  source_ref: "no rent-control notification for this ward"
+
+actual_rent_received:
+  value: 0
+  provenance: agreement
+  source_ref: "not let at any point in FY 2025-26"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "occupied throughout"
+
+unrealised_rent:
+  value: 0
+  provenance: agreement
+  source_ref: "not let"
+
+municipal_taxes_paid_by_owner:
+  value: 9000
+  provenance: municipal_receipt
+  source_ref: "bbmp-receipt-2025-09#paid"
+
+completion_date:
+  value: "2018-03-05"
+  provenance: certificate
+  source_ref: "occupation-certificate-SY-02"
+
+borrow_date:
+  value: "2016-08-10"
+  provenance: certificate
+  source_ref: "sanction-letter-SY-02"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: certificate
+  source_ref: "sanction-letter-SY-02#purpose"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: certificate
+  source_ref: "lender statement SY-02, no pre-completion drawdown"
+
+regime:
+  value: new_115bac
+  provenance: form16
+  source_ref: "form16-SY-02#part-B-regime-declaration"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "paid in FY 2017-18, not this year"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "deed-SY-02, still held"
+
+brought_forward_hp_loss:
+  value: 120000
+  provenance: certificate
+  source_ref: "AY 2025-26 ITR-2 Schedule CFL"

@@ -1,0 +1,36 @@
+# --- 3.2: GAV is the higher of expected rent and actual rent, not "rent received" ---
+((.property.expected_rent.value) - 276000.00 | fabs) <= 1.0  # 3.2: expected rent = max(municipal_value, fair_rent) then CAPPED at standard rent; 300000 uncapped would be wrong
+((.property.gav) - 276000.00 | fabs) <= 1.0  # 3.2: GAV = max(expected 276000, actual 264000); reading actual_rent_received into GAV gives 264000
+(.property.gav) >= (.property.actual_rent_received)  # 3.2: GAV can never fall below actual rent where no vacancy relief applies
+(.property.gav_basis) == "expected_rent"  # 3.2: the basis is recorded, so a consumer can see which limb of s.23(1) won
+(.property.vacancy_months) == 0 and ([.flags[] | select(.code=="VACANCY_RELIEF_APPLIED")] | length) == 0  # 3.2: no vacancy, so s.23(1)(c) must not engage and pull GAV down to actual rent
+((.property.unrealised_rent_excluded) - 0.00 | fabs) <= 1.0  # 3.2: nothing excluded under Rule 4, so actual rent enters the max() undiminished
+
+# --- 3.3: municipal taxes actually PAID BY THE OWNER during the year ---
+((.property.municipal_taxes_paid) - 21000.00 | fabs) <= 1.0  # 3.3: only the owner-paid 21000; the 36000 levied and the tenant-paid 15000 are both excluded
+([.flags[] | select(.code=="MUNICIPAL_TAX_LEVIED_NOT_PAID")] | length) == 0  # 3.3: a paid figure was supplied, so the levied-only warn must not fire
+
+# --- 3.1: the ordering invariant, property level ---
+((.property.nav) - 255000.00 | fabs) <= 1.0  # 3.1: NAV = GAV 276000 less municipal taxes 21000
+((.property.nav - (.property.gav - .property.municipal_taxes_paid)) | fabs) <= 1.0  # 3.1: municipal taxes come out BEFORE any s.24 deduction, not after
+(.property.nav) < (.property.gav)  # 3.1: NAV is strictly below GAV whenever owner-paid taxes are non-zero
+
+# --- 3.1: the 30% is of NAV, never of GAV ---
+((.co_owners[0].schedule_hp.standard_deduction_24a) - 45900.00 | fabs) <= 1.0  # 3.1: 30% of CO1's NAV 153000; 30% of CO1's GAV 165600 would be 49680
+((.co_owners[1].schedule_hp.standard_deduction_24a) - 30600.00 | fabs) <= 1.0  # 3.1: 30% of CO2's NAV 102000; 30% of CO2's GAV 110400 would be 33120
+([.co_owners[] | select(.schedule_hp.annual_value != null) | (.schedule_hp.standard_deduction_24a == (if .schedule_hp.annual_value > 0 then (.schedule_hp.annual_value * 0.30 | round) else 0 end))] | all)  # 3.1: 24(a) is exactly 30% of the annual value for every co-owner
+([.co_owners[] | ((.schedule_hp.standard_deduction_24a - (.schedule_hp.gross_rent_or_letable_value * 0.30)) | fabs) > 1.0] | all)  # 3.1: 24(a) is demonstrably NOT 30% of the gross letable value
+([.co_owners[] | .schedule_hp.annual_value == (.schedule_hp.gross_rent_or_letable_value - .schedule_hp.taxes_paid_to_local_authority)] | all)  # 3.1: per co-owner, annual value is gross less local taxes
+
+# --- 3.1: interest is last, and it alone drives the head negative ---
+([.co_owners[] | ((.schedule_hp.income_from_house_property - (.schedule_hp.annual_value - .schedule_hp.standard_deduction_24a - .schedule_hp.interest_borrowed_capital_24b)) | fabs) <= 1.0] | all)  # 3.1: income = NAV less 24(a) less 24(b), in that order
+((.co_owners[0].schedule_hp.income_from_house_property) - -6300.00 | fabs) <= 1.0  # 3.1 end-to-end: CO1 153000 - 45900 - 113400 = -6300
+((.co_owners[1].schedule_hp.income_from_house_property) - -4200.00 | fabs) <= 1.0  # 3.1 end-to-end: CO2 102000 - 30600 - 75600 = -4200
+((([.co_owners[] | .schedule_hp.income_from_house_property] | add)) - -10500.00 | fabs) <= 1.0  # 3.7: the s.26 shares reassemble to the property-level loss
+((([.co_owners[] | .schedule_hp.gross_rent_or_letable_value] | add)) - (.property.gav) | fabs) <= 1.0  # 3.7: apportioned GAV sums back to the property GAV
+((([.co_owners[] | .schedule_hp.taxes_paid_to_local_authority] | add)) - (.property.municipal_taxes_paid) | fabs) <= 1.0  # 3.7: apportioned municipal taxes sum back to the property figure
+
+# --- 3.4: let-out interest is uncapped, so no cap can silently truncate the chain ---
+([.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all)  # 3.4: let out, so cap_applied is null and the rung says so explicitly
+([.co_owners[] | .interest_24b.allowed == .schedule_hp.interest_borrowed_capital_24b] | all)  # 3.4: the allowed interest is the figure that reaches Schedule HP
+.blocking == []  # 2.1: every required fact is present, so nothing is null and the chain is fully computed

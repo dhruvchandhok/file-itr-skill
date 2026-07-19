@@ -1,0 +1,125 @@
+SYNTHETIC FIXTURE. Every name, address, amount, identifier and date below is invented.
+Structure follows references/rent-agreement-layout.md. No real agreement was consulted.
+This file stands in for the OCR text recovered from a scanned notarised agreement:
+pdftotext -layout returned ZERO bytes, so NO_TEXT_LAYER applies and the OCR path was taken.
+
+text_chars_per_page = [0, 0, 0, 0]
+
+--- page 1 -----------------------------------------------------------------
+
+                        INDIA NON JUDICIAL
+                     Government of Karnataka
+                              e-Stamp
+
+Certificate No.            :  IN-SY480216Z
+Certificate Issued Date    :  14-Aug-2025 11:04 AM
+Account Reference          :  KA-SHCIL-SY-OO42
+Unique Doc. Reference      :  SUBIN-KA-SYNTHFIXTURE-A
+Purchased by               :  RAMESHWAR N BHOSALE
+Description of Document    :  Article 30 Lease of Immovable Property for
+                              commercial industrial property
+Property Description       :  LEAVE AND LICENSE AGREEMENT
+Consideration Price (Rs.)  :  10,80,000
+                              (Rupees Ten Lakh Eighty Thousand Only)
+First Party                :  RAMESHWAR N BHOSALE
+Second Party               :  ANIRUDH V KAMATH
+Stamp Duty Paid By         :  ANIRUDH V KAMATH
+Stamp Duty Amount(Rs.)     :  54,000
+                              (Rupees Fifty Four Thousand Only)
+
+[QR BLOCK] jjXQvbTRmMwzKfaULdHNpqYEcS wsRlBdKGtvXAoZmNeCiuPfhQjJ
+[QR BLOCK] TzMkFxUeWqLpAyNdRbHcVgSoIn hKrEuTaWmPjXzQfBlDoYcNvSgIx
+   e-stamp   e-stamp   e-stamp   e-stamp   e-stamp   e-stamp
+Page 1 of 4
+
+--- page 2 -----------------------------------------------------------------
+
+                       LEAVE AND LICENSE AGREEMENT
+
+1. Licensor(s):      RAMESHWAR N BHOSALE
+2. Licensee(s):      ANIRUDH V KAMATH
+3. Property Address: Flat 402, Sarayu Residency, 9th Cross, Kaggadasapura
+                     Main Road, Bengaluru, Karnataka
+4. Duration:         11 Months commencing from 01/09/2025
+5. License Fees:     90,000
+6. Deposit:          5,40,000
+
+This agreement is made and executed on ____________ , at Bengaluru
+
+BETWEEN
+
+Name: RAMESHWAR N BHOSALE Age: 58 Years, Male residing at 21, Anjanadri Layout,
+Vidyaranyapura, Bengaluru, Karnataka
+Herein after referred to as the "Licensor(s)" which expression shall unless
+repugnant to the context include his heirs, executors and assigns
+
+AND
+
+Name: ANIRUDH V KAMATH Age: 34 Years, Male, residing at B-1103, Neelkanth Vihar,
+Chembur, Mumbai, Maharashtra
+Hereinafter referred to as the 'Licensee(s)'
+
+--- page 3 -----------------------------------------------------------------
+
+1. Period
+   The license is granted for a period of 11 Months commencing from 01/09/2025
+   and ending on 31/07/2026.
+
+2. License Fee
+   The Licensee shall pay to the Licensor a monthly license fee of Rs. 90,000
+   payable in advance on or before the 5th day of each calendar month. There
+   shall be no escalation of the license fee during the term.
+
+3. Deposit
+   The Licensee has paid an interest free refundable deposit of Rs. 5,40,000.
+
+4. TDS Payment
+   The Licensee shall deduct tax at source at the rate of 2% on the monthly
+   license fee and shall pay the balance to the Licensor. Accordingly the
+   Licensee shall pay Rs. 88,200 to the Licensor and shall remit Rs. 1,800
+   towards tax. The Licensee shall deposit the said tax and shall file Form
+   26QC and issue Form 16C to the Licensor.
+
+5. Usage, Damages & Repairs
+6. No Tenancy
+7. Term
+   Co-terminus with the Period at clause 1 above.
+8. Renewal            9. Possession        10. Alteration
+11. Inspection       12. Termination
+13. Commercial Use and Business Registration
+14. Use of the Premises
+    The premises shall be used for residential purposes only.
+15. Lock-in Period
+    6 Months from the date of commencement.
+16. Other Charges    17. Furniture and Appliances
+
+18. Miscellaneous Clauses
+    (a) The monthly rental of Rs. 90,000 is exclusive of electricity and water
+        charges, which shall be borne by the Licensee.
+    (b) The deposit of Rs. 5,40,000 has been paid in two instalments of
+        Rs. 2,70,000 each vide references SYN-TRF-A1 and SYN-TRF-A2.
+
+--- page 4 -----------------------------------------------------------------
+
+SCHEDULE (A)
+Flat 402, Sarayu Residency, 9th Cross, Kaggadasapura Main Road, Bengaluru,
+Karnataka, admeasuring 1,180 square feet built up.
+
+INVENTORY OF FITTINGS
+  Ceiling fans           4
+  Geysers                2
+  Modular wardrobes      3
+
+IN WITNESS WHEREOF the parties have set their hands on the day and year first
+above written.
+
+LICENSOR                              LICENSEE
+[signature, handwritten, not recoverable]   [signature, handwritten, not recoverable]
+
+Witnesses:
+1. [handwritten, not recoverable]
+2. [handwritten, not recoverable]
+
+[NOTARY SEAL OVERPRINT] N0TAR + AL G0VT 0F KARN + TAKA REG N# adv c mm
+[date beneath seal, handwritten, not recoverable]
+Page 4 of 4

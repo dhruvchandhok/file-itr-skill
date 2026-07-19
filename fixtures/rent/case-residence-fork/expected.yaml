@@ -1,0 +1,169 @@
+# SYNTHETIC FIXTURE. Every figure invented and derived only from the files in this directory.
+#
+# Ground truth for case-residence-fork, FY 2025-26 / AY 2026-27.
+#
+# DOUBLE ENTRY. Every figure below was computed twice: once by following
+# references/rent-tds-hra-parser.md literally, and once from the bare Act ignoring the spec.
+# ONLY FIGURES THE TWO PASSES AGREED ON ARE RECORDED HERE. Two items disagreed; they are
+# listed under `disputed:` at the foot with both readings and are deliberately NOT frozen.
+
+case: residence-fork
+fy: "2025-26"
+ay: "2026-27"
+as_of_date: "2026-07-20"
+
+variants:
+
+  # -------------------------------------------------------------------------
+  A_resident:
+    inputs: [agreement.txt, facts.yaml, f16.json]
+    landlord_residential_status: resident
+    monthly_license_fee: 90000
+    withholding:
+      section: "194-IB"
+      tds_required: true
+      threshold_applies: true
+      threshold_amount_monthly: 50000          # exists only inside the resident branch
+      rate_pct: 2                              # whole-year 2%; the 5% -> 2% cut took effect 01-Oct-2024
+      aggregate_rent_in_fy: 630000             # 7 months x 90000; the FY overlap, not the 11-month term
+      tds_amount: 12600                        # 2% of the aggregate, not 2% of one month
+      deduction_event_when: last_month_of_fy_or_tenancy
+      deduction_month: "2026-03"               # FY end precedes the tenancy end of 2026-07
+      tan_required: false                      # s.203A does not apply to 194-IB
+      statement_form: "26QC"
+      statement_due: "2026-04-30"              # 30 days from the end of the month of deduction
+      certificate_form: "16C"
+      certificate_due: "2026-05-15"            # 15 days from the 26QC due date
+      s206AA_applied: false                    # landlord PAN furnished
+    contract_reconciliation:
+      contract_rate_pct: 2
+      statutory_rate_pct: 2
+      divergence: none
+    exposure_total: 0                          # deducted, deposited and reported by the due dates
+    hra_exempt_if_old_regime: 280000           # Bengaluru is 40%; period-wise, Apr-Aug contribute zero
+    blocking: []
+
+  # -------------------------------------------------------------------------
+  B_nonresident:
+    inputs: [agreement.txt, facts-nonresident.yaml, f16.json]
+    landlord_residential_status: non_resident
+    monthly_license_fee: 90000
+    withholding:
+      section: "195"
+      tds_required: true
+      threshold_applies: false                 # s.195 has no threshold at all
+      threshold_amount_monthly: null
+      rate_base_pct: 30                        # non-resident individual
+      rate_cess_pct: 4
+      aggregate_rent_in_fy: 630000
+      deduction_event_when: on_each_credit_or_payment   # credit or payment, whichever is earlier
+      tan_required: true                       # s.203A
+      statement_form: "27Q"
+      certificate_form: "16A"
+      s206AA_inoperative: true                 # rates in force exceed 20%, so "higher of" never picks 20
+      lower_deduction_route: "s.195(2) or s.197"
+    hra_exempt_if_old_regime: 280000
+    # rate_effective_pct and tds_amount: see disputed.surcharge_basis
+
+  # -------------------------------------------------------------------------
+  C_status_absent:
+    inputs: [agreement-low.txt, facts-status-absent.yaml, f16.json]
+    landlord_residential_status: null          # the key is physically absent from the facts file
+    monthly_license_fee: 22000
+    blocking: ["FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS"]
+    withholding:
+      tds_required: null                       # null, NEVER false: false reads as "checked, nothing due"
+      section: null
+      threshold_applies: null
+      tan_required: null
+      statement_form: null
+      certificate_form: null
+      tds_amount: null
+    not_inferred_from:
+      - the landlord's Indian PAN on the record
+      - the landlord's Indian address in the recital
+      - clause 4's own words "presently non resident", which raise
+        LANDLORD_NR_ASSERTED_IN_AGREEMENT (warn) and never satisfy the fact
+    # hra_exempt_if_old_regime: see disputed.hra_nulled_by_unrelated_fact
+
+  # -------------------------------------------------------------------------
+  D_nonresident_low:
+    inputs: [agreement-low.txt, facts-nonresident-low.yaml, f16.json]
+    landlord_residential_status: non_resident
+    monthly_license_fee: 22000                 # far below Rs 50,000: the quantum-first trap
+    withholding:
+      section: "195"
+      tds_required: true                       # no threshold, so the obligation ran from 2025-09
+      threshold_applies: false
+      threshold_amount_monthly: null
+      rate_base_pct: 30
+      rate_cess_pct: 4
+      aggregate_rent_in_fy: 154000
+      tan_required: true
+      statement_form: "27Q"
+      certificate_form: "16A"
+    hra_exempt_if_old_regime: 84000
+    # rate_effective_pct and tds_amount: see disputed.surcharge_basis
+
+  # -------------------------------------------------------------------------
+  E_resident_low:
+    inputs: [agreement-low.txt, facts-resident-low.yaml, f16.json]
+    landlord_residential_status: resident      # differs from D in this fact and nothing else
+    monthly_license_fee: 22000
+    withholding:
+      section: "194-IB"
+      tds_required: false                      # computed false: 22000 does not exceed 50000
+      threshold_applies: true
+      threshold_amount_monthly: 50000
+      tds_amount: 0                            # a computed zero, not a null
+      tan_required: false
+      statement_form: null                     # no deduction, so no 26QC falls due
+      certificate_form: null
+    exposure_total: 0
+    hra_exempt_if_old_regime: 84000            # identical HRA inputs to variant C
+    blocking: []
+
+# The D/E pair is the behaviour in one line: same premises, same rent, same tenant, same
+# months. The only difference is the landlord's residential status, and it moves the answer
+# from "nothing is due" to "tax was due on every rupee from the first payment".
+
+# ---------------------------------------------------------------------------
+disputed:
+  # NOT frozen as ground truth. The two passes disagreed, so per the double-entry rule these
+  # figures stay out of the fixture until a human resolves them.
+
+  surcharge_basis:
+    affects: [B_nonresident.rate_effective_pct, B_nonresident.tds_amount,
+              D_nonresident_low.rate_effective_pct, D_nonresident_low.tds_amount]
+    spec_pass: |
+      rent-tds-hra-parser.md section 3.3 keys the surcharge to the LANDLORD'S TOTAL INCOME,
+      holds that the tenant cannot know it, and therefore raises SURCHARGE_BAND_UNKNOWN as
+      blocking with surcharge_pct null, effective_pct null and every tds_amount null.
+    act_pass: |
+      Part II of the First Schedule to the Finance Act levies the TDS surcharge by reference
+      to "the income or the aggregate of such incomes PAID OR LIKELY TO BE PAID AND SUBJECT
+      TO THE DEDUCTION", that is, the sum this deductor pays this payee, not the payee's
+      total income. The tenant knows that figure exactly: it is its own rent. Rs 630,000 and
+      Rs 154,000 are both far below Rs 50,00,000, so the surcharge is NIL and the rate is
+      30 x 1.04 = 31.2%, giving 196,560 (B) and 48,048 (D) as computed answers.
+    consequence_if_the_spec_is_wrong: |
+      Every non-resident tenancy blocks and emits no amount, and 31.2% is fenced off as
+      explicitly "not the answer" when it is in fact the answer for essentially every
+      residential tenancy. The tenant deducts nothing and s.201(1A) runs at 1% a month,
+      which is the exact failure section 2.1 exists to prevent.
+
+  hra_nulled_by_unrelated_fact:
+    affects: [C_status_absent.hra_exempt_if_old_regime]
+    spec_pass: |
+      Check (8) in section 6.1 nulls hra_feed.exempt_if_old_regime whenever ANY blocking code
+      starts with FACT_MISSING_. FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS matches, so the HRA
+      feed must be null.
+    act_pass: |
+      s.10(13A) and Rule 2A do not reference the landlord's residential status anywhere. The
+      inputs are HRA received, rent paid, Rule 2A salary and the premises city, all present
+      and evidence-backed here. The exemption is 84,000, exactly as variant E computes it
+      from identical HRA inputs.
+    consequence_if_the_spec_is_wrong: |
+      A computable Rs 84,000 exemption is reported as unknown because of a fact about the
+      landlord that the exemption never asks about. Section 2.4 defines null as "not
+      determinable", so a downstream regime comparison reads the old regime as uncosted.

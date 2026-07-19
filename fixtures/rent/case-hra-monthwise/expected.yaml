@@ -1,0 +1,139 @@
+# SYNTHETIC expected output for fixtures/rent/case-hra-monthwise/
+#   inputs: agreement.txt + facts.yaml + f16.json
+# Behaviour: hra-monthwise. FY 2025-26 / AY 2026-27.
+# All PANs, TANs, names, addresses, dates and amounts are INVENTED. Not a real agreement.
+#
+# Written only from figures on which the two independent passes agreed:
+#   (a) references/rent-tds-hra-parser.md sections 4.1 to 4.6 read literally;
+#   (b) Rule 2A of the Income-tax Rules with s.10(13A) from first principles, spec ignored.
+#
+# Pass (a), spec literal: a new segment starts in any month in which any factor changes,
+# including rent changing to or from zero, so the five pre-tenancy months form their own
+# segment whose limb 2 is negative and whose exemption is floored at nil.
+#   Apr-Aug  limb1 225000  limb2 -40000  limb3 160000  ->      0
+#   Sep      limb1  45000  limb2  18000  limb3  32000  ->  18000
+#   Oct-Mar  limb1 270000  limb2 264000  limb3 192000  -> 192000
+#   total 210000
+#
+# Pass (b), bare Rule 2A: the exemption is computed for the relevant period, that is the
+# period during which the accommodation was occupied, and separately for each period in
+# which a factor changed. April to August are outside the relevant period entirely.
+#   Sep      limb1  45000  limb2  18000  limb3  32000  ->  18000
+#   Oct-Mar  limb1 270000  limb2 264000  limb3 192000  -> 192000
+#   total 210000
+#
+# The two passes AGREE at 210000. They reach it by different routes: the spec carries the
+# pre-tenancy months as an explicit zero segment, the Act excludes them from the relevant
+# period. They agree only because the spec floors limb 2 per segment. Without that floor
+# the spec would carry -40000 into the total and return 170000, which no reading of Rule 2A
+# supports. The floor in section 4.3 is what reconciles the two.
+#
+# Figures deliberately NOT written here, each of which a plausible implementation returns:
+#   242000  annualising the mid-year tenancy over twelve months (and the employer's own figure)
+#   258000  treating Bengaluru as a Rule 2A metro at 50%
+#   233000  substituting gross_17_1 for basic + DA + commission on turnover
+#   170000  letting the negative pre-tenancy segment offset the positive ones
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+blocking: []
+
+flags_present:
+  - NO_TEXT_LAYER                  # info,  scanned agreement, OCR path is normal here
+  - DESCRIPTION_NOT_USE_EVIDENCE   # info,  Article 30 says commercial on a residential lease
+  - RECITAL_ADDRESS_NOT_PREMISES   # info,  licensee lived in Mumbai before, premises Bengaluru
+  - EXECUTION_DATE_UNRECOVERABLE   # warn,  handwritten, never back-filled from the e-Stamp date
+  - CONTRACT_RATE_STALE            # warn,  clause 4 says 5%, the statute gives 2%
+  - NET_OF_TAX_GROSS_UP            # warn,  clause 4 splits into net plus tax, no gross-up applied
+  - SEGMENT_MID_MONTH_CHANGE       # warn,  occupation starts 15-09-2025, month attributed whole
+  - ANNUALISATION_REJECTED         # info,  occupancy 7 months, period-wise path recorded
+  - HRA_EMPLOYER_EXCEEDS_COMPUTED  # warn,  employer annualised; the return reduces the claim
+  - HRA_DISALLOWED_115BAC          # info,  the new regime costs the whole 210000
+  - PINNED_INTERPRETATION          # info,  194-IB part-month threshold, September
+
+tenancy:
+  fy_overlap_months: 7
+  occupancy_months_in_fy: 7
+  premises_city: "Bengaluru"
+  metro_rule_2a: false             # Rule 2A names Bombay, Calcutta, Delhi and Madras only
+  rent_paid_in_fy: 338000          # summed from rent_paid_by_month, never fee times twelve
+
+hra_feed:
+  computable: true
+  segments:
+    - from: "2025-04"
+      to: "2025-08"
+      months: 5
+      reason_for_boundary: "fy_start"
+      hra_received: 225000
+      salary_rule_2a: { basic: 300000, da_retirement: 75000, commission_turnover: 25000, total: 400000 }
+      rent_paid: 0
+      metro: false
+      limb_1_hra_received: 225000
+      limb_2_rent_less_10pct: -40000   # emitted unfloored so the floor is visible in the output
+      limb_3_metro_pct: 160000
+      exempt_segment: 0
+    - from: "2025-09"
+      to: "2025-09"
+      months: 1
+      reason_for_boundary: "tenancy_start"
+      hra_received: 45000
+      salary_rule_2a: { basic: 60000, da_retirement: 15000, commission_turnover: 5000, total: 80000 }
+      rent_paid: 26000
+      metro: false
+      limb_1_hra_received: 45000
+      limb_2_rent_less_10pct: 18000
+      limb_3_metro_pct: 32000
+      exempt_segment: 18000
+    - from: "2025-10"
+      to: "2026-03"
+      months: 6
+      reason_for_boundary: "rent_change"
+      hra_received: 270000
+      salary_rule_2a: { basic: 360000, da_retirement: 90000, commission_turnover: 30000, total: 480000 }
+      rent_paid: 312000
+      metro: false
+      limb_1_hra_received: 270000
+      limb_2_rent_less_10pct: 264000
+      limb_3_metro_pct: 192000
+      exempt_segment: 192000        # limb 3 binds, so the 40% flag is load bearing here
+  exempt_if_old_regime: 210000
+  exempt_if_new_regime: 0           # computed and disallowed, not unknown
+  exempt_bounds: null               # DA retirement status is stated, so no bounds arise
+  landlord_pan_required: true       # rent paid in the FY exceeds 100000
+  form16_crosscheck:
+    employer_granted_hra_10_13A: 242000
+    computed: 210000
+    status: "EMPLOYER_EXCEEDS"
+
+# The tenant-withholding half is carried because the fixture supplies the facts for it,
+# not because it is the behaviour under test.
+withholding:
+  tds_required: true
+  section: "194-IB"
+  threshold_applies: true
+  threshold_amount_monthly: 50000
+  rate_pct: 2                       # whole year at 2%: FY 2025-26 begins after 01-Oct-2024
+  tan_required: false
+  deduction_month: "2026-03"
+  aggregate_rent: 338000
+  tds_amount: 6760
+  statement: "26QC"
+  certificate: "16C"
+
+contract_reconciliation:
+  contract_rate_pct: 5
+  statutory_rate_pct: 2
+  x1_split_sums: true               # 49400 + 2600 = 52000
+  x2_rate_consistent: true          # 2600 / 52000 = 5%
+  conclusion: "consistent"
+  divergence: "stale"
+
+exposure:
+  as_of_date: "2026-07-20"
+  s201_default: false
+  total: 0                          # computed clean: deducted, deposited and returned on time

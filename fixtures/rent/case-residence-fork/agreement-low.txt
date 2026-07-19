@@ -1,0 +1,111 @@
+SYNTHETIC FIXTURE. Every name, address, amount, identifier and date below is invented.
+Structure follows references/rent-agreement-layout.md. No real agreement was consulted.
+Same document class as agreement.txt, at a monthly fee BELOW the s.194-IB Rs 50,000 line.
+Clause 4 carries the passing non-residence parenthetical the layout reference records, so
+this file is the input for both the status-absent variant and the low-quantum s.195 variant.
+
+text_chars_per_page = [0, 0, 0]
+
+--- page 1 -----------------------------------------------------------------
+
+                        INDIA NON JUDICIAL
+                     Government of Karnataka
+                              e-Stamp
+
+Certificate No.            :  IN-SY731905Z
+Certificate Issued Date    :  22-Aug-2025 03:47 PM
+Account Reference          :  KA-SHCIL-SY-OO91
+Unique Doc. Reference      :  SUBIN-KA-SYNTHFIXTURE-B
+Purchased by               :  SAVITRI P DESHMUKH
+Description of Document    :  Article 30 Lease of Immovable Property for
+                              commercial industrial property
+Property Description       :  LEAVE AND LICENSE AGREEMENT
+Consideration Price (Rs.)  :  2,64,000
+                              (Rupees Two Lakh Sixty Four Thousand Only)
+First Party                :  SAVITRI P DESHMUKH
+Second Party               :  MEERA J RAGHAVAN
+Stamp Duty Paid By         :  MEERA J RAGHAVAN
+Stamp Duty Amount(Rs.)     :  13,200
+                              (Rupees Thirteen Thousand Two Hundred Only)
+
+[QR BLOCK] pVnKcRtSdMbAwEqZyHxLoUiGfJ mWzTaQrYeNhPkDvCbXsLuIgFoJt
+[QR BLOCK] LhBqXmZoRfTuKeWpAdNyCvSgIj QcVtNzErKwMaPdYhLbXfUoSiGjT
+   e-stamp   e-stamp   e-stamp   e-stamp   e-stamp
+Page 1 of 3
+
+--- page 2 -----------------------------------------------------------------
+
+                       LEAVE AND LICENSE AGREEMENT
+
+1. Licensor(s):      SAVITRI P DESHMUKH
+2. Licensee(s):      MEERA J RAGHAVAN
+3. Property Address: Unit 7B, Harita Enclave, Doddanekkundi, Bengaluru,
+                     Karnataka
+4. Duration:         11 Months commencing from 01/09/2025
+5. License Fees:     22,000
+6. Deposit:          1,32,000
+
+This agreement is made and executed on ____________ , at Bengaluru
+
+BETWEEN
+
+Name: SAVITRI P DESHMUKH Age: 61 Years, Female residing at 14, Trilok Apartments,
+Bandra West, Mumbai, Maharashtra
+Herein after referred to as the "Licensor(s)"
+
+AND
+
+Name: MEERA J RAGHAVAN Age: 29 Years, Female, residing at 5, Sneha Nilaya,
+Basaveshwaranagar, Bengaluru, Karnataka
+Hereinafter referred to as the 'Licensee(s)'
+
+--- page 3 -----------------------------------------------------------------
+
+1. Period
+   The license is granted for a period of 11 Months commencing from 01/09/2025
+   and ending on 31/07/2026.
+
+2. License Fee
+   The Licensee shall pay to the Licensor a monthly license fee of Rs. 22,000
+   payable in advance on or before the 7th day of each calendar month.
+
+3. Deposit
+   The Licensee has paid an interest free refundable deposit of Rs. 1,32,000.
+
+4. TDS Payment
+   The monthly license fee being below the prescribed limit, the Licensee shall
+   deduct tax at source at the rate of 2% and shall pay Rs. 21,560 to the
+   Licensor and remit Rs. 440 towards tax, and shall file Form 26QC. The
+   Licensor (presently non resident) shall furnish such particulars as may be
+   required.
+
+5. Usage, Damages & Repairs
+6. No Tenancy
+7. Term
+8. Renewal            9. Possession        10. Alteration
+11. Inspection       12. Termination
+13. Commercial Use and Business Registration
+14. Use of the Premises
+    The premises shall be used for residential purposes only.
+15. Lock-in Period    16. Other Charges    17. Furniture and Appliances
+
+18. Miscellaneous Clauses
+    (a) The monthly rental of Rs. 22,000 is exclusive of maintenance charges.
+    (b) The deposit of Rs. 1,32,000 has been paid in a single instalment vide
+        reference SYN-TRF-B1.
+
+SCHEDULE (A)
+Unit 7B, Harita Enclave, Doddanekkundi, Bengaluru, Karnataka.
+
+IN WITNESS WHEREOF the parties have set their hands.
+
+LICENSOR                              LICENSEE
+[signature, handwritten, not recoverable]   [signature, handwritten, not recoverable]
+
+Witnesses:
+1. [handwritten, not recoverable]
+2. [handwritten, not recoverable]
+
+[NOTARY SEAL OVERPRINT] N0TAR + AL G0VT 0F KARN + TAKA REG N# adv s rr
+[date beneath seal, handwritten, not recoverable]
+Page 3 of 3

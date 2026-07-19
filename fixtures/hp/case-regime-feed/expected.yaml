@@ -1,0 +1,167 @@
+# SYNTHETIC expected output for fixtures/hp/case-regime-feed/
+# Behaviour: regime-feed. FY 2025-26 / AY 2026-27.
+# All PANs, names, account numbers, dates, rates and amounts are INVENTED. Not a real
+# taxpayer document.
+#
+# Written only from figures on which the two independent passes agreed:
+#   (a) references/house-property-parser.md sections 3.1 to 3.10 read literally;
+#   (b) s.23, s.24, s.26, s.71(3A), s.71B and s.115BAC from first principles, spec ignored.
+# The two passes agreed on every rupee figure below, on both limbs. They diverged only on
+# OUTPUT SHAPE, and that divergence is recorded under `gap` at the foot of this file rather
+# than being resolved into a figure.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "new_115bac"
+  tolerance: 1.0
+
+# ---------------------------------------------------------------------------
+# Limb 1: let-out, new regime  (cert.txt + facts.yaml)
+# ---------------------------------------------------------------------------
+letout:
+  blocking: []
+
+  property:
+    property_id: "PROP-SY-01"
+    use: "let_out"
+    expected_rent:
+      municipal_value: 240000
+      fair_rent: 264000
+      standard_rent: null          # not_applicable, so no rent-control ceiling
+      value: 264000                # max(municipal_value, fair_rent), uncapped
+    actual_rent_received: 360000
+    unrealised_rent_excluded: 0
+    vacancy_months: 0
+    gav: 360000                    # max(expected_rent, actual rent less unrealised)
+    gav_basis: "actual_rent"
+    municipal_taxes_paid: 18000    # paid by the owner during the year
+    nav: 342000
+
+  co_owners:
+    - ref: "rajiv"
+      share: 0.6
+      schedule_hp:
+        gross_rent_or_letable_value: 216000
+        taxes_paid_to_local_authority: 10800
+        annual_value: 205200
+        standard_deduction_24a: 61560      # 30% of NAV, never of GAV
+        interest_borrowed_capital_24b: 456000
+        income_from_house_property: -312360
+      interest_24b:
+        gross: 456000
+        cap_applied: null                  # let-out interest is uncapped in both regimes
+        cap_rung: "none_letout"
+        allowed: 456000
+      deduction_80c:
+        principal_repaid: 112800
+        stamp_duty_and_registration: 0
+        total_unclamped: 112800
+        eligible: false                    # 80C is old regime only
+        clawback_risk: false
+      setoff:
+        hp_loss: -312360
+        s71_3a_cap: 200000
+        loss_eligible_for_setoff: 0        # s.115BAC bars set-off against other heads
+        loss_carry_forward_s71b: 312360    # per the pinned interpretation, not settled law
+        brought_forward_hp_loss: 0         # b/f HP loss is old regime only
+
+    - ref: "sunita"
+      share: 0.4
+      schedule_hp:
+        gross_rent_or_letable_value: 144000
+        taxes_paid_to_local_authority: 7200
+        annual_value: 136800
+        standard_deduction_24a: 41040
+        interest_borrowed_capital_24b: 304000
+        income_from_house_property: -208240
+      interest_24b:
+        gross: 304000
+        cap_applied: null
+        cap_rung: "none_letout"
+        allowed: 304000
+      deduction_80c:
+        principal_repaid: 75200
+        stamp_duty_and_registration: 0
+        total_unclamped: 75200
+        eligible: false
+        clawback_risk: false
+      setoff:
+        hp_loss: -208240
+        s71_3a_cap: 200000
+        loss_eligible_for_setoff: 0
+        loss_carry_forward_s71b: 208240
+        brought_forward_hp_loss: 0
+
+  interpretations:
+    - code: "PINNED_INTERPRETATION"
+      topic: "115bac_letout_loss_carry_forward"
+      confidence: "unsettled"
+      action: "human confirmation required before filing"
+
+  flags:
+    - CHARGES_UNALLOCATED            # warn, charges 3500 in neither 24(b) nor 80C
+    - BORROWER_LIST_NOT_OWNERSHIP    # info, two names on the certificate
+    - HP_LOSS_EXCEEDS_71_3A_CAP      # info, both co-owner losses exceed 200000
+
+# ---------------------------------------------------------------------------
+# Limb 2: self-occupied, new regime  (cert-sop.txt + facts-sop.yaml)
+# ---------------------------------------------------------------------------
+self_occupied:
+  blocking: []
+
+  property:
+    property_id: "PROP-SY-02"
+    use: "self_occupied"
+    gav: 0                          # nil annual value u/s 23(2)
+    gav_basis: "nil_23_2"
+    municipal_taxes_paid: 0         # irrelevant against a nil annual value
+    nav: 0
+
+  co_owners:
+    - ref: "anita"
+      share: 1.0
+      schedule_hp:
+        gross_rent_or_letable_value: 0
+        taxes_paid_to_local_authority: 0
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
+      interest_24b:
+        gross: 245000               # retained so the old-regime comparison can use it
+        cap_rung: "standard"        # rung 4: post-1999, acquisition, completed in time
+        allowed: 0                  # disallowed outright, not capped
+      deduction_80c:
+        principal_repaid: 96000
+        stamp_duty_and_registration: 0
+        total_unclamped: 96000
+        eligible: false
+        clawback_risk: false
+      setoff:
+        hp_loss: 0
+        loss_eligible_for_setoff: 0
+        loss_carry_forward_s71b: 0
+        brought_forward_hp_loss: 0
+
+  flags:
+    - SOP_INTEREST_DISALLOWED_115BAC   # info
+
+# ---------------------------------------------------------------------------
+# gap: what the spec does not emit
+# ---------------------------------------------------------------------------
+# The spec produces ONE arm, selected by facts.regime, not a per-regime pair. No figure is
+# recorded here for the old-regime arm because the spec has no field to carry one. The two
+# passes agree these figures exist and are needed; only the Act-side pass can state them:
+#
+#   self_occupied, old regime:  interest allowed = min(245000, 200000) = 200000
+#                               income_from_house_property = -200000
+#   letout, old regime:         rajiv  loss_eligible_for_setoff = 200000 (s.71(3A) ceiling)
+#                                      loss_carry_forward_s71b  = 112360
+#                                      brought_forward_hp_loss  = 150000 (facts.yaml)
+#                               sunita loss_eligible_for_setoff = 200000
+#                                      loss_carry_forward_s71b  = 8240
+#
+# The brought-forward figure is the hard loss: 150000 is present in facts.yaml, is dropped
+# from a new-regime run, and cannot be reconstructed by any downstream consumer.

@@ -1,0 +1,138 @@
+# SYNTHETIC expected output for fixtures/hp/case-missing-facts/deed-50-50.
+# Every figure below is invented and derived only from this directory's cert.txt and facts.yaml.
+# Behaviour under test: same three-borrower certificate as ../absent-shares, but a 50/50 deed
+# between two of the three. The answer must be materially different from the one-third-each
+# default an implementation would otherwise reach for.
+#
+# Written only from figures on which two independent derivations agreed:
+#   (a) the spec followed literally, section by section;
+#   (b) the bare Act, ignoring the spec (s.22, s.23(1), s.24(a), s.24(b), s.26, s.71(3A), 80C).
+# Points of disagreement are recorded in the verifier report, not encoded here.
+#
+# Counterfactual, deliberately NOT encoded, recorded so the materiality is auditable:
+# one third each would give nav 105866.67, s.24(a) 31760, interest 137500, income -63393.33.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "old"
+  tolerance: 1.0
+
+blocking: []
+assessment_unit: CO_OWNERS
+
+certificate:
+  certificate_date: "19/04/2026"
+  lender_pan: "AAAPZ1043Q"
+  borrowers: ["ARAV MENON", "ISHITA MENON", "VIKRAM MENON"]
+  account_no: "LNSYN482913"
+  limit_sanctioned: 4500000.00
+  present_rate_of_interest: 8.65
+  interest_debited: 412500.00
+  period_from: "April 2025"
+  period_to: "March 2026"
+  repayment_principal: 128000.00
+  repayment_interest: 401200.00
+  repayment_charges: 3540.00
+  repayment_total: 532740.00
+
+property:
+  property_id: "PROP-SYN-1"
+  use: let_out
+  expected_rent:
+    municipal_value: 240000
+    fair_rent: 264000
+    standard_rent: null
+    value: 264000
+  actual_rent_received: 336000
+  unrealised_rent_excluded: 0
+  vacancy_months: 0
+  gav: 336000
+  gav_basis: actual_rent
+  municipal_taxes_paid: 18400
+  nav: 317600
+
+co_owners:
+  # Owner and borrower. 168000 - 9200 = 158800 NAV; 30% of NAV = 47640; interest is the
+  # accrual 412500 at 50%, uncapped because the property is let out.
+  - ref: "CO-A"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp: &half
+      gross_rent_or_letable_value: 168000.00
+      taxes_paid_to_local_authority: 9200.00
+      annual_value: 158800.00
+      standard_deduction_24a: 47640.00
+      interest_borrowed_capital_24b: 206250.00
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: -95090.00
+    interest_24b: &half_int
+      gross: 206250.00
+      pre_construction_instalment: 0
+      cap_applied: null
+      cap_rung: none_letout
+      allowed: 206250.00
+    deduction_80c: &half_80c
+      principal_repaid: 64000.00      # 128000 * 0.5; the 3540 Charges line enters neither limb
+      stamp_duty_and_registration: 0
+      total_unclamped: 64000.00       # unclamped; the 1.5L ceiling belongs to the tax step
+      eligible: true
+      clawback_risk: false
+    setoff: &half_setoff
+      hp_loss: -95090.00
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 95090.00   # magnitude; below the s.71(3A) cap, so all settable
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: null
+  - ref: "CO-B"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp: *half
+    interest_24b: *half_int
+    deduction_80c: *half_80c
+    setoff: *half_setoff
+  # On the loan, not on the deed. s.24(b) needs owner AND borrower, so nil, computed not guessed.
+  - ref: "CO-C"
+    share: 0.0
+    is_owner: false
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      interest_borrowed_capital_24b: 0
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: 0
+    interest_24b:
+      gross: 0
+      pre_construction_instalment: 0
+      cap_applied: null
+      cap_rung: none_letout
+      allowed: 0
+    deduction_80c:
+      principal_repaid: 0
+      stamp_duty_and_registration: 0
+      total_unclamped: 0
+      eligible: false
+      clawback_risk: false
+    setoff:
+      hp_loss: 0
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 0
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: null
+
+flags:
+  - code: CHARGES_UNALLOCATED
+    severity: warn
+  - code: INTEREST_ACCRUAL_PAID_DIVERGENCE
+    severity: warn
+  - code: BORROWER_LIST_NOT_OWNERSHIP
+    severity: info
+  - code: INTEREST_CLAIMANT_NOT_OWNER
+    severity: warn
+    co_owner: "CO-C"

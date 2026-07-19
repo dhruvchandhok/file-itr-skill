@@ -1,0 +1,157 @@
+# SYNTHETIC expected output for fixtures/hp/case-interest-caps/cert.txt + facts.yaml
+# Behaviour: interest-caps. FY 2025-26 / AY 2026-27.
+# All PANs, names, account numbers, dates and amounts are INVENTED. Not a real taxpayer document.
+#
+# Written only from figures on which the two independent passes agreed:
+#   (a) references/house-property-parser.md sections 1.6, 3.2, 3.4, 3.7, 3.9, 3.10 read literally;
+#   (b) s.23(2), s.24 with its first, second and third provisos, s.26, s.71(3A), s.71B and
+#       s.80C from first principles, spec ignored.
+#
+# THE TWO PASSES DISAGREED on the aggregate s.24(b) ceiling across the two nil-AV self-occupied
+# properties. Every figure that depends on that ceiling is therefore recorded below as DISPUTED
+# with both readings shown, and NO agreed value is asserted for it. See the disputed block.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "old"
+  tolerance: 1.0
+
+blocking: []
+
+assessment_unit: "CO_OWNERS"
+
+certificate:
+  certificate_date: "2026-05-12"
+  lender_pan: "BBBPY2211R"          # the BANK's PAN, never the assessee's
+  borrowers: ["ARJUN SYNTHETIC IYER", "PRIYA SYNTHETIC IYER"]
+  account_no: "LNSYN008821"
+  limit_sanctioned: 3600000.00
+  present_rate_of_interest: 9.15
+  interest_debited: 380000.00       # accrual; this is what s.24(b) uses
+  repayment_principal: 120000.00
+  repayment_interest: 372000.00     # paid; carried, never substituted
+  repayment_charges: 4800.00        # neither 24(b) nor 80C
+  repayment_total: 496800.00
+
+property:
+  property_id: "PROP-A-SYNTH"
+  use: "self_occupied"
+  gav: 0
+  gav_basis: "nil_23_2"
+  municipal_taxes_paid: 0
+  nav: 0
+
+# Agreed ladder determination. Property A: capital borrowed 10-06-2015, so on or after
+# 01-04-1999; the FY of borrowing ends 31-03-2016 and construction completed 20-08-2017, inside
+# five years. Second proviso rung, Rs 2,00,000. Property B: repair-and-renovation loan, so the
+# first proviso rung, Rs 30,000, whatever its date.
+ladder:
+  PROP-A-SYNTH:
+    rung: "standard"
+    own_ceiling: 200000
+  PROP-B-SYNTH:
+    rung: "repair_renovation"
+    own_ceiling: 30000
+
+co_owners:
+  - ref: "ARJUN_S_IYER"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      arrears_unrealised_rent_25a: null
+      # interest_borrowed_capital_24b and income_from_house_property: DISPUTED, see below
+    interest_24b:
+      gross: 190000                 # 380000 x 0.5, accrual not paid
+      pre_construction_instalment: 0
+      cap_rung: "standard"
+      # cap_applied and allowed: DISPUTED, see below
+    deduction_80c:
+      principal_repaid: 60000       # 120000 x 0.5, no charges folded in
+      stamp_duty_and_registration: 0
+      total_unclamped: 60000        # 1.5L ceiling belongs to the tax step
+      eligible: true
+      clawback_risk: false
+    setoff:
+      s71_3a_cap: 200000
+      loss_carry_forward_s71b: 0    # agreed: the loss is at or under the cap on both readings
+      brought_forward_hp_loss: 0
+      # hp_loss and loss_eligible_for_setoff: DISPUTED, see below
+
+  - ref: "PRIYA_S_IYER"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      arrears_unrealised_rent_25a: null
+    interest_24b:
+      gross: 190000
+      pre_construction_instalment: 0
+      cap_rung: "standard"
+    deduction_80c:
+      principal_repaid: 60000
+      stamp_duty_and_registration: 0
+      total_unclamped: 60000
+      eligible: true
+      clawback_risk: false
+    setoff:
+      s71_3a_cap: 200000
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: 0
+
+flags:
+  - code: "CHARGES_UNALLOCATED"
+    severity: "warn"
+  - code: "INTEREST_ACCRUAL_PAID_DIVERGENCE"
+    severity: "warn"
+    detail: { delta: 8000.00 }      # debited minus paid
+  - code: "CAP_LADDER_30K"
+    severity: "warn"
+    count: 2                        # one per co-owner, for PROP-B-SYNTH
+  - code: "CAP_RUNG_CONFLICT"
+    severity: "warn"
+    count: 2
+  - code: "BORROWER_LIST_NOT_OWNERSHIP"
+    severity: "info"
+
+interpretations: []                 # old regime, not let out
+
+# ---------------------------------------------------------------------------------------------
+# DISPUTED. No agreed figure exists for these lines, so none is frozen here.
+#
+# Spec pass, house-property-parser.md 3.4: "Where the ladder puts the two properties on different
+# rungs, the aggregate ceiling is the LOWER of the applicable rungs for the combined claim."
+#   aggregate ceiling per co-owner  = 30000
+#   combined s.24(b) allowed        = 30000
+#   hp_loss per co-owner            = -30000
+#   loss_eligible_for_setoff        = 30000
+#
+# Act pass, s.24 provisos read directly:
+#   first proviso  caps a s.23(2) property at Rs 30,000
+#   second proviso caps a post-01-04-1999 acquisition loan completed in time at Rs 2,00,000
+#   third proviso  caps the AGGREGATE of the first and second proviso deductions at Rs 2,00,000
+#   so:  PROP-B individually limited to 30000; PROP-A individually limited to 200000;
+#        combined = min(190000,200000) + min(45000,30000) = 220000, aggregate-limited to 200000
+#   aggregate ceiling per co-owner  = 200000
+#   combined s.24(b) allowed        = 200000
+#   hp_loss per co-owner            = -200000
+#   loss_eligible_for_setoff        = 200000 (exactly exhausts s.71(3A)), carry forward 0
+#
+# Difference: Rs 1,70,000 per co-owner, Rs 3,40,000 across the two. The spec understates.
+# Checks 20, 21 and 22 in checks.txt encode the Act pass and fail against spec-derived output.
+#
+# Secondary disagreement, not resolved by either pass: even taking the spec's aggregate ceiling,
+# the spec gives no rule ALLOCATING that ceiling between the two properties, and the v0 schema
+# carries no field for the other property's claim. The actual output used the most charitable
+# reading, allowed_this_property = min(gross, ceiling). A different implementation could as
+# defensibly return 0 for this property. That allocation gap is a second finding.

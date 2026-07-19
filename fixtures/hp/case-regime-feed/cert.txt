@@ -1,0 +1,44 @@
+# SYNTHETIC housing-loan interest certificate render - fixtures/hp/case-regime-feed/cert.txt
+# Behaviour under test: regime-feed. Let-out property, regime new_115bac, interest large enough
+# that the head runs to a loss above the s.71(3A) ceiling for each co-owner.
+# Every PAN, name, account number, date, rate and amount below is INVENTED.
+# Simulates: pdftotext -layout cert.pdf out.txt
+
+                                                          12/04/2026
+
+Shri RAJIV MENON                                          Bank's PAN : AAAPZ1234Q
+FLAT 7B SHREENIVAS HEIGHTS
+MUMBAI
+
+400072
+
+                    TO WHOMSOEVER IT MAY CONCERN
+                         INTEREST CERTIFICATE
+
+This is to certify that we have sanctioned a Housing loan to the under mentioned borrower(s),
+the details of which are given below.
+
+Name(s):        Shri. RAJIV MENON
+                Smt. SUNITA MENON
+
+ACCOUNT NO                                                LNSYN000417
+LIMIT SANCTIONED                                          6500000.00
+PRESENT RATE OF INTEREST                                  8.45 p.a.
+INTEREST DEBITED DURING THE YEAR                          760000.00
+
+As on 31/03/2026 the borrower has repaid a sum of Rs. 951500.00(in words): NINE LAKH FIFTY ONE
+THOUSAND FIVE HUNDRED ONLY.
+During the period from April 2025 to March 2026
+
+The break up towards the principal and interest is given below:
+
+Repayment towards Principal                               188000.00
+Repayment towards Interest                                760000.00
+Repayment towards Charges                                 3500.00
+Total Repayment                                           951500.00
+
+                                                          BRANCH MANAGER
+                                                          STATE BANK OF INDIA
+
+Housing Loan Interest Certificate can also be generated from our INB site by logging in and
+selecting Enquiries, Home Loan Int. Cert. Toll free 1800 11 2211 / 1800 425 3800.

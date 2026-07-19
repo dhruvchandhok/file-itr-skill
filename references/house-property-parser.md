@@ -300,7 +300,12 @@ and ascertainable**. Where they are not, s.26 does not apply and the property is
 - `shares_definite_and_ascertainable: false` -> `SHARES_NOT_ASCERTAINABLE` (**blocking**),
   `co_owners[].schedule_hp` all `null`, and `output.assessment_unit = "AOP"`. This is **not
   computable** by this spec: an AOP is a separate assessee with its own return. Do not approximate
-  it by splitting anyway.
+  it by splitting anyway. Explicitly, `co_owners[].share`, `co_owners[].interest_24b.*`,
+  `co_owners[].deduction_80c.*` and `co_owners[].setoff.*` are **also** `null`, as are the
+  property-level `property.gav`, `property.municipal_taxes_paid` and `property.nav`. An
+  operator-asserted share left populated in an AOP output is exactly the value a downstream
+  consumer picks up, so it does not survive. `s71_3a_cap` and `clawback_risk` are constants, not
+  computed figures, and keep their schema values.
 - The fact being **absent** is `FACT_MISSING_SHARES_DEFINITE` (**blocking**). Absence is not consent.
 
 **Where the rent lands changes nothing.** Rent credited entirely to one co-owner's bank account does
@@ -553,7 +558,7 @@ the tax step:
 
 ```
 deduction_80c = {
-  principal_repaid:              number|null,   # certificate.repayment_principal * share
+  principal_repaid:              number|null,   # owner AND borrower only; else 0. See below.
   stamp_duty_and_registration:   number|null,   # s.80C(2), year of payment
   total_unclamped:               number|null,
   eligible:                      boolean|null,
@@ -562,6 +567,25 @@ deduction_80c = {
 ```
 
 Rules:
+
+- **Owner AND borrower, exactly as in 3.6.** s.80C(2)(xviii)(c) allows deduction for "repayment of
+  the amount borrowed by the assessee", and s.80C requires the property to be one the income from
+  which is chargeable under the head *Income from house property* for that assessee. So:
+
+  ```
+  principal_repaid = if (is_owner and is_borrower)
+                     then certificate.repayment_principal * share
+                     else 0
+  ```
+
+  A co-owner who is not a borrower has no borrowed amount to repay: `principal_repaid = 0`, and
+  raise `PRINCIPAL_CLAIMANT_NOT_BORROWER` (warn). A borrower who is not an owner has no income
+  under the head: set `eligible: false` and raise `PRINCIPAL_CLAIMANT_NOT_OWNER` (warn). Both
+  conditions also force `eligible: false`, so the boolean never disagrees with the figure.
+
+  This is the same gate 3.6 applies to s.24(b), and it must be applied here independently rather
+  than inferred. Leaving 3.10 ungated hands a non-borrower a share of somebody else's principal,
+  and the wrong `eligible` boolean stays masked only while `share` is 0.
 
 - **Old regime only.** Under s.115BAC set `eligible: false`.
 - Allowed only **from the FY of completion**. Principal repaid before completion is **not**
@@ -581,9 +605,12 @@ Rules:
 
 ## 4. Flag taxonomy
 
-**Blocking** flags populate `output.blocking[]`. A non-empty `blocking` array means **do not file
-without human resolution**, and every dependent figure is `null`. All others populate
-`output.flags[]` and are advisory. Severity `info` items never block.
+**Blocking** flags populate `output.blocking[]` as **bare code strings**, e.g.
+`["SHARES_NOT_ASCERTAINABLE"]`, so membership is a plain string test. Where a blocking flag carries
+detail, emit it **additionally** as a full object in `output.flags[]` with `severity: "blocking"`;
+`blocking[]` itself never holds objects. A non-empty `blocking` array means **do not file without
+human resolution**, and every dependent figure is `null`. All others populate `output.flags[]` and
+are advisory. Severity `info` items never block.
 
 | Flag | Severity | Meaning |
 |---|---|---|
@@ -612,6 +639,8 @@ without human resolution**, and every dependent figure is `null`. All others pop
 | `INTEREST_OWNER_NOT_BORROWER` | warn | Co-owner not a borrower; interest nil (3.6) |
 | `BORROWER_NOT_ON_CERTIFICATE` | warn | Facts file claims a borrower the certificate does not name (3.6) |
 | `CERT_NAME_NOT_IN_FACTS` | warn | Certificate names a borrower absent from `co_owners[]` (3.6) |
+| `PRINCIPAL_CLAIMANT_NOT_BORROWER` | warn | Co-owner is not a borrower; no amount borrowed to repay, 80C principal nil (3.10) |
+| `PRINCIPAL_CLAIMANT_NOT_OWNER` | warn | Borrower is not an owner; no income under the head, 80C ineligible (3.10) |
 | `PRINCIPAL_PRE_COMPLETION` | warn | Principal repaid before completion; not 80C eligible (3.10) |
 | `80C_CLAWBACK` | warn | Property transferred within 5 years; prior deductions added back (3.10) |
 | `BORROWER_LIST_NOT_OWNERSHIP` | info | Multi-borrower certificate; the list is not an ownership list (1.4) |
@@ -776,7 +805,14 @@ jq -e '. as $r
               + $r.certificate.repayment_charges))
          and ([.co_owners[] | select(.deduction_80c.principal_repaid != null)
                | ((.deduction_80c.principal_repaid
-                   - ($r.certificate.repayment_principal * .share)) | length) <= 1] | all)' out.json
+                   - (if (.is_owner and .is_borrower)
+                      then ($r.certificate.repayment_principal * .share) else 0 end))
+                  | length) <= 1] | all)' out.json
+
+# (9b) The 80C gate is the same owner-AND-borrower gate as s.24(b) (3.6, 3.10)
+jq -e '[.co_owners[] | select(.is_owner == false or .is_borrower == false)
+        | ((.deduction_80c.principal_repaid // 0) == 0)
+          and (.deduction_80c.eligible != true)] | all' out.json
 
 # (10) 80C is emitted unclamped; the 1.5L ceiling belongs to the tax step
 jq -e '[.co_owners[] | select(.deduction_80c.total_unclamped != null)

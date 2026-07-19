@@ -1,0 +1,132 @@
+SYNTHETIC FIXTURE INPUT. Every name, amount, identifier and date below is invented for this
+test. Not derived from, and not corresponding to, any real agreement. Shape follows
+references/rent-agreement-layout.md; values are fabricated.
+
+Simulates the OCR text layer of a scanned notarised Leave and License agreement (the real class
+has NO text layer; this file stands in for the OCR output that the vision path produces).
+Layout quirks reproduced: wrapped Description of Document with an unrelated Article text,
+Consideration Price that is not the rent, QR blocks OCRing as noise, seal overprint corrupting a
+digit, a stale 5% TDS clause with a net/tax split, and an unrecoverable handwritten date.
+
+                        INDIA NON JUDICIAL
+                     Government of SYNTHSTATE
+                              e-Stamp
+
+Certificate No.            :  IN-SY123456Z
+Certificate Issued Date    :  14-Aug-2025 11:42 AM
+Account Reference          :  SYNTHVENDOR (SY)/ sysynth01/ SYNTHTOWN/ SY-BX
+Unique Doc. Reference      :  SUBIN-SYSYNTH0100SYNTH
+Purchased by               :  RAVEENA SYNTHNAME
+Description of Document    :  Article 30 Lease of Immovable Property including
+                              commercial industrial property agreement
+Property Description       :  LEAVE AND LICENSE AGREEMENT
+Consideration Price (Rs.)  :  450000
+                              (Four Lakh Fifty Thousand Only)
+First Party                :  DEVIKA SYNTHLICENSOR
+Second Party               :  RAVEENA SYNTHNAME
+Stamp Duty Paid By         :  RAVEENA SYNTHNAME
+Stamp Duty Amount(Rs.)     :  4500
+                              (Four Thousand Five Hundred Only)
+
+[QR] a8f2c1d0 e77b 4a19 :: ##%%^^ scanner artefact block one
+[QR] 2b6e9f44 c103 4d55 :: %%##&& scanner artefact block two
+
+                       LEAVE AND LICENSE AGREEMENT
+
+1. Licensor(s):      DEVIKA SYNTHLICENSOR
+2. Licensee(s):      RAVEENA SYNTHNAME
+3. Property Address: No. 4, Synth Residency, Synthnagar, Synthtown, SYNTHSTATE
+4. Duration:         12 Months commencing from 01/04/2025
+5. License Fees:     75000
+6. Deposit:          150000
+
+This agreement is made and executed on ______________ , 2025, at Synthtown
+(execution date handwritten over the notary seal, not recoverable from the scan)
+
+BETWEEN
+
+Name: DEVIKA SYNTHLICENSOR Age: 51 Years, Female residing at No. 12, Synth Layout, Synthtown
+Herein after referred to as the "Licensor(s)" of the ONE PART
+
+AND
+
+Name: RAVEENA SYNTHNAME Age: 34 Years, Female, residing at Flat 7, Old Synth Court, Synthtown
+Hereinafter referred to as the 'Licensee(s)' of the OTHER PART
+
+1. Period
+   The license is granted for a period of 12 months commencing 01/04/2025 and expiring
+   31/03/2026.
+
+2. License Fee
+   The Licensee shall pay a monthly license fee of Rs. 75000 (Rupees Seventy Five Thousand Only)
+   on or before the fifth day of each calendar month.
+
+3. Deposit
+   An interest free refundable deposit of Rs. 150000 (Rupees One Lakh Fifty Thousand Only).
+
+4. TDS Payment
+   The Licensee shall deduct tax at source at the rate of 5% on the monthly license fee and
+   shall remit Rs. 71250 to the Licensor and Rs. 3750 to the credit of the Central Government.
+   The Licensee shall file Form 26QC and issue Form 16C to the Licensor.
+   (net 71250 + tax 3750 = 75000; 3750 / 75000 = 5%, internally consistent but STALE:
+    the statutory rate for FY 2025-26 is 2% following the 01-Oct-2024 reduction)
+
+5. Usage, Damages & Repairs
+   Ordinary wear and tear excepted.
+
+6. No Tenancy
+   Nothing herein creates a tenancy or any interest in the premises.
+
+7. Term
+   Coterminous with the Period in clause 1.
+
+8. Renewal
+   By mutual consent in writing.
+
+9. Possession
+   Possession handed over on the commencement date.
+
+10. Alteration
+    No structural alteration without written consent.
+
+11. Inspection
+    On reasonable notice.
+
+12. Termination
+    Either party may terminate on two months written notice.
+
+13. Commercial Use and Business Registration
+    The premises shall not be used for any commercial purpose or business registration.
+
+14. Use of the Premises
+    Residential use by the Licensee and immediate family only.
+
+15. Lock-in Period
+    Six months from the commencement date.
+
+16. Other Charges
+    Electricity and water charges to the Licensee's account.
+
+17. Furniture and Appliances
+    Per the inventory in SCHEDULE (A).
+
+18. Miscellaneous Clauses
+    18.1 The monthly rental of Rs. 750OO shall be paid by bank transfer.
+         (seal overprint: second and third characters of the amount OCR as letter O for zero)
+    18.2 The deposit is payable in two instalments of Rs. 75000 each.
+    18.3 The Licensor's Permanent Account Number is AAAPZ1234Q.
+
+SCHEDULE (A)
+   Premises: a two bedroom residential flat admeasuring 1100 square feet.
+   Inventory: 2 ceiling fans, 1 geyser, 1 modular kitchen, 3 wardrobes.
+
+IN WITNESS WHEREOF the parties have set their hands on the day and year first above written.
+
+LICENSOR                                  LICENSEE
+[signature]                               [signature]
+
+Witnesses:
+1. [signature]
+2. [signature]
+
+[notary stamp overprints the execution date block]

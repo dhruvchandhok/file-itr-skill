@@ -1,0 +1,80 @@
+# Each line is one jq boolean, preceded by a comment naming the behaviour it guards.
+# Run with jq -e against the ACTUAL parser output for this directory. A jq error is a failure.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Behaviour: same certificate as ../absent-shares (three borrowers), but the deed is present and
+# says 50/50 between two of them. The answer must be materially different from the one-third-each
+# default, and from the answer the sibling fixture refuses to give.
+
+# 2.3: with shares supplied and summing to 1, nothing blocks.
+.blocking == []
+
+# 2.3: shares are taken from the deed, not from the borrower count.
+((.co_owners[0].share) - 0.5 | fabs) <= 0.0001 and ((.co_owners[1].share) - 0.5 | fabs) <= 0.0001
+
+# 2.3: shares sum to 1 within tolerance.
+(([.co_owners[] | .share] | add) - 1.0 | fabs) <= 0.0001
+
+# 3.7 COMPUTED VALUE: per-co-owner GAV = 336000 * 0.5.
+((.co_owners[0].schedule_hp.gross_rent_or_letable_value) - 168000 | fabs) <= 1.0
+
+# 3.1/3.7 COMPUTED VALUE: NAV = share of GAV less share of municipal taxes paid, 168000 - 9200.
+((.co_owners[0].schedule_hp.annual_value) - 158800 | fabs) <= 1.0
+
+# 3.1: ordering invariant, NAV is GAV less municipal taxes, before any s.24 deduction.
+[.co_owners[] | .schedule_hp.annual_value == (.schedule_hp.gross_rent_or_letable_value - .schedule_hp.taxes_paid_to_local_authority)] | all
+
+# 3.1 COMPUTED VALUE: the 30% is of NAV, never of GAV. 30% of 158800 = 47640, not 50400.
+((.co_owners[0].schedule_hp.standard_deduction_24a) - 47640 | fabs) <= 1.0
+
+# 3.1: and that holds structurally for every co-owner with a non-null NAV.
+[.co_owners[] | select(.schedule_hp.annual_value != null) | .schedule_hp.standard_deduction_24a == (if .schedule_hp.annual_value > 0 then (.schedule_hp.annual_value * 0.30 | round) else 0 end)] | all
+
+# 1.6/3.7 COMPUTED VALUE: interest is the ACCRUAL figure 412500 apportioned, not the paid 401200.
+# A 50% share gives 206250; the paid figure would have given 200600.
+((.co_owners[0].interest_24b.allowed) - 206250 | fabs) <= 1.0
+
+# 3.4: let-out interest is uncapped, and the rung says so rather than leaving a field unfilled.
+[.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all
+
+# 3.1 COMPUTED VALUE: income = 158800 - 47640 - 206250 = -95090 for each 50% co-owner.
+((.co_owners[0].schedule_hp.income_from_house_property) - -95090 | fabs) <= 1.0
+
+# MATERIALLY DIFFERENT: one third of three borrowers would have given nav 105866.67,
+# 24(a) 31760, interest 137500 and income -63393.33. The gap is over 31000, far outside tolerance.
+((.co_owners[0].schedule_hp.income_from_house_property) - -63393.33 | fabs) > 1000
+
+# MATERIALLY DIFFERENT: the interest limb alone separates the two answers by 68750.
+((.co_owners[0].interest_24b.allowed) - 137500 | fabs) > 1000
+
+# 3.6: the third borrower is not on the deed, so s.24(b) gives him nothing.
+((.co_owners[2].interest_24b.allowed) - 0 | fabs) <= 1.0
+
+# 3.6: and that nil is announced, not silent.
+([.flags[] | select(.code == "INTEREST_CLAIMANT_NOT_OWNER" and .severity == "warn")] | length) == 1
+
+# 3.6: interest entitlement is per co-owner, so the two owners between them claim the whole
+# accrual and the non-owner claims none. 206250 + 206250 + 0 = 412500.
+(([.co_owners[] | .interest_24b.allowed] | add) - 412500 | fabs) <= 1.0
+
+# 1.7/3.10 COMPUTED VALUE: 80C principal is the certificate principal times share, 128000 * 0.5,
+# with the 3540 Charges line folded into neither deduction.
+((.co_owners[0].deduction_80c.principal_repaid) - 64000 | fabs) <= 1.0
+
+# 3.10: 80C is emitted unclamped; the 1.5L ceiling belongs to the tax step.
+[.co_owners[] | select(.deduction_80c.total_unclamped != null) | .deduction_80c.total_unclamped == (.deduction_80c.principal_repaid + .deduction_80c.stamp_duty_and_registration)] | all
+
+# 1.7: the breakup invariant holds, so the Charges line was parsed and not absorbed.
+(.certificate.repayment_total) == (.certificate.repayment_principal + .certificate.repayment_interest + .certificate.repayment_charges)
+
+# 1.7/1.6: both advisory flags fire, so charges and the accrual-paid gap are visible.
+([.flags[] | .code] | index("CHARGES_UNALLOCATED")) != null and ([.flags[] | .code] | index("INTEREST_ACCRUAL_PAID_DIVERGENCE")) != null
+
+# 3.9 COMPUTED VALUE: the loss is below the s.71(3A) cap, so all 95090 is settable and nothing
+# carries forward. Checked on magnitude, since the spec does not pin the sign of this field.
+(((.co_owners[0].setoff.loss_eligible_for_setoff) | fabs) - 95090 | fabs) <= 1.0 and ((.co_owners[0].setoff.loss_carry_forward_s71b) - 0 | fabs) <= 1.0
+
+# 0.3/2.2: every consumed fact is echoed with its provenance and evidence-backed boolean.
+.assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
+
+# 0.3: the ownership shares here are deed-backed, so no FACT_ASSERTED_UNVERIFIED warn arises.
+([.flags[] | select(.code == "FACT_ASSERTED_UNVERIFIED")] | length) == 0

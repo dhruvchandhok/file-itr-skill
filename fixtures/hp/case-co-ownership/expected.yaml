@@ -1,0 +1,239 @@
+# SYNTHETIC FIXTURE. Ground truth for fixtures/hp/case-co-ownership.
+# All values invented. No figure here derives from any real document.
+#
+# Behaviour under test: s.26 apportionment by the deed share; rent collected into one
+# co-owner's account being irrelevant; a co-borrower who is not a co-owner deducting
+# nothing; and indefinite shares failing s.26 into an AOP, which is blocking.
+#
+# Figures below are the FIRST-PRINCIPLES result. Where references/house-property-parser.md
+# read literally gives a different answer, the field is named in `disputed:` at the bottom
+# and the spec figure is recorded there. expected.yaml itself never carries a figure the
+# two passes agree is wrong.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "old"
+  tolerance: 1.0
+
+# ---------------------------------------------------------------------------
+# Main case: facts.yaml (shares definite, deed 60/40, loan A+C)
+# ---------------------------------------------------------------------------
+
+blocking: []
+assessment_unit: "CO_OWNERS"
+
+certificate:
+  certificate_date: "2026-04-15"
+  lender_pan: "CCCPX0022S"          # the BANK's PAN, off the borrower's name line
+  borrowers: ["A SYNTHETIC OWNER", "C SYNTHETIC COBORROWER"]
+  account_no: "LNSYN004417"
+  limit_sanctioned: 5000000
+  present_rate_of_interest: 8.65     # " p.a." stripped; cannot reconstruct interest
+  interest_debited: 412000           # accrual, and the figure s.24(b) uses
+  period_from: "April 2025"
+  period_to: "March 2026"
+  repayment_principal: 198000
+  repayment_interest: 408500         # paid, carried but not substituted
+  repayment_charges: 12000           # neither 24(b) nor 80C
+  repayment_total: 618500
+
+property:
+  property_id: "PROP-SYNTH-1"
+  use: "let_out"
+  expected_rent:
+    municipal_value: 300000
+    fair_rent: 340000
+    standard_rent: null              # not_applicable, so no rent-control ceiling
+    value: 340000
+  actual_rent_received: 480000
+  unrealised_rent_excluded: 0
+  vacancy_months: 0
+  gav: 480000                        # higher of expected rent and actual rent
+  gav_basis: "actual_rent"
+  municipal_taxes_paid: 36000
+  nav: 444000
+
+co_owners:
+  - ref: "CO-A"                      # owner 60% AND borrower: full entitlement on its share
+    share: 0.60
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 288000
+      taxes_paid_to_local_authority: 21600
+      annual_value: 266400
+      standard_deduction_24a: 79920  # 30% of NAV, never of GAV
+      interest_borrowed_capital_24b: 247200
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: -60720
+    interest_24b:
+      gross: 247200
+      pre_construction_instalment: 0
+      pre_construction_instalment_index: null
+      cap_applied: null              # let out, so uncapped
+      cap_rung: "none_letout"
+      allowed: 247200
+    deduction_80c:
+      principal_repaid: 118800
+      stamp_duty_and_registration: 0
+      total_unclamped: 118800        # 1.5L ceiling belongs to the tax step
+      eligible: true
+      clawback_risk: false
+    setoff:
+      hp_loss: -60720
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 60720
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: null
+
+  - ref: "CO-B"                      # owner 40%, NOT a borrower
+    share: 0.40
+    is_owner: true
+    is_borrower: false
+    schedule_hp:
+      gross_rent_or_letable_value: 192000   # taxed on her share though A banks all the rent
+      taxes_paid_to_local_authority: 14400
+      annual_value: 177600
+      standard_deduction_24a: 53280
+      interest_borrowed_capital_24b: 0      # s.24(b) needs owner AND borrower
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: 124320
+    interest_24b:
+      gross: 0
+      pre_construction_instalment: 0
+      pre_construction_instalment_index: null
+      cap_applied: null
+      cap_rung: "none_letout"
+      allowed: 0
+    deduction_80c:
+      principal_repaid: 0            # DISPUTED, see below. She borrowed nothing to repay.
+      stamp_duty_and_registration: 0
+      total_unclamped: 0
+      eligible: false
+      clawback_risk: false
+    setoff:
+      hp_loss: 0
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 0
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: null
+
+  - ref: "CO-C"                      # borrower, NOT on the deed: nothing anywhere
+    share: 0.00
+    is_owner: false
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      interest_borrowed_capital_24b: 0
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: 0
+    interest_24b:
+      gross: 0
+      pre_construction_instalment: 0
+      pre_construction_instalment_index: null
+      cap_applied: null
+      cap_rung: "none_letout"
+      allowed: 0
+    deduction_80c:
+      principal_repaid: 0
+      stamp_duty_and_registration: 0
+      total_unclamped: 0
+      eligible: false                # DISPUTED, see below. No income under the head.
+      clawback_risk: false
+    setoff:
+      hp_loss: 0
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 0
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: null
+
+flags:
+  - code: "BORROWER_LIST_NOT_OWNERSHIP"
+    severity: "info"
+  - code: "CHARGES_UNALLOCATED"
+    severity: "warn"
+  - code: "INTEREST_ACCRUAL_PAID_DIVERGENCE"
+    severity: "warn"                 # 412000 debited vs 408500 paid, delta 3500
+  - code: "RENT_SPLIT_NOT_SHARE_SPLIT"
+    severity: "warn"                 # asserted 100/0 collection split; shares used
+  - code: "INTEREST_OWNER_NOT_BORROWER"
+    severity: "warn"
+    co_owner: "CO-B"
+  - code: "INTEREST_CLAIMANT_NOT_OWNER"
+    severity: "warn"
+    co_owner: "CO-C"
+
+interpretations: []
+
+# Non-linearity worth stating, since it is what a naive implementation gets wrong.
+# Interest is per co-owner, not a property total split by share. The 40% slice referable
+# to CO-B's share is claimable by nobody, so:
+totals_note:
+  interest_allowed_across_co_owners: 247200          # not the certificate's 412000
+  income_summed_across_co_owners: 63600
+  property_level_income_if_split_by_share: -101200   # WRONG, and would understate CO-B by 164800
+
+# ---------------------------------------------------------------------------
+# Variant: facts-aop.yaml (deed conveys "jointly", shares not ascertainable)
+# ---------------------------------------------------------------------------
+
+aop_variant:
+  blocking: ["SHARES_NOT_ASCERTAINABLE"]
+  assessment_unit: "AOP"
+  note: >
+    The operator asserted 0.50/0.50. It sums to 1 and looks computable, and that is exactly
+    the trap. s.26 applies only where the respective shares are definite and ascertainable;
+    otherwise the property is assessed as an association of persons, a separate assessee with
+    its own return. Every per-co-owner figure is null, never 0, and the property chain is not
+    approximated by splitting anyway.
+  co_owners:
+    - ref: "CO-A"
+      share: null
+      schedule_hp_all_fields: null
+    - ref: "CO-B"
+      share: null
+      schedule_hp_all_fields: null
+  flags:
+    - code: "FACT_ASSERTED_UNVERIFIED"
+      severity: "warn"
+      fact: "ownership_shares"
+    - code: "CERT_NAME_NOT_IN_FACTS"
+      severity: "warn"
+
+# ---------------------------------------------------------------------------
+# Resolved: both fields below were disputed against an earlier draft of section 3.10,
+# which split 80C principal by share with no borrower gate. The spec now carries the
+# owner-AND-borrower gate and the PRINCIPAL_CLAIMANT_NOT_BORROWER /
+# PRINCIPAL_CLAIMANT_NOT_OWNER warns, so it agrees with first_principles below and the
+# spec_literal column is the superseded reading, kept for the audit trail only.
+# ---------------------------------------------------------------------------
+
+resolved:
+  - field: "co_owners[CO-B].deduction_80c.principal_repaid"
+    spec_literal: 79200
+    first_principles: 0
+    spec_section: "3.10"
+    reason: >
+      Section 3.10 computes principal_repaid as certificate.repayment_principal * share with no
+      gate at all, so a co-owner who never borrowed is handed 40% of the loan principal as an
+      80C deduction. s.80C(2)(xviii)(c) allows deduction for "repayment of the amount borrowed
+      by the assessee". CO-B borrowed nothing and repays nothing, so there is no such amount.
+      Section 3.6 already imposes the owner-AND-borrower test on s.24(b) and even flags
+      INTEREST_OWNER_NOT_BORROWER for this exact person; 3.10 does not carry the test across.
+      expected.yaml carries the first-principles figure.
+  - field: "co_owners[CO-C].deduction_80c.eligible"
+    spec_literal: true
+    first_principles: false
+    spec_section: "3.10"
+    reason: >
+      Same root cause, other face. 3.10 gates eligibility only on regime and completion date,
+      never on ownership, so a co-borrower who is not on the deed is marked eligible. s.80C
+      requires the property to be one "the income from which is chargeable to tax under the head
+      Income from house property" for that assessee. CO-C has no such income. The figure happens
+      to be 0 here only because share is 0; the eligibility boolean is still wrong, and it would
+      become a wrong figure the moment a deployment sourced principal from anything but share.

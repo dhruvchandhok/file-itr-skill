@@ -1,0 +1,77 @@
+# interest-caps checks. One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Checks 1-17 encode figures on which both independent passes agreed.
+# Checks 18-20 encode the third proviso to s.24 and are the DEFECT WITNESSES: they fail against
+# output computed from references/house-property-parser.md section 3.4 as written.
+
+# every fact is evidence-backed and present, so nothing blocks and no figure is null
+(.blocking | length) == 0
+
+# self-occupied annual value is nil u/s 23(2), so the whole pre-interest chain is zero
+[.co_owners[] | .schedule_hp.gross_rent_or_letable_value == 0 and .schedule_hp.annual_value == 0 and .schedule_hp.standard_deduction_24a == 0] | all
+
+# the ladder did NOT drop property A to a 30k rung: post-1999 acquisition loan completed inside
+# 5 years of the end of the FY of borrowing is rung 4
+[.co_owners[] | .interest_24b.cap_rung == "standard"] | all
+
+# the 5-year test runs from the end of the FY of borrowing, not the borrow date: FY 2015-16 ends
+# 31-03-2016, completion 20-08-2017 is inside, so no not_completed_5y rung
+[.co_owners[] | .interest_24b.cap_rung != "not_completed_5y"] | all
+
+# computed VALUE: s.24(b) gross per co-owner is the ACCRUED figure times share, 380000 x 0.5
+[.co_owners[] | ((.interest_24b.gross) - 190000 | fabs) <= 1.0] | all
+
+# gross uses interest debited, never the repayment-side interest paid (372000 x 0.5 = 186000)
+[.co_owners[] | ((.interest_24b.gross) - 186000 | fabs) > 1.0] | all
+
+# the breakup invariant holds, so the Charges line was parsed out rather than folded into interest
+((.certificate.repayment_total) - (.certificate.repayment_principal + .certificate.repayment_interest + .certificate.repayment_charges) | fabs) <= 1.0
+
+# charges never reach the interest deduction: gross is debited x share, with 4800 x 0.5 not added
+. as $r | [$r.co_owners[] | ((.interest_24b.gross) - (($r.certificate.interest_debited * .share) + ($r.certificate.repayment_charges * .share)) | fabs) > 1.0] | all
+
+# the cap is PER CO-OWNER, not per property: two equal co-owners carry the same ceiling
+(.co_owners[0].interest_24b.cap_applied) == (.co_owners[1].interest_24b.cap_applied)
+
+# computed VALUE: neither co-owner's ceiling is scaled to 0.5 x 200000 = 100000
+[.co_owners[] | ((.interest_24b.cap_applied) - 100000 | fabs) > 1.0] | all
+
+# the allowed deduction never exceeds the ceiling that was applied
+[.co_owners[] | select(.interest_24b.allowed != null) | .interest_24b.allowed <= .interest_24b.cap_applied] | all
+
+# schedule HP interest line is the capped figure, not the gross
+[.co_owners[] | .schedule_hp.interest_borrowed_capital_24b == .interest_24b.allowed] | all
+
+# the income line is NAV less 24(a) less 24(b), interest deducted last
+[.co_owners[] | ((.schedule_hp.income_from_house_property) - (.schedule_hp.annual_value - .schedule_hp.standard_deduction_24a - .schedule_hp.interest_borrowed_capital_24b) | fabs) <= 1.0] | all
+
+# the second self-occupied property sits on the repair-or-renovation rung, flagged per co-owner
+([.flags[] | select(.code == "CAP_LADDER_30K")] | length) == 2 and ([.flags[] | select(.code == "CAP_LADDER_30K") | .detail.cap == 30000] | all)
+
+# two self-occupied properties on different rungs raise CAP_RUNG_CONFLICT rather than resolving silently
+([.flags[] | select(.code == "CAP_RUNG_CONFLICT")] | length) == 2
+
+# computed VALUE: the s.71(3A) inter-head ceiling is the constant Rs 2,00,000, emitted not applied
+[.co_owners[] | ((.setoff.s71_3a_cap) - 200000 | fabs) <= 1.0] | all
+
+# s.71(3A): the amount offered for inter-head set-off never exceeds the cap
+[.co_owners[] | select(.setoff.loss_eligible_for_setoff != null) | .setoff.loss_eligible_for_setoff <= .setoff.s71_3a_cap] | all
+
+# s.71B: set-off plus carry-forward exhausts the loss, nothing is lost between the two
+[.co_owners[] | ((.setoff.loss_eligible_for_setoff + .setoff.loss_carry_forward_s71b) - (- .setoff.hp_loss) | fabs) <= 1.0] | all
+
+# computed VALUE: 80C principal is the certificate principal times share, no charges folded in
+[.co_owners[] | ((.deduction_80c.principal_repaid) - 60000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 18. Third proviso to s.24: where the two nil-AV properties sit on different
+# rungs the AGGREGATE ceiling is Rs 2,00,000, with the 30k property individually limited to
+# 30,000. It is not the lower rung. Spec 3.4 says "lower of the applicable rungs" and yields 30000.
+[.co_owners[] | ((.interest_24b.aggregate_across_self_occupied.ceiling) - 200000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 19. computed VALUE: per co-owner the combined admissible s.24(b) is
+# min(190000, 200000) + min(45000, 30000) = 220000, aggregate-limited to 200000.
+[.co_owners[] | ((.interest_24b.aggregate_across_self_occupied.combined_allowed) - 200000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 20. computed VALUE: the resulting head loss per co-owner is Rs 2,00,000, which
+# exactly exhausts the s.71(3A) ceiling and carries nothing forward u/s 71B.
+[.co_owners[] | ((.setoff.hp_loss) - (-200000) | fabs) <= 1.0] | all
