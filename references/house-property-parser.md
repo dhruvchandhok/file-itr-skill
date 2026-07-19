@@ -1,0 +1,837 @@
+# House-Property Parser Spec (v0, landlord side)
+
+Turns a **bank housing-loan interest certificate** plus a **facts file** into an **ITR-2 Schedule HP**
+object **per co-owner**, for **FY 2025-26 / AY 2026-27**.
+
+This is the **landlord side** only: ownership, annual value, s.24 deductions, s.26 apportionment and
+the 80C principal hook. The tenant side (s.194-IB / s.195 withholding and HRA u/s 10(13A)) is a
+separate spec and is named in section 6.
+
+The certificate is a **narrow** document. It supplies interest and principal and nothing else. Every
+fact that decides *who may deduct* and *how much* comes from the facts file, and the central design
+problem of this spec is refusing to guess when the facts file is silent or unevidenced.
+
+This spec encodes **statutory rules only** and carries **no real figures**. Amounts in examples are
+placeholder tokens (`<amt>`), never real values.
+
+Pipeline order is **mandatory**:
+
+```
+0. Input contract (certificate + facts.yaml with provenance)
+1. Certificate extraction
+2. Missing-fact resolution        ->  may block before any arithmetic
+3. Annual-value and deduction chain (GAV -> NAV -> 24(a) -> 24(b))
+4. Flags
+5. Output JSON (per co-owner)
+```
+
+Step 2 runs to completion **before** step 3 begins. A blocking fact gap must not be discovered
+halfway through an arithmetic chain that has already emitted zeroes.
+
+---
+
+## 0. Input contract
+
+### 0.1 Declared inputs
+
+| Input | Required | Role |
+|---|---|---|
+| Bank housing-loan interest certificate (`pdftotext -layout` output) | yes | Interest, principal, charges, borrower list |
+| `facts.yaml` | yes | Ownership, use, rent, municipal taxes, dates, regime |
+| Second and subsequent certificates (multiple loans on one property) | no | Out of v0 scope (section 6) |
+| Prior-year ITR Schedule CFL / HP | no | Brought-forward HP loss; hook only in v0 |
+
+Both required inputs absent-or-unreadable is a hard stop:
+
+- No certificate supplied -> `NO_CERTIFICATE_INPUT` (**blocking**).
+- No facts file supplied -> `NO_FACTS_INPUT` (**blocking**). The certificate alone can never produce
+  a Schedule HP object. Do not emit a partial one.
+
+### 0.2 Certificate preconditions
+
+Per `hp-cert-layout.md`:
+
+- Net-banking certificates are commonly password protected. The parser consumes an **already
+  unlocked** file and must **not** attempt decryption. A file that still refuses to render text
+  raises `CERT_ENCRYPTED` (**blocking**).
+- These are normally generated PDFs with a real text layer. If `pdftotext -layout` returns empty or
+  near-empty output the file is a **scan**, and v0 stops with `CERT_NO_TEXT_LAYER` (**blocking**).
+  The OCR path is deferred (section 6).
+- Format varies by bank. Key on **labels**, never on line or column position. Field order is
+  observed-not-guaranteed.
+
+### 0.3 The facts file and its provenance model
+
+`facts.yaml` supplies every fact the certificate cannot. Each fact is an object, never a bare scalar:
+
+```yaml
+property_use:
+  value: let_out
+  provenance: agreement          # see the enum below
+  source_ref: "<doc-id>#<clause>"  # free-text pointer for the human, never parsed
+```
+
+**Provenance is not a flat enum of present/absent.** An adversarial review of an earlier draft found
+that a flat enum catches an **absent** fact but never a **wrong** one: an operator who confidently
+supplies a wrong ownership share passes every guard, and the resulting return is wrong with full
+internal consistency. So provenance is split into two classes:
+
+| Class | Values | Meaning |
+|---|---|---|
+| **evidence-backed** | `sale_deed`, `municipal_receipt`, `agreement`, `form16`, `certificate` | A document exists and the operator read it |
+| **asserted** | `operator_unverified` | Someone said so |
+
+Rules:
+
+- `provenance` is **mandatory** on every fact. A fact supplied without one is treated as
+  `operator_unverified`, and additionally raises `PROVENANCE_ABSENT` (warn).
+- An unrecognised provenance value is **not** promoted to evidence-backed. Treat as asserted and
+  raise `PROVENANCE_UNKNOWN` (warn).
+- Every fact the parser consumes is echoed into `output.assumptions[]` with its value, its
+  provenance and its evidence-backed boolean. The echo is unconditional: a fact used but not echoed
+  is a defect.
+
+**High-impact facts** are the ones where a wrong value silently changes the tax, as opposed to
+producing an obviously absurd figure:
+
+```
+ownership_shares, property_use, is_borrower, municipal_taxes_paid_by_owner,
+completion_date, borrow_date, loan_purpose, standard_rent, unrealised_rent, regime
+```
+
+A high-impact fact whose provenance is **asserted** raises `FACT_ASSERTED_UNVERIFIED` (warn) naming
+that fact. This is a **warn floor, not a ceiling**: a deployment that wants ownership shares to be
+blocking unless deed-backed tightens the severity, never loosens it.
+
+### 0.4 Facts consumed
+
+| Fact | Type | Notes |
+|---|---|---|
+| `property_use` | `self_occupied` \| `let_out` \| `deemed_let_out` | **Never defaulted.** Section 2. |
+| `co_owners[]` | list of `{ref, share, is_owner, is_borrower}` | `share` is a fraction. **Never defaulted.** |
+| `shares_definite_and_ascertainable` | boolean | Gates s.26. Section 2.4. |
+| `deemed_owner_s27` | boolean + basis | Section 3.6. |
+| `municipal_value` | amount | Limb of expected rent |
+| `fair_rent` | amount | Limb of expected rent |
+| `standard_rent` | amount \| `not_applicable` | Rent-control cap on expected rent |
+| `actual_rent_received` | amount | Received **or receivable** for the let period |
+| `vacancy_months` | number | s.23(1)(c) |
+| `unrealised_rent` | amount + Rule-4 evidence flags | Section 3.2 |
+| `municipal_taxes_paid_by_owner` | amount | **Paid** in the year, by the **owner**. Section 3.4. |
+| `completion_date` | date | Pre-construction and the 5-year rule |
+| `borrow_date` | date | Cap ladder, and the 1999 rung |
+| `loan_purpose` | `acquisition_construction` \| `repair_renovation` | Cap ladder |
+| `pre_construction_interest_total` | amount | Aggregate to completion, not per year |
+| `regime` | `old` \| `new_115bac` | Section 3.7 |
+| `principal_repaid_80c_eligible` | derived from certificate | Section 3.8 |
+| `stamp_duty_and_registration` | amount | 80C(2), year of payment |
+| `sold_within_5_years` | boolean | 80C clawback |
+
+---
+
+## 1. Certificate extraction
+
+### 1.1 Furniture to strip first
+
+Strip **before** field extraction, not after:
+
+- The right-aligned signature block (`BRANCH MANAGER`, lender name).
+- The footer boilerplate beginning `Housing Loan Interest Certificate can also be generated from our
+  INB site`. It carries no data but **does** carry digit runs that a value regex reads as amounts.
+
+### 1.2 Record schema
+
+```
+certificate = {
+  certificate_date:          date,          # lone DD/MM/YYYY stamp, top right
+  addressee_name:            string,        # first line of the addressee block
+  lender_pan:                string|null,   # "Bank's PAN" value. Section 1.3.
+  borrowers:                 [string],      # Name(s) block. Section 1.4.
+  account_no:                string,        # ACCOUNT NO, carried as an opaque string
+  limit_sanctioned:          number,        # sanctioned limit, NOT outstanding, NOT drawn
+  present_rate_of_interest:  number,        # " p.a." stripped. Section 1.5.
+  interest_debited:          number,        # INTEREST DEBITED DURING THE YEAR (accrual)
+  repayment_as_on:           date,          # "As on DD/MM/YYYY"
+  repaid_total_narrative:    number,        # the Rs figure in the narrative sentence
+  period_from:               string,        # "<Month YYYY>", stated on the NEXT line
+  period_to:                 string,
+  repayment_principal:       number,
+  repayment_interest:        number,        # interest PAID, not debited. Section 1.6.
+  repayment_charges:         number,        # Section 1.7. Never folded into either.
+  repayment_total:           number,
+}
+```
+
+Amounts render with two decimals, no thousands separators and no currency symbol. Dates parse as
+`dd/mm/yyyy`.
+
+### 1.3 `Bank's PAN` sits on the borrower's name line
+
+The lender's PAN appears on the **same physical line** as the borrower's name in the addressee
+block. A parser splitting that line on whitespace merges the two. Extract it by its label and store
+it as `lender_pan`. It is **never** the taxpayer's PAN, and it must never reach any field named for
+the assessee. If a PAN-shaped token is found on the name line without the `Bank's PAN` label,
+raise `LENDER_PAN_UNLABELLED` (warn) and still refuse to treat it as the borrower's.
+
+### 1.4 The borrower list is not an ownership list
+
+`Name(s):` labels the first name only; subsequent names are **indented continuation lines** with no
+label and no delimiter but the newline. A parser reading only the labelled line captures one
+borrower and silently drops the rest. Read continuation lines until the indentation block ends.
+
+Then the load-bearing rule:
+
+> **The list is of BORROWERS. It is not a list of owners, and it carries no shares.**
+
+The certificate has no deed reference, no ownership percentages, and no statement of who occupies or
+lets the property. **Nothing in this document can establish who is entitled to deduct under
+s.24(b).** Any inference from `certificate.borrowers` to ownership, to shares, or to entitlement is
+a **defect**, not a heuristic. Specifically:
+
+- Do **not** seed `co_owners[]` from `borrowers[]`.
+- Do **not** treat "two names on the certificate" as evidence of a 50:50 split. See section 2.3.
+- The only lawful use of `borrowers[]` is as a **cross-check** against `facts.co_owners[].is_borrower`
+  (section 3.6), and as the source of `BORROWER_LIST_NOT_OWNERSHIP` (info) whenever it holds more
+  than one name.
+
+The `borrower(s)` plural in the certifying sentence is the only structural signal that the list may
+hold more than one name. It is a parsing hint, nothing more.
+
+### 1.5 The rate cannot reconstruct interest
+
+`PRESENT RATE OF INTEREST` carries a trailing ` p.a.` that must be stripped. It is the rate **as at
+certificate date**, not a weighted average for the year. Floating-rate loans reprice mid-year and
+the balance amortises monthly, so `limit_sanctioned * rate` is not the year's interest and must not
+be used as a fallback, a sanity check, or a fill for a missing `interest_debited`.
+
+### 1.6 Debited versus paid, and which one s.24(b) uses
+
+Two interest figures exist and they measure different things:
+
+- `interest_debited` (section 4 of the certificate) is the **accrual** for the year.
+- `repayment_interest` (the breakup) is what was **paid**.
+
+They need not agree, and when they differ neither is wrong.
+
+**Pinned position: s.24(b) is claimed on interest _payable_ (accrued) for the year, so this spec
+uses `interest_debited` as `interest_24b_gross`.** `repayment_interest` is carried, never silently
+substituted. Divergence beyond `tol` raises `INTEREST_ACCRUAL_PAID_DIVERGENCE` (warn) recording both
+figures and the delta as `debited - paid`.
+
+Stating which figure is used is not optional. A spec that leaves it implicit produces two
+implementations that disagree by the amount of one month's EMI.
+
+### 1.7 The Charges line is carried separately
+
+```
+Repayment towards Principal                               <amt>
+Repayment towards Interest                                <amt>
+Repayment towards Charges                                 <amt>
+Total Repayment                                           <amt>
+```
+
+**Invariant:** `repayment_total == principal + interest + charges` within `tol`. A mismatch means a
+**mis-parse**, not a bank error, so it is `CERT_BREAKUP_MISMATCH` (**blocking**).
+
+`Repayment towards Charges` is **neither interest nor principal**. It may hold processing fees,
+prepayment charges, insurance premia or legal fees, and the certificate does not say which.
+
+- Folding charges into interest **overstates** the s.24(b) deduction.
+- Folding charges into principal **overstates** 80C.
+
+So `repayment_charges` is carried in its own field, enters **neither** deduction, and raises
+`CHARGES_UNALLOCATED` (warn) whenever it is non-zero. Its composition is a fact the human resolves;
+v0 does not attempt to attribute it.
+
+---
+
+## 2. The missing-fact model
+
+### 2.1 Required-but-absent is blocking, and dependents are null
+
+For every required fact absent from `facts.yaml`:
+
+1. Raise `FACT_MISSING_<NAME>` (**blocking**), where `<NAME>` is the upper-snake fact name, e.g.
+   `FACT_MISSING_PROPERTY_USE`, `FACT_MISSING_OWNERSHIP_SHARES`, `FACT_MISSING_MUNICIPAL_TAXES_PAID`.
+2. Set **every dependent output to `null`, never `0`**.
+
+The null-not-zero rule is the whole point. `0` is a computed answer meaning "nothing was due"; a
+consumer that sees `municipal_taxes_paid: 0` will subtract nothing and file. `null` means "we do not
+know", and every arithmetic step propagates it: any line whose inputs include a `null` is itself
+`null`, and it does **not** fall back to treating the unknown as zero. `nav`, `standard_deduction_24a`
+and `income_from_house_property` are all `null` when `gav` is `null`.
+
+A blocking flag means **do not file without human resolution**, and here it additionally means the
+Schedule HP object is deliberately incomplete rather than confidently wrong.
+
+### 2.2 Assumptions echo
+
+Every consumed fact appears in `output.assumptions[]`:
+
+```json
+{ "fact": "property_use", "value": "let_out", "provenance": "agreement",
+  "evidence_backed": true, "source_ref": "<doc-id>", "consumed_by": ["3.1", "3.3"] }
+```
+
+The echo exists so a reviewer can audit **what the answer rests on** without re-reading the facts
+file, and so an asserted fact that drove a large deduction is visible at a glance.
+
+### 2.3 Never default apportionment
+
+Two prohibitions, both absolute:
+
+- **Never default ownership shares to equal among borrowers.** Not equal among co-owners, not equal
+  among borrowers, not proportional to who serviced the EMI, not proportional to the loan split. If
+  `co_owners[].share` is absent, that is `FACT_MISSING_OWNERSHIP_SHARES` (**blocking**) and every
+  per-co-owner figure is `null`. Equal shares are common, which is exactly why defaulting to them is
+  dangerous: it is right often enough to stop anyone checking.
+- **Never default `property_use` in either direction.** Self-occupied and let-out differ in GAV, in
+  whether the 30% applies, in whether interest is capped, and in whether the loss can be set off.
+  Absent use is `FACT_MISSING_PROPERTY_USE` (**blocking**).
+
+Shares must also sum to 1 within `tol`. Otherwise `SHARES_DO_NOT_SUM` (**blocking**).
+
+### 2.4 When s.26 fails
+
+s.26 assesses co-owners **individually on their share** where the respective shares are **definite
+and ascertainable**. Where they are not, s.26 does not apply and the property is assessed as an
+**association of persons**.
+
+- `shares_definite_and_ascertainable: false` -> `SHARES_NOT_ASCERTAINABLE` (**blocking**),
+  `co_owners[].schedule_hp` all `null`, and `output.assessment_unit = "AOP"`. This is **not
+  computable** by this spec: an AOP is a separate assessee with its own return. Do not approximate
+  it by splitting anyway.
+- The fact being **absent** is `FACT_MISSING_SHARES_DEFINITE` (**blocking**). Absence is not consent.
+
+**Where the rent lands changes nothing.** Rent credited entirely to one co-owner's bank account does
+not shift the income; s.26 assesses each co-owner on their share regardless of the collection
+account. If the facts file asserts a rent split that differs from the ownership shares, use the
+**shares** and raise `RENT_SPLIT_NOT_SHARE_SPLIT` (warn).
+
+---
+
+## 3. The annual-value and deduction chain
+
+### 3.1 The ordering invariant
+
+The chain runs in exactly this order, and the order is load-bearing:
+
+```
+        expected rent  =  min( max(municipal_value, fair_rent), standard_rent )
+(1)     GAV            =  per property_use, section 3.2
+(2)     less           :  municipal taxes ACTUALLY PAID BY THE OWNER during the year
+(3)     NAV            =  (1) - (2)
+(4)     less           :  30% of NAV                        [s.24(a)]
+(5)     less           :  interest on borrowed capital       [s.24(b)]
+(6)     income / loss from house property
+```
+
+Three ways this goes wrong, all of which the invariant forbids:
+
+- **The 30% is of NAV, never of GAV.** Taking 30% of GAV inflates the deduction by 30% of the
+  municipal taxes. Assert `standard_deduction_24a == round(nav * 0.30)` whenever `nav` is non-null
+  and positive.
+- **Municipal taxes come out before the 30%, not after.** They are not a s.24 deduction; they are
+  the GAV-to-NAV step.
+- **Interest is last.** It is deducted from NAV-less-30%, and it is the only line that can drive the
+  head negative.
+
+`standard_deduction_24a` is `0` when `nav <= 0`, and `null` when `nav` is `null`.
+
+### 3.2 GAV is not "rent received"
+
+The single most common error on this head is reading `actual_rent_received` into GAV and stopping.
+s.23(1) does not say that.
+
+**Let out** (`property_use: let_out`):
+
+```
+expected_rent = min( max(municipal_value, fair_rent), standard_rent )   # standard_rent caps
+gav           = max( expected_rent, actual_rent_received_less_unrealised )
+```
+
+`standard_rent` is a **ceiling** on expected rent under rent control, applied after the
+municipal-value / fair-rent comparison. Where `standard_rent: not_applicable`, expected rent is
+`max(municipal_value, fair_rent)` unchanged.
+
+**s.23(1)(c) vacancy relief.** Where the property was let and was **vacant for part of the year**,
+and **owing to that vacancy** the actual rent received is **less than** the expected rent, the
+actual rent is the GAV. Emit `VACANCY_RELIEF_APPLIED` (info) with the vacancy months and both
+figures. The relief is conditional on the shortfall being **owing to the vacancy**, so where
+`vacancy_months > 0` but the causal fact is not evidenced, apply the relief and raise
+`VACANCY_CAUSATION_UNEVIDENCED` (warn) rather than deciding silently either way.
+
+**Unrealised rent (Rule 4).** Unrealised rent is excluded from actual rent only where all four
+Rule-4 conditions are satisfied: the tenancy is bona fide, the defaulting tenant has vacated or
+steps have been taken to compel vacation, the tenant is not in occupation of any other property of
+the assessee, and the assessee has taken reasonable steps to institute legal proceedings or has
+satisfied the assessing officer that such proceedings would be useless. Where `unrealised_rent > 0`
+and the Rule-4 evidence flags are not all true, **do not exclude it**, and raise
+`UNREALISED_RENT_RULE4_UNEVIDENCED` (warn).
+
+**Deemed let out** (`property_use: deemed_let_out`):
+
+```
+gav = expected_rent      # expected rent ALONE. There is no actual rent to compare against.
+```
+
+**Self-occupied** (`property_use: self_occupied`): annual value is **nil** under s.23(2), so
+`gav = 0`, `nav = 0`, `standard_deduction_24a = 0`, and the only deduction is s.24(b) interest
+subject to the section 3.5 ladder. The head is therefore always a loss or nil.
+
+Two self-occupied properties may be treated as nil-AV. That came from **Finance (No. 2) Act 2019**
+(effective AY 2020-21). **Finance Act 2025 separately amended s.23(2)** to remove the occupation
+conditions. These are two distinct amendments and must not be conflated into one; the two-property
+allowance is not a 2025 change. Which properties get the nil-AV treatment when more than two exist
+is a multi-property choice, deferred to section 6.
+
+### 3.3 Municipal taxes: paid, by the owner, in the year
+
+Deduct municipal taxes **actually paid** by the **owner** **during the previous year**. Not levied,
+not accrued, not demanded, not paid by the tenant.
+
+- Taxes **levied but unpaid** are not deductible. Where the facts file supplies a levied figure and
+  no paid figure, deduct **nothing** and raise `MUNICIPAL_TAX_LEVIED_NOT_PAID` (warn). Do not fall
+  back to the levied figure.
+- Taxes paid **by the tenant** are not deductible by the owner. Where `municipal_taxes_paid_by_owner`
+  is absent but a total tax figure exists, that is `FACT_MISSING_MUNICIPAL_TAXES_PAID`
+  (**blocking**), not an invitation to use the total.
+- Arrears of earlier years paid in this year **are** deductible in this year, because the test is
+  payment, not the year of levy.
+
+### 3.4 s.24(b) interest
+
+For a **let-out** or **deemed let-out** property, interest is **uncapped**. Emit
+`cap_applied: null` and `cap_rung: "none_letout"` so that no downstream consumer can mistake the
+absence of a cap for an unfilled field.
+
+For a **self-occupied** (nil-AV) property, the cap is a **ladder**, not a constant:
+
+| Rung | Cap | Condition |
+|---|---|---|
+| 1 | Rs 30,000 | Loan borrowed **before 01-04-1999** |
+| 2 | Rs 30,000 | Loan for **repair or renovation** (any date) |
+| 3 | Rs 30,000 | Construction **not completed within 5 years** of the end of the FY in which the capital was borrowed |
+| 4 | Rs 2,00,000 | Otherwise (acquisition or construction, post-01-04-1999, completed in time) |
+
+Evaluate rungs 1 to 3 first; **any** of them lands the Rs 30,000 cap. Emit the rung that applied as
+`cap_rung` and raise `CAP_LADDER_30K` (warn) with the triggering condition, since a taxpayer
+expecting Rs 2,00,000 will otherwise read the output as an error.
+
+The 5-year test runs from the **end of the financial year in which the capital was borrowed**, not
+from the borrowing date itself. Where `completion_date` is absent the rung cannot be decided:
+`FACT_MISSING_COMPLETION_DATE` (**blocking**).
+
+**The cap is AGGREGATE across both nil-AV self-occupied properties, and it is per co-owner.** It is
+not per property and not per loan. Two self-occupied properties with separate loans share one
+Rs 2,00,000 ceiling for that co-owner. Where the ladder puts the two properties on different rungs,
+the aggregate ceiling is the **lower** of the applicable rungs for the combined claim, and this is
+flagged `CAP_RUNG_CONFLICT` (warn) for human confirmation rather than resolved silently.
+
+### 3.5 Pre-construction interest
+
+Interest for the period before completion is **not** deductible in the year it accrues. Instead:
+
+1. Aggregate all interest from borrowing to the **end of the FY preceding the completion year**.
+2. Deduct **one fifth** per year for **five years**, beginning with the **year of completion**.
+
+The instalment is `pre_construction_interest_total / 5`, emitted as
+`interest_24b.pre_construction_instalment` with the instalment index (1 to 5) so a later year can be
+computed without recomputing the aggregate.
+
+**The instalments sit INSIDE the Rs 2,00,000 self-occupied cap**, not on top of it. The cap applies
+to current-year interest **plus** the instalment taken together. Emit
+`PRECONSTRUCTION_INSIDE_CAP` (info) whenever an instalment is present on a self-occupied property,
+because "2 lakh plus one fifth" is a widely repeated error.
+
+For a let-out property the instalments are deductible in full alongside current-year interest, since
+nothing is capped.
+
+### 3.6 Owner AND borrower, and s.27
+
+s.24(b) requires the claimant to be **both owner and borrower**. Neither alone suffices:
+
+| Facts | Interest deduction |
+|---|---|
+| Owner and borrower | Their share of interest |
+| **Co-borrower not on the deed** | **Nil.** Raise `INTEREST_CLAIMANT_NOT_OWNER` (warn). |
+| **Co-owner who is not a borrower** | **Nil.** Raise `INTEREST_OWNER_NOT_BORROWER` (warn). |
+
+Both cases compute cleanly to zero, so they are warns, not blocks. What they must never do is
+compute to a positive figure.
+
+Cross-check `facts.co_owners[].is_borrower` against `certificate.borrowers[]`. A co-owner marked
+`is_borrower: true` who does not appear on the certificate raises `BORROWER_NOT_ON_CERTIFICATE`
+(warn). The reverse (a certificate name absent from `co_owners[]`) raises
+`CERT_NAME_NOT_IN_FACTS` (warn). Neither resolves the other: the certificate cannot correct the
+facts file on ownership, and the facts file cannot correct the certificate on who borrowed.
+
+**s.27 deemed ownership.** Where `deemed_owner_s27` is true (transfer to spouse or minor child
+without adequate consideration, holder of an impartible estate, member of a co-operative society or
+company allotted a building, a s.53A part-performance transferee, or a lease of at least 12 years),
+the deemed owner is assessed on the property notwithstanding the deed. Raise `DEEMED_OWNER_S27`
+(**blocking**): the facts file's ownership shares and the statutory assessee have diverged, and
+resolving that divergence is a legal call, not a parse.
+
+### 3.7 Apportionment under s.26
+
+Compute the property-level chain once, then apportion:
+
+```
+per_co_owner.gav                    = property.gav * share
+per_co_owner.municipal_taxes_paid   = property.municipal_taxes_paid * share
+per_co_owner.nav                    = per_co_owner.gav - per_co_owner.municipal_taxes_paid
+per_co_owner.standard_deduction_24a = per_co_owner.nav * 0.30
+per_co_owner.interest_24b           = per co-owner, section 3.4 and 3.6, then capped per 3.5
+```
+
+The first four lines are linear, so property-then-split and split-then-compute agree exactly; the
+order is pinned only so two implementations produce the same intermediate fields. **Interest is
+not part of that linearity**: it is per co-owner because entitlement (3.6) and the cap (3.4) are
+both per co-owner. A property-level interest total split by share is wrong the moment one co-owner
+is not a borrower.
+
+### 3.8 Regime effects
+
+Under **s.115BAC** (new regime):
+
+- Self-occupied interest is **disallowed outright**. Not capped at Rs 30,000, not capped at
+  Rs 2,00,000: disallowed. Emit `interest_24b.allowed = 0`, keep `interest_24b.gross` populated so
+  the old-regime comparison in `regime-comparison.md` can use it, and raise
+  `SOP_INTEREST_DISALLOWED_115BAC` (info).
+- A let-out loss **cannot be set off against other heads**.
+- **Brought-forward** house-property losses are usable only under the **old** regime.
+
+Whether a **current-year** let-out loss may be **carried forward** under the new regime is **not
+cleanly settled**. This spec therefore pins an operational position and labels it as such rather
+than asserting it as law:
+
+```json
+{ "code": "PINNED_INTERPRETATION",
+  "topic": "115bac_letout_loss_carry_forward",
+  "position": "carry forward permitted; set-off against other heads denied for the current year",
+  "basis": "s.115BAC(2) denies set-off against other heads and denies brought-forward HP loss; it does not in terms extinguish the current-year loss. Contrary readings exist.",
+  "confidence": "unsettled",
+  "action": "human confirmation required before filing" }
+```
+
+It is emitted into `output.interpretations[]` **every time** a new-regime let-out loss arises, and
+it never silently becomes a computed zero. Positions of this kind must be visible; a spec that
+resolves an unsettled question by picking one and saying nothing is the failure mode this entry
+exists to prevent.
+
+Under the **old** regime the deduction and set-off rules run normally, with the ladder of 3.4.
+
+### 3.9 Set-off hooks
+
+House-property loss is bounded downstream, not here:
+
+- **s.71(3A)** caps set-off of HP loss against **other heads** at **Rs 2,00,000 per year**.
+- **s.71B** carries the balance forward **8 assessment years**, settable against **house-property
+  income only**.
+
+v0 emits the hooks and does **not** apply them, because both need the other heads' figures, which
+this parser does not own:
+
+```
+setoff = {
+  hp_loss:                    number|null,
+  s71_3a_cap:                 200000,
+  loss_eligible_for_setoff:   number|null,   # min(hp_loss, cap), old regime only
+  loss_carry_forward_s71b:    number|null,   # balance, 8 AYs, HP income only
+  brought_forward_hp_loss:    number|null    # from last year's ITR; old regime only
+}
+```
+
+Raise `HP_LOSS_EXCEEDS_71_3A_CAP` (info) when the loss exceeds the cap, so the carry-forward is
+noticed at preparation time rather than next year.
+
+### 3.10 80C principal
+
+Principal repayment is a **Chapter VIA** deduction, not a s.24 one, and it is emitted as a hook for
+the tax step:
+
+```
+deduction_80c = {
+  principal_repaid:              number|null,   # certificate.repayment_principal * share
+  stamp_duty_and_registration:   number|null,   # s.80C(2), year of payment
+  total_unclamped:               number|null,
+  eligible:                      boolean|null,
+  clawback_risk:                 boolean
+}
+```
+
+Rules:
+
+- **Old regime only.** Under s.115BAC set `eligible: false`.
+- Allowed only **from the FY of completion**. Principal repaid before completion is **not**
+  deductible and is not carried forward. Where `completion_date` falls after the year end, set
+  `eligible: false` and raise `PRINCIPAL_PRE_COMPLETION` (warn).
+- **Stamp duty and registration** charges are deductible under s.80C(2) in the year of payment.
+- **Clawback:** if the property is transferred within **5 years** from the end of the FY of
+  possession, deductions previously allowed are **added back** to income in the year of transfer.
+  Where `sold_within_5_years` is true raise `80C_CLAWBACK` (warn).
+- **Emit `total_unclamped`.** The **Rs 1,50,000** ceiling is applied at the **tax computation step**
+  across all 80C items, not here. Clamping here would double-clamp once other 80C items are added,
+  or hide the fact that this property alone exhausts the ceiling.
+
+`repayment_charges` (section 1.7) enters neither `principal_repaid` nor the interest figure.
+
+---
+
+## 4. Flag taxonomy
+
+**Blocking** flags populate `output.blocking[]`. A non-empty `blocking` array means **do not file
+without human resolution**, and every dependent figure is `null`. All others populate
+`output.flags[]` and are advisory. Severity `info` items never block.
+
+| Flag | Severity | Meaning |
+|---|---|---|
+| `NO_CERTIFICATE_INPUT` | **blocking** | No interest certificate supplied |
+| `NO_FACTS_INPUT` | **blocking** | No facts file; a Schedule HP object cannot be built from the certificate alone |
+| `CERT_ENCRYPTED` | **blocking** | Password-protected file; parser does not decrypt (0.2) |
+| `CERT_NO_TEXT_LAYER` | **blocking** | Scanned certificate; OCR path deferred (0.2) |
+| `CERT_BREAKUP_MISMATCH` | **blocking** | `Total != Principal + Interest + Charges`; a mis-parse (1.7) |
+| `FACT_MISSING_<NAME>` | **blocking** | Required fact absent; dependents `null`, never `0` (2.1) |
+| `SHARES_DO_NOT_SUM` | **blocking** | `co_owners[].share` does not sum to 1 (2.3) |
+| `SHARES_NOT_ASCERTAINABLE` | **blocking** | s.26 fails; assessment is as an AOP, not computable here (2.4) |
+| `DEEMED_OWNER_S27` | **blocking** | Statutory assessee diverges from the deed (3.6) |
+| `FACT_ASSERTED_UNVERIFIED` | warn | High-impact fact carries `operator_unverified` provenance (0.3) |
+| `PROVENANCE_ABSENT` | warn | Fact supplied with no provenance; treated as asserted |
+| `PROVENANCE_UNKNOWN` | warn | Unrecognised provenance value; treated as asserted |
+| `CHARGES_UNALLOCATED` | warn | Non-zero Charges line; in neither 24(b) nor 80C (1.7) |
+| `INTEREST_ACCRUAL_PAID_DIVERGENCE` | warn | Debited != paid; accrual used (1.6) |
+| `LENDER_PAN_UNLABELLED` | warn | PAN-shaped token on the name line without the `Bank's PAN` label (1.3) |
+| `MUNICIPAL_TAX_LEVIED_NOT_PAID` | warn | Levied figure only; nothing deducted (3.3) |
+| `VACANCY_CAUSATION_UNEVIDENCED` | warn | s.23(1)(c) relief applied without evidence the shortfall was owing to vacancy (3.2) |
+| `UNREALISED_RENT_RULE4_UNEVIDENCED` | warn | Rule-4 conditions not all evidenced; not excluded from actual rent (3.2) |
+| `RENT_SPLIT_NOT_SHARE_SPLIT` | warn | Asserted rent split differs from ownership shares; shares used (2.4) |
+| `CAP_LADDER_30K` | warn | Rs 30,000 rung applied; which rung recorded (3.4) |
+| `CAP_RUNG_CONFLICT` | warn | Two self-occupied properties on different rungs; lower ceiling used (3.4) |
+| `INTEREST_CLAIMANT_NOT_OWNER` | warn | Co-borrower not on the deed; interest nil (3.6) |
+| `INTEREST_OWNER_NOT_BORROWER` | warn | Co-owner not a borrower; interest nil (3.6) |
+| `BORROWER_NOT_ON_CERTIFICATE` | warn | Facts file claims a borrower the certificate does not name (3.6) |
+| `CERT_NAME_NOT_IN_FACTS` | warn | Certificate names a borrower absent from `co_owners[]` (3.6) |
+| `PRINCIPAL_PRE_COMPLETION` | warn | Principal repaid before completion; not 80C eligible (3.10) |
+| `80C_CLAWBACK` | warn | Property transferred within 5 years; prior deductions added back (3.10) |
+| `BORROWER_LIST_NOT_OWNERSHIP` | info | Multi-borrower certificate; the list is not an ownership list (1.4) |
+| `VACANCY_RELIEF_APPLIED` | info | s.23(1)(c) applied; actual rent is GAV (3.2) |
+| `PRECONSTRUCTION_INSIDE_CAP` | info | Instalment sits inside the self-occupied cap, not on top (3.5) |
+| `SOP_INTEREST_DISALLOWED_115BAC` | info | New regime; self-occupied interest disallowed outright (3.8) |
+| `HP_LOSS_EXCEEDS_71_3A_CAP` | info | Loss above Rs 2,00,000; balance carries forward u/s 71B (3.9) |
+| `PINNED_INTERPRETATION` | info | An unsettled position was taken and recorded in `interpretations[]` (3.8) |
+
+---
+
+## 5. Output JSON schema (jq-runnable)
+
+```json
+{
+  "meta": {
+    "fy": "2025-26",
+    "ay": "2026-27",
+    "form_recommendation": "ITR-2",
+    "generated_from": "bank-interest-certificate + facts.yaml",
+    "regime": "old|new_115bac",
+    "tolerance": 1.0
+  },
+  "blocking": [],
+  "flags": [
+    { "code": "CAP_LADDER_30K", "severity": "warn", "co_owner": "<ref>",
+      "detail": { "rung": "repair_renovation", "cap": 30000 } }
+  ],
+  "interpretations": [
+    { "code": "PINNED_INTERPRETATION", "topic": "115bac_letout_loss_carry_forward",
+      "position": "<string>", "basis": "<string>", "confidence": "unsettled",
+      "action": "human confirmation required before filing" }
+  ],
+  "assumptions": [
+    { "fact": "property_use", "value": "let_out", "provenance": "agreement",
+      "evidence_backed": true, "source_ref": "<doc-id>", "consumed_by": ["3.1"] }
+  ],
+  "assessment_unit": "CO_OWNERS|AOP",
+  "certificate": {
+    "certificate_date": "<yyyy-mm-dd>",
+    "lender_pan": "<PAN>",
+    "borrowers": ["<NAME>"],
+    "account_no": "<opaque>",
+    "limit_sanctioned": 0,
+    "present_rate_of_interest": 0,
+    "interest_debited": 0,
+    "period_from": "<Month YYYY>",
+    "period_to": "<Month YYYY>",
+    "repayment_principal": 0,
+    "repayment_interest": 0,
+    "repayment_charges": 0,
+    "repayment_total": 0
+  },
+  "property": {
+    "property_id": "<ref>",
+    "use": "self_occupied|let_out|deemed_let_out",
+    "expected_rent": {
+      "municipal_value": null, "fair_rent": null, "standard_rent": null, "value": null
+    },
+    "actual_rent_received": null,
+    "unrealised_rent_excluded": null,
+    "vacancy_months": null,
+    "gav": null,
+    "gav_basis": "expected_rent|actual_rent|vacancy_23_1_c|nil_23_2",
+    "municipal_taxes_paid": null,
+    "nav": null
+  },
+  "co_owners": [
+    {
+      "ref": "<ref>",
+      "share": null,
+      "is_owner": true,
+      "is_borrower": true,
+      "schedule_hp": {
+        "gross_rent_or_letable_value": null,
+        "taxes_paid_to_local_authority": null,
+        "annual_value": null,
+        "standard_deduction_24a": null,
+        "interest_borrowed_capital_24b": null,
+        "arrears_unrealised_rent_25a": null,
+        "income_from_house_property": null
+      },
+      "interest_24b": {
+        "gross": null,
+        "pre_construction_instalment": null,
+        "pre_construction_instalment_index": null,
+        "cap_applied": null,
+        "cap_rung": "pre_1999|repair_renovation|not_completed_5y|standard|none_letout",
+        "allowed": null
+      },
+      "deduction_80c": {
+        "principal_repaid": null,
+        "stamp_duty_and_registration": null,
+        "total_unclamped": null,
+        "eligible": null,
+        "clawback_risk": false
+      },
+      "setoff": {
+        "hp_loss": null,
+        "s71_3a_cap": 200000,
+        "loss_eligible_for_setoff": null,
+        "loss_carry_forward_s71b": null,
+        "brought_forward_hp_loss": null
+      }
+    }
+  ]
+}
+```
+
+### 5.1 Example jq checks
+
+```bash
+# (1) The 30% is of NAV, never of GAV
+jq -e '[.co_owners[] | select(.schedule_hp.annual_value != null)
+        | (.schedule_hp.standard_deduction_24a
+           == (if .schedule_hp.annual_value > 0
+               then (.schedule_hp.annual_value * 0.30 | round) else 0 end))] | all' out.json
+
+# (2) Ordering: NAV is GAV less municipal taxes, before any s.24 deduction
+jq -e '[.co_owners[] | select(.schedule_hp.annual_value != null)
+        | .schedule_hp.annual_value
+          == (.schedule_hp.gross_rent_or_letable_value - .schedule_hp.taxes_paid_to_local_authority)]
+       | all' out.json
+
+# (3) Null, not zero: any blocking flag means no computed income figure anywhere
+jq -e 'if (.blocking | length) > 0
+       then [.co_owners[] | .schedule_hp.income_from_house_property == null] | all
+       else true end' out.json
+
+# (4) Ownership shares were never defaulted: absent shares block and stay null
+jq -e 'if ([.blocking[] | select(. == "FACT_MISSING_OWNERSHIP_SHARES")] | length) > 0
+       then [.co_owners[] | .share == null] | all else true end' out.json
+
+# (5) Let-out interest is uncapped: cap_applied is null, and the rung says so explicitly
+jq -e 'if .property.use != "self_occupied"
+       then [.co_owners[] | .interest_24b.cap_applied == null
+                            and .interest_24b.cap_rung == "none_letout"] | all
+       else true end' out.json
+
+# (6) Self-occupied cap is the ladder, and allowed never exceeds it
+jq -e 'if .property.use == "self_occupied"
+       then [.co_owners[] | select(.interest_24b.allowed != null)
+             | (.interest_24b.cap_applied == 30000 or .interest_24b.cap_applied == 200000)
+               and .interest_24b.allowed <= .interest_24b.cap_applied] | all
+       else true end' out.json
+
+# (7) Pre-construction instalments sit INSIDE the cap, not on top of it
+jq -e 'if .property.use == "self_occupied"
+       then [.co_owners[] | select(.interest_24b.allowed != null)
+             | .interest_24b.allowed <= .interest_24b.cap_applied] | all
+       else true end' out.json
+
+# (8) A co-owner who is not a borrower deducts nothing
+jq -e '[.co_owners[] | select(.is_borrower == false)
+        | (.interest_24b.allowed // 0) == 0] | all' out.json
+
+# (9) The Charges line reaches neither deduction: 80C principal is the certificate's
+# principal times share, with no charges folded in, and the breakup invariant holds.
+jq -e '. as $r
+       | ($r.certificate.repayment_total
+          == ($r.certificate.repayment_principal + $r.certificate.repayment_interest
+              + $r.certificate.repayment_charges))
+         and ([.co_owners[] | select(.deduction_80c.principal_repaid != null)
+               | ((.deduction_80c.principal_repaid
+                   - ($r.certificate.repayment_principal * .share)) | length) <= 1] | all)' out.json
+
+# (10) 80C is emitted unclamped; the 1.5L ceiling belongs to the tax step
+jq -e '[.co_owners[] | select(.deduction_80c.total_unclamped != null)
+        | .deduction_80c.total_unclamped
+          == (.deduction_80c.principal_repaid + .deduction_80c.stamp_duty_and_registration)] | all' out.json
+
+# (11) Every consumed fact is echoed with its provenance
+jq -e '.assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))' out.json
+
+# (12) An unsettled position is never silently resolved
+jq -e 'if (.meta.regime == "new_115bac" and .property.use != "self_occupied"
+           and ([.co_owners[] | (.setoff.hp_loss // 0) < 0] | any))
+       then [.interpretations[] | .topic == "115bac_letout_loss_carry_forward"] | any
+       else true end' out.json
+
+# (13) s.26 failure is not approximated by splitting anyway
+jq -e 'if .assessment_unit == "AOP"
+       then [.co_owners[] | .schedule_hp.income_from_house_property == null] | all
+       else true end' out.json
+```
+
+---
+
+## 6. Deliberately deferred (not in v0)
+
+Named here so a later iteration adds behaviour without renegotiating shape.
+
+| Deferred | Section it will land in | Why not v0 |
+|---|---|---|
+| The tenant side: s.194-IB / s.195 withholding, Form 26QC / 27Q, HRA u/s 10(13A) | new sibling spec | Different document (`rent-agreement-layout.md`), different assessee, different fork (landlord residential status). Sharing a spec would blur which side each rule binds. |
+| Multi-property aggregation, and which two properties take the nil-AV treatment | 3.2 | v0 fixes one property's chain. The choice across properties is an optimisation over the whole return, and it needs the tax step. |
+| Multiple loans on one property, and joint-loan interest split diverging from ownership share | 1, 3.7 | v0 pins one certificate to one property. The split rule needs a second evidence source the certificate does not carry. |
+| s.25A arrears and unrealised rent **received** in a later year (taxable, less 30%) | 3.2, 5 | Field is present and `null` in the schema so adding it changes no consumer. Needs prior-year figures this parser is not given. |
+| Applying s.71(3A) and s.71B, and the Rs 1,50,000 80C ceiling | 3.9, 3.10 | Both need other heads' income and the full Chapter VIA set. Asserting a figure here would fabricate one. |
+| s.25 disallowance where TDS on interest paid to a non-resident lender was not deducted | 3.4 | Needs the withholding record, which is the tenant-side spec's document class. |
+| OCR path for scanned certificates | 0.2 | Blocking flag emitted instead, so the shape does not change when OCR lands. |
+| Co-owner identity resolution (name matching between certificate and facts file) | 3.6 | v0 flags both directions of mismatch and refuses to resolve; fuzzy name matching on an ownership question is exactly where a silent wrong answer comes from. |
+| Property let for part of the year and self-occupied for the rest | 3.2 | Composite use needs a period-wise chain; v0 takes one `property_use` for the year. |
+| Fixtures | n/a | No fixtures in v0, by instruction. |
+
+---
+
+## Notes / provenance
+
+- Layout facts are taken from `references/hp-cert-layout.md`, a structural description authored from
+  one real FY 2025-26 certificate. Format varies by bank, so every rule here keys on labels and
+  treats field order as observed-not-guaranteed.
+- Statutory rules are pinned to **AY 2026-27 / FY 2025-26**. Re-verify against the Income Tax
+  Department's current-year instructions before filing.
+- `regime-comparison.md` owns the **narrative** on old-versus-new and states the self-occupied
+  interest position at the headline Rs 2,00,000. This spec owns the **computation** and refines that
+  headline with the ladder in 3.4 and the s.115BAC disallowance in 3.8. Where the two read
+  differently, the sections here govern the computation; the narrative is not restated.
+- This parser computes and reconciles; a human enters figures and files. Not tax advice; CA sign-off
+  is advised.
+- Sibling references: `hp-cert-layout.md` (layout), `rent-agreement-layout.md` (the tenant-side
+  document class), `regime-comparison.md` (regime narrative and HRA), `capital-gains-parser.md`
+  (owns s.54/54F reinvestment out of any property sale), `reconciliation-and-filing.md` (tie-out).
