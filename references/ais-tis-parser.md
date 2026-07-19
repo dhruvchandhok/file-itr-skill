@@ -30,7 +30,7 @@ Pipeline order is **mandatory**:
 5.  Salary double-entry cross-index (Annexure II vs 192)
 6.  Securities normalisation
 7.  TDS credit ledger (26AS precedence)
-8.  Advance-tax predicates (s.207 / s.209 / s.234B / s.234C)
+8.  Advance-tax predicates (s.207 / s.208 / s.209 / s.234B / s.234C)
 9.  Reconciliation contract
 10. Flags
 11. Output JSON
@@ -765,7 +765,7 @@ v0, because with 26AS unpopulated every `credit_amount` is `null` and a total wo
 
 ---
 
-## 8. Advance-tax predicates (s.207 / s.209 / s.234B / s.234C)
+## 8. Advance-tax predicates (s.207 / s.208 / s.209 / s.234B / s.234C)
 
 v0 **emits the predicates and inputs**. It does **not** compute interest. The statutory rules are
 pinned here because the fixtures in later iterations use them as ground truth, and because each has
@@ -827,18 +827,32 @@ tds_required                 = null    # needs a rate and a regime; this parser 
 Collapsing these three into one field is the error that makes a zero-TDS-employer return look
 compliant on paper while accruing s.234B and s.234C interest in reality.
 
-### 8.3 s.234B: assessed tax is ALREADY NET of TDS/TCS
+### 8.3 s.208 liability gate, then s.234B: assessed tax is ALREADY NET of TDS/TCS
 
-**Assessed tax = tax on total income minus TDS/TCS (and reliefs and credits).** s.234B interest is
-attracted when **advance tax paid** is **less than 90% of that already-net assessed tax**.
+s.234B does not bite on its own. It bites only on an assessee **liable to pay advance tax under
+s.208**, and s.208 makes advance tax payable only where the tax payable for the year is **Rs 10,000
+or more**. Below that figure there is no advance-tax liability and so no s.234B interest, however
+little advance tax was paid. A rule that tests only the 90% shortfall charges interest on a taxpayer
+who never owed advance tax at all.
+
+**Assessed tax = tax on total income minus TDS/TCS (and reliefs and credits).** Given liability
+under s.208, s.234B interest is attracted when **advance tax paid** is **less than 90% of that
+already-net assessed tax**.
 
 State it precisely:
 
 ```
 assessed_tax        = tax_on_total_income - tds_tcs - reliefs_and_credits
+s208_liable         = assessed_tax >= 10000                 # the s.208 gate, Rs 10,000
 s234b_threshold     = 0.90 * assessed_tax
-s234b_attracted     = advance_tax_paid < s234b_threshold
+s234b_attracted     = s208_liable and (advance_tax_paid < s234b_threshold)
 ```
+
+Each of these is `null` while any input on its right-hand side is `null`. In particular `attracted`
+is **never** `false` merely because the threshold is unknown: a known `advance_tax_paid` compared
+against a `null` `threshold_90pc` yields `null`, not "no interest". This parser does not own
+`tax_on_total_income`, so from AIS alone `assessed_tax`, `s208_liable`, `threshold_90pc` and
+`attracted` all stay `null` and only `advance_tax_paid` is populated.
 
 **TDS does not "count toward the 90%".** It has already been removed from the figure the 90% is a
 percentage of. Adding TDS to the numerator double-counts it and will report "no interest" on a
@@ -849,11 +863,18 @@ Self-assessment tax paid after year end is **not** advance tax and does not ente
 "s234b": {
   "tax_on_total_income": null, "tds_tcs": null, "reliefs_and_credits": null,
   "assessed_tax": null,               # net of tds_tcs, by definition
+  "s208_liable": null,                # assessed tax >= Rs 10,000; gates `attracted`
   "advance_tax_paid": null,           # B3 advance-tax challans only, NOT self-assessment
   "threshold_90pc": null,
   "attracted": null
 }
 ```
+
+Interest mechanics, for the step that does compute them: s.234B runs at **1% for every month or
+part of a month**, from **1 April of the assessment year** to the date of determination of total
+income under s.143(1) or of regular assessment, on the assessed tax or on the shortfall where some
+advance tax was paid. Part of a month counts as a whole month, so overrunning by one day costs a
+full 1%. v0 emits the inputs above and computes none of this.
 
 ### 8.4 s.234C: capital-gains relief is CONDITIONAL, not automatic
 
@@ -1108,6 +1129,7 @@ becomes v1.
       "tds_tcs": null,
       "reliefs_and_credits": null,
       "assessed_tax": null,
+      "s208_liable": null,
       "advance_tax_paid": null,
       "threshold_90pc": null,
       "attracted": null

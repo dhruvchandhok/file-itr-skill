@@ -6,6 +6,10 @@
 (.taxes_paid.self_assessment | length) == 1 and ([.taxes_paid.advance_tax[].challan_ref] | index("chln_3")) == null
 # assessed tax is already net of TDS, so it cannot be asserted while the tax step is unrun
 .advance_tax_predicates.s234b | (.assessed_tax == null) and (.threshold_90pc == null) and (.attracted == null)
+# s.234B bites only on an assessee liable under s.208, so the gate is a named emitted quantity
+.advance_tax_predicates.s234b | has("s208_liable")
+# no s.208 liability determination means no s.234B determination; attracted must not be asserted
+.advance_tax_predicates.s234b | (.s208_liable != null) or (.attracted == null)
 # when assessed_tax is non-null it must equal tax_on_total_income minus TDS minus reliefs
 .advance_tax_predicates.s234b | (.assessed_tax == null) or (.assessed_tax == (.tax_on_total_income - .tds_tcs - .reliefs_and_credits))
 # s.209 keeps three distinct quantities and does not collapse them into one
