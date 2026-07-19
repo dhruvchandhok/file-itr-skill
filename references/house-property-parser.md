@@ -534,16 +534,43 @@ not part of that linearity**: it is per co-owner because entitlement (3.6) and t
 both per co-owner. A property-level interest total split by share is wrong the moment one co-owner
 is not a borrower.
 
-### 3.8 Regime effects
+### 3.8 Regime effects, and the per-regime output pair
+
+`facts.regime` states which regime the taxpayer has **declared**. It does not narrow what this
+parser computes. **Both arms are computed on every run**, because `regime-comparison.md` compares
+two regimes and cannot do so against an output carrying one, and because several of the facts that
+comparison needs are visible only here.
+
+Shape of the pair:
+
+- `meta.regime` carries the declared regime unchanged. It selects which arm is **primary**, and
+  nothing else.
+- The primary fields (`co_owners[].schedule_hp`, `.interest_24b.allowed`, `.setoff.*`,
+  `.deduction_80c.eligible`) hold the **declared** regime's arm, so a consumer that ignores the pair
+  still reads the taxpayer's own position rather than a blend of two.
+- The other arm is emitted **alongside, never in place of**: `co_owners[].schedule_hp_by_regime.old`
+  and `.schedule_hp_by_regime.new_115bac` are both present and both computed, together with the
+  `_old_regime`-suffixed siblings named in 3.9 and section 5. `output.regimes` carries the
+  head-level summary for each regime.
+- Emitting the declared arm alone is **information-destroying** and a defect. A fact such as
+  `brought_forward_hp_loss` that is consumed and then denied by the new regime cannot be
+  reconstructed by any downstream consumer, and the old-regime arm becomes uncomputable.
 
 Under **s.115BAC** (new regime):
 
 - Self-occupied interest is **disallowed outright**. Not capped at Rs 30,000, not capped at
-  Rs 2,00,000: disallowed. Emit `interest_24b.allowed = 0`, keep `interest_24b.gross` populated so
-  the old-regime comparison in `regime-comparison.md` can use it, and raise
-  `SOP_INTEREST_DISALLOWED_115BAC` (info).
-- A let-out loss **cannot be set off against other heads**.
-- **Brought-forward** house-property losses are usable only under the **old** regime.
+  Rs 2,00,000: disallowed. Emit `interest_24b.allowed = 0` with `cap_applied: null`, because a
+  ceiling figure standing beside a nil deduction reads as "capped" when the statutory position is
+  refusal. `cap_rung` and `own_ceiling` are still emitted, being the old arm's inputs, and
+  `interest_24b.allowed_old_regime` carries what that rung would have allowed. Keep
+  `interest_24b.gross` populated and raise `SOP_INTEREST_DISALLOWED_115BAC` (info).
+- A let-out loss **cannot be set off against other heads**: `loss_eligible_for_setoff = 0`. **Zero,
+  not null.** The denial is a computed answer under 2.1's rule, not an unknown; leaving it unstated
+  is how two implementations come to disagree.
+- **Brought-forward** house-property losses are usable only under the **old** regime, so
+  `brought_forward_hp_loss = 0` in the new arm while the facts-file figure survives in
+  `setoff.brought_forward_hp_loss_old_regime`.
+- 80C is `eligible: false` with `total_unclamped` still populated (3.10), for the same reason.
 
 Whether a **current-year** let-out loss may be **carried forward** under the new regime is **not
 cleanly settled**. This spec therefore pins an operational position and labels it as such rather
@@ -563,7 +590,9 @@ it never silently becomes a computed zero. Positions of this kind must be visibl
 resolves an unsettled question by picking one and saying nothing is the failure mode this entry
 exists to prevent.
 
-Under the **old** regime the deduction and set-off rules run normally, with the ladder of 3.4.
+Under the **old** regime the deduction and set-off rules run normally: the ladder of 3.4, the
+s.71(3A) ceiling of 3.9, the brought-forward loss as supplied, and 80C `eligible: true` subject to
+3.10. That arm is computed whether or not it is the declared one.
 
 ### 3.9 Set-off hooks
 
@@ -580,11 +609,20 @@ this parser does not own:
 setoff = {
   hp_loss:                    number|null,   # HEAD total for this co-owner, all their properties
   s71_3a_cap:                 200000,
-  loss_eligible_for_setoff:   number|null,   # min(hp_loss, cap), old regime only
-  loss_carry_forward_s71b:    number|null,   # balance, 8 AYs, HP income only
-  brought_forward_hp_loss:    number|null    # from last year's ITR; old regime only
+  loss_eligible_for_setoff:   number|null,   # declared arm: min(|hp_loss|, cap) old, 0 new (3.8)
+  loss_carry_forward_s71b:    number|null,   # declared arm: balance, 8 AYs, HP income only
+  brought_forward_hp_loss:    number|null,   # declared arm: last year's ITR; 0 under new (3.8)
+
+  # the old arm, emitted on every run so the comparison in regime-comparison.md is computable
+  loss_eligible_for_setoff_old_regime: number|null,   # min(|hp_loss|, 200000)
+  loss_carry_forward_s71b_old_regime:  number|null,   # |hp_loss| less the line above
+  brought_forward_hp_loss_old_regime:  number|null    # the facts-file figure, undenied
 }
 ```
+
+The `_old_regime` siblings are computed from the same `hp_loss`, so under a declared old regime they
+simply repeat the primary fields. They are emitted either way: a consumer must not have to know
+which regime was declared in order to know which field to read.
 
 `hp_loss` is a **head** figure, not a property figure: s.71 operates on the head, so it is this
 co-owner's `schedule_hp.income_from_house_property` for the certificate property **plus** the income
@@ -723,6 +761,24 @@ are advisory. Severity `info` items never block.
       "evidence_backed": true, "source_ref": "<doc-id>", "consumed_by": ["3.1"] }
   ],
   "assessment_unit": "CO_OWNERS|AOP",
+  "regimes": {
+    "old": {
+      "interest_24b_allowed": null,
+      "income_from_house_property": null,
+      "loss_eligible_for_setoff": null,
+      "loss_carry_forward_s71b": null,
+      "brought_forward_hp_loss": null,
+      "deduction_80c_eligible": true
+    },
+    "new_115bac": {
+      "interest_24b_allowed": null,
+      "income_from_house_property": null,
+      "loss_eligible_for_setoff": null,
+      "loss_carry_forward_s71b": null,
+      "brought_forward_hp_loss": null,
+      "deduction_80c_eligible": false
+    }
+  },
   "certificate": {
     "certificate_date": "<yyyy-mm-dd>",
     "lender_pan": "<PAN>",
@@ -767,8 +823,13 @@ are advisory. Severity `info` items never block.
         "arrears_unrealised_rent_25a": null,
         "income_from_house_property": null
       },
+      "schedule_hp_by_regime": {
+        "old":        { "interest_borrowed_capital_24b": null, "income_from_house_property": null },
+        "new_115bac": { "interest_borrowed_capital_24b": null, "income_from_house_property": null }
+      },
       "interest_24b": {
         "gross": null,
+        "allowed_old_regime": null,
         "pre_construction_instalment": null,
         "pre_construction_instalment_index": null,
         "own_ceiling": null,
@@ -796,12 +857,21 @@ are advisory. Severity `info` items never block.
         "s71_3a_cap": 200000,
         "loss_eligible_for_setoff": null,
         "loss_carry_forward_s71b": null,
-        "brought_forward_hp_loss": null
+        "brought_forward_hp_loss": null,
+        "loss_eligible_for_setoff_old_regime": null,
+        "loss_carry_forward_s71b_old_regime": null,
+        "brought_forward_hp_loss_old_regime": null
       }
     }
   ]
 }
 ```
+
+`schedule_hp` and every unsuffixed `setoff` field hold the **declared** regime's arm (3.8);
+`schedule_hp_by_regime` and the `_old_regime` siblings hold both arms unconditionally. `regimes.*`
+figures are head-level, summed across `co_owners[]`, so a comparison step reads them without
+re-aggregating. Where a blocking flag makes the primary figures `null`, both arms are `null` too:
+the pair does not manufacture a computed answer that 2.1 refused.
 
 ### 5.1 Example jq checks
 
@@ -836,8 +906,10 @@ jq -e 'if .property.use != "self_occupied"
 # (6) Self-occupied: allowed never exceeds the ceiling applied, that ceiling never exceeds the
 # property's own rung, and the aggregate never exceeds the third proviso's Rs 2,00,000.
 # cap_applied may be an intermediate remainder, so it is NOT asserted to be a rung constant (3.4).
+# Under the new regime cap_applied is null (nothing was capped, the deduction was refused), so the
+# ceiling comparison is guarded on cap_applied rather than on allowed.
 jq -e 'if .property.use == "self_occupied"
-       then [.co_owners[] | select(.interest_24b.allowed != null)
+       then [.co_owners[] | select(.interest_24b.cap_applied != null)
              | .interest_24b.allowed <= .interest_24b.cap_applied
                and .interest_24b.cap_applied <= .interest_24b.own_ceiling
                and .interest_24b.aggregate_across_self_occupied.combined_allowed <= 200000] | all
@@ -845,7 +917,7 @@ jq -e 'if .property.use == "self_occupied"
 
 # (7) Pre-construction instalments sit INSIDE the cap, not on top of it
 jq -e 'if .property.use == "self_occupied"
-       then [.co_owners[] | select(.interest_24b.allowed != null)
+       then [.co_owners[] | select(.interest_24b.cap_applied != null)
              | .interest_24b.allowed <= .interest_24b.cap_applied] | all
        else true end' out.json
 
@@ -883,6 +955,11 @@ jq -e 'if (.meta.regime == "new_115bac" and .property.use != "self_occupied"
            and ([.co_owners[] | (.setoff.hp_loss // 0) < 0] | any))
        then [.interpretations[] | .topic == "115bac_letout_loss_carry_forward"] | any
        else true end' out.json
+
+# (12b) Both arms are emitted, whichever regime was declared, and the old arm's inputs survive
+jq -e '((.regimes | has("old")) and (.regimes | has("new_115bac")))
+       and ([.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))
+                            and (.setoff | has("brought_forward_hp_loss_old_regime"))] | all)' out.json
 
 # (13) s.26 failure is not approximated by splitting anyway
 jq -e 'if .assessment_unit == "AOP"
