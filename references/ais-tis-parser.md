@@ -1065,7 +1065,9 @@ Treat as **EXPECTED**, never as an unexplained residual, never as a flag:
 
 - **Foreign income**: foreign assets, foreign dividends, foreign bank interest, foreign tax paid.
 - **Rental income** and all house-property figures.
-- **Mutual-fund redemptions.** Only MF dividend/IDCW appears in AIS, under `SFT-018` / `TDS-194K`.
+- **Mutual-fund redemptions.** Only MF dividend/IDCW appears in AIS, under `SFT-015` / `TDS-194K`.
+  `SFT-018` is the **purchase** of mutual-fund units, an outflow reported under "Purchase of
+  securities and units of mutual funds"; it is never income and never evidence about a redemption.
   An MF redemption in the broker statement with no AIS counterpart is **normal**.
 - Anything from a broker **not reporting through CDSL/NSDL SFT**.
 
@@ -1096,6 +1098,8 @@ CDSL/NSDL SFT. Where it does not, it is an expected absence under 9.3 and never 
 `broker_only_groups` counts unexplained broker groups only; the structural silences are counted
 separately under `broker_only_expected_absence_groups` so the two can never be conflated.
 
+Expected absences are emitted **one entry per `kind`**, `amount` summing that kind's silenced values,
+so a taxpayer with two foreign items carries one `foreign_income` entry, not two.
 An expected absence carries `amount`, the silenced value, for every `kind`. Where the absence is a
 securities day-group it also carries `scrip`, `sale_date` and `sale_consideration`, the last
 restating `amount` under the securities name; rental and foreign-income absences carry `amount`
@@ -1132,11 +1136,26 @@ Post-01-Oct-2024 buyback proceeds **appear in AIS securities data** but are **ta
 `capital-gains-parser.md` **section 7 already handles buyback**: it routes the proceeds to
 `os.deemed_dividend` and turns the cost of acquisition into a capital loss.
 
+**Detection is counterparty-side only.** AIS carries **no buyback marker**: a tender renders as an
+ordinary securities row, typically `Market`/`Off` and `Long term`, which is indistinguishable from
+an off-market transfer. An AIS row is therefore identified as a buyback **only** when the
+counterparty statement marks a buyback tender whose day-group matches it under 9.2. Absent that
+evidence no row may be marked, and `buyback.detected_from` records the side that evidenced it.
+
 Rule for this parser: **do not add AIS buyback proceeds to dividend income.** When an AIS securities
 row is identified as a buyback, mark it `buyback_suspected: true`, exclude it from AIS dividend
 totals **and** from AIS securities sale-consideration totals used for CG reconciliation, and raise
 `BUYBACK_IN_AIS` (info) pointing at `capital-gains-parser.md` section 7 as the owner. The proceeds
-enter the return exactly once, from the broker side.
+enter the return exactly once, from the broker side. Report both totals so the exclusion is
+auditable: `securities.ais_consideration_all_rows` before it and
+`securities.ais_consideration_for_cg_recon` after it, differing by exactly the buyback proceeds.
+
+**Exclude both sides or neither.** Dropping only the AIS side strands its broker tender, which 9.2
+then leaves unmatched and 9.4 would classify `missing_from_ais` and material: the double-count comes
+back as a false alarm. The matched broker buyback group is therefore an **expected absence** of kind
+`buyback` under 9.3, carrying the tender consideration as `amount`, excluded from
+`reconciliation.residuals[]`, and counted under `broker_only_expected_absence_groups`, never under
+`broker_only_groups`.
 
 ---
 
@@ -1250,6 +1269,8 @@ becomes v1.
     "day_groups": [],
     "grandfathering_determinable": false,
     "grandfathering_reason": "AIS carries no acquisition date and no STT attestation",
+    "ais_consideration_all_rows": null,
+    "ais_consideration_for_cg_recon": null,
     "cost_basis": {
       "authority": "broker_statement",
       "ais_cost_usable_as_basis": false,
@@ -1260,6 +1281,14 @@ becomes v1.
       "per_isin": [],
       "phantom_gain_delta_total": null
     }
+  },
+  "buyback": {
+    "rows": null,
+    "proceeds": null,
+    "added_to_ais_dividend_total": false,
+    "included_in_cg_recon_consideration": false,
+    "owner_spec": "capital-gains-parser.md section 7",
+    "detected_from": null
   },
   "tds_ledger": [],
   "tds_ledger_total_ais": null,
@@ -1375,7 +1404,7 @@ Named here so a later iteration adds behaviour without renegotiating shape.
 | Form 26AS parsing | 0.3, 7 | Declared as an input with AIS-loses precedence so the ledger does not need rewriting. |
 | Interest computation for s.234B and s.234C | 8 | v0 emits predicates and inputs. Computation needs the tax step's total-income figure, which this parser does not own. |
 | Tax exposure for the zero-TDS employer | 5.2 | Requires regime, slab, other income, surcharge and cess. Asserting a rupee figure here would fabricate one. |
-| `SFT-018` mutual-fund IDCW handling | 3.2, 9.3 | Named in the expected-absence rule; the row schema arrives with value extraction. |
+| `SFT-018` mutual-fund purchase handling | 3.2, 9.3 | Informational outflow only; the row schema arrives with value extraction. |
 | Fixtures | n/a | No fixtures in v0, by instruction. |
 
 ---

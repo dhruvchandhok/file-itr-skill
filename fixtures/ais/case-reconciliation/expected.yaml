@@ -177,7 +177,7 @@ reconciliation:
       sale_date: "2025-12-15"
       sale_consideration: 36000.00
       material: false
-      reason: "AIS carries only MF dividend/IDCW (SFT-018 / TDS-194K); redemptions never appear."
+      reason: "AIS carries only MF dividend/IDCW (SFT-015 / TDS-194K); redemptions never appear."
     - kind: "non_sft_broker"
       scrip: "ZETAOFF"
       sale_date: "2026-03-03"

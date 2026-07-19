@@ -196,5 +196,6 @@ Structural absences a reconciliation spec must treat as expected, never as unexp
 
 - foreign assets, foreign dividends, foreign bank interest, foreign tax paid
 - rental income and house-property figures
-- mutual-fund **redemptions** (only MF dividend/IDCW appears, under SFT-018 / TDS-194K)
+- mutual-fund **redemptions** (only MF dividend/IDCW appears, under SFT-015 / TDS-194K; SFT-018 is
+  the purchase of MF units, an outflow, and says nothing about a redemption)
 - anything from a broker not reporting through CDSL/NSDL SFT
