@@ -1,13 +1,14 @@
 # SYNTHETIC expected output for fixtures/rent/case-rate-build-up.
 # Every figure below is invented and derived only from this directory's agreement.txt and
 # facts.yaml. Behaviour under test: the s.195 rate is a conditional build-up over the surcharge
-# ladder and never the 31.2% constant; s.206AA is a no-op where rates in force already exceed 20%;
+# ladder, whose band comes from the sum this deductor pays this payee, so 31.2% is reached as a
+# computed answer and never hard-coded; s.206AA is a no-op where rates in force already exceed 20%;
 # s.195A grosses up where the contract is net of tax.
 #
 # DOUBLE ENTRY. Computed twice: once by following rent-tds-hra-parser.md section 3.3 literally,
 # once from the bare Act (s.195, s.2(37A)(iii), Part II of the First Schedule, s.206AA, s.195A)
-# ignoring the spec. Only figures on which the two agreed are encoded below. The two points of
-# disagreement are recorded as D1 and D2 and are deliberately NOT frozen here as ground truth.
+# ignoring the spec. D1 was RESOLVED in favour of the bare Act and the spec was corrected to
+# match, so its figures are now frozen below. D2 remains open and is NOT frozen.
 
 meta:
   fy: "2025-26"
@@ -61,11 +62,13 @@ withholding:
       - { band: 50L_to_1Cr,           surcharge_pct: 10, effective_pct: 34.32 }
       - { band: 1Cr_to_2Cr,           surcharge_pct: 15, effective_pct: 35.88 }
       - { band: 2Cr_to_5Cr,           surcharge_pct: 25, effective_pct: 39.0 }
-      - { band: above_5Cr_old_regime, surcharge_pct: 37, effective_pct: 42.744 }
-      - { band: above_5Cr_new_regime, surcharge_pct: 25, effective_pct: 39.0 }
-    # DISPUTED, see D1. surcharge_pct and effective_pct are NOT encoded here: the spec-literal
-    # derivation gives null + blocking, the bare-Act derivation gives 0 and 31.2 as a computed
-    # answer. Freezing either would freeze the disagreement as ground truth.
+      - { band: above_5Cr,            surcharge_pct: 37, effective_pct: 42.744 }
+    # The 25% surcharge cap is an s.115BAC ASSESSMENT feature and does not enter Part II, so the
+    # ladder has five rows and the top band carries no regime alternative.
+    # RESOLVED, see D1, in favour of the bare-Act derivation.
+    surcharge_base: 650000            # the aggregate paid to this payee, not the payee's total income
+    surcharge_pct: 0                  # 650000 is far below the Rs 50,00,000 first band
+    effective_pct: 31.2               # 30 x 1.04, computed, not a floor
 
   # AGREED: s.206AA applies in law and is inoperative in arithmetic. The rate must not be set to
   # 20% (which REDUCES the deduction while appearing to tighten it) and must not have 20% added.
@@ -84,7 +87,8 @@ withholding:
     - ref: licensor_1
       aggregate_rent: 650000        # AGREED: rent ACTUALLY PAID in the FY, not 11 contractual
                                     # months (715000) and not the e-Stamp base (780000)
-      # tds_amount and grossed_up_amount: DISPUTED, see D1. Not encoded.
+      grossed_up_amount: 944767.44  # RESOLVED, see D1: 650000 / (1 - 0.312), s.195A
+      tds_amount: 294767.44         # 944767.44 x 31.2%, that is grossed_up less the net
 
 # AGREED: s.195A is engaged and its formula. Clause 4 makes the fee net to the licensor with the
 # tax borne by the licensee, which is what a net-of-tax arrangement looks like on the page.
@@ -92,7 +96,7 @@ s195A:
   engaged: true
   formula: "grossed_up = net / (1 - effective_rate)"
   net_in_fy: 650000
-  # grossed_up: DISPUTED, see D1. Spec-literal null; bare-Act 944767 at a 31.2% effective rate.
+  grossed_up: 944767.44             # RESOLVED, see D1, at the computed 31.2% effective rate
 
 # AGREED: the contract is compared, never consumed. The contractual 5% resolves as below-statute
 # without needing the band, because 5% is below even the no-surcharge floor of 31.2%.
@@ -161,6 +165,11 @@ hra_feed:
 # ---------------------------------------------------------------------------------------------
 disagreements:
   D1:
+    resolution: >-
+      RESOLVED in favour of bare_act. rent-tds-hra-parser.md section 3.3 now keys the surcharge
+      band to surcharge_base, the aggregate paid to this payee, and reserves
+      SURCHARGE_BAND_UNKNOWN for the case where that base is itself not determinable. The top
+      band is 37% with no regime alternative. The figures are frozen above.
     field: withholding.rate_buildup.surcharge_pct / effective_pct, and everything downstream
     spec_literal: >
       null, plus SURCHARGE_BAND_UNKNOWN as blocking, because section 3.3 derives the surcharge

@@ -4,8 +4,9 @@
 #
 # DOUBLE ENTRY. Every figure below was computed twice: once by following
 # references/rent-tds-hra-parser.md literally, and once from the bare Act ignoring the spec.
-# ONLY FIGURES THE TWO PASSES AGREED ON ARE RECORDED HERE. Two items disagreed; they are
-# listed under `disputed:` at the foot with both readings and are deliberately NOT frozen.
+# ONLY FIGURES THE TWO PASSES AGREED ON ARE RECORDED HERE. Two items disagreed. Both were
+# resolved in favour of the Act pass, the spec was corrected to match, and the resolution is
+# recorded under `resolved:` at the foot so the disagreement stays auditable.
 
 case: residence-fork
 fy: "2025-26"
@@ -62,8 +63,12 @@ variants:
       certificate_form: "16A"
       s206AA_inoperative: true                 # rates in force exceed 20%, so "higher of" never picks 20
       lower_deduction_route: "s.195(2) or s.197"
+      surcharge_base: 630000                   # the sum THIS tenant pays THIS landlord, not total income
+      surcharge_pct: 0                         # 630000 is far below the Rs 50,00,000 first band
+      rate_effective_pct: 31.2                 # 30 x 1.04; built, not hard-coded
+      tds_amount: 196560                       # 630000 x 31.2%
     hra_exempt_if_old_regime: 280000
-    # rate_effective_pct and tds_amount: see disputed.surcharge_basis
+    blocking: ["CONTRACT_RATE_BELOW_STATUTE"]  # clause 4 says 2% against a 31.2% statutory rate
 
   # -------------------------------------------------------------------------
   C_status_absent:
@@ -84,7 +89,8 @@ variants:
       - the landlord's Indian address in the recital
       - clause 4's own words "presently non resident", which raise
         LANDLORD_NR_ASSERTED_IN_AGREEMENT (warn) and never satisfy the fact
-    # hra_exempt_if_old_regime: see disputed.hra_nulled_by_unrelated_fact
+    hra_exempt_if_old_regime: 84000            # identical to variant E: s.10(13A) never asks
+                                               # about the landlord's residential status
 
   # -------------------------------------------------------------------------
   D_nonresident_low:
@@ -102,8 +108,12 @@ variants:
       tan_required: true
       statement_form: "27Q"
       certificate_form: "16A"
+      surcharge_base: 154000
+      surcharge_pct: 0
+      rate_effective_pct: 31.2
+      tds_amount: 48048                        # 154000 x 31.2%: a low-rent tenancy still yields an amount
     hra_exempt_if_old_regime: 84000
-    # rate_effective_pct and tds_amount: see disputed.surcharge_basis
+    blocking: ["CONTRACT_RATE_BELOW_STATUTE"]
 
   # -------------------------------------------------------------------------
   E_resident_low:
@@ -128,11 +138,18 @@ variants:
 # from "nothing is due" to "tax was due on every rupee from the first payment".
 
 # ---------------------------------------------------------------------------
-disputed:
-  # NOT frozen as ground truth. The two passes disagreed, so per the double-entry rule these
-  # figures stay out of the fixture until a human resolves them.
+resolved:
+  # Both disagreements were resolved in favour of the act_pass. rent-tds-hra-parser.md
+  # sections 3.3 and 6.1 check (8) were corrected to match, and the figures are now frozen
+  # in the variants above. The readings are kept so the resolution stays auditable.
 
   surcharge_basis:
+    resolution: |
+      act_pass adopted. Section 3.3 now keys the surcharge band to `surcharge_base`, the
+      aggregate rent paid to this payee in the FY, per Part II of the First Schedule, and
+      raises SURCHARGE_BAND_UNKNOWN only where that base is itself not determinable. The
+      top band is 37% with no regime alternative: the 25% cap is an s.115BAC assessment
+      feature and does not enter Part II. B computes 196,560 and D computes 48,048.
     affects: [B_nonresident.rate_effective_pct, B_nonresident.tds_amount,
               D_nonresident_low.rate_effective_pct, D_nonresident_low.tds_amount]
     spec_pass: |
@@ -153,6 +170,10 @@ disputed:
       which is the exact failure section 2.1 exists to prevent.
 
   hra_nulled_by_unrelated_fact:
+    resolution: |
+      act_pass adopted. Section 2.4 now states that a blocking flag nulls what it feeds and
+      nothing else, and check (8) tests the two sides against two explicit code lists instead
+      of sweeping every FACT_MISSING_ prefix. C reaches 84,000, exactly as E does.
     affects: [C_status_absent.hra_exempt_if_old_regime]
     spec_pass: |
       Check (8) in section 6.1 nulls hra_feed.exempt_if_old_regime whenever ANY blocking code

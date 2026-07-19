@@ -334,8 +334,10 @@ precisely the quantum at which nobody looks.
 Rules:
 
 - The fact is **required with no default in either direction.** Absent ->
-  `FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS` (**blocking**), the whole `withholding` object `null`,
-  and specifically **`tds_required` is `null`, never `false`.** `false` is a computed answer meaning
+  `FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS` (**blocking**), every leaf of the `withholding` object
+  `null`, and specifically **`tds_required` is `null`, never `false`.** The object itself stays
+  **present with its section-6 shape intact**: a null leaf, never a null object, so a consumer that
+  reads `withholding.per_payee[]` gets an empty-or-nulled list rather than a type error. `false` is a computed answer meaning
   "we checked and nothing is due"; a consumer that reads it files nothing and moves on.
 - **Nothing infers status.** Not an Indian address on the agreement, not an Indian PAN, not an Indian
   bank account (an NRO account is *evidence of the opposite*), not the name, not the fact that the
@@ -399,7 +401,7 @@ constraint is the point of stating the enum jointly rather than twice.
 | `tds_actually_deducted` | amount \| `none` | Exposure (3.6). `none` is a value |
 | `tds_actually_deposited` | `{amount, date}` \| `none` | Exposure (3.6) |
 | `statement_filed` | `{form, date}` \| `none` | s.234E, s.271H (3.6) |
-| `landlord_total_income_band` | band \| `unknown` | s.195 surcharge (3.3). `unknown` is the normal value |
+| `landlord_total_income_band` | band \| `unknown` | **Not an input to the deduction rate.** The s.195 surcharge band comes from the sum paid to the payee (3.3). Carried for the human only, and `unknown` is the normal value |
 | `lower_deduction_certificate` | `{section, rate, ref}` \| `none` | s.195(2) / s.197 (3.3) |
 | `net_of_tax_contract` | boolean | s.195A gross-up (3.5) |
 
@@ -421,6 +423,15 @@ Identical discipline to `house-property-parser.md` section 2.1, restated because
 1. Raise `FACT_MISSING_<NAME>` (**blocking**).
 2. Set every dependent output to **`null`, never `0`**, and propagate: any line whose inputs include
    a `null` is itself `null` and never falls back to treating the unknown as zero.
+
+> **A blocking flag nulls what it feeds, and nothing else.** Dependency is read off the statute, not
+> off the flag's prefix. `FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS` nulls the withholding object,
+> because s.194-IB and s.195 turn on that fact; it must leave the HRA feed alone, because s.10(13A)
+> and Rule 2A never mention the landlord's residential status. Nulling the whole output on any
+> blocking code is the same defect as blanket-zeroing it: section 2.4 defines `null` as **not
+> determinable**, so reporting a computable exemption as `null` tells a downstream regime comparison
+> that the old regime is uncosted when it is not. Section 0.1 already holds that the two obligations
+> are genuinely independent; this rule is that holding applied to blocking.
 
 The three most dangerous zeroes on this side, each of which reads as an all-clear:
 
@@ -505,33 +516,56 @@ in their own return; the cost of the other is a s.201 default.
 | Certificate | **Form 16A** |
 | Deducting less | Lawfully only via **s.195(2)** (application by the payer) or a **s.197** certificate held by the landlord |
 
-**The rate is a conditional build-up, never a constant.** `31.2%` is the **no-surcharge case only**.
-Emitting it as a constant is the failure mode this section exists to prevent, because it is the
-figure everyone remembers and it is right only in the lowest band.
+**The rate is a conditional build-up, never a constant.** `31.2%` is the **no-surcharge case**, which
+is the case on essentially every residential tenancy, so it is usually the answer. It is still built
+rather than hard-coded, because a hard-coded 31.2% survives unchanged into the bands where it is
+wrong:
 
 ```
 effective = 30 * (1 + surcharge_pct/100) * 1.04
 ```
 
-| Landlord total income | Surcharge | Effective |
+**The surcharge band is keyed to the sum this deductor pays this payee, not to the landlord's total
+income.** Part II of the First Schedule to the Finance Act levies the deduction surcharge by
+reference to "the income or the aggregate of such incomes paid or likely to be paid and subject to
+the deduction". That is the aggregate rent this tenant pays this landlord in the year, which the
+tenant knows exactly because it is its own rent:
+
+```
+surcharge_base = aggregate rent paid or payable to this payee in the FY   [per payee, 3.1 step (3)]
+```
+
+| `surcharge_base` | Surcharge | Effective |
 |---|---|---|
 | up to Rs 50,00,000 | 0% | 31.2% |
 | above Rs 50,00,000 to Rs 1,00,00,000 | 10% | 34.32% |
 | above Rs 1,00,00,000 to Rs 2,00,00,000 | 15% | 35.88% |
 | above Rs 2,00,00,000 to Rs 5,00,00,000 | 25% | 39.0% |
-| above Rs 5,00,00,000 | 37% (old regime) / 25% (new regime cap) | 42.744% / 39.0% |
+| above Rs 5,00,00,000 | 37% | 42.744% |
 
-**The tenant cannot know either input.** Total income is the landlord's, and so is the regime choice
-that decides whether the top band is 37% or capped at 25%. Two unknowns, not one. Therefore:
+**The top band is 37% and carries no regime alternative.** The 25% surcharge cap is a feature of
+**assessment** under s.115BAC and does not enter Part II of the First Schedule, so it never appears
+in a deduction rate. Writing the top band as "37% or 25%" imports the payee's regime choice, which
+the tenant genuinely cannot know, into a computation that does not depend on it.
 
-- `surcharge_pct` is `null`, `effective_pct` is `null`, and every `tds_amount` is `null`.
-- Raise `SURCHARGE_BAND_UNKNOWN` (**blocking**), unless `landlord_total_income_band` is supplied
-  evidence-backed, or a `lower_deduction_certificate` fixes the rate.
-- Emit the whole ladder above as `rate_buildup.candidates[]`, so the human resolves a band rather
-  than a rate.
+Therefore:
 
-Blocking here would leave a tenant with nothing, and deducting nothing is the worst available
-outcome. So the object also carries a floor, fenced so it cannot be mistaken for the answer:
+- Emit the whole ladder as `rate_buildup.candidates[]`, each carrying `surcharge_pct` and its
+  arithmetic `effective_pct`, so the figures are derived and the band selection is visible.
+- Where `surcharge_base` is determinable, **select the band from it**, populate `surcharge_pct` and
+  `effective_pct`, and compute every `tds_amount`. Raise `SURCHARGE_BAND_FROM_PAYMENTS` (info)
+  carrying the base and the band selected, so the basis of the selection is on the record.
+- `SURCHARGE_BAND_UNKNOWN` (**blocking**) is reserved for the case where `surcharge_base` is itself
+  not determinable, that is where `rent_paid_by_month` is absent or the per-payee split is blocked.
+  It is **not** raised merely because the landlord's total income is unknown, and it is not the
+  normal case. Keying it to total income makes an ordinary tenancy undeterminable, so the tenant
+  deducts nothing and s.201(1A) runs at 1% a month, which is exactly the failure section 2.1 exists
+  to prevent.
+- A `lower_deduction_certificate` fixes the rate and overrides the build-up.
+
+Where `surcharge_base` really is unknown, blocking would leave a tenant with nothing, and deducting
+nothing is the worst available outcome. So the object then also carries a floor, fenced so it cannot
+be mistaken for the answer:
 
 ```json
 "surcharge_unknown_floor": { "rate_pct": 31.2, "is_computed_answer": false,
@@ -602,7 +636,7 @@ Procedure, in order:
    |---|---|---|---|
    | `CONTRACT_RATE_STALE` | Contract states 5% where the statute gives 2% | warn | The 01-Oct-2024 reduction is exactly the stale-template case; a 2025 tenancy drafted from a 2023 precedent says 5% |
    | `CONTRACT_RATE_WRONG_SECTION` | Contract names a section or form inconsistent with the fork, e.g. Form 26QC or s.194-IB against a non-resident landlord, or s.194-I where the tenant is not liable to audit | warn | The named **form** is as diagnostic as the named rate |
-   | `CONTRACT_RATE_BELOW_STATUTE` | Contractual rate lower | **blocking** | Following the contract creates the s.201 exposure in section 3.6 |
+   | `CONTRACT_RATE_BELOW_STATUTE` | Contractual rate lower | **blocking** | Following the contract creates the s.201 exposure in section 3.6. It blocks **filing**, and it does **not** null `tds_amount`: the statutory figure was computed at step (4) without reference to the contract, and nulling it because the contract is wrong is the contract being consumed by the back door |
    | `CONTRACT_RATE_ABOVE_STATUTE` | Contractual rate higher | warn | Over-deduction is not the tenant's default, but whatever was deducted **must still be deposited**: deducted-not-deposited runs at 1.5% per month |
 
 6. **Net-of-tax clauses.** Where the clause makes the rent net to the landlord with the tax borne by
@@ -614,9 +648,12 @@ Procedure, in order:
 
    On the non-resident branch `effective_rate` is `null` while `SURCHARGE_BAND_UNKNOWN` stands, so
    `grossed_up` is `null` too, and the gross-up cannot be quietly computed at the 31.2% floor. Raise
-   `NET_OF_TAX_GROSS_UP` (warn) whenever `net_of_tax_contract` is true or the clause splits the
-   monthly fee into a net-to-landlord figure plus a tax figure, since that split is what a net-of-tax
-   arrangement looks like on the page.
+   `NET_OF_TAX_GROSS_UP` (warn) only where `net_of_tax_contract` is true, or the clause puts the tax
+   **on top of** the monthly fee, which on the page reads as `contract_net_to_landlord ==
+   license_fee_monthly` with the tax stated in addition. A clause whose split satisfies `X1`
+   (`net + tax == fee`) is an **ordinary deduction out of the fee**, borne by the landlord, and is
+   not a net-of-tax arrangement. Every conventional TDS clause is drafted that way, so raising the
+   flag on the split alone fires it on every document and trains the reader to ignore it.
 
 7. A clause allocating the TDS burden to the landlord's account, or indemnifying the tenant, is a
    **private indemnity between the parties**. It is recorded and it changes no obligation, no rate
@@ -877,7 +914,7 @@ The two must not drift apart.
 | `FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS` | **blocking** | The fork itself; `tds_required` is `null`, not `false` (2.1) |
 | `FACT_MISSING_LANDLORD_SHARES` | **blocking** | Multiple licensors with no shares; never defaulted to equal (1.2c) |
 | `LANDLORD_SHARES_DO_NOT_SUM` | **blocking** | `landlord_shares[].share` does not sum to 1 |
-| `SURCHARGE_BAND_UNKNOWN` | **blocking** | s.195 rate not determinable; no `tds_amount` emitted (3.3) |
+| `SURCHARGE_BAND_UNKNOWN` | **blocking** | The sum paid to the payee is itself not determinable, so the band is not; no `tds_amount` emitted. Never raised merely because the landlord's total income is unknown (3.3) |
 | `CONTRACT_RATE_BELOW_STATUTE` | **blocking** | Following the contract creates s.201 exposure (3.5) |
 | `PREMISES_CITY_CONFLICT` | **blocking** | Extracted premises city and facts disagree; 50% vs 40% swing (4.4) |
 | `DA_TERMS_UNKNOWN` | **blocking** | DA retirement-benefit status unknown; bounds emitted, figure `null` (4.2) |
@@ -906,6 +943,7 @@ The two must not drift apart.
 | `RECITAL_ADDRESS_NOT_PREMISES` | info | The recital address is where the licensee lived before (1.3b) |
 | `STATUS_DETERMINED_YEAR_END` | info | s.6 status is a whole-year attribute; the position is provisional (2.1) |
 | `S206AA_INOPERATIVE_NR` | info | 206AA applies and never changes the rate (3.4) |
+| `SURCHARGE_BAND_FROM_PAYMENTS` | info | s.195 surcharge band selected from the sum paid to this payee, carrying the base and the band (3.3) |
 | `ANNUALISATION_REJECTED` | info | Occupancy shorter than the FY; period-wise path taken (4.3) |
 | `HRA_DISALLOWED_115BAC` | info | New regime; exemption is 0, and the old-regime figure shows the cost (4.1) |
 | `REGIME_DIVERGENCE_EMPLOYER_VS_RETURN` | info | Employer deducted under one regime; the return may choose the other (4.1) |
@@ -989,6 +1027,7 @@ The two must not drift apart.
     "rate_buildup": {
       "derived_from": "statute",
       "base_pct": null,
+      "surcharge_base": null,
       "surcharge_pct": null,
       "cess_pct": null,
       "effective_pct": null,
@@ -1117,16 +1156,21 @@ jq -e 'if .contract_reconciliation.x1_split_sums == false
              or .contract_reconciliation.conclusion == "ocr_misread")
        else true end' out.json
 
-# (8) A blocking flag nulls what it blocks. NO_FORM16_FEED blocks the HRA feed and
-# not the withholding object, so the test is per side, never one blanket "all null".
-jq -e '.blocking as $b
-       | (if ($b | any(startswith("FACT_MISSING_") or . == "NO_FORM16_FEED"
-                       or . == "DA_TERMS_UNKNOWN" or . == "PREMISES_CITY_CONFLICT"
-                       or . == "LANDLORD_PAN_REQUIRED_OVER_1L"))
+# (8) A blocking flag nulls what it FEEDS. The two sides are tested against two explicit
+# code lists, never one blanket "all null" and never a startswith("FACT_MISSING_") sweep:
+# the fork flag is a FACT_MISSING_ code that the HRA feed does not depend on (2.4).
+jq -e '["FACT_MISSING_SALARY_COMPONENTS", "FACT_MISSING_HRA_RECEIVED",
+        "FACT_MISSING_RENT_PAID_BY_MONTH", "FACT_MISSING_OCCUPANCY_MONTHS",
+        "FACT_MISSING_PREMISES_CITY", "NO_FORM16_FEED", "DA_TERMS_UNKNOWN",
+        "PREMISES_CITY_CONFLICT", "LANDLORD_PAN_REQUIRED_OVER_1L"] as $hra
+       | ["FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS", "FACT_MISSING_LANDLORD_SHARES",
+          "FACT_MISSING_RENT_PAID_BY_MONTH", "LANDLORD_SHARES_DO_NOT_SUM",
+          "SURCHARGE_BAND_UNKNOWN"] as $wh
+       | .blocking as $b
+       | (if ($b | any(. as $c | $hra | index($c) != null))
           then .hra_feed.exempt_if_old_regime == null else true end)
          and
-         (if ($b | any(startswith("FACT_MISSING_") or . == "SURCHARGE_BAND_UNKNOWN"
-                       or . == "CONTRACT_RATE_BELOW_STATUTE"))
+         (if ($b | any(. as $c | $wh | index($c) != null))
           then [.withholding.per_payee[] | .tds_amount == null] | all else true end)' out.json
 
 # (9) Exposure carries an as-of date whenever any exposure figure is populated

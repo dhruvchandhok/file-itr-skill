@@ -105,6 +105,11 @@ disputed:
       agreeing to CONTRACT_SPLIT_ARITHMETIC_WRONG, sending the human to the drafter over
       a document whose arithmetic is exact.
   net_of_tax_gross_up_flag:
+    resolution: >-
+      RESOLVED in favour of bare_act. Spec 3.5 step 6 now raises the flag only where
+      net_of_tax_contract is true or the tax sits ON TOP of the fee
+      (contract_net_to_landlord == license_fee_monthly). A split satisfying X1 is an
+      ordinary deduction out of the fee and raises nothing.
     spec_literal: raised
     bare_act: not_raised
     why: >-

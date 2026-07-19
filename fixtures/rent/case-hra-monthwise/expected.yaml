@@ -48,12 +48,16 @@ flags_present:
   - RECITAL_ADDRESS_NOT_PREMISES   # info,  licensee lived in Mumbai before, premises Bengaluru
   - EXECUTION_DATE_UNRECOVERABLE   # warn,  handwritten, never back-filled from the e-Stamp date
   - CONTRACT_RATE_STALE            # warn,  clause 4 says 5%, the statute gives 2%
-  - NET_OF_TAX_GROSS_UP            # warn,  clause 4 splits into net plus tax, no gross-up applied
   - SEGMENT_MID_MONTH_CHANGE       # warn,  occupation starts 15-09-2025, month attributed whole
   - ANNUALISATION_REJECTED         # info,  occupancy 7 months, period-wise path recorded
   - HRA_EMPLOYER_EXCEEDS_COMPUTED  # warn,  employer annualised; the return reduces the claim
   - HRA_DISALLOWED_115BAC          # info,  the new regime costs the whole 210000
   - PINNED_INTERPRETATION          # info,  194-IB part-month threshold, September
+
+flags_absent:
+  # 49400 + 2600 == 52000, so clause 4 deducts OUT OF the fee and the landlord bears the tax.
+  # That is an ordinary TDS clause, not a s.195A net-of-tax arrangement (spec 3.5 step 6).
+  - NET_OF_TAX_GROSS_UP
 
 tenancy:
   fy_overlap_months: 7
