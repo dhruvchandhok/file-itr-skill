@@ -124,7 +124,7 @@ smallest interesting OCR error is a factor of ten, not a rupee.
 | ID | Check | Proves | Does not prove |
 |---|---|---|---|
 | `X1` | `net_to_landlord + tds_amount == license_fee_monthly` | The clause-4 split is internally coherent | That the rate is lawful |
-| `X2` | `tds_amount / (net_to_landlord + tds_amount) == contract_rate_pct` | The stated rate matches the stated split | That the rate is lawful |
+| `X2` | `100 * tds_amount / (net_to_landlord + tds_amount) == contract_rate_pct`, compared with a **rate tolerance of 0.01 percentage points**, not the 1-rupee `tol` | The stated rate matches the stated split | That the rate is lawful |
 | `X3` | `license_fee_monthly` restated in summary item 5, clause 2, and clause 18 | The monthly fee survived OCR | Nothing about payment |
 | `X4` | `deposit` restated in summary item 6, clause 3, and the clause-18 instalment list | The deposit survived OCR | Nothing; deposit drives no v0 output |
 | `X5` | `consideration_price` versus `license_fee_monthly * term_months` | Order-of-magnitude sanity only | Equality. See below |
@@ -646,7 +646,9 @@ Procedure, in order:
    summary of that set, not a substitute for it: it carries the **most severe** matching
    classification, a blocking row outranking a warn row, so where both fire `divergence` is
    `below_statute`. Collapsing to `wrong_section` would report a filing-blocking under-deduction as a
-   mere warn and drop the more consequential finding.
+   mere warn and drop the more consequential finding. Where several rows of **equal** severity
+   match, the order of the rows in this table breaks the tie, so a stale template that is
+   consequently above the statute reports `stale`, naming the cause rather than the symptom.
 
 6. **Net-of-tax clauses.** Where the clause makes the rent net to the landlord with the tax borne by
    the tenant, s.195A grosses the income up for the purposes of deduction under Chapter XVII-B:
