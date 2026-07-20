@@ -1,0 +1,49 @@
+SYNTHETIC FIXTURE. Invented issuer, ticker, amounts, dates and identifiers. Not real taxpayer data.
+FY 2025-26 / AY 2026-27. Simulated `pdftotext -layout` render of one Shareworks Release Confirmation.
+
+                                                      Release Confirmation
+
+                                                      Zephyr Dynamics, Inc.
+                                                      Shareworks by Morgan Stanley
+                                                      1 Placeholder Way, Somewhere
+                                                      Corporation Tax ID: 00-SYN0000
+                                                      Customer Service: (000) 000-0000
+
+Recipient:
+   A. Taxpayer
+   PAN: AAAPZ1234Q
+
+You sold 42.0000 shares at $40.500000 per share on Trade Date 16-May-2025
+
+Transaction Detail
+
+Security Name:            Zephyr Dynamics, Inc.          Total Gain (FMV x Quantity Released):   $4,000.00
+Trading Symbol:           ZPHR                           Aggregate Award Price:                  $0.00
+Plan Name:                Zephyr 2021 EIP (R01)          Taxable Compensation:                   $4,000.00
+Award Date:               15-May-2023
+Award Type:               RSU                            Tax Information
+Award ID:                 USYN000001                     ***Total Tax Amount Due:                $1,200.00
+Award Price:              $0.0000
+Release Date:             15-May-2025
+Settlement Date:          17-May-2025
+**FMV @ Vest:             $40.0000
+Quantity Released:        100.0000
+Quantity Sold:            (42.0000)
+Net Quantity:             58.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $40.50/16-May-2025
+Sale PricexQuantity Sold:                     ($1,701.00)
+Less Total Release Cost:                       ($1,200.00)
+Net Proceeds:                                  $501.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                    $0.00
+Total Tax Amount Due:                           $1,200.00
+Total Release Cost:                            ($1,200.00)
+Primary Payment Method: STC
+Additional Tax Withholding:                     $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000001
+Morgan Stanley Smith Barney acted as agent.

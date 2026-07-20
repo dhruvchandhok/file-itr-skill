@@ -1,0 +1,42 @@
+# SYNTHETIC FIXTURE - INVENTED VALUES, NO REAL PII.
+# Behaviour: rate-dates (Rule 115 date selection). Frozen ONLY from agreed double-entry figures.
+#
+# Inputs: FMV@vest $42.5000, released 100, sold 47, WA sale $44.00.
+# Vest (Release Date) 29-Aug-2025 -> perquisite Rule 115 date = last day of month before vest = 2025-07-31.
+# Transfer (Trade Date) 02-Sep-2025 -> CG consideration Rule 115 date = last day of month before transfer = 2025-08-31.
+# sbi_ttbr: 2025-07-31 = 83.20 ; 2025-08-31 = 84.50.
+
+double_entry:
+  reading_1_spec_literal:      # rsu-equity-parser.md sections 2.3, 3.3
+    perquisite_inr: 353600     # 42.5*100*83.20 (vest-month rate)
+    cost_of_acquisition_inr: 166192   # 42.5*47*83.20 (vest-month rate)
+    full_value_consideration_inr: 174746  # 44.0*47*84.50 (transfer-month rate)
+    gain_inr_primary: 8554
+    alternate_single_rate_gain_inr: 5957  # both legs at transfer-month rate
+    delta_vs_primary: -2597
+  reading_2_bare_statute:      # Rule 115 (salary->pre-vest month, CG->pre-transfer month) + s.49(2AA)
+    perquisite_inr: 353600
+    cost_of_acquisition_inr: 166192   # s.49(2AA): perquisite FMV already crystallised in INR at vest-month rate
+    full_value_consideration_inr: 174746
+    gain_inr_primary: 8554
+    naive_single_rate_gain_inr: 5957  # whole USD gain converted at transfer-month rate
+  agreement: true              # both readings agree on dates AND values -> figures frozen
+
+expected:
+  meta:
+    rule_115a_excluded: true
+    rule_115a_exclusion_reason: "resident RSU path; Rule 115A is non-residents only"
+  salary_feed:
+    per_vest:
+      - perquisite_inr: 353600
+        fx: { rate: 83.20, rate_date: "2025-07-31", rule: "115" }
+  cg_feed:
+    stcg_foreign_slab:
+      full_value_consideration_inr: 174746
+      cost_of_acquisition_inr: 166192
+      gain_inr: 8554
+      fx_cost: { rate: 83.20, rate_date: "2025-07-31", rule: "115" }
+      fx_consideration: { rate: 84.50, rate_date: "2025-08-31", rule: "115" }
+    alternate_single_rate:
+      gain_inr: 5957
+      delta_vs_primary: -2597

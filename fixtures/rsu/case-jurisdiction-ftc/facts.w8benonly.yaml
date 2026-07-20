@@ -1,0 +1,67 @@
+# SYNTHETIC. Invented facts. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# VARIANT C (w8ben_only_variant): behaviour (c). US dividend with US withholding, W-8BEN on file,
+# but NO source-allocation fact (no Form 1042-S, no evidenced services/residency allocation). Per
+# section 7.4 the FTC feed is null (not 0) and FTC_SOURCE_ALLOCATION_UNEVIDENCED (warn) fires.
+# W-8BEN alone does NOT gate FTC. Contrast with dividend_variant, which adds only the 1042-S fact.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card (RBI reference), keyed by date"
+  rates:
+    "2025-04-30": 83.20
+    "2025-07-31": 83.60
+    "2025-08-31": 83.70
+    "2025-11-10": 83.90
+    "2025-12-31": 84.10
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 16, employer Zephyr India Pvt Ltd"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "Employer payroll register; Form 16 TDS entry TAN MUMX12345Z"
+  override_reason: null
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "Passport days-in-India worksheet; s.6 test"
+  override_reason: null
+
+# No source-allocation fact at all. Only a W-8BEN is on file, which is context, not proof.
+source_allocation:
+  state: absent
+  provenance: null
+
+w8ben_on_file: true
+
+fa_peak:
+  - lot_id: ZPHR-2025-05
+    peak_value_inr: 228711
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+  - lot_id: ZPHR-2025-08
+    peak_value_inr: 197165
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+
+# Dividend and US withholding asserted (operator's word), never evidenced by a 1042-S.
+dividend_income:
+  state: present
+  provenance: asserted
+  evidence_ref: null
+  gross_usd: 150.00
+  pay_date: "2025-09-15"
+  us_treaty_withholding_usd: 37.50

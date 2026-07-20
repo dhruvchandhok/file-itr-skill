@@ -1,0 +1,47 @@
+SYNTHETIC FIXTURE. All values invented. Not a real document. Issuer/ticker invented.
+No real name, PAN, TAN, account, CUSIP, EIN, SSN. pdftotext -layout render, simulated.
+
+                                                        Release Confirmation
+
+                                                                          Meridian Dynamics, Inc.
+                                                                          Shareworks by Synthetic Broker
+                                                                          1 Placeholder Way, Testville
+                                                                          Corporation Tax ID: 00-SYN0000
+
+Recipient: Synthetic Employee
+Address:   1 Sample Road, Bengaluru
+
+You sold 27.0000 shares at $45.200000 per share on Trade Date 18-Aug-2025
+
+Transaction Detail
+
+Security Name:            Meridian Dynamics, Inc.      Total Gain (FMV x Quantity Released):   $3,600.00
+Trading Symbol:           MRDN                         Aggregate Award Price:                  $0.00
+Plan Name:                Synthetic RSU Plan (R01)     Taxable Compensation:                   $3,600.00
+Award Date:               15-Aug-2023
+Award Type:               RSU                          Tax Information
+Award ID:                 USYN102                      ***Total Tax Amount Due:                $1,215.00
+Award Price:              $0.0000
+Release Date:             15-Aug-2025
+Settlement Date:          19-Aug-2025
+**FMV @ Vest:             $45.0000
+Quantity Released:        80.0000
+Quantity Sold:            (27.0000)
+Net Quantity:             53.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $45.20/18-Aug-2025
+Sale PricexQuantity Sold:                     ($1,220.40)
+Less Total Release Cost:                       ($1,215.00)
+Net Proceeds:                                  $5.40
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                    $0.00
+Total Tax Amount Due:                           $1,215.00
+Total Release Cost:                            ($1,215.00)
+Primary Payment Method:                         STC
+Additional Tax Withholding:                     $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000102
+Morgan Stanley Smith Barney acted as agent.

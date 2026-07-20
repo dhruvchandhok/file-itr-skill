@@ -1,0 +1,92 @@
+# checks for fixtures/rsu/case-jurisdiction-ftc - behaviour "jurisdiction-ftc"
+# One jq boolean per line, each preceded by a comment naming the behaviour it guards.
+# Comment-only and blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Run with jq -e against the ACTUAL parser output at /tmp/rsu-jftc/out.json. That file is a
+# container of four full parser runs (one per facts.*.yaml), so paths are keyed by variant:
+#   .india_variant       facts.india.yaml       behaviour (a)
+#   .dividend_variant     facts.dividend.yaml    behaviour (b)
+#   .w8ben_only_variant   facts.w8benonly.yaml   behaviour (c)
+#   .asserted_variant     facts.asserted.yaml    design #2 (asserted jurisdiction stays blocking)
+# Every asserted figure is one on which the spec-literal and first-principles readings AGREE
+# (see expected.yaml double_entry). fabs is defined inline per line.
+
+# (a) india: the Release Confirm "Total Tax Amount Due" is Indian s.192 TDS, never creditable US tax
+.india_variant.ftc_gate.release_confirm_withholding_is_indian_tds == true
+
+# (a) india: with an evidenced India source-allocation fact, NO FTC feed is emitted (fsi and tr null)
+.india_variant.ftc_gate.fsi == null and .india_variant.ftc_gate.tr == null
+
+# (a) india: the sell-to-cover withholding contributes zero creditable US tax (7.1)
+.india_variant.ftc_gate.sell_to_cover_creditable_us_tax_inr == 0
+
+# (a) india: a source-allocation fact IS present, so FTC_SOURCE_ALLOCATION_UNEVIDENCED must NOT fire
+(.india_variant.ftc_gate.source_allocation_evidenced == true) and ((.india_variant.flags | index("FTC_SOURCE_ALLOCATION_UNEVIDENCED")) == null)
+
+# (a) india, COMPUTED VALUE: sell-to-cover TDS = 1200 USD*83.20 + 1050 USD*83.60 = 187620 INR
+((.india_variant.ftc_gate.sell_to_cover_tds_inr) - 187620 | if . < 0 then -. else . end) <= 1.0
+
+# (a) india: that sell-to-cover TDS reconciles inside the Form 16 TDS total (7.3), no shortfall flag
+(.india_variant.ftc_gate.sell_to_cover_tds_inr <= (.india_variant.ftc_gate.form16_tds_total_inr + 1.0)) and (.india_variant.ftc_gate.rsu_tds_reconciled == true) and ((.india_variant.flags | index("RSU_TDS_NOT_IN_FORM16")) == null)
+
+# (a) india: nothing blocks; this is a clean, fileable resolution
+.india_variant.blocking == []
+
+# (b) dividend: a US dividend on Form 1042-S produces an FSI feed (Schedule FSI row present, non-null)
+.dividend_variant.ftc_gate.fsi != null and (.dividend_variant.ftc_gate.fsi.country == "USA")
+
+# (b) dividend: a Schedule TR relief feed is produced alongside FSI
+.dividend_variant.ftc_gate.tr != null
+
+# (b) dividend: Form 67 is advisory, filable to the end of the AY per Rule 128(9)
+.dividend_variant.ftc_gate.form67_due == "2027-03-31"
+
+# (b) dividend, COMPUTED VALUE: creditable US tax = 37.50 USD * 83.70 = 3139 INR
+((.dividend_variant.ftc_gate.creditable_us_tax_inr) - 3139 | if . < 0 then -. else . end) <= 1.0
+
+# (b) dividend, COMPUTED VALUE: the FSI foreign income leg = 150 USD * 83.70 = 12555 INR
+((.dividend_variant.ftc_gate.fsi.income_inr) - 12555 | if . < 0 then -. else . end) <= 1.0
+
+# (b) dividend: creditable US tax is capped at the DTAA individual dividend rate (25% of the income)
+(.dividend_variant.ftc_gate.creditable_us_tax_inr) <= ((.dividend_variant.ftc_gate.dtaa_dividend_cap_rate * .dividend_variant.ftc_gate.fsi.income_inr) + 1.0)
+
+# (b) dividend: FSI relief equals the creditable amount that flows to Schedule TR
+((.dividend_variant.ftc_gate.fsi.relief_inr) - (.dividend_variant.ftc_gate.tr.total_relief_inr) | if . < 0 then -. else . end) <= 1.0
+
+# (b) dividend: creditable US tax is ONLY the dividend treaty withholding, never the sell-to-cover leg
+.dividend_variant.ftc_gate.sell_to_cover_creditable_us_tax_inr == 0
+
+# (b) dividend: still nothing blocks
+.dividend_variant.blocking == []
+
+# (c) w8ben-alone: W-8BEN is on file yet does NOT gate FTC (design #4)
+(.w8ben_only_variant.input_contract.w8ben_on_file == true) and (.w8ben_only_variant.ftc_gate.w8ben_gates_ftc == false)
+
+# (c) w8ben-alone: with no source-allocation fact the FTC feed is null (not 0) and no FSI/TR row is emitted
+.w8ben_only_variant.ftc_gate.creditable_us_tax_inr == null and .w8ben_only_variant.ftc_gate.fsi == null and .w8ben_only_variant.ftc_gate.tr == null
+
+# (c) w8ben-alone: the unevidenced-source flag fires (warn), and it is a warn, not a block
+((.w8ben_only_variant.flags | index("FTC_SOURCE_ALLOCATION_UNEVIDENCED")) != null) and (.w8ben_only_variant.blocking == [])
+
+# (c) A/B isolation: W-8BEN is on file in BOTH variants, so it cannot be what turned FTC on
+(.dividend_variant.input_contract.w8ben_on_file == .w8ben_only_variant.input_contract.w8ben_on_file) and (.dividend_variant.input_contract.w8ben_on_file == true)
+
+# (c) A/B isolation: the ONLY differentiator is the source-allocation fact; it alone flips FTC on
+(.dividend_variant.ftc_gate.source_allocation_evidenced == true) and (.w8ben_only_variant.ftc_gate.source_allocation_evidenced == false) and (.dividend_variant.ftc_gate.fsi != null) and (.w8ben_only_variant.ftc_gate.fsi == null)
+
+# (design #2) asserted india jurisdiction does NOT unblock: the FTC gate stays blocking
+(.asserted_variant.facts.withholding_jurisdiction.provenance == "asserted") and ((.asserted_variant.blocking | index("WITHHOLDING_JURISDICTION_UNVERIFIED")) != null)
+
+# (design #2) an asserted jurisdiction leaves the FTC decision undecided (null), never silently 0 or claimed
+.asserted_variant.ftc_gate.release_confirm_withholding_is_indian_tds == null and .asserted_variant.ftc_gate.creditable_us_tax_inr == null and .asserted_variant.ftc_gate.fsi == null
+
+# structural: Rule 115A is named as excluded on the resident path in every variant
+[.india_variant, .dividend_variant, .w8ben_only_variant, .asserted_variant] | all(.meta.rule_115a_excluded == true)
+
+# structural: foreign gains never land in an Indian listed-equity bucket (design #1)
+.india_variant.cg_feed | (has("stcg_111a") or has("ltcg_112a") or has("slab_50aa")) | not
+
+# structural, exact COUNT: Schedule FA A2 rows equal the custodial-account count from the CY ledger
+.india_variant.schedule_fa_feed.a2_rows == .india_variant.schedule_fa_feed.expected_accounts and .india_variant.schedule_fa_feed.a2_rows == 1
+
+# structural, exact COUNT: Schedule FA A3 rows equal the lots-held-anytime-in-CY count (never all(has()))
+.india_variant.schedule_fa_feed.a3_rows == .india_variant.schedule_fa_feed.expected_lots_held_anytime_in_cy and .india_variant.schedule_fa_feed.a3_rows == 2

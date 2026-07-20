@@ -1,0 +1,10 @@
+{
+  "_banner": "SYNTHETIC - consumed form16-parser output, all figures invented for testing",
+  "meta": { "financial_year": "2025-26", "assessment_year": "2026-27", "pan": "AAAPZ1234Q" },
+  "consolidated": {
+    "employer_tan": "BLRX12345W",
+    "gross_salary_17_1": 4200000,
+    "perquisites_17_2": 910000,
+    "tds_total": 780000
+  }
+}

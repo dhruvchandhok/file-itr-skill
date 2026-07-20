@@ -1,0 +1,43 @@
+# SYNTHETIC FIXTURE. All values invented. Frozen only from agreed double-entry figures.
+#
+# DOUBLE ENTRY (behaviour: cost-basis)
+# Reading A - spec rsu-equity-parser.md literally (sections 1, 3.1, 3.3):
+#   cost_basis_per_share_usd = fmv_at_vest_usd = 50.00 (s.49(2AA)); NEVER the $0 award price.
+#   gain_per_share_usd = 55.00 - 50.00 = 5.00 ; gain_usd = 5.00 * 40 = 200.00
+#   cost_inr          = round(50 * 40 * 84.50) = 169000  (cost at vest-month rate 2025-04-30)
+#   consideration_inr = round(55 * 40 * 85.00) = 187000  (consideration at transfer-month 2025-05-31)
+#   gain_inr_primary  = 187000 - 169000 = 18000
+#   perquisite_usd    = 50 * 100 (RELEASED) = 5000 ; perquisite_inr = round(5000 * 84.50) = 422500
+# Reading B - bare statute, ignoring the spec:
+#   s.49(2AA): cost of acquisition of a security taxed as a s.17(2)(vi) perquisite = the FMV taken
+#   into account for that perquisite. That FMV is the vest FMV = $50/share. Award price $0 is not a
+#   cost. So basis = $50/share, gain/share = 55 - 50 = 5, Rule 115 legs identical to Reading A.
+# RESULT: Reading A == Reading B on every cost-basis figure. AGREED. No defect. Frozen below.
+
+banner: SYNTHETIC
+
+vest:
+  trading_symbol: ZPHY
+  fmv_at_vest_usd: 50.0
+  award_price_usd: 0.0
+  quantity_released: 100
+  quantity_sold: 40
+  net_quantity: 60
+  wa_sale_price_usd: 55.0
+  cost_basis_per_share_usd: 50.0      # == fmv_at_vest_usd, never 0, never award price
+  gain_per_share_usd: 5.0             # 55 - 50
+  gain_usd: 200.0                     # 5 * 40
+
+cg_stcg_foreign_slab:
+  cost_of_acquisition_inr: 169000     # 50 * 40 * 84.50
+  full_value_consideration_inr: 187000 # 55 * 40 * 85.00
+  gain_inr: 18000                     # 187000 - 169000
+  rate: slab
+  alternate_single_rate_gain_inr: 17000  # 50*40*85 cost, 55*40*85 cons
+  alternate_delta_vs_primary: -1000
+
+salary:
+  perquisite_usd: 5000.0             # fmv * RELEASED (100), not net (60)
+  perquisite_inr: 422500             # round(5000 * 84.50)
+
+blocking: []

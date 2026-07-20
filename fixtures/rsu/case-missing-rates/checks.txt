@@ -1,0 +1,71 @@
+# Each line is one jq boolean, preceded by a comment naming the behaviour it guards.
+# Run with jq -e against the ACTUAL parser output (/tmp/rsu-missing-rates-actual.json), not against
+# expected.yaml. A jq error is a failure, not a pass. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Behaviour: an absent December (2025-12-31) SBI TTBR nulls ONLY December-dependent figures; other
+# months compute. Null never zero; per-dependency nulling (spec 0.5, 2.3, 3.3, design #6).
+
+# The missing rate is blocking and it NAMES the December date, not a whole-feed abort.
+(.blocking | index("SBI_TTBR_MISSING")) != null
+
+# Only December is missing: 2025-12-31 is named, and no present month leaks into the missing list.
+(.sbi_ttbr_missing_dates | index("2025-12-31")) != null and ([.sbi_ttbr_missing_dates[] | . == "2025-05-31" or . == "2025-08-31" or . == "2025-11-30"] | any | not)
+
+# NULL NEVER ZERO: the December-keyed CG consideration leg of the Dec-vested / Jan-sold lot is null.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .consideration_inr] | first) == null
+
+# NULL NEVER ZERO: that lot's primary INR gain is null (propagated from the missing consideration leg).
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .gain_inr] | first) == null
+
+# PER-DEPENDENCY: the SAME December lot's COST leg (Nov-2025 rate, present) still computes, and it is
+# a real value, not zero. Missing December nulled only the consideration leg, not the cost leg.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .cost_inr] | first) != null
+# VALUE CHECK: that cost leg equals fmv 40 * 30 shares * Nov rate 87.40 = 104880.
+(([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .cost_inr] | first) - 104880 | fabs) <= 1.0
+
+# USD STANDS while INR is null: the December lot keeps its USD gain (spec 3.3 "the USD figures stand").
+(([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .gain_usd] | first) - 120.0 | fabs) <= 1.0
+
+# OTHER MONTHS COMPUTE: the June lot (May-2025 rate, present on both legs) fully computes to a value.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-06-16") | .gain_inr] | first) != null
+# VALUE CHECK: June lot gain = (34.50 - 30.00) * 40 * 85.20 = 15336, not nulled by the December gap.
+(([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-06-16") | .gain_inr] | first) - 15336 | fabs) <= 1.0
+# The June lot's consideration leg is present too: the missing December rate did not touch it.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-06-16") | .consideration_inr] | first) != null
+
+# PER-DEPENDENCY at bucket level: the STCG bucket consideration total is null (it sums a null leg) but
+# the cost total is NOT null (both cost legs present). A missing figure nulls only what it feeds.
+(.cg_feed.stcg_foreign_slab.full_value_consideration_inr == null) and (.cg_feed.stcg_foreign_slab.gain_inr == null) and (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr != null)
+# VALUE CHECK: cost total = June 102240 + December-lot 104880 = 207120 (both cost legs survive).
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - 207120 | fabs) <= 1.0
+
+# SALARY IS A DIFFERENT MONTH DEPENDENCY: both perquisites key off present rates (May, Nov), so the
+# salary feed total computes and is not nulled by the missing December CG rate.
+(.salary_feed.perquisite_inr_total != null)
+# VALUE CHECK: perquisite total = 3000*85.20 + 3200*87.40 = 255600 + 279680 = 535280.
+((.salary_feed.perquisite_inr_total) - 535280 | fabs) <= 1.0
+
+# The Form-16 necessary-condition reconciliation still RUNS (not skipped): salary rates are present,
+# so the missing December CG rate does not suppress salary reconciliation (spec 2.3 contrast).
+(.salary_feed.necessary_condition_ok == true)
+
+# The single-rate alternate reading converts both CG legs at the transfer-month rate; for the December
+# lot that rate is missing, so the aggregate alternate and its delta are null (not zero).
+(.cg_feed.alternate_single_rate.gain_inr == null) and (.cg_feed.alternate_single_rate.delta_vs_primary == null)
+
+# The December lot's consideration fx sub-object records rate=null while still NAMING the rate date it
+# needed (2025-12-31); a null figure carries its unmet dependency, it is not silently defaulted.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .fx_consideration] | first | .rate == null and .rate_date == "2025-12-31")
+
+# EXACT ROW COUNT: both lots remain present as CG rows even though one has null INR; the missing rate
+# nulls figures, it does not drop the disclosure row.
+(.cg_feed.stcg_foreign_slab.lots | length) == 2
+
+# Foreign gains never land in an Indian listed-equity bucket, missing rate or not (design #1).
+(.cg_feed | has("stcg_111a") or has("ltcg_112a") or has("slab_50aa") | not)
+
+# Schedule FA cardinality stays an exact count (0 == 0 here; RNOR, not filed), never a shape pass.
+(.schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts) and (.schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy)
+
+# Guard the example-5 invariant directly: with a missing/unverified rate, the salary INR total is
+# whatever the present-month legs sum to and is never coerced to 0 as a fallback.
+(if (.blocking | index("SBI_TTBR_MISSING")) then (.salary_feed.perquisite_inr_total != 0) else true end)

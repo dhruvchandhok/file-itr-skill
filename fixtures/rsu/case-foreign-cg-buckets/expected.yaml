@@ -1,0 +1,77 @@
+# SYNTHETIC FIXTURE. Every value invented.
+# expected.yaml — ground-truth foreign capital-gains buckets for case-foreign-cg-buckets.
+# Behaviour under test: foreign-cg-buckets (references/rsu-equity-parser.md sections 3.2, 3.3, 3.4).
+# FY 2025-26 / AY 2026-27.
+#
+# DOUBLE ENTRY (both computed independently; they AGREE, so these figures are frozen):
+#   Reading 1 (spec-literal, rsu-equity-parser.md 3.2-3.4):
+#     - Foreign US shares are unlisted -> NOT 111A/112A. Sold leg held <= 24 months -> stcg_foreign_slab.
+#     - Cost basis = FMV @ vest (s.49(2AA)), never the $0 award price.
+#     - Rule 115 primary reading: cost at vest-month rate, consideration at transfer-month rate.
+#       Both vest+trade fall in April 2025, so every rate date collapses to 31-Mar-2025 (rate 84.50).
+#     - Bucket gain = FVC - COA - expenditure; loss lot nets intra-head.
+#     - ltcg_112_foreign present but empty (sell-to-cover never reaches > 24 months in-year); rate 0.125, indexation false.
+#     - NO Rs 1,25,000 exemption field (that is 112A-only).
+#   Reading 2 (bare statute, ignoring the spec):
+#     - s.2(42A): unlisted shares held "not more than 24 months" are short-term; exactly 24 months is short-term.
+#       Sell-to-cover held ~1 day -> STCG at slab. > 24 months would be LTCG u/s 112 @ 12.5% no indexation.
+#     - s.112A 1.25L exemption applies only to STT-paid listed equity; foreign unlisted gets none.
+#     - Rule 115 (resident): SBI TT buying rate on the Rule-115 date. Rule 115A is non-residents only.
+#     - A: (52-50)*47 = 94 USD; B: (78-80)*25 = -50 USD; net 44 USD * 84.50 = 3718 INR.
+#   AGREEMENT: identical figures -> no defect on this behaviour. Frozen below.
+
+fy: "2025-26"
+ay: "2026-27"
+
+cg_feed:
+  period: "fy_2025_26"
+
+  stcg_foreign_slab:
+    full_value_consideration_inr: 371293
+    cost_of_acquisition_inr: 367575
+    expenditure_inr: 0
+    gain_inr: 3718
+    rate: "slab"
+    lot_count: 2
+    fx_consideration: { rate: 84.50, rate_date: "2025-03-31", rule: "115" }
+    fx_cost: { rate: 84.50, rate_date: "2025-03-31", rule: "115" }
+    lots:
+      - lot_id: "AETH-2025-04-20"
+        holding_days: 1
+        holding_le_24_months: true
+        classification: "stcg_foreign_slab"
+        cost_inr: 198575
+        consideration_inr: 206518
+        gain_inr: 7943
+      - lot_id: "AETH-2025-04-10"
+        holding_days: 1
+        holding_le_24_months: true
+        classification: "stcg_foreign_slab"
+        cost_inr: 169000
+        consideration_inr: 164775
+        gain_inr: -4225
+
+  ltcg_112_foreign:
+    sale_consideration_inr: null
+    cost_of_acquisition_inr: null
+    expenditure_inr: null
+    gain_inr: null
+    rate: 0.125
+    indexation: false
+    lot_count: 0
+
+  # No exemption field exists anywhere in cg_feed (Rs 1,25,000 is 112A-only, excluded on the foreign path).
+  no_exemption_field: true
+
+  # Foreign gains never route to an Indian listed-equity / debt bucket.
+  forbidden_buckets_absent: ["stcg_111a", "ltcg_112a", "slab_50aa"]
+
+meta:
+  rule_115a_excluded: true
+  rule_115a_exclusion_reason: "resident RSU path; Rule 115A is non-residents only"
+
+# Scope note (not a defect): in v0 the ltcg_112_foreign VALUE branch and the exactly-24-months
+# boundary are not reachable by a realistic fixture. A Release Confirmation is one vest event and the
+# only disposal is the sell-to-cover leg, whose trade_date is days after the vest, so any in-FY
+# disposal is short-term. Multi-year retained-lot disposals (the only > 24-month path) are deferred
+# by section 10.3. The bucket, its 12.5% rate, and the no-indexation flag are asserted by shape.

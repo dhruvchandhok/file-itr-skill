@@ -1,0 +1,55 @@
+# SYNTHETIC FIXTURE. Every value invented. Not a real taxpayer.
+# facts.yaml for case-foreign-cg-buckets (rsu-equity-parser.md section 0.3).
+# Both vests + both sell-to-cover sales fall in April 2025, so every Rule 115 date
+# (salary = last day of month before vest; CG = last day of month before transfer;
+#  CG cost leg = last day of month before vest) collapses to 31-Mar-2025.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying card rate sheet 31-Mar-2025"
+  rates:
+    "2025-03-31": 84.50
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "passport day-count worksheet FY2025-26"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 17(2)(vi) RSU perquisite"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 16 Part B + payroll TDS challan"
+  override_reason: null
+
+# Per-lot Schedule FA peaks (high-impact; evidence-backed). FA is out of this behaviour's
+# scope but present so the actual output is complete and non-blocking.
+fa_peak:
+  - lot_id: "AETH-2025-04-20"
+    value: 500000
+    peak_date: "2025-08-15"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker peak-balance letter CY2025 lot A"
+  - lot_id: "AETH-2025-04-10"
+    value: 300000
+    peak_date: "2025-07-20"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker peak-balance letter CY2025 lot B"
+
+w8ben_on_file:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "W-8BEN copy on file (context only, not an input document)"

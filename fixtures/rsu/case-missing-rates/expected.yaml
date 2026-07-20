@@ -1,0 +1,93 @@
+# SYNTHETIC expected output for fixtures/rsu/case-missing-rates. Every figure is invented and derived
+# only from this directory's release-a.txt, release-c.txt, facts.yaml, form16.json and cy-ledger.yaml.
+# Behaviour under test: an ABSENT December (2025-12-31) SBI TT buying rate nulls ONLY the figures it
+# feeds (the transfer-month CG consideration leg of the Dec-2025-vested / Jan-2026-sold lot); every
+# other month computes. Null never zero; per-dependency nulling (spec 0.5, 2.3, 3.3, design #6).
+#
+# DOUBLE ENTRY. Reading 1 = spec literal (Rule 115 component-wise: cost at vest-month rate,
+# consideration at transfer-month rate). Reading 2 = bare statute (Rule 115 single date keyed to the
+# transfer). Both readings AGREE on the nulling pattern: 2025-12-31 missing => Vest C consideration
+# and Vest C gain null; Vest A (May rates) and both perquisites (May/Nov rates) compute. The only
+# divergence is Vest C's COST leg: component-wise puts it at the present Nov rate (104880), single-rate
+# puts it at the missing Dec rate (null). That divergence is the pre-existing RULE115_INTERPRETATION
+# spread the spec itself emits as primary + alternate (section 3.3), NOT a missing-rates defect. This
+# file is frozen on the spec's PRIMARY (filed) reading; the single-rate alternate is itself null here
+# (it needs the missing 2025-12-31 rate), consistent under both readings.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  tolerance: 1.0
+  rule_115a_excluded: true
+
+blocking:
+  - "SBI_TTBR_MISSING"
+
+flags:
+  - { code: "FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER", severity: "info" }
+  - { code: "RULE115_INTERPRETATION", severity: "warn" }
+  - { code: "FTC_SOURCE_ALLOCATION_UNEVIDENCED", severity: "warn" }
+
+sbi_ttbr_missing_dates:
+  - "2025-12-31"
+
+salary_feed:
+  period: "fy_2025_26"
+  perquisite_usd_total: 6200.0
+  perquisite_inr_total: 535280       # 3000*85.20 + 3200*87.40; both months present, computes
+  perquisite_included: true
+  necessary_condition_ok: true       # 535280 <= perquisites_17_2 910000; salary recon RUNS (not skipped)
+  per_vest:
+    - { release_date: "2025-06-16", perquisite_usd: 3000.0, perquisite_inr: 255600, fx: { rate: 85.20, rate_date: "2025-05-31", rule: "115" } }
+    - { release_date: "2025-12-29", perquisite_usd: 3200.0, perquisite_inr: 279680, fx: { rate: 87.40, rate_date: "2025-11-30", rule: "115" } }
+
+cg_feed:
+  period: "fy_2025_26"
+  stcg_foreign_slab:
+    full_value_consideration_inr: null   # sums a null leg (Vest C) -> null, never 0
+    cost_of_acquisition_inr: 207120       # 102240 + 104880; both cost legs present -> computes
+    expenditure_inr: 0
+    gain_inr: null                        # depends on the null consideration total
+    rate: "slab"
+    lots:
+      - lot_id: "AETH-2025-06-16"         # May rates present on both legs -> fully computes
+        quantity_sold: 40.0
+        gain_usd: 180.0
+        cost_inr: 102240
+        consideration_inr: 117576
+        gain_inr: 15336
+        fx_cost: { rate: 85.20, rate_date: "2025-05-31", rule: "115" }
+        fx_consideration: { rate: 85.20, rate_date: "2025-05-31", rule: "115" }
+      - lot_id: "AETH-2025-12-29"         # cost at present Nov rate; consideration at MISSING Dec rate
+        quantity_sold: 30.0
+        gain_usd: 120.0                    # USD stands even though INR gain is null
+        cost_inr: 104880
+        consideration_inr: null           # 2025-12-31 rate absent -> null (per-dependency)
+        gain_inr: null
+        fx_cost: { rate: 87.40, rate_date: "2025-11-30", rule: "115" }
+        fx_consideration: { rate: null, rate_date: "2025-12-31", rule: "115" }
+  ltcg_112_foreign:
+    gain_inr: null
+    rate: 0.125
+    indexation: false
+    lots: []
+  alternate_single_rate:
+    gain_inr: null                        # needs the missing 2025-12-31 rate
+    delta_vs_primary: null
+  setoff_input: { foreign_stcl_inr: 0, foreign_ltcl_inr: 0 }   # both lots are USD gains, no losses
+  cfl: { stcl_carry_forward_inr: 0, ltcl_carry_forward_inr: 0 }
+
+schedule_fa_feed:
+  period: "cy_2025"
+  required: false                         # RNOR (evidence) -> FA not filed (spec 6.1)
+  residential_status_used: "RNOR"
+  expected_accounts: 0
+  expected_lots_held_anytime_in_cy: 0
+  a2_rows: 0
+  a3_rows: 0
+
+ftc_gate:
+  withholding_jurisdiction: "india"
+  release_confirm_withholding_is_indian_tds: true
+  creditable_us_tax_inr: null
+  form67_due: "2027-03-31"

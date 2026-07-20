@@ -1,0 +1,22 @@
+# cost-basis: sale cost basis per share equals FMV-at-vest s.49(2AA), a computed non-zero value
+((.vests[0].cost_basis_per_share_usd) - 50.0 | fabs) <= 1.0
+# cost-basis: per-share basis equals fmv_at_vest_usd and is never the $0 award price
+.vests[0].cost_basis_per_share_usd == .vests[0].fmv_at_vest_usd and .vests[0].cost_basis_per_share_usd != .vests[0].award_price_usd
+# cost-basis: per-share gain = WA sale price minus FMV-at-vest (basis=0 would give 55 not 5)
+((.vests[0].gain_per_share_usd) - 5.0 | fabs) <= 1.0
+# cost-basis: gain_usd = (WA sale - FMV) * qty sold (basis=0 would give 2200 not 200)
+((.vests[0].gain_usd) - 200.0 | fabs) <= 1.0
+# cost-basis: INR cost of acquisition derived from FMV basis (basis=0 would give 0)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - 169000 | fabs) <= 1.0
+# cost-basis: INR gain = consideration minus FMV-derived cost (basis=0 would give 187000)
+((.cg_feed.stcg_foreign_slab.gain_inr) - 18000 | fabs) <= 1.0
+# cost-basis: gain_inr is exactly consideration_inr minus cost_of_acquisition_inr
+((.cg_feed.stcg_foreign_slab.gain_inr) - ((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr)) | fabs) <= 1.0
+# cost-basis: spec check 10 - every vest with a sold leg carries fmv>0 as the basis
+[.vests[] | select(.quantity_sold > 0) | .fmv_at_vest_usd > 0] | all
+# cost-basis: lot-level cost of acquisition = fmv * qty_sold * vest-month rate (basis=0 would give 0)
+((.cg_feed.stcg_foreign_slab.lots[0].cost_of_acquisition_inr) - 169000 | fabs) <= 1.0
+# cost-basis: foreign gains never land in an Indian listed-equity bucket (design #1)
+(.cg_feed | has("stcg_111a") or has("ltcg_112a") or has("slab_50aa")) | not
+# cost-basis: perquisite uses RELEASED quantity, fmv * released (not net_quantity)
+((.salary_feed.per_vest[0].perquisite_usd) - (.vests[0].fmv_at_vest_usd * .vests[0].quantity_released) | fabs) <= 1.0

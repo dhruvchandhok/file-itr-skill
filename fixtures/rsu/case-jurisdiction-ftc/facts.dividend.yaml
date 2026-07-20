@@ -1,0 +1,70 @@
+# SYNTHETIC. Invented facts. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# VARIANT B (dividend_variant): behaviour (b). Same RSU vests (india sell-to-cover), PLUS a US
+# dividend on retained shares evidenced by Form 1042-S. The 1042-S is the source-allocation fact,
+# so an FSI / TR / Form 67 feed is produced. The ONLY difference from the w8ben_only variant is
+# this evidenced 1042-S source-allocation fact; W-8BEN is on file in both (design #4).
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card (RBI reference), keyed by date"
+  rates:
+    "2025-04-30": 83.20
+    "2025-07-31": 83.60
+    "2025-08-31": 83.70   # last day of month before Sep dividend pay date (FSI conversion)
+    "2025-11-10": 83.90
+    "2025-12-31": 84.10
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 16, employer Zephyr India Pvt Ltd"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "Employer payroll register; Form 16 TDS entry TAN MUMX12345Z"
+  override_reason: null
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "Passport days-in-India worksheet; s.6 test"
+  override_reason: null
+
+# Source-allocation fact: US-source dividend, treaty withholding on Form 1042-S. Enables FTC.
+source_allocation:
+  value: usa_dividend_1042s
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 1042-S 2025, income code 06 (dividends), chapter 3 treaty rate"
+  override_reason: null
+
+w8ben_on_file: true
+
+fa_peak:
+  - lot_id: ZPHR-2025-05
+    peak_value_inr: 228711
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+  - lot_id: ZPHR-2025-08
+    peak_value_inr: 197165
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+
+# US dividend on retained shares, paid 15-Sep-2025, evidenced by Form 1042-S.
+dividend_income:
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 1042-S 2025"
+  gross_usd: 150.00
+  pay_date: "2025-09-15"
+  us_treaty_withholding_usd: 37.50   # 25% chapter-3 treaty rate on the gross dividend

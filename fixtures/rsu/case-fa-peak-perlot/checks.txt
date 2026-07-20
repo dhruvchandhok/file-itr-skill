@@ -1,0 +1,57 @@
+# Each line is one jq boolean, preceded by a comment naming the behaviour it guards.
+# Run with jq -e against the ACTUAL parser output computed from the spec (spec 6, design #3/#6).
+# Money comparisons use ((.path) - N | fabs) <= 1.0. FA/CG rows assert exact COUNT, not all(has()).
+
+# A3 is PER LOT: exact row count equals the ledger's lots-held-anytime-in-CY, not a shape check.
+(.schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy) and (.schedule_fa_feed.a3_rows == 4) and ((.schedule_fa_feed.a3 | length) == 4)
+
+# A2 custodial row present: exact count equals expected distinct accounts (one), not all(has()).
+(.schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts) and (.schedule_fa_feed.a2_rows == 1) and ((.schedule_fa_feed.a2 | length) == 1)
+
+# Per-lot peak, NOT a single fa_peak_equity across lots: no such aggregate key exists and every
+# A3 row carries its own peak_value_inr key.
+(.schedule_fa_feed | has("fa_peak_equity") | not) and ([.schedule_fa_feed.a3[] | has("peak_value_inr")] | all)
+
+# A ledger lot with no CY release confirm (L1, prior-year open) is present, so cardinality is driven
+# by the ledger, not the release confirms alone.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L1")] | length) == 1
+
+# A Jan-Mar 2025 lot sold in-year (L2) does NOT vanish: it reports with held_at_year_end false and
+# a gross_proceeds figure, closing null.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L2")] | first | (.held_at_year_end == false) and (.closing_value_inr == null) and (.gross_proceeds_inr != null))
+
+# VALUE: L2 in-year sale proceeds are carried at 268320 INR (78 x 40 x 86), not dropped.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L2") | .gross_proceeds_inr] | first | . - 268320 | fabs) <= 1.0
+
+# Absent peak fact blocks that lot ONLY: FA_PEAK_MISSING is raised and L3 peak is nulled.
+(.blocking | index("FA_PEAK_MISSING") != null) and ([.schedule_fa_feed.a3[] | select(.lot_id == "L3")] | first | (.peak_value_inr == null) and (.peak_date == null))
+
+# Blocking nulls ONLY what it feeds: every OTHER lot keeps a non-null peak; L3's own non-peak fields
+# (initial, closing) survive because it is still a reportable held lot.
+([.schedule_fa_feed.a3[] | select(.lot_id != "L3") | .peak_value_inr != null] | all) and ([.schedule_fa_feed.a3[] | select(.lot_id == "L3")] | first | (.closing_value_inr != null) and (.initial_value_inr != null))
+
+# A per-lot block does NOT drop the whole schedule: ROR is evidenced so required stays true and no
+# schedule-level gate/cardinality block fires.
+(.schedule_fa_feed.required == true) and (.blocking | (index("SCHEDULE_FA_GATE_UNRESOLVED") == null) and (index("FA_A2_CARDINALITY") == null) and (index("FA_A3_CARDINALITY") == null))
+
+# WRONG-VALUE CONTROL (account): the A2 peak is NOT max(quarter-end closings). Peak strictly exceeds
+# every quarter-end closing and never equals the max.
+([.quarters[].closing_value_inr] | max) as $mqe | (.schedule_fa_feed.a2[0].peak_value_inr > $mqe) and (.schedule_fa_feed.a2[0].peak_value_inr != $mqe)
+
+# VALUE (account wrong-value control): A2 peak is the fact-derived 1827000 (21000 x 87), while the
+# max quarter-end closing is 1634000 (19000 x 86); the two must not coincide.
+((.schedule_fa_feed.a2[0].peak_value_inr) - 1827000 | fabs) <= 1.0 and (([.quarters[].closing_value_inr] | max) - 1634000 | fabs) <= 1.0
+
+# WRONG-VALUE CONTROL (per-lot): for a held-at-year-end lot the intra-year peak exceeds the 31-Dec
+# closing, proving peak was not taken from the closing/quarter-end snapshot.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L1")] | first | (.peak_value_inr > .closing_value_inr) and (.peak_value_inr != .closing_value_inr))
+
+# VALUE (per-lot peak is a computed derivation): L1 peak_value_inr == 10000 USD x 85 rate == 850000.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L1") | .peak_value_inr] | first | . - 850000 | fabs) <= 1.0
+
+# Peak provenance carried per lot: populated lots have a non-null peak_date and fx.peak.rate; the
+# absent lot has both nulled.
+([.schedule_fa_feed.a3[] | select(.peak_value_inr != null) | (.peak_date != null) and (.fx.peak.rate != null)] | all) and ([.schedule_fa_feed.a3[] | select(.peak_value_inr == null) | (.peak_date == null) and (.fx.peak.rate == null)] | all)
+
+# Schedule FA is CY-keyed while the FY feeds are FY-keyed (the FA lot set spans a different period).
+(.schedule_fa_feed.period == "cy_2025") and (.salary_feed.period == "fy_2025_26") and (.cg_feed.period == "fy_2025_26")

@@ -1,0 +1,63 @@
+# SYNTHETIC FIXTURE - all values invented. FY 2025-26 / AY 2026-27.
+# facts.yaml for case-period-split. Every high-impact fact is evidence-backed so the
+# period routing is exercised on populated feeds, not suppressed by a blocking gate.
+
+residential_status:
+  value: "ROR"
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "passport-stamp-ledger-2025"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: "india"
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "payroll-tds-cert-2025"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "form12ba-2025-26"
+  override_reason: null
+
+# Rule 115 SBI TT buying rate: keyed date -> rate. Last-day-of-month-before dates.
+sbi_ttbr:
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "sbi-ttbr-sheet-2025"
+  rates:
+    "2025-01-31": 84.00   # month before Feb-2025 vest (FA of Feb lot)
+    "2025-11-30": 84.50   # month before Dec-2025 vest and Dec-2025 transfer
+    "2025-12-31": 85.00   # month before Jan-2026 vest and Jan-2026 transfer; 31-Dec FA closing
+
+# Per-lot CY-2025 peak, one fact per lot held in CY 2025. Jan-2026 lot is NOT a CY-2025 asset.
+fa_peak:
+  - lot_id: "ZPHY-2025-02-14"
+    value: 520000
+    peak_date: "2025-11-05"
+    state: "present"
+    provenance: "evidence"
+    evidence_ref: "broker-daily-high-2025"
+  - lot_id: "ZPHY-2025-12-10"
+    value: 900000
+    peak_date: "2025-12-20"
+    state: "present"
+    provenance: "evidence"
+    evidence_ref: "broker-daily-high-2025"
+
+fa_peak_account:
+  account_ref: "MSSYN004521"
+  value: 1500000
+  peak_date: "2025-12-20"
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "broker-daily-high-2025"
+
+w8ben_on_file:
+  value: true
+  state: "present"
+  provenance: "evidence"
+  evidence_ref: "w8ben-2024"
