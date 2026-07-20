@@ -1,3 +1,4 @@
+# target: .letout
 # regime-feed checks, let-out limb (cert.txt + facts.yaml). One jq boolean per line,
 # each preceded by the behaviour it guards.
 # Money comparisons use ((.path) - N | fabs) <= 1.0.

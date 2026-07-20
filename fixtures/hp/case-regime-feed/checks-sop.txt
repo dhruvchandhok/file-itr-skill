@@ -1,3 +1,4 @@
+# target: .self_occupied
 # regime-feed checks, self-occupied limb (cert-sop.txt + facts-sop.yaml).
 # One jq boolean per line, each preceded by the behaviour it guards.
 # Money comparisons use ((.path) - N | fabs) <= 1.0.

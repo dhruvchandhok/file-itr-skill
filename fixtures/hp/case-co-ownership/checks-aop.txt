@@ -1,3 +1,4 @@
+# target: .aop_variant
 # jq booleans for the facts-aop.yaml variant of this case, run against out-aop.json.
 # Behaviour: shares not definite and ascertainable, so s.26 fails and the unit is an AOP.
 

@@ -109,19 +109,33 @@ run_dir() {
   local slot="$TMPROOT/targets"
   build_targets "$dir" "$actual" "$slot" || { D_FAIL=1; return 1; }
 
-  local cf lineno line label tjson rc err
+  local cf lineno line label tjson rc err decl sub
   while IFS= read -r target; do
     label=${target%%$'\t'*}
     tjson=${target#*$'\t'}
     for cf in "${files[@]}"; do
-      [ "$verbose" -eq 1 ] && echo "--- $cf  vs  $label"
+      # A checks file may name its own subtree with a `# target: <jq-path>` header.
+      # Without it, checks run against the whole document, which mis-pairs a fixture
+      # whose expected.yaml holds several outputs under keys other than `variants:`.
+      decl=$(sed -n '1,8p' "$cf" | sed -n 's/^#[[:space:]]*target:[[:space:]]*//p' | head -1)
+      if [ -n "$decl" ] && [ -z "$actual" ]; then
+        sub="$tjson.$(echo "$decl" | tr -cd 'A-Za-z0-9_')"
+        if ! jq -e "$decl" "$tjson" > "$sub" 2>/dev/null; then
+          [ "$verbose" -eq 1 ] && echo "--- $cf  SKIP: declared target $decl absent from $label"
+          continue
+        fi
+        tjson_use="$sub"; label_use="$label$decl"
+      else
+        tjson_use="$tjson"; label_use="$label"
+      fi
+      [ "$verbose" -eq 1 ] && echo "--- $cf  vs  $label_use"
       lineno=0
       while IFS= read -r line || [ -n "$line" ]; do
         lineno=$((lineno + 1))
         case "$line" in ''|'#'*) continue;; esac
         [ -z "${line//[[:space:]]/}" ] && continue
         err="$TMPROOT/jqerr"
-        jq -e "$line" "$tjson" >/dev/null 2>"$err"
+        jq -e "$line" "$tjson_use" >/dev/null 2>"$err"
         rc=$?
         D_LINES=$((D_LINES + 1))
         if [ "$rc" -eq 0 ]; then
