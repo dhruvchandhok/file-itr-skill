@@ -7,6 +7,9 @@
 # ONLY FIGURES THE TWO PASSES AGREED ON ARE RECORDED HERE. Two items disagreed. Both were
 # resolved in favour of the Act pass, the spec was corrected to match, and the resolution is
 # recorded under `resolved:` at the foot so the disagreement stays auditable.
+#
+# SCHEMA. Written in the rich rate_buildup / per_payee / deduction_event schema that checks.txt
+# reads and the sibling rent fixtures (rate-build-up, exposure, contract-mismatch) use.
 
 case: residence-fork
 fy: "2025-26"
@@ -25,23 +28,33 @@ variants:
       tds_required: true
       threshold_applies: true
       threshold_amount_monthly: 50000          # exists only inside the resident branch
-      rate_pct: 2                              # whole-year 2%; the 5% -> 2% cut took effect 01-Oct-2024
-      aggregate_rent_in_fy: 630000             # 7 months x 90000; the FY overlap, not the 11-month term
-      tds_amount: 12600                        # 2% of the aggregate, not 2% of one month
-      deduction_event_when: last_month_of_fy_or_tenancy
-      deduction_month: "2026-03"               # FY end precedes the tenancy end of 2026-07
       tan_required: false                      # s.203A does not apply to 194-IB
-      statement_form: "26QC"
-      statement_due: "2026-04-30"              # 30 days from the end of the month of deduction
-      certificate_form: "16C"
-      certificate_due: "2026-05-15"            # 15 days from the 26QC due date
+      rate_buildup:
+        derived_from: statute                  # clause 4 is compared, never consumed for the rate
+        effective_pct: 2                       # whole-year 2%; the 5% -> 2% cut took effect 01-Oct-2024
+        rate_basis: "2% for the whole of FY 2025-26; the 5% to 2% cut took effect 01-Oct-2024"
+      deduction_event:
+        when: last_month_of_fy_or_tenancy
+        month: "2026-03"                       # FY end precedes the tenancy end of 2026-07
+      statement:
+        form: "26QC"
+        due: "2026-04-30"                      # 30 days from the end of the month of deduction
+      certificate:
+        form: "16C"
+        due: "2026-05-15"                      # 15 days from the 26QC due date
       s206AA_applied: false                    # landlord PAN furnished
+      per_payee:
+        - ref: licensor_1
+          aggregate_rent: 630000               # 7 months x 90000; the FY overlap, not the 11-month term
+          tds_amount: 12600                    # 2% of the aggregate, not 2% of one month
     contract_reconciliation:
       contract_rate_pct: 2
       statutory_rate_pct: 2
       divergence: none
     exposure_total: 0                          # deducted, deposited and reported by the due dates
-    hra_exempt_if_old_regime: 280000           # Bengaluru is 40%; period-wise, Apr-Aug contribute zero
+    hra_feed:
+      computable: true
+      exempt_if_old_regime: 280000             # Bengaluru is 40%; period-wise, Apr-Aug contribute zero
     blocking: []
 
   # -------------------------------------------------------------------------
@@ -54,21 +67,45 @@ variants:
       tds_required: true
       threshold_applies: false                 # s.195 has no threshold at all
       threshold_amount_monthly: null
-      rate_base_pct: 30                        # non-resident individual
-      rate_cess_pct: 4
-      aggregate_rent_in_fy: 630000
-      deduction_event_when: on_each_credit_or_payment   # credit or payment, whichever is earlier
       tan_required: true                       # s.203A
-      statement_form: "27Q"
-      certificate_form: "16A"
-      s206AA_inoperative: true                 # rates in force exceed 20%, so "higher of" never picks 20
+      deduction_event:
+        when: on_each_credit_or_payment        # credit or payment, whichever is earlier
+        month: null
+      statement:
+        form: "27Q"
+      certificate:
+        form: "16A"
       lower_deduction_route: "s.195(2) or s.197"
-      surcharge_base: 630000                   # the sum THIS tenant pays THIS landlord, not total income
-      surcharge_pct: 0                         # 630000 is far below the Rs 50,00,000 first band
-      rate_effective_pct: 31.2                 # 30 x 1.04; built, not hard-coded
-      tds_amount: 196560                       # 630000 x 31.2%
-    hra_exempt_if_old_regime: 280000
-    blocking: ["CONTRACT_RATE_BELOW_STATUTE"]  # clause 4 says 2% against a 31.2% statutory rate
+      s206AA:
+        inoperative: true                      # rates in force exceed 20%, so "higher of" never picks 20
+        rate_pct: null
+      rate_buildup:
+        derived_from: statute
+        base_pct: 30                           # non-resident individual
+        cess_pct: 4
+        formula: "effective = 30 * (1 + surcharge_pct / 100) * 1.04"
+        candidates:                            # the surcharge ladder, every row verified against the formula
+          - { band: upto_50L,   surcharge_pct: 0,  effective_pct: 31.2 }
+          - { band: 50L_to_1Cr, surcharge_pct: 10, effective_pct: 34.32 }
+          - { band: 1Cr_to_2Cr, surcharge_pct: 15, effective_pct: 35.88 }
+          - { band: 2Cr_to_5Cr, surcharge_pct: 25, effective_pct: 39.0 }
+          - { band: above_5Cr,  surcharge_pct: 37, effective_pct: 42.744 }
+        surcharge_base: 630000                 # the sum THIS tenant pays THIS landlord, not total income
+        surcharge_pct: 0                        # 630000 is far below the Rs 50,00,000 first band
+        effective_pct: 31.2                     # 30 x 1.04; built, not hard-coded
+      per_payee:
+        - ref: licensor_1
+          aggregate_rent: 630000
+          tds_amount: 196560                    # 630000 x 31.2%
+    contract_reconciliation:
+      contract_rate_pct: 2                      # clause 4 says 2% against a 31.2% statutory rate
+      statutory_rate_pct: 31.2
+      divergence: below_statute
+      net_of_tax_contract: false
+    hra_feed:
+      computable: true
+      exempt_if_old_regime: 280000
+    blocking: ["CONTRACT_RATE_BELOW_STATUTE"]
 
   # -------------------------------------------------------------------------
   C_status_absent:
@@ -80,17 +117,30 @@ variants:
       tds_required: null                       # null, NEVER false: false reads as "checked, nothing due"
       section: null
       threshold_applies: null
+      threshold_amount_monthly: null
       tan_required: null
-      statement_form: null
-      certificate_form: null
-      tds_amount: null
+      rate_buildup:
+        derived_from: statute                  # the statutory rate is never lifted from clause 4, even blocked
+        effective_pct: null                    # the section is unknown, so no rate is reached
+      deduction_event:
+        when: null
+        month: null
+      statement:
+        form: null
+      certificate:
+        form: null
+      per_payee:
+        - ref: licensor_1
+          aggregate_rent: 154000               # rent paid stands; only the fork-fed fields are null
+          tds_amount: null
     not_inferred_from:
       - the landlord's Indian PAN on the record
       - the landlord's Indian address in the recital
       - clause 4's own words "presently non resident", which raise
         LANDLORD_NR_ASSERTED_IN_AGREEMENT (warn) and never satisfy the fact
-    hra_exempt_if_old_regime: 84000            # identical to variant E: s.10(13A) never asks
-                                               # about the landlord's residential status
+    hra_feed:
+      computable: true                         # s.10(13A) never asks about the landlord's residential status
+      exempt_if_old_regime: 84000              # identical to variant E
 
   # -------------------------------------------------------------------------
   D_nonresident_low:
@@ -102,17 +152,44 @@ variants:
       tds_required: true                       # no threshold, so the obligation ran from 2025-09
       threshold_applies: false
       threshold_amount_monthly: null
-      rate_base_pct: 30
-      rate_cess_pct: 4
-      aggregate_rent_in_fy: 154000
       tan_required: true
-      statement_form: "27Q"
-      certificate_form: "16A"
-      surcharge_base: 154000
-      surcharge_pct: 0
-      rate_effective_pct: 31.2
-      tds_amount: 48048                        # 154000 x 31.2%: a low-rent tenancy still yields an amount
-    hra_exempt_if_old_regime: 84000
+      deduction_event:
+        when: on_each_credit_or_payment
+        month: null
+      statement:
+        form: "27Q"
+      certificate:
+        form: "16A"
+      lower_deduction_route: "s.195(2) or s.197"
+      s206AA:
+        inoperative: true
+        rate_pct: null
+      rate_buildup:
+        derived_from: statute
+        base_pct: 30
+        cess_pct: 4
+        formula: "effective = 30 * (1 + surcharge_pct / 100) * 1.04"
+        candidates:
+          - { band: upto_50L,   surcharge_pct: 0,  effective_pct: 31.2 }
+          - { band: 50L_to_1Cr, surcharge_pct: 10, effective_pct: 34.32 }
+          - { band: 1Cr_to_2Cr, surcharge_pct: 15, effective_pct: 35.88 }
+          - { band: 2Cr_to_5Cr, surcharge_pct: 25, effective_pct: 39.0 }
+          - { band: above_5Cr,  surcharge_pct: 37, effective_pct: 42.744 }
+        surcharge_base: 154000                 # the sum THIS tenant pays THIS landlord, not total income
+        surcharge_pct: 0
+        effective_pct: 31.2
+      per_payee:
+        - ref: licensor_1
+          aggregate_rent: 154000
+          tds_amount: 48048                     # 154000 x 31.2%: a low-rent tenancy still yields an amount
+    contract_reconciliation:
+      contract_rate_pct: 2
+      statutory_rate_pct: 31.2
+      divergence: below_statute
+      net_of_tax_contract: false
+    hra_feed:
+      computable: true
+      exempt_if_old_regime: 84000
     blocking: ["CONTRACT_RATE_BELOW_STATUTE"]
 
   # -------------------------------------------------------------------------
@@ -125,12 +202,26 @@ variants:
       tds_required: false                      # computed false: 22000 does not exceed 50000
       threshold_applies: true
       threshold_amount_monthly: 50000
-      tds_amount: 0                            # a computed zero, not a null
       tan_required: false
-      statement_form: null                     # no deduction, so no 26QC falls due
-      certificate_form: null
+      rate_buildup:
+        derived_from: statute
+        effective_pct: 2                        # the 194-IB rate stands even where the threshold is unmet
+        rate_basis: "2% for the whole of FY 2025-26; the 5% to 2% cut took effect 01-Oct-2024"
+      deduction_event:
+        when: last_month_of_fy_or_tenancy       # the branch rule; no deduction actually falls due
+        month: null
+      statement:
+        form: null                              # no deduction, so no 26QC falls due
+      certificate:
+        form: null
+      per_payee:
+        - ref: licensor_1
+          aggregate_rent: 154000
+          tds_amount: 0                         # a computed zero, not a null
     exposure_total: 0
-    hra_exempt_if_old_regime: 84000            # identical HRA inputs to variant C
+    hra_feed:
+      computable: true
+      exempt_if_old_regime: 84000              # identical HRA inputs to variant C
     blocking: []
 
 # The D/E pair is the behaviour in one line: same premises, same rent, same tenant, same
@@ -150,8 +241,11 @@ resolved:
       raises SURCHARGE_BAND_UNKNOWN only where that base is itself not determinable. The
       top band is 37% with no regime alternative: the 25% cap is an s.115BAC assessment
       feature and does not enter Part II. B computes 196,560 and D computes 48,048.
-    affects: [B_nonresident.rate_effective_pct, B_nonresident.tds_amount,
-              D_nonresident_low.rate_effective_pct, D_nonresident_low.tds_amount]
+    affects:
+      - "B_nonresident.withholding.rate_buildup.effective_pct"
+      - "B_nonresident.withholding.per_payee[0].tds_amount"
+      - "D_nonresident_low.withholding.rate_buildup.effective_pct"
+      - "D_nonresident_low.withholding.per_payee[0].tds_amount"
     spec_pass: |
       rent-tds-hra-parser.md section 3.3 keys the surcharge to the LANDLORD'S TOTAL INCOME,
       holds that the tenant cannot know it, and therefore raises SURCHARGE_BAND_UNKNOWN as
@@ -174,7 +268,7 @@ resolved:
       act_pass adopted. Section 2.4 now states that a blocking flag nulls what it feeds and
       nothing else, and check (8) tests the two sides against two explicit code lists instead
       of sweeping every FACT_MISSING_ prefix. C reaches 84,000, exactly as E does.
-    affects: [C_status_absent.hra_exempt_if_old_regime]
+    affects: [C_status_absent.hra_feed.exempt_if_old_regime]
     spec_pass: |
       Check (8) in section 6.1 nulls hra_feed.exempt_if_old_regime whenever ANY blocking code
       starts with FACT_MISSING_. FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS matches, so the HRA

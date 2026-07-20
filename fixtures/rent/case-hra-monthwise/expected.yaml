@@ -121,13 +121,22 @@ withholding:
   section: "194-IB"
   threshold_applies: true
   threshold_amount_monthly: 50000
-  rate_pct: 2                       # whole year at 2%: FY 2025-26 begins after 01-Oct-2024
   tan_required: false
-  deduction_month: "2026-03"
-  aggregate_rent: 338000
-  tds_amount: 6760
-  statement: "26QC"
-  certificate: "16C"
+  rate_buildup:
+    derived_from: statute
+    effective_pct: 2                # whole year at 2%: FY 2025-26 begins after 01-Oct-2024
+    rate_basis: "2% for the whole of FY 2025-26; the 5% to 2% cut took effect 01-Oct-2024"
+  deduction_event:
+    when: last_month_of_fy_or_tenancy
+    month: "2026-03"
+  statement:
+    form: "26QC"
+  certificate:
+    form: "16C"
+  per_payee:
+    - ref: licensor_1
+      aggregate_rent: 338000
+      tds_amount: 6760
 
 contract_reconciliation:
   contract_rate_pct: 5
