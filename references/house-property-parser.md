@@ -497,7 +497,7 @@ Rs 2,00,000 ceiling for that co-owner.
 
 The ladder and the aggregate ceiling are **two different limbs of s.24** and must not be collapsed
 into one. The first and second provisos fix each property's **own** ceiling from the rungs above;
-the **third proviso** caps the **aggregate** of those deductions at **Rs 2,00,000 flat**. So a
+the **fourth proviso** caps the **aggregate** of those deductions at **Rs 2,00,000 flat**. So a
 Rs 30,000 rung limits only the property sitting on it and never drags the other property down to
 Rs 30,000 as well. Taking the aggregate ceiling to be the lower of the two rungs understates the
 deduction by up to Rs 1,70,000 per co-owner.
@@ -507,7 +507,7 @@ Per co-owner, over that co-owner's self-occupied properties:
 ```
 own_ceiling(p)    = the rung from the table above, for property p
 claim(p)          = min( gross_interest(p) + pre_construction_instalment(p), own_ceiling(p) )
-aggregate_ceiling = 200000                          # third proviso, flat, per co-owner
+aggregate_ceiling = 200000                          # fourth proviso, flat, per co-owner
 ```
 
 The aggregate ceiling is then **allocated greedily in a pinned order**: the property this
@@ -521,7 +521,7 @@ schedule and no property after the first is dropped.
 
 `cap_applied` for a property is `min(own_ceiling(p), remaining_before(p))`, so for every property
 after the first it is an **intermediate remainder**, not a rung constant. Anything asserting that
-`cap_applied` is always either Rs 30,000 or Rs 2,00,000 cannot express the third proviso.
+`cap_applied` is always either Rs 30,000 or Rs 2,00,000 cannot express the fourth proviso.
 
 Where the ladder puts the co-owner's self-occupied properties on **different rungs**, raise
 `CAP_RUNG_CONFLICT` (warn) per co-owner. The flag records the divergence for human confirmation; it
@@ -1016,7 +1016,7 @@ jq -e 'if .property.use != "self_occupied"
        else true end' out.json
 
 # (6) Self-occupied: allowed never exceeds the ceiling applied, that ceiling never exceeds the
-# property's own rung, and the aggregate never exceeds the third proviso's Rs 2,00,000.
+# property's own rung, and the aggregate never exceeds the fourth proviso's Rs 2,00,000.
 # cap_applied may be an intermediate remainder, so it is NOT asserted to be a rung constant (3.4).
 # Under the new regime cap_applied is null (nothing was capped, the deduction was refused), so the
 # ceiling comparison is guarded on cap_applied rather than on allowed.

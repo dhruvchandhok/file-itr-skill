@@ -30,6 +30,10 @@
 # Every blocking flag appears both as a bare string in blocking[] and as a full object in flags[].
 [.blocking[] as $c | ([.flags[] | select(.code == $c and .severity == "blocking")] | length) == 1] | all
 
+# ...and the converse: the expected blockers are actually THERE. Without this the check above is
+# satisfied by an empty blocking[], which is exactly how a dropped blocker escapes notice.
+(.blocking | sort) == ["CONTRACT_RATE_BELOW_STATUTE", "LANDLORD_PAN_REQUIRED_OVER_1L", "NO_FORM16_FEED"]
+
 # The human resolves a BAND, not a rate: the whole ladder is emitted as candidates.
 (.withholding.rate_buildup.candidates | length) >= 5
 

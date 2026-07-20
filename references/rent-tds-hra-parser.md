@@ -1299,11 +1299,13 @@ jq -e '[.hra_feed.segments[] | select(.salary_rule_2a.total != null)
                                     + (.salary_rule_2a.da_retirement // 0)
                                     + (.salary_rule_2a.commission_turnover // 0))] | all' out.json
 
-# (16) Metro is Rule 2A's four cities only. Bengaluru is not one of them.
+# (16) Metro is Rule 2A's four cities only. Bengaluru is not one of them. Both the statutory
+# names (4.4) and the modern ones count, so a premises_city of "Bombay" is not read as non-metro.
 jq -e '(.tenancy.premises_city // null) as $c
        | if $c == null or .tenancy.metro_rule_2a == null then true
          else .tenancy.metro_rule_2a
-              == (["Mumbai","Kolkata","Delhi","Chennai"] | index($c) != null) end' out.json
+              == (["Mumbai","Bombay","Kolkata","Calcutta","Delhi","Chennai","Madras"]
+                  | index($c) != null) end' out.json
 
 # (17) The new regime figure is a computed zero, not an unknown
 jq -e '.hra_feed.exempt_if_new_regime == 0' out.json

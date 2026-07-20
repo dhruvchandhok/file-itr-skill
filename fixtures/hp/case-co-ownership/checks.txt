@@ -81,7 +81,7 @@
 [.co_owners[] | select(.deduction_80c.principal_repaid != null) | .deduction_80c.principal_repaid <= 198000] | all
 
 # The deed facts are echoed with their provenance so a reviewer can see what the split rests on
-[.assumptions[] | select(.fact == "ownership_shares") | .provenance == "sale_deed" and .evidence_backed == true] | all
+([.assumptions[] | select(.fact == "ownership_shares")] | length == 1 and all(.provenance == "sale_deed" and .evidence_backed == true))
 [.assumptions[] | select(.fact == "shares_definite_and_ascertainable")] | length == 1
 .assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
 

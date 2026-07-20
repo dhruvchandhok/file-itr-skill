@@ -21,7 +21,7 @@
 
 # The asserted share is flagged as unverified rather than accepted quietly
 ([.flags[] | select(.code == "FACT_ASSERTED_UNVERIFIED" and .detail.fact == "ownership_shares")] | length) == 1
-[.assumptions[] | select(.fact == "ownership_shares") | .evidence_backed == false] | all
+([.assumptions[] | select(.fact == "ownership_shares")] | length == 1 and all(.evidence_backed == false))
 
 # A certificate borrower absent from the deed is flagged, and the certificate does not
 # get to add him to the ownership list

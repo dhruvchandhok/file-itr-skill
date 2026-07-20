@@ -1,8 +1,9 @@
 # interest-caps checks. One jq boolean per line, each preceded by the behaviour it guards.
 # Money comparisons use ((.path) - N | fabs) <= 1.0.
 # Checks 1-17 encode figures on which both independent passes agreed.
-# Checks 18-20 encode the third proviso to s.24 and are the DEFECT WITNESSES: they fail against
-# output computed from references/house-property-parser.md section 3.4 as written.
+# Checks 18-20 encode the fourth proviso to s.24: the aggregate ceiling is a flat Rs 2,00,000.
+# They were the DEFECT WITNESSES for the "lower of the applicable rungs" reading that section 3.4
+# used to carry; that section now states the flat aggregate, so they hold against it.
 
 # every fact is evidence-backed and present, so nothing blocks and no figure is null
 (.blocking | length) == 0
@@ -63,9 +64,9 @@
 # computed VALUE: 80C principal is the certificate principal times share, no charges folded in
 [.co_owners[] | ((.deduction_80c.principal_repaid) - 60000 | fabs) <= 1.0] | all
 
-# DEFECT WITNESS 18. Third proviso to s.24: where the two nil-AV properties sit on different
-# rungs the AGGREGATE ceiling is Rs 2,00,000, with the 30k property individually limited to
-# 30,000. It is not the lower rung. Spec 3.4 says "lower of the applicable rungs" and yields 30000.
+# DEFECT WITNESS 18. Fourth proviso to s.24: where the two nil-AV properties sit on different
+# rungs the AGGREGATE ceiling is a flat Rs 2,00,000, with the 30k property individually limited to
+# 30,000. It is not the lower rung, and spec 3.4 now says so.
 [.co_owners[] | ((.interest_24b.aggregate_across_self_occupied.ceiling) - 200000 | fabs) <= 1.0] | all
 
 # DEFECT WITNESS 19. computed VALUE: per co-owner the combined admissible s.24(b) is
