@@ -4,15 +4,18 @@
 # feeds (the transfer-month CG consideration leg of the Dec-2025-vested / Jan-2026-sold lot); every
 # other month computes. Null never zero; per-dependency nulling (spec 0.5, 2.3, 3.3, design #6).
 #
-# DOUBLE ENTRY. Reading 1 = spec literal (Rule 115 component-wise: cost at vest-month rate,
-# consideration at transfer-month rate). Reading 2 = bare statute (Rule 115 single date keyed to the
-# transfer). Both readings AGREE on the nulling pattern: 2025-12-31 missing => Vest C consideration
-# and Vest C gain null; Vest A (May rates) and both perquisites (May/Nov rates) compute. The only
-# divergence is Vest C's COST leg: component-wise puts it at the present Nov rate (104880), single-rate
-# puts it at the missing Dec rate (null). That divergence is the pre-existing RULE115_INTERPRETATION
-# spread the spec itself emits as primary + alternate (section 3.3), NOT a missing-rates defect. This
-# file is frozen on the spec's PRIMARY (filed) reading; the single-rate alternate is itself null here
-# (it needs the missing 2025-12-31 rate), consistent under both readings.
+# DOUBLE ENTRY. Reading 1 = component-wise (Rule 115: cost at vest-month rate, consideration at
+# transfer-month rate; s.49(2AA)). Reading 2 = single-rate (Rule 115 Explanation 2: one date keyed to
+# the transfer, both legs). The two readings null DIFFERENTLY when 2025-12-31 is missing:
+#   - Vest C consideration leg keys to the missing 2025-12-31 rate under BOTH readings -> null.
+#   - Vest C COST leg: component-wise keys it to the present Nov rate (104880, SURVIVES); single-rate
+#     keys it to the missing Dec rate (NULL). So the single-rate cost total and single-rate gain null
+#     entirely, while the component-wise cost total survives (207120) and only its consideration/gain
+#     null. Vest A (May rates) and both perquisites (May/Nov rates) compute under both readings.
+# NEITHER reading is THE filed figure (spec 3.3): both aggregate gains are null here, the interpretation
+# is pinned PINNED_INTERPRETATION / confidence unsettled / human confirmation required, filed_figure
+# null, gain_inr null, and RULE115_INTERPRETATION (warn, blocking-for-filing) is raised because the two
+# readings diverge (the Dec cost leg survives under one and nulls the other).
 
 meta:
   fy: "2025-26"
@@ -45,27 +48,43 @@ cg_feed:
   period: "fy_2025_26"
   stcg_foreign_slab:
     full_value_consideration_inr: null   # sums a null leg (Vest C) -> null, never 0
-    cost_of_acquisition_inr: 207120       # 102240 + 104880; both cost legs present -> computes
+    cost_of_acquisition_inr: 207120       # component-wise: 102240 + 104880; both cost legs present
+    cost_of_acquisition_inr_single_rate: null   # single-rate: Vest C cost keys to missing Dec rate -> null
     expenditure_inr: 0
-    gain_inr: null                        # depends on the null consideration total
+    gain_inr: null                        # filed gain withheld (readings differ + Dec leg missing)
     rate: "slab"
+    rule115_interpretation:
+      status: PINNED_INTERPRETATION
+      confidence: unsettled
+      action: "human confirmation required before filing"
+      filed_figure: null                  # neither reading is THE filed figure
+      gain_component_wise_inr: null        # sums Vest C null -> null
+      gain_single_rate_inr: null           # Vest C single-rate both legs need the missing Dec rate
+      delta: null
     lots:
-      - lot_id: "AETH-2025-06-16"         # May rates present on both legs -> fully computes
+      - lot_id: "AETH-2025-06-16"         # May rates present on both legs -> fully computes, readings agree
         quantity_sold: 40.0
         gain_usd: 180.0
         cost_inr: 102240
         consideration_inr: 117576
         gain_inr: 15336
+        cost_inr_single_rate: 102240       # same month -> single-rate == component-wise
+        consideration_inr_single_rate: 117576
+        gain_single_rate_inr: 15336
         fx_cost: { rate: 85.20, rate_date: "2025-05-31", rule: "115" }
         fx_consideration: { rate: 85.20, rate_date: "2025-05-31", rule: "115" }
-      - lot_id: "AETH-2025-12-29"         # cost at present Nov rate; consideration at MISSING Dec rate
+      - lot_id: "AETH-2025-12-29"         # readings null DIFFERENTLY on this straddling lot
         quantity_sold: 30.0
         gain_usd: 120.0                    # USD stands even though INR gain is null
-        cost_inr: 104880
-        consideration_inr: null           # 2025-12-31 rate absent -> null (per-dependency)
+        cost_inr: 104880                   # component-wise cost at present Nov rate -> SURVIVES
+        consideration_inr: null            # 2025-12-31 rate absent -> null (per-dependency)
         gain_inr: null
+        cost_inr_single_rate: null         # single-rate cost keys to missing Dec rate -> NULL
+        consideration_inr_single_rate: null
+        gain_single_rate_inr: null
         fx_cost: { rate: 87.40, rate_date: "2025-11-30", rule: "115" }
         fx_consideration: { rate: null, rate_date: "2025-12-31", rule: "115" }
+        fx_single_rate: { rate: null, rate_date: "2025-12-31", rule: "115" }
   ltcg_112_foreign:
     gain_inr: null
     rate: 0.125

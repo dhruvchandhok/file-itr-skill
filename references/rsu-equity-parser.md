@@ -295,29 +295,73 @@ Foreign shares are unlisted: the boundary is **24 months**, not 12.
   apply the 1.25L LTCG exemption here is wrong: that exemption is 112A-only and 112A is Indian listed
   equity.
 
-### 3.3 Rule 115 CG date and the two readings
+### 3.3 Rule 115 CG date and the two readings (UNSETTLED, human-pinned)
 
 - **Rule 115 CG date** is the **last day of the month before the transfer** (keyed off
   `trade_date`).
-- **Primary reading (component-wise INR).** Convert **cost at the vest-month rate** and
-  **consideration at the transfer-month rate**, then subtract:
+- **The INR reading is genuinely UNSETTLED law; this spec does NOT pick a winner.** Whether a
+  resident's foreign-share capital gain is read component-wise or at a single transfer-month rate is
+  contested. The practitioner-dominant view converts **component-wise** (the INR cost is the amount
+  actually taxed as salary, s.49(2AA)); Rule 115 Explanation 2 read literally keys capital-gains
+  income to **ONE date**, the last day of the month before transfer, so the **single-rate** reading has
+  the plainer textual basis. This spec computes **both**, presents them as **equal-standing named
+  fields**, and pins the choice to a human, exactly as the s.115BAC carry-forward and the s.195
+  surcharge-band readings are pinned elsewhere. **Neither is labelled THE filed figure.**
 
   ```
-  cost_inr          = round(fmv_at_vest_usd * quantity_sold * sbi_ttbr[vest_month_date])
-  consideration_inr = round(wa_sale_price_usd * quantity_sold * sbi_ttbr[transfer_month_date])
-  gain_inr_primary  = consideration_inr - cost_inr
+  # component-wise: cost at the vest-month rate, consideration at the transfer-month rate
+  cost_inr_component          = round(fmv_at_vest_usd  * quantity_sold * sbi_ttbr[vest_month_date])
+  consideration_inr_component = round(wa_sale_price_usd * quantity_sold * sbi_ttbr[transfer_month_date])
+  gain_component_wise_inr     = consideration_inr_component - cost_inr_component
+
+  # single-rate: BOTH legs at the transfer-month rate (whole USD gain at one date)
+  cost_inr_single             = round(fmv_at_vest_usd  * quantity_sold * sbi_ttbr[transfer_month_date])
+  consideration_inr_single    = round(wa_sale_price_usd * quantity_sold * sbi_ttbr[transfer_month_date])
+  gain_single_rate_inr        = consideration_inr_single - cost_inr_single
   ```
 
-  Each figure carries its own `fx` sub-object (rate, rate date, `rule: "115"`).
-- **Alternate reading (single-rate).** Convert both legs at the **transfer-month rate** and emit it
-  as an **alternate** with `gain_inr_single_rate`, a `delta = gain_inr_single_rate - gain_inr_primary`,
-  and `RULE115_INTERPRETATION` (warn). The primary is component-wise; the alternate exists so the
-  human sees the spread.
+  Each leg carries its own `fx` sub-object (rate, rate date, `rule: "115"`).
+- **The pinned interpretation object.** Every foreign CG bucket carries a `rule115_interpretation`
+  presenting both readings with equal standing and their competing statutory bases:
+
+  ```
+  rule115_interpretation = {
+    status: "PINNED_INTERPRETATION",
+    confidence: "unsettled",
+    action: "human confirmation required before filing",
+    filed_figure: null,                        # neither reading is THE filed figure
+    gain_component_wise_inr: <number|null>,
+    gain_single_rate_inr:    <number|null>,
+    delta:                   <number|null>,    # gain_single_rate_inr - gain_component_wise_inr
+    component_wise_basis: "s.49(2AA): the INR cost is the amount actually taxed as salary (cost at the vest-month rate)",
+    single_rate_basis:    "Rule 115 Explanation 2: capital-gains income is keyed to ONE date, the last day of the month before transfer"
+  }
+  ```
+
+  The bucket's `full_value_consideration_inr` / `cost_of_acquisition_inr` are populated on the
+  component-wise convention for Schedule-CG row shape only; the **filed gain is withheld**
+  (`gain_inr = null`, `filed_figure = null`) whenever the two readings diverge, so nothing labels
+  either reading THE primary.
+- **RULE115_INTERPRETATION (warn, blocking-for-filing).** Raise it whenever the two readings differ:
+  a numeric `delta` beyond `tol`, **or** one reading `null` where the other is a value (a per-reading
+  nulling divergence). Severity is **warn** (it corrupts no figure) yet it is **blocking-for-filing**:
+  no gain may be filed until the human confirms a reading, expressed by the pinned interpretation's
+  `action` with `filed_figure: null`. It populates `flags[]`, not `blocking[]`. When the two readings
+  agree within `tol`, the reading is not contested, `delta` is within `tol`, and the agreed value may
+  populate `gain_inr`.
 - **Rule 115A is excluded and named as excluded.** Acquire-then-reconvert under the s.48 first
   proviso is **non-residents only** and must never touch this resident path. The output records
   `rule_115a_excluded: true` with reason `"resident RSU path; Rule 115A is non-residents only"`.
-- If either rate date is missing/`asserted`, the affected INR leg and `gain_inr_primary` are `null`
-  (design #6), the USD figures stand, and `SBI_TTBR_MISSING` blocks that lot's INR only.
+- **Per-reading nulling (design #6).** A missing/`asserted` rate date nulls exactly the legs that
+  depend on it, per reading, never `0`. Because the two readings key the **cost** leg to different
+  dates, a missing rate can null one reading while the other survives:
+  - **Component-wise** keys cost to the vest-month rate and consideration to the transfer-month rate,
+    so a missing **transfer-month** rate nulls only `consideration_inr_component` and
+    `gain_component_wise_inr`; the cost leg (vest-month rate, if present) still computes.
+  - **Single-rate** keys BOTH legs to the transfer-month rate, so a missing **transfer-month** rate
+    nulls the ENTIRE reading (`cost_inr_single`, `consideration_inr_single`, `gain_single_rate_inr`).
+  The USD figures stand under both readings, and `SBI_TTBR_MISSING` (blocking) names the date and nulls
+  that lot's INR only.
 
 ### 3.4 Foreign Schedule CG rows (this parser OWNS them)
 
@@ -548,7 +592,7 @@ tax (section 0.2).
 | `FA_PEAK_MISSING` | **blocking** | A per-lot `fa_peak_<lot>` fact is asserted/absent; that lot's peak nulled. |
 | `FA_A2_CARDINALITY` | **blocking** | A2 row count != expected custodial accounts. |
 | `FA_A3_CARDINALITY` | **blocking** | A3 row count != expected lots held anytime in CY. |
-| `RULE115_INTERPRETATION` | warn | Component-wise vs single-rate CG reading differ; delta recorded. |
+| `RULE115_INTERPRETATION` | warn (blocking-for-filing) | Component-wise vs single-rate CG reading differ (delta beyond `tol`, or one null where the other is a value); readings pinned as `unsettled`, `filed_figure` null, human confirmation required before filing. |
 | `PERQUISITE_FX_BASIS_DELTA` | warn | Rule 26 (withholding) vs Rule 115 (assessment) FX spread on the perquisite. |
 | `PERQUISITE_INCLUSION_UNVERIFIED` | warn | Necessary condition passed but inclusion fact not evidenced. |
 | `PERQUISITE_IDENTITY_BREAK` | warn | `total_gain_fmv_x_released != taxable_compensation` on the document. |
@@ -622,16 +666,32 @@ tax (section 0.2).
     "period": "fy_2025_26",
     "stcg_foreign_slab": {
       "full_value_consideration_inr": null, "cost_of_acquisition_inr": null,
+      "cost_of_acquisition_inr_single_rate": null,
       "expenditure_inr": null, "gain_inr": null, "rate": "slab",
       "fx_consideration": { "rate": null, "rate_date": null, "rule": "115" },
       "fx_cost": { "rate": null, "rate_date": null, "rule": "115" },
+      "rule115_interpretation": {
+        "status": "PINNED_INTERPRETATION", "confidence": "unsettled",
+        "action": "human confirmation required before filing", "filed_figure": null,
+        "gain_component_wise_inr": null, "gain_single_rate_inr": null, "delta": null,
+        "component_wise_basis": "s.49(2AA): the INR cost is the amount actually taxed as salary (cost at the vest-month rate)",
+        "single_rate_basis": "Rule 115 Explanation 2: capital-gains income is keyed to ONE date, the last day of the month before transfer"
+      },
       "lots": []
     },
     "ltcg_112_foreign": {
       "sale_consideration_inr": null, "cost_of_acquisition_inr": null,
+      "cost_of_acquisition_inr_single_rate": null,
       "expenditure_inr": null, "gain_inr": null, "rate": 0.125, "indexation": false,
       "fx_consideration": { "rate": null, "rate_date": null, "rule": "115" },
       "fx_cost": { "rate": null, "rate_date": null, "rule": "115" },
+      "rule115_interpretation": {
+        "status": "PINNED_INTERPRETATION", "confidence": "unsettled",
+        "action": "human confirmation required before filing", "filed_figure": null,
+        "gain_component_wise_inr": null, "gain_single_rate_inr": null, "delta": null,
+        "component_wise_basis": "s.49(2AA): the INR cost is the amount actually taxed as salary (cost at the vest-month rate)",
+        "single_rate_basis": "Rule 115 Explanation 2: capital-gains income is keyed to ONE date, the last day of the month before transfer"
+      },
       "lots": []
     },
     "alternate_single_rate": { "gain_inr": null, "delta_vs_primary": null },

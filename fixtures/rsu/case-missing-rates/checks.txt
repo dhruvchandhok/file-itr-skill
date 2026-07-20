@@ -2,7 +2,9 @@
 # Run with jq -e against the ACTUAL parser output (/tmp/rsu-missing-rates-actual.json), not against
 # expected.yaml. A jq error is a failure, not a pass. Money comparisons use ((.path) - N | fabs) <= 1.0.
 # Behaviour: an absent December (2025-12-31) SBI TTBR nulls ONLY December-dependent figures; other
-# months compute. Null never zero; per-dependency nulling (spec 0.5, 2.3, 3.3, design #6).
+# months compute. Null never zero; per-dependency nulling (spec 0.5, 2.3, 3.3, design #6). The two
+# Rule 115 readings null DIFFERENTLY: single-rate keys BOTH legs to the missing Dec date so its whole
+# gain (and its cost leg) nulls; component-wise keys cost to the present Nov rate so the cost survives.
 
 # The missing rate is blocking and it NAMES the December date, not a whole-feed abort.
 (.blocking | index("SBI_TTBR_MISSING")) != null
@@ -51,6 +53,33 @@
 # The single-rate alternate reading converts both CG legs at the transfer-month rate; for the December
 # lot that rate is missing, so the aggregate alternate and its delta are null (not zero).
 (.cg_feed.alternate_single_rate.gain_inr == null) and (.cg_feed.alternate_single_rate.delta_vs_primary == null)
+
+# PER-READING NULLING (single-rate): the December lot's single-rate COST leg is NULL. Single-rate keys
+# BOTH legs to the missing 2025-12-31 rate, so unlike the component-wise cost leg it does not survive.
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .cost_inr_single_rate] | first) == null
+
+# THE DIVERGENCE, side by side on the same December lot: component-wise cost survives (104880) while
+# the single-rate cost of the same lot is null. The reading choice, not a defect, drives the gap.
+(([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .cost_inr] | first) - 104880 | fabs) <= 1.0 and (([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .cost_inr_single_rate] | first) == null)
+
+# The December lot's single-rate gain is null (both legs needed the missing Dec rate).
+([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-12-29") | .gain_single_rate_inr] | first) == null
+
+# The June lot's single-rate gain equals its component-wise gain (15336): same month, readings agree.
+(([.cg_feed.stcg_foreign_slab.lots[] | select(.lot_id == "AETH-2025-06-16") | .gain_single_rate_inr] | first) - 15336 | fabs) <= 1.0
+
+# BUCKET per-reading nulling: the single-rate cost TOTAL nulls (it sums the null Dec single-rate cost)
+# while the component-wise cost total survives at 207120. A missing rate nulls per reading, per leg.
+(.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr_single_rate == null) and (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr != null)
+
+# BOTH readings present as equal named fields; both aggregate gains are null here (Dec lot nulls both).
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr == null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr == null)
+
+# The reading is pinned UNSETTLED with human confirmation required; neither is the filed figure.
+.cg_feed.stcg_foreign_slab.rule115_interpretation.status == "PINNED_INTERPRETATION" and .cg_feed.stcg_foreign_slab.rule115_interpretation.confidence == "unsettled" and (.cg_feed.stcg_foreign_slab.rule115_interpretation.action | test("human confirmation required before filing")) and .cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null
+
+# RULE115_INTERPRETATION is raised: the readings diverge (Dec cost survives under one, nulls the other).
+([.flags[] | select(.code == "RULE115_INTERPRETATION")] | length) == 1
 
 # The December lot's consideration fx sub-object records rate=null while still NAMING the rate date it
 # needed (2025-12-31); a null figure carries its unmet dependency, it is not silently defaulted.
