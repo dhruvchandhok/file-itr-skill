@@ -29,10 +29,21 @@ cg_feed:
   stcg_foreign_slab:
     full_value_consideration_inr: 371293
     cost_of_acquisition_inr: 367575
+    cost_of_acquisition_inr_single_rate: 367575   # both legs at the transfer-month rate; here all dates collapse to 31-Mar-2025 (84.50), so single-rate == component-wise
     expenditure_inr: 0
-    gain_inr: 3718
+    gain_inr: 3718                                 # readings AGREE (delta within tol) -> agreed value filed, no RULE115_INTERPRETATION flag
     rate: "slab"
     lot_count: 2
+    rule115_interpretation:                        # additive per spec 3.3: object emitted on every foreign CG bucket; here readings coincide
+      status: PINNED_INTERPRETATION
+      confidence: unsettled
+      action: "human confirmation required before filing"
+      filed_figure: null                           # the interpretation object never picks a winner; the agreed gain_inr above carries the filed value
+      gain_component_wise_inr: 3718
+      gain_single_rate_inr: 3718
+      delta: 0                                      # readings coincide -> within tol -> flag not raised
+      component_wise_basis: "s.49(2AA): the INR cost is the amount actually taxed as salary (cost at the vest-month rate)"
+      single_rate_basis: "Rule 115 Explanation 2: capital-gains income is keyed to ONE date, the last day of the month before transfer"
     fx_consideration: { rate: 84.50, rate_date: "2025-03-31", rule: "115" }
     fx_cost: { rate: 84.50, rate_date: "2025-03-31", rule: "115" }
     lots:

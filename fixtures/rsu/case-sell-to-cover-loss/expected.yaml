@@ -25,9 +25,9 @@ meta:
   rule_115a_excluded: true
 
 blocking: []
-flags:
+flags:                                 # string-code array, parallel to blocking[]; severities live in spec section 8
   - FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER
-  - RULE115_INTERPRETATION
+  # RULE115_INTERPRETATION is NOT raised: the two readings AGREE (delta 0), so gain_inr is filed (spec 3.3, section 8: raised only when readings differ).
   - FTC_SOURCE_ALLOCATION_UNEVIDENCED
 
 vests:
@@ -52,9 +52,20 @@ cg_feed:
   stcg_foreign_slab:
     full_value_consideration_inr: 160320
     cost_of_acquisition_inr: 167000
+    cost_of_acquisition_inr_single_rate: 167000   # both legs at the transfer-month rate; both dates collapse to 30-Apr-2025 (83.50), so single-rate == component-wise
     expenditure_inr: 0
-    gain_inr: -6680          # NEGATIVE: real STCL, never floored at 0
+    gain_inr: -6680          # NEGATIVE: real STCL, never floored at 0. Readings AGREE (delta 0) -> agreed value filed, no RULE115_INTERPRETATION flag
     rate: "slab"
+    rule115_interpretation:                        # additive per spec 3.3: object emitted on every foreign CG bucket; here readings coincide
+      status: PINNED_INTERPRETATION
+      confidence: unsettled
+      action: "human confirmation required before filing"
+      filed_figure: null                           # the interpretation object never picks a winner; the agreed gain_inr above carries the filed value
+      gain_component_wise_inr: -6680
+      gain_single_rate_inr: -6680
+      delta: 0                                      # readings coincide -> within tol -> flag not raised
+      component_wise_basis: "s.49(2AA): the INR cost is the amount actually taxed as salary (cost at the vest-month rate)"
+      single_rate_basis: "Rule 115 Explanation 2: capital-gains income is keyed to ONE date, the last day of the month before transfer"
     lots:
       - lot_id: "LOT-2025-05-15"
         quantity_sold: 40.0

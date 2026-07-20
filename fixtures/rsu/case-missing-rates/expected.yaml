@@ -26,10 +26,10 @@ meta:
 blocking:
   - "SBI_TTBR_MISSING"
 
-flags:
-  - { code: "FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER", severity: "info" }
-  - { code: "RULE115_INTERPRETATION", severity: "warn" }
-  - { code: "FTC_SOURCE_ALLOCATION_UNEVIDENCED", severity: "warn" }
+flags:                                 # string-code array, parallel to blocking[]; severities live in spec section 8
+  - FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER
+  - RULE115_INTERPRETATION
+  - FTC_SOURCE_ALLOCATION_UNEVIDENCED
 
 sbi_ttbr_missing_dates:
   - "2025-12-31"

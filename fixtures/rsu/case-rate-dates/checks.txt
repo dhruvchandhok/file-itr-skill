@@ -55,8 +55,10 @@
 # rate-dates: the competing statutory bases are both cited (s.49(2AA) INR cost vs Rule 115 Explanation 2)
 (.cg_feed.stcg_foreign_slab.rule115_interpretation.component_wise_basis | test("49\\(2AA\\)")) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.single_rate_basis | test("Explanation 2"))
 
-# rate-dates: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance
-([.flags[] | select(.code == "RULE115_INTERPRETATION")] | length) == 1
+# rate-dates: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance (flags[] is a STRING-code array parallel to blocking[])
+(.flags | index("RULE115_INTERPRETATION")) != null
+# rate-dates companion: the interpretation DETAIL lives in the dedicated rule115_interpretation field, both gain readings present and filed_figure withheld
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null)
 
 # rate-dates: both CG fx legs are tagged Rule 115
 .cg_feed.stcg_foreign_slab.fx_cost.rule == "115" and .cg_feed.stcg_foreign_slab.fx_consideration.rule == "115"

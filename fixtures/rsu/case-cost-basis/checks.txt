@@ -31,8 +31,10 @@
 .cg_feed.stcg_foreign_slab.rule115_interpretation.status == "PINNED_INTERPRETATION" and .cg_feed.stcg_foreign_slab.rule115_interpretation.confidence == "unsettled" and (.cg_feed.stcg_foreign_slab.rule115_interpretation.action | test("human confirmation required before filing"))
 # cost-basis: the competing statutory bases are both cited (s.49(2AA) INR cost vs Rule 115 Explanation 2)
 (.cg_feed.stcg_foreign_slab.rule115_interpretation.component_wise_basis | test("49\\(2AA\\)")) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.single_rate_basis | test("Explanation 2"))
-# cost-basis: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance
-([.flags[] | select(.code == "RULE115_INTERPRETATION")] | length) == 1
+# cost-basis: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance (flags[] is a STRING-code array parallel to blocking[])
+(.flags | index("RULE115_INTERPRETATION")) != null
+# cost-basis companion: the interpretation DETAIL lives in the dedicated rule115_interpretation field, both gain readings present and filed_figure withheld
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null)
 # cost-basis: spec check 10 - every vest with a sold leg carries fmv>0 as the basis
 [.vests[] | select(.quantity_sold > 0) | .fmv_at_vest_usd > 0] | all
 # cost-basis: lot-level component cost = fmv * qty_sold * vest-month rate (basis=0 would give 0)

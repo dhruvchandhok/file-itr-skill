@@ -347,9 +347,15 @@ Foreign shares are unlisted: the boundary is **24 months**, not 12.
   a numeric `delta` beyond `tol`, **or** one reading `null` where the other is a value (a per-reading
   nulling divergence). Severity is **warn** (it corrupts no figure) yet it is **blocking-for-filing**:
   no gain may be filed until the human confirms a reading, expressed by the pinned interpretation's
-  `action` with `filed_figure: null`. It populates `flags[]`, not `blocking[]`. When the two readings
-  agree within `tol`, the reading is not contested, `delta` is within `tol`, and the agreed value may
-  populate `gain_inr`.
+  `action` with `filed_figure: null`. **The flag is the bare string `"RULE115_INTERPRETATION"`
+  appended to `flags[]`** (a string-code array parallel to `blocking[]`), **never an object**. Its
+  detail (the two readings `gain_component_wise_inr` / `gain_single_rate_inr`, the `delta`, the
+  competing `component_wise_basis` / `single_rate_basis`, `filed_figure: null`, `confidence:
+  "unsettled"`) lives **only** in the bucket's dedicated `rule115_interpretation` object (below), never
+  inside the flag entry. It populates `flags[]`, not `blocking[]`. When the two readings agree within
+  `tol`, the reading is not contested, `delta` is within `tol`, the flag is **not** raised, and the
+  agreed value may populate `gain_inr` (the `rule115_interpretation` object is still emitted, carrying
+  the equal readings and `delta` within `tol`).
 - **Rule 115A is excluded and named as excluded.** Acquire-then-reconvert under the s.48 first
   proviso is **non-residents only** and must never touch this resident path. The output records
   `rule_115a_excluded: true` with reason `"resident RSU path; Rule 115A is non-residents only"`.
@@ -631,7 +637,13 @@ tax (section 0.2).
 | `FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER` | info | Rule 3(8)(iii): plan FMV used as merchant-banker valuation by pinned assumption. |
 | `FUTURE_FA_SEED_PRESENT` | info | A Jan-Mar 2026 vest quarantined to `future_fa_seed`, not filed. |
 
-`blocking` flags populate `output.blocking[]`; the rest populate `output.flags[]`. A non-empty
+`blocking` flags populate `output.blocking[]`; the rest populate `output.flags[]`. **Both `flags[]`
+and `blocking[]` are arrays of bare STRING codes (parallel to each other), never arrays of objects.** A
+flag is the code string itself (e.g. `"RULE115_INTERPRETATION"`), tested with `(.flags | index("CODE"))
+!= null`, exactly as `blocking[]` is tested with `(.blocking | index("CODE")) != null`. No flag carries
+a per-entry `code`/`severity`/`detail` object; the severity lives in this taxonomy table, and any
+figure-level detail (such as the Rule 115 two-reading interpretation) lives in its own dedicated output
+field (the bucket's `rule115_interpretation` object), never inside the flag entry. A non-empty
 `blocking` array means "do not file without human resolution".
 
 ---
@@ -651,6 +663,7 @@ tax (section 0.2).
   },
   "blocking": [],
   "flags": [],
+  "_comment_flags": "blocking[] and flags[] are BOTH arrays of bare string codes, parallel (e.g. [\"RULE115_INTERPRETATION\"]); never objects. Detail for a flag lives in its own field (e.g. cg_feed.<bucket>.rule115_interpretation), not in the flag entry.",
   "input_contract": {
     "release_confirms": 0,
     "quarterly_statements": 0,

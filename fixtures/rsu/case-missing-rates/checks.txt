@@ -78,8 +78,10 @@
 # The reading is pinned UNSETTLED with human confirmation required; neither is the filed figure.
 .cg_feed.stcg_foreign_slab.rule115_interpretation.status == "PINNED_INTERPRETATION" and .cg_feed.stcg_foreign_slab.rule115_interpretation.confidence == "unsettled" and (.cg_feed.stcg_foreign_slab.rule115_interpretation.action | test("human confirmation required before filing")) and .cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null
 
-# RULE115_INTERPRETATION is raised: the readings diverge (Dec cost survives under one, nulls the other).
-([.flags[] | select(.code == "RULE115_INTERPRETATION")] | length) == 1
+# RULE115_INTERPRETATION is raised: the readings diverge (Dec cost survives under one, nulls the other). flags[] is a STRING-code array parallel to blocking[].
+(.flags | index("RULE115_INTERPRETATION")) != null
+# missing-rates companion: the interpretation DETAIL lives in the dedicated rule115_interpretation field; here the divergence nulls both aggregate readings and filed_figure is withheld
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr == null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr == null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null)
 
 # The December lot's consideration fx sub-object records rate=null while still NAMING the rate date it
 # needed (2025-12-31); a null figure carries its unmet dependency, it is not silently defaulted.
