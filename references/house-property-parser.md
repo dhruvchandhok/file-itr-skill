@@ -620,6 +620,30 @@ Shape of the pair:
   `brought_forward_hp_loss` that is consumed and then denied by the new regime cannot be
   reconstructed by any downstream consumer, and the old-regime arm becomes uncomputable.
 
+**The pair is emitted under a declared old regime too.** The rule is symmetric, and it is worth
+saying because the field naming is not: the siblings are `_old_regime`-suffixed, which reads as
+though the pair only exists to rescue an old arm from a new-regime run. It does not. Under
+`meta.regime: "old"` the primary fields already hold the old arm, the `_old_regime` siblings repeat
+them (3.9), and the arm that would otherwise be lost is the **new** one, carried in
+`schedule_hp_by_regime.new_115bac` and `regimes.new_115bac`. A comparison step must be able to cost
+the regime the taxpayer did **not** declare, whichever one that is. So `schedule_hp_by_regime` has
+both keys and `regimes` has both keys on **every** run, including one where the two arms hold
+identical figures because nothing in 3.8 bites (a let-out property with income, say).
+
+Two consequences that are otherwise left to the reader:
+
+- **A blocking flag nulls both arms.** Where 2.1 makes the primary figures `null`, the keys
+  `schedule_hp_by_regime.old`, `.new_115bac` and the `_old_regime` siblings are still **present**
+  and their figures are `null`, per section 5. "Both computed" above means "neither arm is dropped
+  because of the declared regime"; it never means an arm manufactures a figure that 2.1 refused.
+  Presence is unconditional, a computed number is not.
+- **`regimes.*.deduction_80c_eligible` states the regime's own rule**, `true` for old and `false`
+  for new, and nothing about any particular co-owner. It is not an aggregate of
+  `co_owners[].deduction_80c.eligible`: 3.10's owner-and-borrower gate applies **on top** of it and
+  can make a co-owner ineligible under the old regime, which does not make 80C unavailable under
+  that regime. Being a rule and not a figure, it stays `true`/`false` even where a blocking flag
+  nulls the money figures around it.
+
 Under **s.115BAC** (new regime):
 
 - Self-occupied interest is **disallowed outright**. Not capped at Rs 30,000, not capped at
@@ -627,7 +651,11 @@ Under **s.115BAC** (new regime):
   ceiling figure standing beside a nil deduction reads as "capped" when the statutory position is
   refusal. `cap_rung` and `own_ceiling` are still emitted, being the old arm's inputs, and
   `interest_24b.allowed_old_regime` carries what that rung would have allowed. Keep
-  `interest_24b.gross` populated and raise `SOP_INTEREST_DISALLOWED_115BAC` (info).
+  `interest_24b.gross` populated and raise `SOP_INTEREST_DISALLOWED_115BAC` (info). That flag is
+  keyed to the **arm**, not to the declaration: it is raised whenever `allowed_old_regime` is
+  non-zero for a self-occupied property and the new arm refuses it, so a taxpayer who declared the
+  **old** regime also sees what switching would cost. This is the same rule
+  `rent-tds-hra-parser.md` 4.1 applies to `HRA_DISALLOWED_115BAC`.
 - A let-out loss **cannot be set off against other heads**: `loss_eligible_for_setoff = 0`. **Zero,
   not null.** The denial is a computed answer under 2.1's rule, not an unknown; leaving it unstated
   is how two implementations come to disagree.
@@ -650,7 +678,11 @@ than asserting it as law:
 ```
 
 It is emitted into `output.interpretations[]` **every time** a new-regime let-out loss arises, and
-it never silently becomes a computed zero. Positions of this kind must be visible; a spec that
+it never silently becomes a computed zero. "Arises" means **in either arm**, so a declared *old*
+regime with a let-out loss emits it as well: the new arm is computed on that run too, its
+`loss_carry_forward_s71b` rests on this unsettled position, and a comparison step reading
+`regimes.new_115bac` would otherwise take that figure as settled. Conversely a let-out property
+whose head figure is positive emits nothing, because no loss arises in either arm. Positions of this kind must be visible; a spec that
 resolves an unsettled question by picking one and saying nothing is the failure mode this entry
 exists to prevent.
 

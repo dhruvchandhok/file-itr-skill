@@ -27,3 +27,27 @@
 # get to add him to the ownership list
 ([.flags[] | select(.code == "CERT_NAME_NOT_IN_FACTS")] | length) == 1
 ([.co_owners[] | select(.ref == "CO-C")] | length) == 0
+
+# --- spec 3.8 read with section 5: a blocking flag nulls BOTH arms, and drops NEITHER ---
+
+# The keys are present even here. A consumer must not have to tell "the parser omitted the pair"
+# apart from "the parser computed the pair and both arms are unknown".
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Both arms are null, never 0. s.26 has failed, so no co-owner figure exists in EITHER regime,
+# and the pair must not manufacture the computed answer that the blocking flag refused.
+[.co_owners[] | .schedule_hp_by_regime.old | to_entries[] | .value == null] | all
+[.co_owners[] | .schedule_hp_by_regime.new_115bac | to_entries[] | .value == null] | all
+[.co_owners[] | (.schedule_hp_by_regime.new_115bac.income_from_house_property | type) != "number"] | all
+[.co_owners[] | .interest_24b.allowed_old_regime == null] | all
+[.co_owners[] | .setoff.loss_eligible_for_setoff_old_regime == null and .setoff.loss_carry_forward_s71b_old_regime == null and .setoff.brought_forward_hp_loss_old_regime == null] | all
+
+# Head-level money figures are null for the same reason
+.regimes.old.interest_24b_allowed == null and .regimes.new_115bac.interest_24b_allowed == null
+.regimes.old.income_from_house_property == null and .regimes.new_115bac.income_from_house_property == null
+[.regimes.old, .regimes.new_115bac | .loss_eligible_for_setoff == null and .loss_carry_forward_s71b == null] | all
+
+# The two eligibility booleans SURVIVE the block: they state the regime's own rule (3.8), which
+# is knowable whether or not this property's shares are. Nulling them would be the dual defect.
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false

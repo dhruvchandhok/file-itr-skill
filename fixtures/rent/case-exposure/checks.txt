@@ -64,3 +64,25 @@
 
 # (21) Over-deduction under a stale contract clause does not change the statutory rate or the exposure basis
 .contract_reconciliation.statutory_rate_pct == 2 and .withholding.rate_pct == 2 and .exposure.s201_1A.basis == "deducted_not_deposited"
+
+# (22) NO_FORM16_FEED blocks the exemption figure, never the container. hra_feed is an OBJECT,
+# never null, so a consumer can index it unconditionally (spec 4.1). This is the assertion that
+# `.hra_feed.exempt_if_old_regime == null` cannot make: jq returns null for that path under both
+# shapes, so the shape has to be named directly.
+(.hra_feed | type) == "object"
+
+# (23) The nulls sit in the fields, and only in the fields that NO_FORM16_FEED actually feeds
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+
+# (24) Fields that do not depend on the Form 16 survive the block: the new-regime answer is still
+# the computed 0, and the PAN requirement is still keyed off rent paid in the FY
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+
+# (25) Every field of the pinned 4.1 shape is present, so the object cannot silently shrink back
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+
+# (26) segments is an empty list, not null: no segment is derivable, and that is a computed answer
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+
+# (27) The cross-check object is present and states that nothing was computed to compare against
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

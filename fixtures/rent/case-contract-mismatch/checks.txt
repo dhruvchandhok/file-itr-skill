@@ -45,3 +45,23 @@
 
 # A coherent split with net_of_tax_contract false is not a s.195A net-of-tax arrangement
 (if .contract_reconciliation.net_of_tax_contract == false and .contract_reconciliation.x1_split_sums == true then ([.flags[] | select(.code == "NET_OF_TAX_GROSS_UP")] | length) == 0 else true end)
+
+# hra_feed shape under NO_FORM16_FEED. Identical condition to ../case-exposure, so identical
+# shape: an OBJECT is always emitted and the nulls sit in its fields (spec 4.1). These lines are
+# the same assertions as case-exposure (22) to (27) and exist so the two cannot re-diverge.
+(.hra_feed | type) == "object"
+
+# The nulls sit in the fields, and only in the fields that NO_FORM16_FEED actually feeds
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+
+# Fields independent of the Form 16 survive the block: the computed 0 and the rent-keyed PAN test
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+
+# Every field of the pinned 4.1 shape is present, so the object cannot silently shrink back
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+
+# segments is an empty list, not null: no segment is derivable, and that is a computed answer
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+
+# The cross-check object is present and states that nothing was computed to compare against
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

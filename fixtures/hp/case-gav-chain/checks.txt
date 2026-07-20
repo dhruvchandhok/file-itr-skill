@@ -34,3 +34,43 @@
 ([.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all)  # 3.4: let out, so cap_applied is null and the rung says so explicitly
 ([.co_owners[] | .interest_24b.allowed == .schedule_hp.interest_borrowed_capital_24b] | all)  # 3.4: the allowed interest is the figure that reaches Schedule HP
 .blocking == []  # 2.1: every required fact is present, so nothing is null and the chain is fully computed
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run, not only a declared-new one ---
+
+# Both keys are present on every co-owner and at head level. Presence is unconditional.
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# The declared regime is old, so the primary fields ARE the old arm and the pair must agree
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+[.co_owners[] | ((.setoff.loss_eligible_for_setoff_old_regime - .setoff.loss_eligible_for_setoff) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: let-out interest is uncapped in BOTH regimes, so the schedule arms coincide
+[.co_owners[] | ((.schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b - .schedule_hp_by_regime.old.interest_borrowed_capital_24b) | fabs) <= 1.0] | all
+((.regimes.new_115bac.interest_24b_allowed) - 189000 | fabs) <= 1.0
+((.regimes.old.interest_24b_allowed) - 189000 | fabs) <= 1.0
+
+# COMPUTED VALUE: the arms part company on set-off. Old settles 10500 against other heads,
+# new settles nothing and carries the whole 10500 forward instead.
+((.regimes.old.loss_eligible_for_setoff) - 10500 | fabs) <= 1.0
+.regimes.new_115bac.loss_eligible_for_setoff == 0
+((.regimes.new_115bac.loss_carry_forward_s71b) - 10500 | fabs) <= 1.0
+.regimes.old.loss_eligible_for_setoff != .regimes.new_115bac.loss_eligible_for_setoff
+
+# The head-level income is the signed sum across co_owners[], identical in both arms here
+((.regimes.old.income_from_house_property) - ([.co_owners[] | .schedule_hp.income_from_house_property] | add) | fabs) <= 1.0
+((.regimes.new_115bac.income_from_house_property) - -10500 | fabs) <= 1.0
+
+# 80C eligibility is the REGIME's rule, not an aggregate of the co-owner booleans
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+
+# The new arm denies brought-forward HP loss as a COMPUTED 0, distinct from the old arm's
+# null, which means the facts file never stated one. 0 and null must not be conflated.
+.regimes.new_115bac.brought_forward_hp_loss == 0
+.regimes.old.brought_forward_hp_loss == null
+[.co_owners[] | .setoff.brought_forward_hp_loss_old_regime == null] | all
+
+# A let-out loss arises in the new arm, so 3.8's pinned position is emitted on this OLD run too
+[.interpretations[] | select(.topic == "115bac_letout_loss_carry_forward") | .confidence == "unsettled" and (.action | length) > 0] | any

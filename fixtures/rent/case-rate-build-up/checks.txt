@@ -80,3 +80,12 @@ if (.withholding.section == "195" and .withholding.rate_buildup.effective_pct ==
 # the deduction" BY THIS DEDUCTOR, not to the payee's total income. At 650000 of rent the aggregate
 # is below 50,00,000, so surcharge is 0 and 31.2% is a COMPUTED answer, not a floor.
 if (.withholding.section == "195" and .withholding.per_payee[0].aggregate_rent < 5000000) then (.withholding.rate_buildup.surcharge_pct == 0) and ((.withholding.rate_buildup.effective_pct - 31.2 | fabs) <= 0.001) else true end
+
+# hra_feed shape under NO_FORM16_FEED. Third fixture on the same condition, so the same pinned
+# 4.1 object shape as ../case-exposure and ../case-contract-mismatch.
+(.hra_feed | type) == "object"
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

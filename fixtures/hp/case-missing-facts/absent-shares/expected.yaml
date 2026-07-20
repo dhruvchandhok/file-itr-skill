@@ -56,6 +56,14 @@ property:
   nav: 317600
 
 # Null, never 0. A defaulted share of 1/3 or of 0 both produce numbers here; both are wrong.
+#
+# WHY BOTH REGIME ARMS ARE NULL HERE. Spec 3.8 requires both arms on every run, and section 5
+# qualifies it: where a blocking flag nulls the primary figures, both arms are null too, because
+# the pair must not manufacture an answer that 2.1 refused. Every regime rule in 3.8 operates on
+# a per-co-owner figure, and there is no such figure without the deed. The KEYS are still present
+# on every co-owner: a consumer must not have to distinguish "the parser omitted the pair" from
+# "the parser computed the pair and both arms are unknown". Only the head-level `regimes`
+# booleans survive as true/false, being statements about the regimes and not about this property.
 co_owners:
   - ref: "CO-A"
     share: null
@@ -69,8 +77,16 @@ co_owners:
       interest_borrowed_capital_24b: null
       arrears_unrealised_rent_25a: null
       income_from_house_property: null
+    schedule_hp_by_regime: &by_regime_null
+      old:
+        interest_borrowed_capital_24b: null
+        income_from_house_property: null
+      new_115bac:
+        interest_borrowed_capital_24b: null
+        income_from_house_property: null
     interest_24b:
       gross: null
+      allowed_old_regime: null
       pre_construction_instalment: null
       cap_applied: null
       cap_rung: none_letout
@@ -87,6 +103,9 @@ co_owners:
       loss_eligible_for_setoff: null
       loss_carry_forward_s71b: null
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: null   # computed from hp_loss (3.9), which is null
+      loss_carry_forward_s71b_old_regime: null
+      brought_forward_hp_loss_old_regime: null
   - ref: "CO-B"
     share: null
     is_owner: true
@@ -99,8 +118,10 @@ co_owners:
       interest_borrowed_capital_24b: null
       arrears_unrealised_rent_25a: null
       income_from_house_property: null
+    schedule_hp_by_regime: *by_regime_null
     interest_24b: &int_null
       gross: null
+      allowed_old_regime: null
       pre_construction_instalment: null
       cap_applied: null
       cap_rung: none_letout
@@ -117,14 +138,42 @@ co_owners:
       loss_eligible_for_setoff: null
       loss_carry_forward_s71b: null
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: null
+      loss_carry_forward_s71b_old_regime: null
+      brought_forward_hp_loss_old_regime: null
   - ref: "CO-C"
     share: null
     is_owner: false
     is_borrower: true
     schedule_hp: *all_null
+    schedule_hp_by_regime: *by_regime_null
     interest_24b: *int_null
     deduction_80c: *c80_null
     setoff: *setoff_null
+
+# Head-level per-regime summary (spec 3.8, section 5). Present with null FIGURES, for the same
+# reason the per-co-owner arms are null: the block refused them. The two deduction_80c_eligible
+# booleans stay true/false because they state the REGIME's rule, which is knowable whether or not
+# this property's shares are, and are not an aggregate of co_owners[].deduction_80c.eligible.
+regimes:
+  old:
+    interest_24b_allowed: null
+    income_from_house_property: null
+    loss_eligible_for_setoff: null
+    loss_carry_forward_s71b: null
+    brought_forward_hp_loss: null
+    deduction_80c_eligible: true
+  new_115bac:
+    interest_24b_allowed: null
+    income_from_house_property: null
+    loss_eligible_for_setoff: null
+    loss_carry_forward_s71b: null
+    brought_forward_hp_loss: null
+    deduction_80c_eligible: false
+
+# No PINNED_INTERPRETATION: 3.8 pins the 115BAC carry-forward question where a let-out loss
+# arises, and no loss arises in either arm here because no per-co-owner figure was computable.
+interpretations: []
 
 flags:
   - code: CHARGES_UNALLOCATED

@@ -78,3 +78,36 @@
 
 # 0.3: the ownership shares here are deed-backed, so no FACT_ASSERTED_UNVERIFIED warn arises.
 ([.flags[] | select(.code == "FACT_ASSERTED_UNVERIFIED")] | length) == 0
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run ---
+
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.setoff.loss_eligible_for_setoff_old_regime - .setoff.loss_eligible_for_setoff) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: let-out interest is uncapped in both arms, so 412500 stands in each
+((.regimes.old.interest_24b_allowed) - 412500 | fabs) <= 1.0
+((.regimes.new_115bac.interest_24b_allowed) - 412500 | fabs) <= 1.0
+
+# COMPUTED VALUE: the arms part company on set-off, 190180 settable against other heads under
+# the old regime and nothing under the new, which carries the whole 190180 forward instead
+((.regimes.old.loss_eligible_for_setoff) - 190180 | fabs) <= 1.0
+.regimes.new_115bac.loss_eligible_for_setoff == 0
+((.regimes.new_115bac.loss_carry_forward_s71b) - 190180 | fabs) <= 1.0
+
+# The 0 share carries computed zeroes in both arms, never nulls: his entitlement is KNOWN
+[.co_owners[] | select(.share == 0.0) | (.schedule_hp_by_regime.old.income_from_house_property == 0) and (.schedule_hp_by_regime.new_115bac.income_from_house_property == 0)] | all
+
+# 80C eligibility is the REGIME's rule, and CO-C is barred by 3.10 on top of it
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+(.co_owners[] | select(.ref == "CO-C") | .deduction_80c.eligible) == false
+
+# The new arm denies brought-forward loss as a computed 0, distinct from the old arm's null
+.regimes.new_115bac.brought_forward_hp_loss == 0 and .regimes.old.brought_forward_hp_loss == null
+
+# A let-out loss arises in the new arm, so 3.8's pinned position is emitted on this OLD run too
+[.interpretations[] | select(.topic == "115bac_letout_loss_carry_forward") | .confidence == "unsettled"] | any

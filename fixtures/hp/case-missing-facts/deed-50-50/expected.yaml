@@ -68,8 +68,18 @@ co_owners:
       interest_borrowed_capital_24b: 206250.00
       arrears_unrealised_rent_25a: null
       income_from_house_property: -95090.00
+    # Spec 3.8: both arms on every run, declared regime old. Let-out interest is uncapped in
+    # both regimes, so the schedule lines coincide; the arms part company in setoff below.
+    schedule_hp_by_regime: &half_by_regime
+      old:
+        interest_borrowed_capital_24b: 206250.00
+        income_from_house_property: -95090.00
+      new_115bac:
+        interest_borrowed_capital_24b: 206250.00
+        income_from_house_property: -95090.00
     interest_24b: &half_int
       gross: 206250.00
+      allowed_old_regime: 206250.00   # declared arm is old, so this repeats `allowed` (3.9)
       pre_construction_instalment: 0
       cap_applied: null
       cap_rung: none_letout
@@ -86,11 +96,15 @@ co_owners:
       loss_eligible_for_setoff: 95090.00   # magnitude; below the s.71(3A) cap, so all settable
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 95090.00  # min(95090, 200000); repeats the primary (3.9)
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null       # facts.yaml states no b/f loss; unknown, not 0
   - ref: "CO-B"
     share: 0.5
     is_owner: true
     is_borrower: true
     schedule_hp: *half
+    schedule_hp_by_regime: *half_by_regime
     interest_24b: *half_int
     deduction_80c: *half_80c
     setoff: *half_setoff
@@ -107,8 +121,17 @@ co_owners:
       interest_borrowed_capital_24b: 0
       arrears_unrealised_rent_25a: null
       income_from_house_property: 0
+    # Share 0, so both arms are 0. Computed zeroes, not nulls: his entitlement is known.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
+      new_115bac:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
     interest_24b:
       gross: 0
+      allowed_old_regime: 0
       pre_construction_instalment: 0
       cap_applied: null
       cap_rung: none_letout
@@ -125,6 +148,34 @@ co_owners:
       loss_eligible_for_setoff: 0
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 0
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null
+
+# Head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5).
+regimes:
+  old:
+    interest_24b_allowed: 412500.00          # 206250 x 2 + 0; the whole certificate accrual
+    income_from_house_property: -190180.00   # -95090 + -95090 + 0
+    loss_eligible_for_setoff: 190180.00      # 95090 each, both under the s.71(3A) ceiling
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: null            # not stated in facts.yaml, so unknown and not 0
+    deduction_80c_eligible: true             # the regime's rule; CO-C is still barred by 3.10
+  new_115bac:
+    interest_24b_allowed: 412500.00          # unchanged: the 115BAC bar is self-occupied only
+    income_from_house_property: -190180.00
+    loss_eligible_for_setoff: 0              # s.115BAC bars inter-head set-off. Zero, not null
+    loss_carry_forward_s71b: 190180.00       # both losses in full, per the pinned interpretation
+    brought_forward_hp_loss: 0               # denied outright, so a computed 0 and not the null above
+    deduction_80c_eligible: false
+
+# Spec 3.8: pinned whenever a let-out loss arises in EITHER arm. Declared regime is old, but
+# both 50% co-owners carry a loss in the new arm and regimes.new_115bac reports its carry-forward.
+interpretations:
+  - code: "PINNED_INTERPRETATION"
+    topic: "115bac_letout_loss_carry_forward"
+    confidence: "unsettled"
+    action: "human confirmation required before filing"
 
 flags:
   - code: CHARGES_UNALLOCATED

@@ -68,8 +68,18 @@ co_owners:
       interest_borrowed_capital_24b: 247200
       arrears_unrealised_rent_25a: null
       income_from_house_property: -60720
+    # Spec 3.8: both arms on every run, declared regime old. Let-out interest is uncapped in
+    # both regimes, so the schedule lines coincide; the arms diverge in setoff below.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 247200
+        income_from_house_property: -60720
+      new_115bac:
+        interest_borrowed_capital_24b: 247200
+        income_from_house_property: -60720
     interest_24b:
       gross: 247200
+      allowed_old_regime: 247200     # declared arm is old, so this repeats `allowed` (3.9)
       pre_construction_instalment: 0
       pre_construction_instalment_index: null
       cap_applied: null              # let out, so uncapped
@@ -87,6 +97,9 @@ co_owners:
       loss_eligible_for_setoff: 60720
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 60720   # min(60720, 200000); repeats the primary (3.9)
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null     # facts.yaml states no b/f loss; unknown, not 0
 
   - ref: "CO-B"                      # owner 40%, NOT a borrower
     share: 0.40
@@ -100,8 +113,18 @@ co_owners:
       interest_borrowed_capital_24b: 0      # s.24(b) needs owner AND borrower
       arrears_unrealised_rent_25a: null
       income_from_house_property: 124320
+    # Both arms nil on interest for the same non-regime reason: she never borrowed. The
+    # regime pair does not rescue a deduction that the owner-and-borrower gate already refused.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 124320
+      new_115bac:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 124320
     interest_24b:
       gross: 0
+      allowed_old_regime: 0
       pre_construction_instalment: 0
       pre_construction_instalment_index: null
       cap_applied: null
@@ -119,6 +142,9 @@ co_owners:
       loss_eligible_for_setoff: 0
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 0   # her head is +124320, so no loss in either arm
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null
 
   - ref: "CO-C"                      # borrower, NOT on the deed: nothing anywhere
     share: 0.00
@@ -132,8 +158,18 @@ co_owners:
       interest_borrowed_capital_24b: 0
       arrears_unrealised_rent_25a: null
       income_from_house_property: 0
+    # Share 0, so every arm is 0. These are computed zeroes, not nulls: his entitlement is
+    # known and it is nothing. Contrast the AOP variant below, where the figures are unknown.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
+      new_115bac:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
     interest_24b:
       gross: 0
+      allowed_old_regime: 0
       pre_construction_instalment: 0
       pre_construction_instalment_index: null
       cap_applied: null
@@ -151,6 +187,29 @@ co_owners:
       loss_eligible_for_setoff: 0
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 0
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null
+
+# Head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5). Note that the
+# income line is the SIGNED sum over all three co-owners, so it is positive even though CO-A is
+# at a loss; the set-off lines are per co-owner and take only the losses.
+regimes:
+  old:
+    interest_24b_allowed: 247200             # 247200 + 0 + 0; NOT the certificate's 412000
+    income_from_house_property: 63600        # -60720 + 124320 + 0
+    loss_eligible_for_setoff: 60720          # CO-A only, and under the s.71(3A) ceiling
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: null            # not stated in facts.yaml, so unknown and not 0
+    deduction_80c_eligible: true             # the regime's rule. CO-B and CO-C are still barred
+                                             # by 3.10's owner-and-borrower gate, which sits on top
+  new_115bac:
+    interest_24b_allowed: 247200             # unchanged: the 115BAC bar is self-occupied only
+    income_from_house_property: 63600
+    loss_eligible_for_setoff: 0              # s.115BAC bars inter-head set-off. Zero, not null
+    loss_carry_forward_s71b: 60720           # CO-A's whole loss, per the pinned interpretation
+    brought_forward_hp_loss: 0               # denied outright, so a computed 0 and not the null above
+    deduction_80c_eligible: false
 
 flags:
   - code: "BORROWER_LIST_NOT_OWNERSHIP"
@@ -174,7 +233,14 @@ flags:
     severity: "warn"
     co_owner: "CO-C"
 
-interpretations: []
+# Spec 3.8: the pinned position is emitted whenever a let-out loss arises in EITHER arm. The
+# declared regime is old, but CO-A's new arm carries a loss whose carry-forward rests on the
+# unsettled reading, and regimes.new_115bac above reports that carry-forward as 60720.
+interpretations:
+  - code: "PINNED_INTERPRETATION"
+    topic: "115bac_letout_loss_carry_forward"
+    confidence: "unsettled"
+    action: "human confirmation required before filing"
 
 # Non-linearity worth stating, since it is what a naive implementation gets wrong.
 # Interest is per co-owner, not a property total split by share. The 40% slice referable
@@ -197,13 +263,55 @@ aop_variant:
     otherwise the property is assessed as an association of persons, a separate assessee with
     its own return. Every per-co-owner figure is null, never 0, and the property chain is not
     approximated by splitting anyway.
+  # WHY THIS VARIANT CARRIES NO COMPUTED ARMS. Spec 3.8 requires both arms on every run, and
+  # section 5 qualifies it: where a blocking flag nulls the primary figures, both arms are null
+  # too, because the pair must not manufacture an answer that 2.1 refused. That is this case.
+  # s.26 has failed, so no co-owner has a quantifiable share of anything, in either regime. The
+  # KEYS are still present: a consumer must not have to distinguish "the parser omitted the pair"
+  # from "the parser computed the pair and both arms are unknown".
   co_owners:
     - ref: "CO-A"
       share: null
       schedule_hp_all_fields: null
+      schedule_hp_by_regime:
+        old:
+          interest_borrowed_capital_24b: null
+          income_from_house_property: null
+        new_115bac:
+          interest_borrowed_capital_24b: null
+          income_from_house_property: null
+      interest_24b_allowed_old_regime: null
+      setoff_old_regime_all_fields: null
     - ref: "CO-B"
       share: null
       schedule_hp_all_fields: null
+      schedule_hp_by_regime:
+        old:
+          interest_borrowed_capital_24b: null
+          income_from_house_property: null
+        new_115bac:
+          interest_borrowed_capital_24b: null
+          income_from_house_property: null
+      interest_24b_allowed_old_regime: null
+      setoff_old_regime_all_fields: null
+  # The head-level summary is present with null figures for the same reason. The two
+  # deduction_80c_eligible booleans stay true/false: they state the REGIME's rule (3.8), which is
+  # knowable whether or not this property's shares are, and are not per-co-owner eligibility.
+  regimes:
+    old:
+      interest_24b_allowed: null
+      income_from_house_property: null
+      loss_eligible_for_setoff: null
+      loss_carry_forward_s71b: null
+      brought_forward_hp_loss: null
+      deduction_80c_eligible: true
+    new_115bac:
+      interest_24b_allowed: null
+      income_from_house_property: null
+      loss_eligible_for_setoff: null
+      loss_carry_forward_s71b: null
+      brought_forward_hp_loss: null
+      deduction_80c_eligible: false
   flags:
     - code: "FACT_ASSERTED_UNVERIFIED"
       severity: "warn"

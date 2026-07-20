@@ -107,8 +107,20 @@ co_owners:
       interest_borrowed_capital_24b: 141000.00
       arrears_unrealised_rent_25a: null     # s.25A is deferred; recovery is a later-year event
       income_from_house_property: 22800.00
+    # Spec 3.8: both arms on every run. Nothing in 3.8 bites on this fixture at all. The
+    # property is let out, so interest is uncapped in both regimes, and the head figure is
+    # POSITIVE, so there is no loss for s.115BAC to refuse a set-off of. The two arms are
+    # therefore identical, and both are still emitted rather than left to be inferred.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 141000.00
+        income_from_house_property: 22800.00
+      new_115bac:
+        interest_borrowed_capital_24b: 141000.00
+        income_from_house_property: 22800.00
     interest_24b:
       gross: 141000.00
+      allowed_old_regime: 141000.00         # declared arm is old, so this repeats `allowed` (3.9)
       pre_construction_instalment: 0.00
       pre_construction_instalment_index: null
       cap_applied: null
@@ -126,6 +138,31 @@ co_owners:
       loss_eligible_for_setoff: 0
       loss_carry_forward_s71b: 0
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 0     # no loss to set off; repeats the primary (3.9)
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: null   # facts.yaml states no b/f loss; unknown, not 0
+
+# Head-level per-regime summary (spec 3.8, section 5). Sole owner, so the head equals the one
+# co-owner line. The two arms coincide on every money figure because the head is positive; only
+# the 80C rule and the brought-forward denial distinguish them, and both are still stated.
+regimes:
+  old:
+    interest_24b_allowed: 141000.00
+    income_from_house_property: 22800.00
+    loss_eligible_for_setoff: 0
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: null              # not stated in facts.yaml, so unknown and not 0
+    deduction_80c_eligible: true               # the regime's rule; 3.10's gate applies on top
+  new_115bac:
+    interest_24b_allowed: 141000.00            # let out, so the 115BAC self-occupied bar is silent
+    income_from_house_property: 22800.00
+    loss_eligible_for_setoff: 0                # no loss arises, so the 115BAC bar changes nothing
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: 0                 # denied outright, so a computed 0 and not the null above
+    deduction_80c_eligible: false
+
+# No PINNED_INTERPRETATION is emitted. Spec 3.8 pins the 115BAC carry-forward question only where
+# a let-out loss arises in either arm; the head here is +22800, so no loss arises in either.
 
 # assumptions[] is emitted in the JSON output with every consumed fact, each carrying value,
 # provenance and evidence_backed. Every fact here is evidence-backed, so no

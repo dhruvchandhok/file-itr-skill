@@ -36,7 +36,14 @@ flags:
     severity: warn
     detail: { charges: 3540.00 }
 
-interpretations: []
+# Spec 3.8: the pinned position is emitted whenever a let-out loss arises in EITHER arm. The
+# declared regime here is old, but the new arm carries a loss whose carry-forward rests on the
+# unsettled reading, and regimes.new_115bac below reports that carry-forward.
+interpretations:
+  - code: "PINNED_INTERPRETATION"
+    topic: "115bac_letout_loss_carry_forward"
+    confidence: "unsettled"
+    action: "human confirmation required before filing"
 
 assessment_unit: "CO_OWNERS"
 
@@ -84,8 +91,19 @@ co_owners:
       interest_borrowed_capital_24b: 113400.00
       arrears_unrealised_rent_25a: null
       income_from_house_property: -6300.00
+    # Spec 3.8: both arms on every run, including a declared-old one. Let-out interest is
+    # uncapped in both regimes, so the two arms agree to the rupee here. They are still both
+    # emitted: a comparison step must not have to infer that they coincide.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 113400.00
+        income_from_house_property: -6300.00
+      new_115bac:
+        interest_borrowed_capital_24b: 113400.00
+        income_from_house_property: -6300.00
     interest_24b:
       gross: 113400.00
+      allowed_old_regime: 113400.00       # declared arm is old, so this repeats `allowed` (3.9)
       pre_construction_instalment: 0.00
       pre_construction_instalment_index: null
       cap_applied: null
@@ -103,6 +121,9 @@ co_owners:
       loss_eligible_for_setoff: 6300.00
       loss_carry_forward_s71b: 0.00
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 6300.00   # min(6300, 200000); repeats the primary (3.9)
+      loss_carry_forward_s71b_old_regime: 0.00       # 6300 - 6300
+      brought_forward_hp_loss_old_regime: null       # facts.yaml states no b/f loss; unknown, not 0
 
   - ref: "CO2"
     share: 0.4
@@ -116,8 +137,16 @@ co_owners:
       interest_borrowed_capital_24b: 75600.00
       arrears_unrealised_rent_25a: null
       income_from_house_property: -4200.00
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 75600.00
+        income_from_house_property: -4200.00
+      new_115bac:
+        interest_borrowed_capital_24b: 75600.00
+        income_from_house_property: -4200.00
     interest_24b:
       gross: 75600.00
+      allowed_old_regime: 75600.00
       pre_construction_instalment: 0.00
       pre_construction_instalment_index: null
       cap_applied: null
@@ -135,6 +164,28 @@ co_owners:
       loss_eligible_for_setoff: 4200.00
       loss_carry_forward_s71b: 0.00
       brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 4200.00   # min(4200, 200000)
+      loss_carry_forward_s71b_old_regime: 0.00
+      brought_forward_hp_loss_old_regime: null
+
+# Head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5). The interest
+# and income lines coincide because let-out interest is uncapped in both regimes; the set-off
+# lines are where the two arms actually part company, and that is what this pair exists to show.
+regimes:
+  old:
+    interest_24b_allowed: 189000.00          # 113400 + 75600, the whole certificate accrual
+    income_from_house_property: -10500.00    # -6300 + -4200
+    loss_eligible_for_setoff: 10500.00       # 6300 + 4200, both well under the s.71(3A) ceiling
+    loss_carry_forward_s71b: 0.00            # nothing left over to carry
+    brought_forward_hp_loss: null            # not stated in facts.yaml, so unknown and not 0
+    deduction_80c_eligible: true             # the regime's rule; 3.10's gate applies on top
+  new_115bac:
+    interest_24b_allowed: 189000.00          # unchanged: the 115BAC bar is self-occupied only
+    income_from_house_property: -10500.00
+    loss_eligible_for_setoff: 0.00           # s.115BAC bars inter-head set-off. Zero, not null
+    loss_carry_forward_s71b: 10500.00        # the whole loss, per the pinned interpretation
+    brought_forward_hp_loss: 0.00            # denied outright, so a computed 0 and not the null above
+    deduction_80c_eligible: false
 
 # assumptions[] is emitted in the JSON output with all 18 consumed facts, each carrying
 # value, provenance and evidence_backed. Every fact here is evidence-backed, so no

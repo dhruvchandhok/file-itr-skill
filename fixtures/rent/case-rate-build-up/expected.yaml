@@ -157,11 +157,19 @@ exposure:
     route: "Form 26A"
     verified_for_non_resident_payee: null
 
+# Spec 4.1 shape: the object is always emitted and the nulls sit in its fields. Same condition
+# and same shape as ../case-exposure and ../case-contract-mismatch.
 hra_feed:
   computable: false                 # NO_FORM16_FEED blocks this side only
+  segments: []                      # no segment derivable without the feed; empty, not null
   exempt_if_old_regime: null
   exempt_if_new_regime: 0           # computed and disallowed, not unknown
+  exempt_bounds: null               # no DA ambiguity to bound; nothing was computed at all
   landlord_pan_required: true       # rent paid in FY 650000 > 100000
+  form16_crosscheck:
+    employer_granted_hra_10_13A: null
+    computed: null
+    status: "UNCOMPUTED"
 
 # ---------------------------------------------------------------------------------------------
 # DISAGREEMENTS. Recorded, not encoded.

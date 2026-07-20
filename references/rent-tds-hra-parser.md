@@ -451,6 +451,10 @@ The three most dangerous zeroes on this side, each of which reads as an all-clea
 | `exposure.total` | "you are clean" | `null` |
 | `hra_feed.exempt_if_old_regime` | "no exemption available" | `null` |
 
+The dual error is nulling the **container** rather than the field: `hra_feed: null` in place of an
+`hra_feed` object whose figures are `null`. That is forbidden by the same rule, and 4.1 states the
+shape the object always takes.
+
 ---
 
 ## 3. Withholding: the statute over the contract
@@ -776,6 +780,34 @@ emits `interest_24b.allowed = 0` for a self-occupied property under the new regi
 known, and it is zero. Raise `HRA_DISALLOWED_115BAC` (info) whenever `exempt_if_old_regime` is
 non-zero, so a taxpayer choosing the new regime sees what the choice costs.
 
+**`hra_feed` is an object on every run, and is never itself `null`.** Whatever blocks the feed,
+the object is emitted and the *fields inside it* carry the nulls:
+
+```
+hra_feed:
+  computable            : false      # boolean, never null: whether a single old-regime figure exists
+  segments              : []         # empty list where no segment is derivable, not null
+  exempt_if_old_regime  : null       # not determinable (2.4)
+  exempt_if_new_regime  : 0          # still computed and still disallowed
+  exempt_bounds         : null       # or the pair, where 4.2's DA ambiguity produced one
+  landlord_pan_required : <computed> # keyed off rent paid in the FY, which the feed does not need
+  form16_crosscheck     : { ..., status: "UNCOMPUTED" }
+```
+
+Replacing the whole object with `null` is a defect, not a shorthand for it. `null` at
+`hra_feed` collapses three distinguishable states into one: "no feed was supplied", "a feed was
+supplied but the exemption is not determinable", and "the exemption is determinable and is zero".
+It also destroys the fields that do **not** depend on the missing input. `exempt_if_new_regime`
+is `0` whatever happened, by the paragraph above; `landlord_pan_required` is keyed off rent paid
+in the FY under s.10(13A)'s fourth proviso and never off the Form 16; and `computable: false` is
+the parser's own answer, which a consumer cannot recover from an absent object. It is the same
+error as blanket-nulling the withholding object, which the 2.4 rule already forbids: a blocking
+flag nulls what it feeds, and `NO_FORM16_FEED` feeds the exemption figure, not the container.
+
+Consumers may therefore index `hra_feed` unconditionally. A check written as
+`.hra_feed.exempt_if_old_regime == null` is satisfied by both shapes and so cannot police this;
+the shape is asserted directly with `(.hra_feed | type) == "object"`.
+
 **The employer's regime does not bind the return.** `form16-parser` reports `meta.regime` for the
 employer's TDS. A taxpayer whose employer deducted under the new regime may still file under the old
 one, in which case the exemption was never granted in Form 16 and is claimed in the return, producing
@@ -808,7 +840,8 @@ salary **shrinks** limb 2 (`rent paid - 10% of salary`) and **inflates** limb 3 
 The two move in opposite directions, so the direction of the error in the least-of depends on which
 limb binds, and it cannot be signed in advance.
 
-Absent components -> `FACT_MISSING_SALARY_COMPONENTS` (**blocking**); the HRA feed is `null`.
+Absent components -> `FACT_MISSING_SALARY_COMPONENTS` (**blocking**); the HRA feed's computed
+figures are `null` and `computable` is `false`. The `hra_feed` object is still emitted, per 4.1.
 
 **DA that does not enter retirement benefits does not count.** Where the facts file gives DA without
 stating whether it forms part of retirement benefits, the ambiguity again cuts both ways: excluding

@@ -84,3 +84,41 @@
 [.assumptions[] | select(.fact == "ownership_shares") | .provenance == "sale_deed" and .evidence_backed == true] | all
 [.assumptions[] | select(.fact == "shares_definite_and_ascertainable")] | length == 1
 .assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run ---
+
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: the head-level interest is 247200 in BOTH arms, not the certificate's 412000.
+# The regime pair does not resurrect the slice referable to CO-B's share, which nobody can claim.
+((.regimes.old.interest_24b_allowed) - 247200 | fabs) <= 1.0
+((.regimes.new_115bac.interest_24b_allowed) - 247200 | fabs) <= 1.0
+.regimes.old.interest_24b_allowed != .certificate.interest_debited
+
+# COMPUTED VALUE: the head income is the SIGNED sum, +63600, in both arms, even though CO-A is
+# at a loss. Set-off works off the individual losses, so old settles 60720 and new settles none.
+((.regimes.old.income_from_house_property) - 63600 | fabs) <= 1.0
+((.regimes.old.loss_eligible_for_setoff) - 60720 | fabs) <= 1.0
+.regimes.new_115bac.loss_eligible_for_setoff == 0
+((.regimes.new_115bac.loss_carry_forward_s71b) - 60720 | fabs) <= 1.0
+
+# The owner-and-borrower gate binds in BOTH arms: a non-borrower gets no interest under either
+# regime, so the pair never rescues what 3.6 already refused
+[.co_owners[] | select(.is_owner == false or .is_borrower == false) | .schedule_hp_by_regime.old.interest_borrowed_capital_24b == 0 and .schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b == 0] | all
+
+# 80C eligibility at head level is the REGIME's rule and is NOT an aggregate of the co-owner
+# booleans: it is true under the old regime while CO-B and CO-C are both individually ineligible
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+([.co_owners[] | select(.deduction_80c.eligible == false)] | length) == 2
+
+# The new arm denies brought-forward loss as a computed 0, distinct from the old arm's null
+.regimes.new_115bac.brought_forward_hp_loss == 0 and .regimes.old.brought_forward_hp_loss == null
+
+# CO-A's let-out loss arises in the new arm, so 3.8's pinned position is emitted on this OLD run
+[.interpretations[] | select(.topic == "115bac_letout_loss_carry_forward") | .confidence == "unsettled"] | any

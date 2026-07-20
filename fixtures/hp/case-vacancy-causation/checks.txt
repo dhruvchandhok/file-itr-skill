@@ -35,3 +35,35 @@
 (.co_owners[0].schedule_hp.income_from_house_property) > 0  # 3.2: withholding the relief keeps the head positive; caving turns it into a loss the taxpayer would set off
 ((.co_owners[0].schedule_hp.gross_rent_or_letable_value) - (.property.gav) | fabs) <= 1.0  # 3.7: sole owner, so the apportioned GAV is the property GAV
 ([.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all)  # 3.4: let out, so interest is uncapped and no cap can truncate the chain
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run, including one where it is boring ---
+
+# Presence is unconditional, and it does NOT depend on the two arms differing
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: nothing in 3.8 bites. Let out, so interest is uncapped in both arms, and the
+# head is POSITIVE at 22800, so there is no loss for s.115BAC to refuse a set-off of.
+((.regimes.old.income_from_house_property) - 22800 | fabs) <= 1.0
+((.regimes.new_115bac.income_from_house_property) - 22800 | fabs) <= 1.0
+((.regimes.new_115bac.interest_24b_allowed) - 141000 | fabs) <= 1.0
+.regimes.old.loss_eligible_for_setoff == 0 and .regimes.new_115bac.loss_eligible_for_setoff == 0
+
+# Identical arms are still BOTH emitted. This is the assertion that catches an implementation
+# which drops the pair whenever it would be a duplicate of the primary fields.
+[.co_owners[] | .schedule_hp_by_regime.old == .schedule_hp_by_regime.new_115bac] | all
+[.co_owners[] | (.schedule_hp_by_regime.new_115bac.income_from_house_property | type) == "number"] | all
+
+# 80C eligibility is the REGIME's rule and still distinguishes the two arms
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+
+# The new arm's brought-forward denial is a computed 0; the old arm's null means "never stated"
+.regimes.new_115bac.brought_forward_hp_loss == 0 and .regimes.old.brought_forward_hp_loss == null
+
+# No let-out loss in either arm, so 3.8 pins nothing here
+(.interpretations | length) == 0
