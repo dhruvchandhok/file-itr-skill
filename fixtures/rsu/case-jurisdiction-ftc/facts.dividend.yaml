@@ -68,3 +68,13 @@ dividend_income:
   gross_usd: 150.00
   pay_date: "2025-09-15"
   us_treaty_withholding_usd: 37.50   # 25% chapter-3 treaty rate on the gross dividend
+
+# Indian tax on that same dividend income, from the ITR average-rate computation (Rule 128(1)).
+# Here the resident's slab tax on the dividend (3767) is ABOVE both the foreign tax (3139) and the
+# 25% treaty cap (3139), so the Indian-tax limb does NOT bind; the credit is the treaty-capped 3139.
+indian_tax_on_dividend:
+  value: 3767                         # 30% slab x 12555 INR dividend income (does not bind)
+  state: present
+  provenance: evidence
+  evidence_ref: "ITR computation worksheet: average-rate Indian tax on the doubly-taxed dividend"
+  override_reason: null

@@ -584,8 +584,19 @@ withholding). It is **not** gated on the W-8BEN, which is context only and not p
 tax (section 0.2).
 
 - **Creditable US tax is only dividend treaty withholding** evidenced by Form 1042-S. FTC is the
-  lower of foreign tax paid and Indian tax on that same income, further capped at the DTAA treaty
-  rate (25% for an individual on India-US dividends).
+  **three-way minimum** of, per s.90 / Rule 128 read with the DTAA:
+  1. **foreign tax paid** on the dividend (the Form 1042-S withholding, converted to INR),
+  2. the **DTAA treaty-rate cap** (25% of the gross dividend for an individual on India-US
+     dividends, Art. 10), and
+  3. the **Indian tax on that same doubly-taxed dividend income** (Rule 128(1): the credit never
+     exceeds the Indian tax attributable to the income, the proportional average-rate figure).
+
+  `creditable_us_tax_inr = min(foreign_tax_paid_inr, dtaa_cap_inr, indian_tax_on_dividend_inr)`.
+  All three limbs are live: the Indian-tax limb **binds** whenever the Indian tax on the dividend is
+  below both the foreign tax and the treaty cap (a resident whose average rate on that income is
+  under 25%), and the credit is then the Indian-tax figure, **never** the treaty cap. The Indian tax
+  on the doubly-taxed income (`indian_tax_on_dividend_inr`) is a required figure, sourced from the
+  ITR average-rate computation; it is not defaulted to the treaty cap.
 - Absent the source-allocation fact, the FTC feed is `null` (not `0`) with
   `FTC_SOURCE_ALLOCATION_UNEVIDENCED` (warn); no FSI/TR row is emitted on assumption.
 - **Form 67 is filable to the end of the AY** per Rule 128(9): emit `form67_due: "2027-03-31"` as an
@@ -736,6 +747,8 @@ tax (section 0.2).
     "withholding_jurisdiction": null,
     "release_confirm_withholding_is_indian_tds": null,
     "creditable_us_tax_inr": null,
+    "dtaa_dividend_cap_rate": 0.25,
+    "indian_tax_on_dividend_inr": null,
     "source_allocation_evidenced": false,
     "form67_due": "2027-03-31",
     "fsi": null,

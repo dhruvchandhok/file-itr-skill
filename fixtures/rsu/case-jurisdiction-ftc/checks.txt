@@ -2,11 +2,12 @@
 # One jq boolean per line, each preceded by a comment naming the behaviour it guards.
 # Comment-only and blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
 # Run with jq -e against the ACTUAL parser output at /tmp/rsu-jftc/out.json. That file is a
-# container of four full parser runs (one per facts.*.yaml), so paths are keyed by variant:
+# container of five full parser runs (one per facts.*.yaml), so paths are keyed by variant:
 #   .india_variant       facts.india.yaml       behaviour (a)
 #   .dividend_variant     facts.dividend.yaml    behaviour (b)
 #   .w8ben_only_variant   facts.w8benonly.yaml   behaviour (c)
 #   .asserted_variant     facts.asserted.yaml    design #2 (asserted jurisdiction stays blocking)
+#   .indiancap_variant    facts.indiancap.yaml   behaviour (e) (Indian-tax limb of the FTC binds)
 # Every asserted figure is one on which the spec-literal and first-principles readings AGREE
 # (see expected.yaml double_entry). fabs is defined inline per line.
 
@@ -49,6 +50,12 @@
 # (b) dividend: creditable US tax is capped at the DTAA individual dividend rate (25% of the income)
 (.dividend_variant.ftc_gate.creditable_us_tax_inr) <= ((.dividend_variant.ftc_gate.dtaa_dividend_cap_rate * .dividend_variant.ftc_gate.fsi.income_inr) + 1.0)
 
+# (b) dividend: FTC is the THREE-WAY min of foreign tax, DTAA cap, and Indian tax on the income
+((.dividend_variant.ftc_gate.creditable_us_tax_inr) - ([.dividend_variant.ftc_gate.foreign_tax_paid_inr, (.dividend_variant.ftc_gate.dtaa_dividend_cap_rate * .dividend_variant.ftc_gate.fsi.income_inr), .dividend_variant.ftc_gate.indian_tax_on_dividend_inr] | min) | if . < 0 then -. else . end) <= 1.0
+
+# (b) dividend: the Indian-tax limb is present but does NOT bind here (Indian tax exceeds the credit)
+(.dividend_variant.ftc_gate.indian_tax_on_dividend_inr == 3767) and (.dividend_variant.ftc_gate.creditable_us_tax_inr < .dividend_variant.ftc_gate.indian_tax_on_dividend_inr)
+
 # (b) dividend: FSI relief equals the creditable amount that flows to Schedule TR
 ((.dividend_variant.ftc_gate.fsi.relief_inr) - (.dividend_variant.ftc_gate.tr.total_relief_inr) | if . < 0 then -. else . end) <= 1.0
 
@@ -90,3 +97,36 @@
 
 # structural, exact COUNT: Schedule FA A3 rows equal the lots-held-anytime-in-CY count (never all(has()))
 .india_variant.schedule_fa_feed.a3_rows == .india_variant.schedule_fa_feed.expected_lots_held_anytime_in_cy and .india_variant.schedule_fa_feed.a3_rows == 2
+
+# (e) indiancap: an FSI feed is produced from the US dividend (Schedule FSI row present, USA)
+.indiancap_variant.ftc_gate.fsi != null and (.indiancap_variant.ftc_gate.fsi.country == "USA") and (.indiancap_variant.ftc_gate.tr != null)
+
+# (e) indiancap, COMPUTED VALUE: dividend income = 200 USD * 83.70 = 16740 INR
+((.indiancap_variant.ftc_gate.fsi.income_inr) - 16740 | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap, COMPUTED VALUE: foreign tax paid = 60 USD * 83.70 = 5022 INR (30% over-withheld)
+((.indiancap_variant.ftc_gate.foreign_tax_paid_inr) - 5022 | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap: the Indian tax on the dividend is the explicit third limb = 3348 INR
+((.indiancap_variant.ftc_gate.indian_tax_on_dividend_inr) - 3348 | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap, THE POINT: credit = the THREE-WAY min = the Indian-tax limb (3348), NOT the treaty cap
+((.indiancap_variant.ftc_gate.creditable_us_tax_inr) - ([.indiancap_variant.ftc_gate.foreign_tax_paid_inr, (.indiancap_variant.ftc_gate.dtaa_dividend_cap_rate * .indiancap_variant.ftc_gate.fsi.income_inr), .indiancap_variant.ftc_gate.indian_tax_on_dividend_inr] | min) | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap, VALUE CHECK: the credit equals the Indian-tax limb exactly (3348), not 4185
+((.indiancap_variant.ftc_gate.creditable_us_tax_inr) - (.indiancap_variant.ftc_gate.indian_tax_on_dividend_inr) | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap: the Indian limb BINDS: the credit is strictly below BOTH the treaty cap and the foreign tax
+(.indiancap_variant.ftc_gate.creditable_us_tax_inr < ((.indiancap_variant.ftc_gate.dtaa_dividend_cap_rate * .indiancap_variant.ftc_gate.fsi.income_inr) - 1.0)) and (.indiancap_variant.ftc_gate.creditable_us_tax_inr < (.indiancap_variant.ftc_gate.foreign_tax_paid_inr - 1.0))
+
+# (e) indiancap: it is NOT the treaty cap (a treaty-cap-only parser would freeze 4185; the credit is 3348)
+((.indiancap_variant.ftc_gate.creditable_us_tax_inr) - (.indiancap_variant.ftc_gate.dtaa_dividend_cap_rate * .indiancap_variant.ftc_gate.fsi.income_inr) | if . < 0 then -. else . end) > 1.0
+
+# (e) indiancap: FSI relief equals the creditable (Indian-limb) amount that flows to Schedule TR
+((.indiancap_variant.ftc_gate.fsi.relief_inr) - (.indiancap_variant.ftc_gate.tr.total_relief_inr) | if . < 0 then -. else . end) <= 1.0 and ((.indiancap_variant.ftc_gate.tr.total_relief_inr) - 3348 | if . < 0 then -. else . end) <= 1.0
+
+# (e) indiancap: sell-to-cover is still Indian TDS, contributes zero creditable US tax; nothing blocks
+.indiancap_variant.ftc_gate.sell_to_cover_creditable_us_tax_inr == 0 and .indiancap_variant.blocking == []
+
+# (e) indiancap: Rule 115A named excluded on the resident path
+.indiancap_variant.meta.rule_115a_excluded == true

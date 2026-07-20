@@ -81,19 +81,45 @@ india_variant:
 
 # --- 7.4 (b) US dividend on Form 1042-S -> FSI / TR / Form 67 feed ---
 # dividend_inr = 150*83.70 = 12555. us_withholding_inr = 37.50*83.70 = 3138.75 -> 3139.
-# creditable = min(foreign 3139, indian@slab 3766.5, DTAA-cap 25% of 12555 = 3138.75) -> 3139.
+# creditable = min(foreign 3139, DTAA-cap 25% of 12555 = 3138.75, indian@slab 3767) -> 3139.
+# Here the DTAA-cap / foreign limbs bind; the Indian-tax limb (3767) does NOT bind but is present.
 dividend_variant:
   ftc_gate:
     source_allocation_evidenced: true
     source_allocation_value: "usa_dividend_1042s"
     dividend_income_inr: 12555
     dividend_us_withholding_inr: 3139
-    creditable_us_tax_inr: 3139
+    foreign_tax_paid_inr: 3139
+    indian_tax_on_dividend_inr: 3767          # 30% slab x 12555; ceiling, does not bind
+    creditable_us_tax_inr: 3139               # min(3139, 3138.75, 3767) -> 3139
     dtaa_dividend_cap_rate: 0.25
     fsi: { country: "USA", income_inr: 12555, tax_paid_inr: 3139, relief_inr: 3139 }
     tr: { total_relief_inr: 3139 }
     form67_due: "2027-03-31"
     sell_to_cover_creditable_us_tax_inr: 0    # dividend only; sell-to-cover stays Indian TDS
+    w8ben_on_file: true
+  blocking: []
+
+# --- 7.4 (e) The INDIAN-TAX limb binds: FTC = min(foreign, DTAA cap, Indian tax) ---
+# Same india sell-to-cover, PLUS a US dividend OVER-withheld at 30% (non-treaty). gross 200 USD.
+# dividend_inr = 200*83.70 = 16740. foreign_tax = 60*83.70 = 5022. DTAA cap = 25% of 16740 = 4185.
+# indian_tax_on_dividend = 20% average x 16740 = 3348, BELOW both other limbs.
+# creditable = min(foreign 5022, DTAA cap 4185, indian 3348) -> 3348. The credit is the Indian-tax
+# limb, NOT the treaty cap: a parser that ignores the Indian-tax limb would wrongly freeze 4185.
+indiancap_variant:
+  ftc_gate:
+    source_allocation_evidenced: true
+    source_allocation_value: "usa_dividend_1042s"
+    dividend_income_inr: 16740
+    foreign_tax_paid_inr: 5022                # 30% over-withholding, exceeds the treaty cap
+    dtaa_dividend_cap_rate: 0.25
+    dtaa_dividend_cap_inr: 4185               # 25% of 16740
+    indian_tax_on_dividend_inr: 3348          # binding limb
+    creditable_us_tax_inr: 3348               # min(5022, 4185, 3348) -> 3348 (Indian-tax limb)
+    fsi: { country: "USA", income_inr: 16740, tax_paid_inr: 5022, relief_inr: 3348 }
+    tr: { total_relief_inr: 3348 }
+    form67_due: "2027-03-31"
+    sell_to_cover_creditable_us_tax_inr: 0
     w8ben_on_file: true
   blocking: []
 
@@ -141,8 +167,12 @@ double_entry:
       bare_statute: 12555       # Rule 128 TTBR on income accrual month-end
       agree: true
     - figure: "dividend creditable_us_tax_inr"
-      spec_literal: 3139        # 7.4: min(foreign, indian, DTAA 25% cap)
+      spec_literal: 3139        # 7.4: min(foreign 3139, DTAA 25% cap 3138.75, indian 3767)
       bare_statute: 3139        # Art.25 relief, Art.10 25% cap for an individual
+      agree: true
+    - figure: "indiancap creditable_us_tax_inr (Indian-tax limb binds)"
+      spec_literal: 3348        # 7.4 three-way min: min(foreign 5022, DTAA cap 4185, indian 3348)
+      bare_statute: 3348        # Rule 128(1): credit capped at Indian tax on the doubly-taxed income
       agree: true
     - figure: "w8ben_gates_ftc"
       spec_literal: false       # 0.2 / 7.4 / design #4: W-8BEN is context only
@@ -162,5 +192,8 @@ verdict:
     Section 7 handles the behaviour correctly. The Release Confirm Total Tax Amount Due is treated
     as Indian s.192 TDS and reconciled to Form 16 (7.1, 7.3), never routed to FTC. FTC is gated on
     an evidenced source-allocation fact (Form 1042-S), not on the W-8BEN (7.4, design #4), and an
-    asserted withholding jurisdiction stays blocking (design #2). All 27 checks pass against the
-    spec-computed output and double entry agrees on every frozen figure.
+    asserted withholding jurisdiction stays blocking (design #2). FTC is the three-way min of
+    foreign tax, the DTAA 25% cap, and the Indian tax on the doubly-taxed income; the indiancap
+    variant exercises the Indian-tax limb as the binding one (credit 3348, the Indian tax, not the
+    4185 treaty cap). All 40 checks pass against the spec-computed output and double entry agrees on
+    every frozen figure.
