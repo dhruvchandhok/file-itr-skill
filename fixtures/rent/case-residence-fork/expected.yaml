@@ -8,8 +8,15 @@
 # resolved in favour of the Act pass, the spec was corrected to match, and the resolution is
 # recorded under `resolved:` at the foot so the disagreement stays auditable.
 #
-# SCHEMA. Written in the rich rate_buildup / per_payee / deduction_event schema that checks.txt
-# reads and the sibling rent fixtures (rate-build-up, exposure, contract-mismatch) use.
+# SCHEMA. Written in the OUTPUT schema of references/rent-tds-hra-parser.md section 6, the same
+# rich rate_buildup / per_payee / deduction_event shape the sibling rent fixtures use. In
+# particular the fork fact is nested as landlord.residential_status, never the flat facts-input
+# key landlord_residential_status, and each variant carries the tenancy block that the money
+# guards in checks.txt key off.
+#
+# NOT AN OUTPUT MIRROR. This is a curated commentary document: it records the figures the double
+# entry agreed on, not a full parser output, so it has no flags[] or assumptions[] array. Running
+# tools/run-checks.sh against it is a self-consistency smoke test, not validation. See README.
 
 case: residence-fork
 fy: "2025-26"
@@ -21,7 +28,16 @@ variants:
   # -------------------------------------------------------------------------
   A_resident:
     inputs: [agreement.txt, facts.yaml, f16.json]
-    landlord_residential_status: resident
+    landlord:                                  # OUTPUT schema shape, not the facts-input key
+      residential_status: resident
+      status_evidence_backed: true             # passport_stay_record
+      pan_present: true                        # landlord_pan supplied
+    tenancy:
+      fy_overlap_months: 7                     # 2025-09 .. 2026-03
+      occupancy_months_in_fy: 7
+      premises_city: Bengaluru
+      metro_rule_2a: false                     # Rule 2A names Bombay, Calcutta, Delhi, Madras only
+      rent_paid_in_fy: 630000                  # 7 x 90000; the base the money guards key off
     monthly_license_fee: 90000
     withholding:
       section: "194-IB"
@@ -60,7 +76,16 @@ variants:
   # -------------------------------------------------------------------------
   B_nonresident:
     inputs: [agreement.txt, facts-nonresident.yaml, f16.json]
-    landlord_residential_status: non_resident
+    landlord:
+      residential_status: non_resident
+      status_evidence_backed: true             # tax_residency_certificate
+      pan_present: true
+    tenancy:
+      fy_overlap_months: 7
+      occupancy_months_in_fy: 7
+      premises_city: Bengaluru
+      metro_rule_2a: false
+      rent_paid_in_fy: 630000                  # identical to A; only the fork fact differs
     monthly_license_fee: 90000
     withholding:
       section: "195"
@@ -111,7 +136,16 @@ variants:
   # -------------------------------------------------------------------------
   C_status_absent:
     inputs: [agreement-low.txt, facts-status-absent.yaml, f16.json]
-    landlord_residential_status: null          # the key is physically absent from the facts file
+    landlord:
+      residential_status: null                 # the key is physically absent from the facts file
+      status_evidence_backed: false            # no evidence, because no fact
+      pan_present: true                        # a PAN on the record still does not infer residence
+    tenancy:
+      fy_overlap_months: 7
+      occupancy_months_in_fy: 7
+      premises_city: Bengaluru
+      metro_rule_2a: false
+      rent_paid_in_fy: 154000                  # 7 x 22000; rent paid stands even while the fork blocks
     monthly_license_fee: 22000
     blocking: ["FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS"]
     withholding:
@@ -146,7 +180,16 @@ variants:
   # -------------------------------------------------------------------------
   D_nonresident_low:
     inputs: [agreement-low.txt, facts-nonresident-low.yaml, f16.json]
-    landlord_residential_status: non_resident
+    landlord:
+      residential_status: non_resident
+      status_evidence_backed: true             # tax_residency_certificate
+      pan_present: true
+    tenancy:
+      fy_overlap_months: 7
+      occupancy_months_in_fy: 7
+      premises_city: Bengaluru
+      metro_rule_2a: false
+      rent_paid_in_fy: 154000
     monthly_license_fee: 22000                 # far below Rs 50,000: the quantum-first trap
     withholding:
       section: "195"
@@ -197,7 +240,16 @@ variants:
   # -------------------------------------------------------------------------
   E_resident_low:
     inputs: [agreement-low.txt, facts-resident-low.yaml, f16.json]
-    landlord_residential_status: resident      # differs from D in this fact and nothing else
+    landlord:
+      residential_status: resident             # differs from D in this fact and nothing else
+      status_evidence_backed: true             # passport_stay_record beats clause 4's assertion
+      pan_present: true
+    tenancy:
+      fy_overlap_months: 7
+      occupancy_months_in_fy: 7
+      premises_city: Bengaluru
+      metro_rule_2a: false
+      rent_paid_in_fy: 154000                  # identical to D; only the fork fact differs
     monthly_license_fee: 22000
     withholding:
       section: "194-IB"
