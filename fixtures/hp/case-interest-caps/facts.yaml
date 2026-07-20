@@ -84,21 +84,21 @@ municipal_taxes_paid_by_owner:
 # 31-03-2016 to 31-03-2021; completion 20-08-2017 is inside it. Rung 4.
 borrow_date:
   value: "2015-06-10"
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTH-SANCTION-A#p1"
 completion_date:
   value: "2017-08-20"
-  provenance: certificate
+  provenance: completion_certificate
   source_ref: "SYNTH-OC-A#p1"
 loan_purpose:
   value: acquisition_construction
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTH-SANCTION-A#p1"
 
 pre_construction_interest_total:
   value: 0
-  provenance: certificate
-  source_ref: "SYNTH-SANCTION-A#p2"
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
 
 regime:
   value: old

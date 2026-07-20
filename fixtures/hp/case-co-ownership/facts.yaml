@@ -68,7 +68,7 @@ municipal_value:
 
 fair_rent:
   value: 340000
-  provenance: certificate
+  provenance: valuer_report
   source_ref: "SYNTH-VALUER-1#para-4"
 
 standard_rent:
@@ -98,23 +98,23 @@ municipal_taxes_paid_by_owner:
 
 completion_date:
   value: "2019-11-20"
-  provenance: certificate
+  provenance: completion_certificate
   source_ref: "SYNTH-OC-1"
 
 borrow_date:
   value: "2018-06-10"
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTH-SANCTION-1"
 
 loan_purpose:
   value: acquisition_construction
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTH-SANCTION-1#clause-1"
 
 pre_construction_interest_total:
   value: 0
-  provenance: certificate
-  source_ref: "SYNTH-SANCTION-1#annexure"
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
 
 regime:
   value: old

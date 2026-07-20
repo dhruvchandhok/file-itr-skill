@@ -78,18 +78,47 @@ internal consistency. So provenance is split into two classes:
 
 | Class | Values | Meaning |
 |---|---|---|
-| **evidence-backed** | `sale_deed`, `municipal_receipt`, `agreement`, `form16`, `certificate`, `bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`, `tax_residency_certificate`, `passport_stay_record` | A document exists and the operator read it |
+| **evidence-backed** | `sale_deed`, `municipal_receipt`, `agreement`, `form16`, `lender_interest_certificate`, `loan_sanction_letter`, `completion_certificate`, `lender_statement`, `valuer_report`, `rent_control_order`, `prior_year_itr`, `bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`, `tax_residency_certificate`, `passport_stay_record` | A document exists and the operator read it |
 | **asserted** | `landlord_declaration` (unaccompanied), `operator_unverified` | Someone said so |
 
 **This enum is shared, and it is the union of both sides' values.** One `facts.yaml` feeds both this
 landlord-side spec and the tenant-side `rent-tds-hra-parser.md`, so the two must recognise exactly the
-same set. The first five evidence-backed values are the ones this spec consumes; the remaining six
-(`bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`, `tax_residency_certificate`,
-`passport_stay_record`) are the tenant-side spec's, and `landlord_declaration` is its asserted-class
-value. They are listed here so a tenant-side provenance on a shared facts file is **recognised, not
-flagged**, under this spec. The union is defined once and cross-referenced: `rent-tds-hra-parser.md`
-section 2.2 carries the same table from the other side, and **adding a provenance value requires
-updating both specs in the same change**.
+same set. The first eleven evidence-backed values are the landlord-side document classes this spec
+consumes; the remaining six (`bank_statement`, `rent_receipt`, `salary_slip`, `form_26as`,
+`tax_residency_certificate`, `passport_stay_record`) are the tenant-side spec's, and
+`landlord_declaration` is its asserted-class value. They are listed here so a tenant-side provenance on
+a shared facts file is **recognised, not flagged**, under this spec. The union is defined once here and
+cross-referenced: `rent-tds-hra-parser.md` section 2.2 lists only its own additions and recognises the
+rest by pointing back to this table, so refining the landlord-side set here keeps both specs in step
+without a second edit; **adding a genuinely new value still requires updating both specs in the same
+change**.
+
+**Provenance names a document class precisely; there is no generic `certificate` value.** An earlier
+draft carried one flat `certificate` provenance, and fixtures used it to source facts that a bank
+housing-loan interest certificate cannot carry. It is split into the precise landlord classes above,
+each fact taking the document that can actually establish it:
+
+| Fact | Document class that supports it |
+|---|---|
+| `interest_debited`, `repayment_principal`, `repayment_interest`, `repayment_charges`, `account_no`, `limit_sanctioned`, `present_rate_of_interest`, borrower names | `lender_interest_certificate` |
+| `borrow_date`, `loan_purpose` | `loan_sanction_letter` |
+| `completion_date` | `completion_certificate` |
+| `pre_construction_interest_total` | `lender_statement` (the loan-account statement) |
+| `fair_rent` | `valuer_report` |
+| `standard_rent` | `rent_control_order` |
+| `municipal_value`, `municipal_taxes_paid_by_owner` | `municipal_receipt` |
+| `ownership_shares`, `shares_definite_and_ascertainable`, `deemed_owner_s27` | `sale_deed` |
+| `brought_forward_hp_loss` | `prior_year_itr` (the previous year's ITR Schedule CFL) |
+
+**The `lender_interest_certificate` is a narrow document and is NOT valid support for**
+`completion_date`, `loan_purpose`, `borrow_date`, ownership shares, `municipal_taxes_paid_by_owner`, or
+`pre_construction_interest_total`. Per `hp-cert-layout.md` section 7 every one of those is
+structurally absent from the bank certificate, so citing `lender_interest_certificate` as the source
+of any of them is a mis-cited source even where the value is right: the s.24(b) 30k/2L ladder in
+section 3.4 turns on `completion_date`, `borrow_date` and `loan_purpose`, and none of the three is on
+the certificate that supplies the interest figure the ladder caps. Fixtures must cite the sanction
+letter, completion certificate, valuer report, rent-control order, lender statement or municipal
+receipt for these facts, never the interest certificate.
 
 Rules:
 

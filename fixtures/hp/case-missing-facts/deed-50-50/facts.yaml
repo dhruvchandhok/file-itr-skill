@@ -85,23 +85,23 @@ municipal_taxes_paid_by_owner:
 
 completion_date:
   value: "2021-08-14"
-  provenance: certificate
+  provenance: completion_certificate
   source_ref: "SYN-OC-1"
 
 borrow_date:
   value: "2019-06-05"
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYN-SANCTION-1"
 
 loan_purpose:
   value: acquisition_construction
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYN-SANCTION-1"
 
 pre_construction_interest_total:
   value: 0
-  provenance: certificate
-  source_ref: "SYN-SANCTION-1"
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
 
 stamp_duty_and_registration:
   value: 0

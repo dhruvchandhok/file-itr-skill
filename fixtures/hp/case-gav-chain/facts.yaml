@@ -66,7 +66,7 @@ fair_rent:
 # so expected rent is 276000 and not the 300000 fair rent.
 standard_rent:
   value: 276000.00
-  provenance: certificate
+  provenance: rent_control_order
   source_ref: "SYNTHETIC-RENTCTRL-1#order"
 
 actual_rent_received:
@@ -111,23 +111,23 @@ municipal_taxes_paid_by_owner:
 
 completion_date:
   value: "2019-07-15"
-  provenance: certificate
+  provenance: completion_certificate
   source_ref: "SYNTHETIC-OC-1"
 
 borrow_date:
   value: "2017-02-10"
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTHETIC-SANCTION-1"
 
 loan_purpose:
   value: acquisition_construction
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "SYNTHETIC-SANCTION-1"
 
 pre_construction_interest_total:
   value: 0.00
-  provenance: certificate
-  source_ref: "SYNTHETIC-SANCTION-1"
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
 
 stamp_duty_and_registration:
   value: 0.00

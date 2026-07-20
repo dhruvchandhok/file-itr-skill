@@ -69,22 +69,22 @@ municipal_taxes_paid_by_owner:
 
 completion_date:
   value: "2018-03-05"
-  provenance: certificate
+  provenance: completion_certificate
   source_ref: "occupation-certificate-SY-02"
 
 borrow_date:
   value: "2016-08-10"
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "sanction-letter-SY-02"
 
 loan_purpose:
   value: acquisition_construction
-  provenance: certificate
+  provenance: loan_sanction_letter
   source_ref: "sanction-letter-SY-02#purpose"
 
 pre_construction_interest_total:
   value: 0
-  provenance: certificate
+  provenance: lender_statement
   source_ref: "lender statement SY-02, no pre-completion drawdown"
 
 regime:
@@ -104,5 +104,5 @@ sold_within_5_years:
 
 brought_forward_hp_loss:
   value: 120000
-  provenance: certificate
+  provenance: prior_year_itr
   source_ref: "AY 2025-26 ITR-2 Schedule CFL"
