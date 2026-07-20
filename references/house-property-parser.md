@@ -161,7 +161,7 @@ blocking unless deed-backed tightens the severity, never loosens it.
 | `fair_rent` | amount | Limb of expected rent |
 | `standard_rent` | amount \| `not_applicable` | Rent-control cap on expected rent |
 | `actual_rent_received` | amount | Received **or receivable** for the let period |
-| `vacancy_months` | number | s.23(1)(c) |
+| `vacancy_months` | number + `vacancy_causation_evidenced` boolean | s.23(1)(c). The boolean gates the relief. Section 3.2 |
 | `unrealised_rent` | amount + Rule-4 evidence flags | Section 3.2 |
 | `municipal_taxes_paid_by_owner` | amount | **Paid** in the year, by the **owner**. Section 3.3. |
 | `completion_date` | date | Pre-construction and the 5-year rule |
@@ -408,10 +408,16 @@ municipal-value / fair-rent comparison. Where `standard_rent: not_applicable`, e
 
 **s.23(1)(c) vacancy relief.** Where the property was let and was **vacant for part of the year**,
 and **owing to that vacancy** the actual rent received is **less than** the expected rent, the
-actual rent is the GAV. Emit `VACANCY_RELIEF_APPLIED` (info) with the vacancy months and both
-figures. The relief is conditional on the shortfall being **owing to the vacancy**, so where
-`vacancy_months > 0` but the causal fact is not evidenced, apply the relief and raise
-`VACANCY_CAUSATION_UNEVIDENCED` (warn) rather than deciding silently either way.
+actual rent is the GAV, and `gav_basis` is `vacancy_23_1_c`. Emit `VACANCY_RELIEF_APPLIED` (info)
+with the vacancy months and both figures.
+
+The relief is conditional on the shortfall being **owing to the vacancy**, and that causal fact is
+carried by `vacancy_causation_evidenced`. Where `vacancy_months > 0` but that flag is not true,
+**do not apply the relief**: GAV stays on the ordinary s.23(1) basis
+`max(expected_rent, actual_rent_received_less_unrealised)`, `gav_basis` records whichever limb won
+on that footing, `VACANCY_RELIEF_APPLIED` is **not** emitted, and `VACANCY_CAUSATION_UNEVIDENCED`
+(warn) is raised. Applying the relief on an unevidenced causal fact would default to the
+taxpayer-favourable answer and understate GAV by the whole expected-minus-actual gap.
 
 **Unrealised rent (Rule 4).** Unrealised rent is excluded from actual rent only where all four
 Rule-4 conditions are satisfied: the tenancy is bona fide, the defaulting tenant has vacated or
@@ -420,6 +426,15 @@ the assessee, and the assessee has taken reasonable steps to institute legal pro
 satisfied the assessing officer that such proceedings would be useless. Where `unrealised_rent > 0`
 and the Rule-4 evidence flags are not all true, **do not exclude it**, and raise
 `UNREALISED_RENT_RULE4_UNEVIDENCED` (warn).
+
+**The vacancy rule and Rule 4 are the same shape, and must stay symmetric.** Each is a statutory
+relief that lowers taxable rent, and each is conditional on a fact the facts file may simply not
+evidence. Both resolve an unevidenced condition the same way: **the relief is not applied**, the
+figure stands on its unrelieved footing, and a warn records the open point for a human. Neither
+treats absence of evidence as satisfaction of the condition, and neither blocks, because the
+unrelieved figure is a filable answer that errs against the taxpayer rather than for them. If a
+later change makes one of the two apply its relief by default, or makes one blocking while the
+other warns, the two have diverged and the change is wrong.
 
 **Deemed let out** (`property_use: deemed_let_out`):
 
@@ -772,7 +787,7 @@ are advisory. Severity `info` items never block.
 | `INTEREST_ACCRUAL_PAID_DIVERGENCE` | warn | Debited != paid; accrual used (1.6) |
 | `LENDER_PAN_UNLABELLED` | warn | PAN-shaped token on the name line without the `Bank's PAN` label (1.3) |
 | `MUNICIPAL_TAX_LEVIED_NOT_PAID` | warn | Levied figure only; nothing deducted (3.3) |
-| `VACANCY_CAUSATION_UNEVIDENCED` | warn | s.23(1)(c) relief applied without evidence the shortfall was owing to vacancy (3.2) |
+| `VACANCY_CAUSATION_UNEVIDENCED` | warn | Vacancy present but no evidence the shortfall was owing to it; s.23(1)(c) relief NOT applied (3.2) |
 | `UNREALISED_RENT_RULE4_UNEVIDENCED` | warn | Rule-4 conditions not all evidenced; not excluded from actual rent (3.2) |
 | `RENT_SPLIT_NOT_SHARE_SPLIT` | warn | Asserted rent split differs from ownership shares; shares used (2.4) |
 | `CAP_LADDER_30K` | warn | Rs 30,000 rung applied; which rung recorded (3.4) |
@@ -1030,6 +1045,23 @@ jq -e '((.regimes | has("old")) and (.regimes | has("new_115bac")))
 jq -e 'if .assessment_unit == "AOP"
        then [.co_owners[] | .schedule_hp.income_from_house_property == null] | all
        else true end' out.json
+
+# (14) The two unevidenced-relief paths of 3.2 resolve the same way: relief withheld, warn raised.
+# Vacancy causation unevidenced means s.23(1)(c) did not engage, so GAV is still the s.23(1) max
+# and no VACANCY_RELIEF_APPLIED sits alongside the warn. Rule 4 unevidenced means nothing was
+# excluded from actual rent. Either arm defaulting to the relief is the divergence 3.2 forbids.
+jq -e '. as $r
+       | (if ([$r.flags[] | select(.code == "VACANCY_CAUSATION_UNEVIDENCED")] | length) > 0
+          then ($r.property.gav_basis != "vacancy_23_1_c")
+               and (([$r.flags[] | select(.code == "VACANCY_RELIEF_APPLIED")] | length) == 0)
+               and ((($r.property.gav
+                      - ([$r.property.expected_rent.value,
+                          ($r.property.actual_rent_received - $r.property.unrealised_rent_excluded)]
+                         | max)) | fabs) <= 1)
+          else true end)
+         and (if ([$r.flags[] | select(.code == "UNREALISED_RENT_RULE4_UNEVIDENCED")] | length) > 0
+              then $r.property.unrealised_rent_excluded == 0
+              else true end)' out.json
 ```
 
 ---

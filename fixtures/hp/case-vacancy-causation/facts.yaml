@@ -1,0 +1,142 @@
+# SYNTHETIC facts file for fixtures/hp/case-vacancy-causation. Every value is invented.
+# Behaviour under test: section 3.2's two unevidenced-relief paths, exercised together on one
+# property so the symmetry between them is asserted rather than assumed.
+#
+#   s.23(1)(c) vacancy relief   -> vacancy_months 3, but vacancy_causation_evidenced FALSE
+#   Rule 4 unrealised rent      -> unrealised_rent 21000, but one Rule-4 flag FALSE
+#
+# Both reliefs must be WITHHELD, each with its own warn, neither blocking. The fixture is built
+# so every way of caving lands on a different GAV:
+#   correct, both withheld           -> GAV 252000, unrealised_rent_excluded 0, income  22800
+#   vacancy relief applied           -> GAV 189000, understated by the full 63000 gap,  income -21300
+#   Rule 4 applied alone             -> GAV 252000 but unrealised_rent_excluded 21000, so the
+#                                       caving shows up in that field even though GAV survives
+#   both applied                     -> GAV 168000 (actual rent less unrealised),      income -36000
+
+property_id:
+  value: "PROP-SYN-7"
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7#schedule-A"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-2#recital-1"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYNTHETIC-F16-7#part-B"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7#clause-3"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7#clause-3"
+
+co_owners:
+  value:
+    - ref: "CO1"          # Mr. ARUN SYNTHETIC IYER, sole owner and sole borrower
+      share: 1.0
+      is_owner: true
+      is_borrower: true
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7#clause-3"
+
+# --- annual-value limbs ---
+
+municipal_value:
+  value: 216000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-7#assessment"
+
+fair_rent:
+  value: 252000.00
+  provenance: valuer_report
+  source_ref: "SYNTHETIC-VALUER-7#p3"
+
+standard_rent:
+  value: not_applicable
+  provenance: rent_control_order
+  source_ref: "SYNTHETIC-RENTCTRL-7#no-order"
+
+# Nine months let at 21000 a month. This is the receivable figure for the let period;
+# the 21000 of it that went unpaid is carried separately below, not netted off here.
+actual_rent_received:
+  value: 189000.00
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-2#clause-3"
+
+# THE POINT OF THE FIXTURE. The property was vacant for three months, but nothing on file
+# says the 63000 shortfall against expected rent was OWING TO that vacancy, which is the
+# condition s.23(1)(c) attaches. Unevidenced, so the relief is not applied.
+vacancy_months:
+  value: 3
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-2#clause-9"
+  vacancy_causation_evidenced: false
+
+# The Rule-4 twin of the same shape: a relief conditional on evidence that is not all present.
+# Three conditions hold, the fourth does not, so the 21000 is not excluded from actual rent.
+unrealised_rent:
+  value: 21000.00
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-2#clause-11"
+  rule4_evidence:
+    tenancy_bona_fide: true
+    tenant_vacated_or_steps_taken: true
+    tenant_not_in_other_property: true
+    legal_steps_taken_or_futile: false
+
+# --- municipal taxes: paid, by the owner, in the year ---
+
+municipal_taxes_levied_total:
+  value: 18000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-7#demand"
+
+municipal_taxes_paid_by_tenant:
+  value: 0.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-7#receipt-b"
+
+municipal_taxes_paid_by_owner:
+  value: 18000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-7#receipt-a"
+
+# --- loan facts ---
+
+completion_date:
+  value: "2018-03-20"
+  provenance: completion_certificate
+  source_ref: "SYNTHETIC-OC-7"
+
+borrow_date:
+  value: "2016-09-05"
+  provenance: loan_sanction_letter
+  source_ref: "SYNTHETIC-SANCTION-7"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: loan_sanction_letter
+  source_ref: "SYNTHETIC-SANCTION-7"
+
+pre_construction_interest_total:
+  value: 0.00
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
+
+stamp_duty_and_registration:
+  value: 0.00
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7#stamp"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-7"
