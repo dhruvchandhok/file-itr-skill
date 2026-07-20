@@ -123,6 +123,7 @@ flags_expected:
   - { code: LANDLORD_NR_ASSERTED_IN_AGREEMENT, severity: warn }      # corroboration, never the fact
   - { code: FACT_ASSERTED_UNVERIFIED,         severity: warn }       # landlord_pan
   - { code: EXECUTION_DATE_UNRECOVERABLE,     severity: warn }
+  - { code: SURCHARGE_BAND_FROM_PAYMENTS,     severity: info }       # band selected from the sum paid to this payee
   - { code: S206AA_INOPERATIVE_NR,            severity: info }
   - { code: NO_TEXT_LAYER,                    severity: info }
   - { code: DESCRIPTION_NOT_USE_EVIDENCE,     severity: info }       # Article says "commercial"

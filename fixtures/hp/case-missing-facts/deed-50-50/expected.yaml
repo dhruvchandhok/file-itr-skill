@@ -136,3 +136,6 @@ flags:
   - code: INTEREST_CLAIMANT_NOT_OWNER
     severity: warn
     co_owner: "CO-C"
+  - code: PRINCIPAL_CLAIMANT_NOT_OWNER
+    severity: warn
+    co_owner: "CO-C"
