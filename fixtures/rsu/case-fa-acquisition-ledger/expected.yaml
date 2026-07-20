@@ -1,0 +1,69 @@
+# SYNTHETIC FIXTURE. All values invented.
+# Behaviour: fa-acquisition-ledger. Frozen only from DOUBLE-ENTRY agreed figures.
+#
+# DOUBLE ENTRY (two independent computations of the load-bearing figures):
+#   [A] spec-literal  = rsu-equity-parser.md sections 0.1, 5, 6.2, 6.4 applied verbatim.
+#   [B] bare-statute  = Schedule FA (Income-tax Act, Black Money Act disclosure): every
+#                       foreign asset held at ANY time during the relevant CY is reportable,
+#                       including one acquired and sold within the year; value at SBI TT
+#                       buying rate on the relevant date. Ignores the spec's wording.
+#
+#   figure                              [A] spec   [B] statute   agree?
+#   expected_lots_held_anytime_in_cy    3          3             yes  (L1 prior-open, L2 sold in-year, L3)
+#   a3_rows                             3          3             yes
+#   L2 present in A3 (sold in-year)     yes        yes           yes  (does not vanish)
+#   L2 held_at_year_end                 false      false         yes
+#   L2 peak_value_inr                   244800     244800        yes  (2880 USD x 85.00)
+#   L2 gross_proceeds_inr               236808     236808        yes  (2760 USD x 85.80)
+#   expected_accounts / a2_rows         1          1             yes
+# No disagreement, so no DEFECT surfaced by double entry. Figures below are frozen.
+
+schedule_fa_feed:
+  period: cy_2025
+  required: true
+  residential_status_used: ROR
+  expected_accounts: 1
+  expected_lots_held_anytime_in_cy: 3   # L1 (prior-year open) + L2 (sold in-year) + L3
+  a2_rows: 1
+  a3_rows: 3
+  a3:
+    # Prior-year open lot, no CY release confirm, still counted from the ledger.
+    # initial_value from the fa_initial_value fact (4000 USD x 84.00), NOT derived from peak/closing.
+    - lot_id: L1
+      acquisition_date: 2024-11-15
+      initial_value_inr: 336000
+      peak_value_inr: 455000
+      peak_date: 2025-07-31
+      closing_value_inr: 477900
+      gross_income_inr: 0
+      gross_proceeds_inr: null
+      held_at_year_end: true
+    # THE behaviour: Jan-Mar 2025 lot sold in-year. Present, held_at_year_end false.
+    - lot_id: L2
+      acquisition_date: 2025-02-20
+      initial_value_inr: 233550
+      peak_value_inr: 244800
+      peak_date: 2025-04-30
+      closing_value_inr: null
+      gross_income_inr: 0
+      gross_proceeds_inr: 236808
+      held_at_year_end: false
+    - lot_id: L3
+      acquisition_date: 2025-08-15
+      initial_value_inr: 348000
+      peak_value_inr: 388080
+      peak_date: 2025-11-28
+      closing_value_inr: 382320
+      gross_income_inr: 0
+      gross_proceeds_inr: null
+      held_at_year_end: true
+  a2:
+    - account_ref: MSSYN004417
+      peak_value_inr: 873180
+      closing_value_inr: 860220
+
+input_contract:
+  release_confirms: 2          # only 2 release confirms, yet 3 A3 lots: ledger is the authority
+  cy_ledger_present: true
+
+blocking: []                   # ledger present, all high-impact facts evidence-backed

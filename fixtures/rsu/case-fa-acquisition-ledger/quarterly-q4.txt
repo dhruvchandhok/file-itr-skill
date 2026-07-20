@@ -1,0 +1,28 @@
+SYNTHETIC FIXTURE. All values invented. Issuer name, ticker and account are invented.
+
+STATEMENT   For the Period October 1 - December 31, 2025
+
+Plan Details
+Plan Number:        SYN-EIP-2019
+Company Name:       Aether Systems, Inc.
+Issuer Description: Common Stock
+Account Number:     MSSYN004417
+
+Morgan Stanley Smith Barney LLC
+Member SIPC
+
+Share Purchase and Holdings Summary
+                                         Opening Value        Closing Value
+                                        (as of 10/1/25)      (as of 12/31/25)
+   Number of Shares                          180.000            180.000
+   Share Price                             $53.0000           $54.0000
+   Share Value                             $9,540.00          $9,720.00
+   Cash Value                               $0.00              $0.00
+   Net Unsettled Cash                       $0.00              $0.00
+   Total Account Value                      $9,540.00          $9,720.00
+The quarter-end market closing price is utilized to calculate the Share Value.
+
+Total Income (This Year/This Period):        $0.00
+
+Gain/(Loss) Information is provided for informational purposes only and is NOT a
+substitute for IRS Form 1099 or for tax preparation.

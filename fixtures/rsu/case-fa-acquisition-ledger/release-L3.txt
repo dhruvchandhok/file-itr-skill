@@ -1,0 +1,43 @@
+SYNTHETIC FIXTURE. All values invented. Issuer name and ticker are invented (not the real issuer).
+
+                                                        Aether Systems, Inc.
+                                                        Shareworks by Morgan Stanley
+                                                        1 Market Plaza, Suite 400
+                                                        Corporation Tax ID: 00-SYN0000
+
+Release Confirmation
+
+You sold 20.0000 shares at $51.000000 per share on Trade Date 15-Aug-2025
+
+Transaction Detail
+
+Security Name:            Aether Systems, Inc.        Total Gain (FMV x Quantity Released):   $5,000.00
+Trading Symbol:          AETH                         Aggregate Award Price:                  $0.00
+Plan Name:               Aether 2019 EIP (R..)        Taxable Compensation:                   $5,000.00
+Award Date:              15-Aug-2023
+Award Type:              RSU                          Tax Information
+Award ID:                USYN0042                     ***Total Tax Amount Due:                $1,020.00
+Award Price:             $0.0000
+Release Date:            15-Aug-2025
+Settlement Date:         17-Aug-2025
+**FMV @ Vest:            $50.0000
+Quantity Released:       100.0000
+Quantity Sold:           (20.0000)
+Net Quantity:            80.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $51.00/15-Aug-2025
+Sale PricexQuantity Sold:                     ($1,020.00)
+Less Total Release Cost:                       ($1,020.00)
+Net Proceeds:                                  $0.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $1,020.00
+Total Release Cost:                            ($1,020.00)
+Primary Payment Method:                        STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000103
+Morgan Stanley Smith Barney acted as agent.

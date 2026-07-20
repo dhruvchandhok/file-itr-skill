@@ -129,6 +129,7 @@ perquisite_in_form16    # Form 12BA inclusion assertion (section 2.4)
 withholding_jurisdiction# india | usa | mixed, per vest (section 7)
 residential_status      # ROR | RNOR | NR (sections 6, 7)
 fa_peak_<lot>           # per-lot CY peak value AND peak date (section 6), one per lot
+fa_initial_value_<lot>  # per-lot A3 initial value for a prior-year open lot only (section 6.2)
 ```
 
 Resolution rule, binding on every dependent decision:
@@ -485,7 +486,7 @@ a3_row = {
   lot_id:              string,          # stable per-lot key (vest / acquisition)
   issuer:              string,          # invented issuer name in fixtures
   acquisition_date:    date,
-  initial_value_inr:   number|null,     # cost at acquisition-date Rule-relevant rate
+  initial_value_inr:   number|null,     # sourced cost at acquisition-date rate; NEVER derived from peak/closing
   peak_value_inr:      number|null,     # from fa_peak_<lot> fact; per-lot, high-impact
   peak_date:           date|null,       # part of the same fact
   closing_value_inr:   number|null,     # 31-Dec-2025 value; null if not held at year-end
@@ -500,6 +501,21 @@ a3_row = {
   populate `peak_value_inr` / `peak_date`. Asserted or absent leaves both `null` and raises
   `FA_PEAK_MISSING` (blocking) for that lot only (design #6); a quarter-end statement cannot supply
   peak, so never substitute `max(quarter-end closings)`.
+- **Initial value is a sourced figure, never a smuggled one.** `initial_value_inr` is the acquisition
+  cost (`initial_value_usd` at the acquisition-date SBI TT rate). Its USD source depends on the lot's
+  origin:
+  - A **CY release-confirm lot** takes `initial_value_usd = fmv_at_vest_usd * shares`, the s.49(2AA)
+    basis printed on that confirm (a document source).
+  - A **prior-year open lot** (`source: prior_year_open`, `release_confirm: null`) has **no** CY
+    release confirm to supply the FMV-at-vest, so its initial value is a **required per-lot fact**,
+    `fa_initial_value_<lot>` (high-impact, section 0.4), sourced with provenance from the **prior
+    ITR's Schedule FA A3** or the **broker acquisition record** (`initial_value_usd` or a
+    pre-converted `initial_value_inr`). Evidence-backed or override populates it; asserted or absent
+    leaves `initial_value_inr` `null` and raises `FACT_MISSING_FA_INITIAL_VALUE` (blocking) for that
+    lot only (design #6).
+  The A3 initial value is **never** back-derived from the lot's peak or closing value: a peak or a
+  year-end close is a different date at a different price, and inventing a cost from either fabricates
+  an unsourced Schedule FA initial-investment figure.
 - **Report every lot held at ANY time in CY 2025**, even one closed before year-end (a Jan-Mar 2025
   lot sold in-year still reports, with `held_at_year_end: false` and its `gross_proceeds_inr`).
 
@@ -590,6 +606,7 @@ tax (section 0.2).
 | `SCHEDULE_FA_GATE_UNRESOLVED` | **blocking** | `residential_status` asserted/absent; ROR gate cannot be decided. |
 | `WITHHOLDING_JURISDICTION_UNVERIFIED` | **blocking** | `withholding_jurisdiction` asserted/absent; FTC gate cannot be decided. |
 | `FA_PEAK_MISSING` | **blocking** | A per-lot `fa_peak_<lot>` fact is asserted/absent; that lot's peak nulled. |
+| `FACT_MISSING_FA_INITIAL_VALUE` | **blocking** | A prior-year open lot's `fa_initial_value_<lot>` fact is asserted/absent; that lot's initial value nulled, never derived from peak/closing. |
 | `FA_A2_CARDINALITY` | **blocking** | A2 row count != expected custodial accounts. |
 | `FA_A3_CARDINALITY` | **blocking** | A3 row count != expected lots held anytime in CY. |
 | `RULE115_INTERPRETATION` | warn (blocking-for-filing) | Component-wise vs single-rate CG reading differ (delta beyond `tol`, or one null where the other is a value); readings pinned as `unsettled`, `filed_figure` null, human confirmation required before filing. |
@@ -635,7 +652,8 @@ tax (section 0.2).
     "perquisite_in_form16":    { "value": null, "state": "absent", "provenance": null, "evidence_ref": null, "override_reason": null },
     "withholding_jurisdiction":{ "value": null, "state": "absent", "provenance": null, "evidence_ref": null, "override_reason": null },
     "residential_status":      { "value": null, "state": "absent", "provenance": null, "evidence_ref": null, "override_reason": null },
-    "fa_peak": []
+    "fa_peak": [],
+    "fa_initial_value": []
   },
   "vests": [
     {
