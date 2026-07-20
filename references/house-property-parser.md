@@ -499,7 +499,10 @@ The aggregate ceiling is then **allocated greedily in a pinned order**: the prop
 certificate covers first, then `other_self_occupied_properties[]` in the order the facts file
 supplies them. Each property takes `min(claim(p), remaining)` and reduces `remaining` by what it
 took; `combined_allowed` is the sum. The total is `min(sum of claim(p), 200000)` whatever the order,
-so the order is pinned only to make the per-property split reproducible across implementations.
+so the order is pinned only to make the per-property split reproducible across implementations. Each
+property's allocated share is the `interest_borrowed_capital_24b` of its line in
+`schedule_hp_properties[]` (3.9), so the aggregate ceiling is carried through to a per-property
+schedule and no property after the first is dropped.
 
 `cap_applied` for a property is `min(own_ceiling(p), remaining_before(p))`, so for every property
 after the first it is an **intermediate remainder**, not a rung constant. Anything asserting that
@@ -671,10 +674,21 @@ simply repeat the primary fields. They are emitted either way: a consumer must n
 which regime was declared in order to know which field to read.
 
 `hp_loss` is a **head** figure, not a property figure: s.71 operates on the head, so it is this
-co-owner's `schedule_hp.income_from_house_property` for the certificate property **plus** the income
-of each property in `other_self_occupied_properties` (nil annual value, so minus that property's
-allowed interest from 3.4). With no other property declared the two coincide. `schedule_hp` itself
-stays property-level throughout.
+co-owner's income summed over **every** self-occupied property: the certificate property
+(`schedule_hp.income_from_house_property`) **plus** the income of each property in
+`other_self_occupied_properties` (nil annual value, so minus that property's allowed interest from
+3.4).
+
+`schedule_hp` itself stays property-level and carries **only** the certificate property, so it must
+not be the only schedule line a filing step reads. Emit `schedule_hp_properties[]`, one entry per
+self-occupied property in the pinned order of 3.4 (the certificate property first, then
+`other_self_occupied_properties[]` as supplied), each carrying that property's `annual_value`,
+`standard_deduction_24a`, the `interest_borrowed_capital_24b` it was **allocated** from the
+aggregate ceiling, and its `income_from_house_property`. Building ITR-2 Schedule HP from
+`schedule_hp` alone drops every property after the first and under-claims their interest; a
+conforming consumer builds it from `schedule_hp_properties[]`. The per-property incomes reconcile to
+the head: `sum(schedule_hp_properties[].income_from_house_property) == hp_loss` within `tol`. With no
+other self-occupied property declared the array has one entry and coincides with `schedule_hp`.
 
 Raise `HP_LOSS_EXCEEDS_71_3A_CAP` (info) when the loss exceeds the cap, so the carry-forward is
 noticed at preparation time rather than next year.
@@ -869,6 +883,11 @@ are advisory. Severity `info` items never block.
         "arrears_unrealised_rent_25a": null,
         "income_from_house_property": null
       },
+      "schedule_hp_properties": [
+        { "property_id": "<ref>", "use": "self_occupied",
+          "annual_value": null, "standard_deduction_24a": null,
+          "interest_borrowed_capital_24b": null, "income_from_house_property": null }
+      ],
       "schedule_hp_by_regime": {
         "old":        { "interest_borrowed_capital_24b": null, "income_from_house_property": null },
         "new_115bac": { "interest_borrowed_capital_24b": null, "income_from_house_property": null }

@@ -75,3 +75,9 @@
 # DEFECT WITNESS 20. computed VALUE: the resulting head loss per co-owner is Rs 2,00,000, which
 # exactly exhausts the s.71(3A) ceiling and carries nothing forward u/s 71B.
 [.co_owners[] | ((.setoff.hp_loss) - (-200000) | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 21. Schedule completeness (spec 3.9): both self-occupied properties are carried as
+# their own schedule line in schedule_hp_properties[], so the per-property incomes sum to the head
+# loss. A schedule_hp that holds only PROP-A sums to -190000 and fails this against hp_loss -200000;
+# a missing schedule_hp_properties errors, which is also a failure. PROP-B's 10000 cannot be dropped.
+[.co_owners[] | (([.schedule_hp_properties[].income_from_house_property] | add) - .setoff.hp_loss | fabs) <= 1.0] | all

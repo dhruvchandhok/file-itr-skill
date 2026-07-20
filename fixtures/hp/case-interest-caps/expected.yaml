@@ -12,6 +12,10 @@
 # spec 3.4 was repaired to match (third proviso, flat aggregate ceiling). The figures that
 # depend on the ceiling are therefore frozen above, and the history is kept in the resolved
 # block at the foot of this file rather than deleted.
+#
+# Schema completeness (spec 3.9): schedule_hp is the certificate property (PROP-A) only, so on its
+# own it drops PROP-B and its allocated 10000. Each co-owner therefore also carries
+# schedule_hp_properties[], one line per self-occupied property, whose incomes sum to setoff.hp_loss.
 
 meta:
   fy: "2025-26"
@@ -70,6 +74,22 @@ co_owners:
       arrears_unrealised_rent_25a: null
       interest_borrowed_capital_24b: 190000   # RESOLVED: this property's allowed, min(gross, own_ceiling)
       income_from_house_property: -190000     # 0 - 0 - 190000, property-level (PROP-A only)
+    # Per-property schedule lines: schedule_hp above is PROP-A only, so a filing step that built
+    # Schedule HP from it would drop PROP-B and under-claim its 10000. Both self-occupied
+    # properties are carried here, and their incomes sum to setoff.hp_loss (-190000 + -10000).
+    schedule_hp_properties:
+      - property_id: "PROP-A-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 190000  # PROP-A's allocation from the aggregate ceiling
+        income_from_house_property: -190000    # 0 - 0 - 190000
+      - property_id: "PROP-B-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 10000   # greedy remainder after PROP-A takes 190000 of 200000
+        income_from_house_property: -10000     # 0 - 0 - 10000
     interest_24b:
       gross: 190000                 # 380000 x 0.5, accrual not paid
       pre_construction_instalment: 0
@@ -105,6 +125,19 @@ co_owners:
       arrears_unrealised_rent_25a: null
       interest_borrowed_capital_24b: 190000
       income_from_house_property: -190000
+    schedule_hp_properties:
+      - property_id: "PROP-A-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 190000
+        income_from_house_property: -190000
+      - property_id: "PROP-B-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 10000
+        income_from_house_property: -10000
     interest_24b:
       gross: 190000
       pre_construction_instalment: 0
