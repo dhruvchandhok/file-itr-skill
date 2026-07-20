@@ -5,7 +5,10 @@
 # Behaviour under test: Schedule FA A3 is PER LOT, each lot carrying its own required peak fact
 # (spec 6.2, design #3/#6). An absent per-lot peak blocks that lot only (FA_PEAK_MISSING). A2 is one
 # row per custodial account. Cardinality is an EXACT row count from the CY ledger, not all(has()).
-# The CY peak is a fact and is never max(quarter-end closings) (wrong-value control).
+# The CY peak is a fact and is never max(quarter-end closings) (wrong-value control). The two
+# prior-year-open lots (L1, L2) carry their A3 initial value from an evidence-backed fa_initial_value
+# fact (spec 6.2), so those figures are legitimately SOURCED, never back-derived from peak/closing;
+# L3/L4 take their initial value from the CY release confirm.
 #
 # DOUBLE ENTRY: computed once spec-literal (spec section 6) and once from the bare Schedule FA / s.6
 # statute ignoring the spec. The two agreed on every figure below; agreement notes are at the foot.
@@ -38,14 +41,14 @@ schedule_fa_feed:
   # One row per lot held at ANY time in CY2025, from the ledger (not the release confirms alone).
   a3:
     - lot_id: L1                     # prior-year open lot, no CY release confirm; held all year
-      initial_value_inr: 600000      # 75 x 100 x 80
+      initial_value_inr: 600000      # SOURCED fact fa_initial_value_L1 (prior ITR A3, pre-converted); NOT peak/closing
       peak_value_inr: 850000         # 10000 USD x 85 (22-Jul-2025); > closing 756000
       peak_date: "2025-07-22"
       closing_value_inr: 756000      # 100 sh x 84 x 90
       gross_proceeds_inr: null
       held_at_year_end: true
-    - lot_id: L2                     # vested 20-Feb-2025, fully sold 10-Sep-2025 in-year
-      initial_value_inr: 229600      # 70 x 40 x 82
+    - lot_id: L2                     # prior-FY vest (20-Feb-2025), no CY release confirm; fully sold 10-Sep-2025 in-year
+      initial_value_inr: 229600      # SOURCED fact fa_initial_value_L2 (broker record USD 2800 x 82); NOT peak/closing
       peak_value_inr: 365400         # 4200 USD x 87
       peak_date: "2025-08-14"
       closing_value_inr: null        # not held at year end

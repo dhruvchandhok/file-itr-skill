@@ -94,8 +94,12 @@
 # Foreign gains never land in an Indian listed-equity bucket, missing rate or not (design #1).
 (.cg_feed | has("stcg_111a") or has("ltcg_112a") or has("slab_50aa") | not)
 
-# Schedule FA cardinality stays an exact count (0 == 0 here; RNOR, not filed), never a shape pass.
-(.schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts) and (.schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy)
+# LEDGER AUTHORITY (spec 6.4): expected_accounts / expected_lots are DERIVED FROM THE CY LEDGER (1
+# account, 2 lots open in CY) and stand even under RNOR where FA is not filed. The emitted rows are
+# suppressed by residential status (a2_rows/a3_rows 0), so the ledger counts and the emitted counts
+# DIVERGE by design. That divergence is status suppression, NOT a ledger-vs-rows mismatch, so no
+# FA_A2_CARDINALITY / FA_A3_CARDINALITY fires. This tests the ledger-derived count, not 0 == 0.
+(.schedule_fa_feed.required == false) and (.schedule_fa_feed.expected_accounts == 1) and (.schedule_fa_feed.expected_lots_held_anytime_in_cy == 2) and (.schedule_fa_feed.a2_rows == 0) and (.schedule_fa_feed.a3_rows == 0) and (.blocking | (index("FA_A2_CARDINALITY") == null) and (index("FA_A3_CARDINALITY") == null))
 
 # Guard the example-5 invariant directly: with a missing/unverified rate, the salary INR total is
 # whatever the present-month legs sum to and is never coerced to 0 as a fallback.

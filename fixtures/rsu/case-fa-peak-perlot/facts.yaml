@@ -77,6 +77,29 @@ fa_peak:
     evidence_ref: "broker_year_end_supplement_2025:L4"
     override_reason: null
 
+# Per-lot A3 INITIAL VALUE facts, required for PRIOR-YEAR OPEN lots only (spec 6.2, high-impact 0.4).
+# L1 (acq 2024-08-15, prior_itr_schedule_fa) and L2 (acq 2025-02-20, prior-FY vest, no CY release
+# confirm) have no CY release confirm to supply fmv-at-vest, so each needs an evidence-backed
+# fa_initial_value fact; asserted/absent would null initial_value_inr and raise the blocking
+# FACT_MISSING_FA_INITIAL_VALUE for that lot. L3/L4 are CY release-confirm lots (release-l3/l4.txt)
+# and take their initial value from the confirm, so they carry NO fact here.
+# The initial value is a sourced acquisition cost, NEVER back-derived from the lot's peak or closing.
+fa_initial_value:
+  - lot_id: L1
+    initial_value_inr: 600000      # pre-converted from prior ITR A3: 75 fmv x 100 sh x 80 (2024-07-31)
+    initial_value_usd: null
+    state: present
+    provenance: evidence
+    evidence_ref: "prior_itr_schedule_fa_2024_25:A3:L1"
+    override_reason: null
+  - lot_id: L2
+    initial_value_inr: null        # derived from USD at acquisition-month-before rate 82.00 (2025-01-31)
+    initial_value_usd: 2800.00     # broker acquisition record: 70 fmv x 40 sh
+    state: present
+    provenance: evidence
+    evidence_ref: "broker_acquisition_record_2025:L2"
+    override_reason: null
+
 # Account-level (A2) CY peak is its OWN fact, evidence-backed, and is NOT any quarter-end closing.
 fa_peak_account:
   account_ref: MSSYN000071

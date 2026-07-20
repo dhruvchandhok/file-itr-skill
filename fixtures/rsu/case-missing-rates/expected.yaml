@@ -100,8 +100,12 @@ schedule_fa_feed:
   period: "cy_2025"
   required: false                         # RNOR (evidence) -> FA not filed (spec 6.1)
   residential_status_used: "RNOR"
-  expected_accounts: 0
-  expected_lots_held_anytime_in_cy: 0
+  # expected_* are DERIVED FROM THE CY LEDGER (spec 6.4): 1 custodial account, 2 lots open in CY, and
+  # the ledger is authoritative even when FA is not filed. The emitted rows are suppressed by status
+  # (a2_rows/a3_rows 0), so counts DIVERGE by design; that is status suppression, not a cardinality
+  # mismatch, so no FA_A2_CARDINALITY / FA_A3_CARDINALITY fires.
+  expected_accounts: 1
+  expected_lots_held_anytime_in_cy: 2
   a2_rows: 0
   a3_rows: 0
 

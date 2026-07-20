@@ -55,3 +55,9 @@
 
 # Schedule FA is CY-keyed while the FY feeds are FY-keyed (the FA lot set spans a different period).
 (.schedule_fa_feed.period == "cy_2025") and (.salary_feed.period == "fy_2025_26") and (.cg_feed.period == "fy_2025_26")
+
+# INITIAL VALUE IS SOURCED, NOT SMUGGLED (spec 6.2): each prior-year-open lot (L1, L2) carries an
+# evidence-backed fa_initial_value fact (provenance evidence, a NAMED source), its A3 initial_value_inr
+# equals the frozen sourced figure (L1 600000, L2 229600), FACT_MISSING_FA_INITIAL_VALUE never fires,
+# and neither initial value coincides with that lot's own peak or closing (not back-derived).
+([.facts.fa_initial_value[] | select(.lot_id == "L1" or .lot_id == "L2")]) as $fi | ($fi | length) == 2 and ($fi | all(.provenance == "evidence" and .evidence_ref != null)) and (.blocking | index("FACT_MISSING_FA_INITIAL_VALUE") == null) and (([.schedule_fa_feed.a3[] | select(.lot_id == "L1") | .initial_value_inr] | first) - 600000 | fabs) <= 1.0 and (([.schedule_fa_feed.a3[] | select(.lot_id == "L2") | .initial_value_inr] | first) - 229600 | fabs) <= 1.0 and ([.schedule_fa_feed.a3[] | select(.lot_id == "L1" or .lot_id == "L2") | (.initial_value_inr != .peak_value_inr) and (.initial_value_inr != .closing_value_inr)] | all)
