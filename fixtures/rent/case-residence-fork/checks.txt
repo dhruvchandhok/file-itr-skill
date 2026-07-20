@@ -121,9 +121,10 @@ if .withholding.section == "195" and .tenancy.rent_paid_in_fy == 630000 then ((.
 # computed VALUE: 31.2% of 154000 = 48048, so the low-quantum non-resident tenancy yields an amount
 if .withholding.section == "195" and .tenancy.rent_paid_in_fy == 154000 then ((.withholding.per_payee[0].tds_amount // -1) - 48048 | fabs) <= 1.0 else true end
 
-# the top surcharge band is a single deduction rate: the 25% cap is an s.115BAC ASSESSMENT
-# feature and never enters Part II, so no candidate carries a regime alternative
-if .withholding.section == "195" then ([.withholding.rate_buildup.candidates[] | .surcharge_pct] | max) == 37 and ([.withholding.rate_buildup.candidates[] | select(.surcharge_pct == 37)] | length) == 1 else true end
+# the above-5cr surcharge band is UNSETTLED between 37% (Part II as written) and 25% (the
+# s.115BAC(1A) proviso, now the default regime), so the band is emitted as two candidate readings
+# tagged with the s195_above_5cr_surcharge interpretation, not asserted as a single 37% rate
+if .withholding.section == "195" then ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | map(.surcharge_pct) | sort) == [25, 37] and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | all(.interpretation == "s195_above_5cr_surcharge")) else true end
 
 # a blocking flag nulls what it FEEDS: the contract's rate being below statute blocks filing and
 # leaves the independently computed statutory amount standing

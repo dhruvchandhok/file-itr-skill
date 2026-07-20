@@ -89,7 +89,8 @@ variants:
           - { band: 50L_to_1Cr, surcharge_pct: 10, effective_pct: 34.32 }
           - { band: 1Cr_to_2Cr, surcharge_pct: 15, effective_pct: 35.88 }
           - { band: 2Cr_to_5Cr, surcharge_pct: 25, effective_pct: 39.0 }
-          - { band: above_5Cr,  surcharge_pct: 37, effective_pct: 42.744 }
+          - { band: above_5Cr,  reading: part_ii_as_written, interpretation: s195_above_5cr_surcharge, surcharge_pct: 37, effective_pct: 42.744 }
+          - { band: above_5Cr,  reading: s115bac_1a_proviso, interpretation: s195_above_5cr_surcharge, surcharge_pct: 25, effective_pct: 39.0 }
         surcharge_base: 630000                 # the sum THIS tenant pays THIS landlord, not total income
         surcharge_pct: 0                        # 630000 is far below the Rs 50,00,000 first band
         effective_pct: 31.2                     # 30 x 1.04; built, not hard-coded
@@ -174,7 +175,8 @@ variants:
           - { band: 50L_to_1Cr, surcharge_pct: 10, effective_pct: 34.32 }
           - { band: 1Cr_to_2Cr, surcharge_pct: 15, effective_pct: 35.88 }
           - { band: 2Cr_to_5Cr, surcharge_pct: 25, effective_pct: 39.0 }
-          - { band: above_5Cr,  surcharge_pct: 37, effective_pct: 42.744 }
+          - { band: above_5Cr,  reading: part_ii_as_written, interpretation: s195_above_5cr_surcharge, surcharge_pct: 37, effective_pct: 42.744 }
+          - { band: above_5Cr,  reading: s115bac_1a_proviso, interpretation: s195_above_5cr_surcharge, surcharge_pct: 25, effective_pct: 39.0 }
         surcharge_base: 154000                 # the sum THIS tenant pays THIS landlord, not total income
         surcharge_pct: 0
         effective_pct: 31.2
@@ -239,8 +241,9 @@ resolved:
       act_pass adopted. Section 3.3 now keys the surcharge band to `surcharge_base`, the
       aggregate rent paid to this payee in the FY, per Part II of the First Schedule, and
       raises SURCHARGE_BAND_UNKNOWN only where that base is itself not determinable. The
-      top band is 37% with no regime alternative: the 25% cap is an s.115BAC assessment
-      feature and does not enter Part II. B computes 196,560 and D computes 48,048.
+      above-5cr band is UNSETTLED between 37% and 25% (the s.115BAC(1A) proviso Part II
+      carries, now the default regime) and is emitted as two pinned readings, not asserted
+      as 37%-only; no variant selects it. B computes 196,560 and D computes 48,048.
     affects:
       - "B_nonresident.withholding.rate_buildup.effective_pct"
       - "B_nonresident.withholding.per_payee[0].tds_amount"

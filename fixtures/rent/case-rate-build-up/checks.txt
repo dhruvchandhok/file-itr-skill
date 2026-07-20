@@ -45,9 +45,11 @@
 # floor exists to prevent.
 .withholding.surcharge_unknown_floor == null
 
-# The ladder is exactly the five Part II bands. The 25% surcharge cap is an s.115BAC ASSESSMENT
-# feature and never enters a deduction rate, so the top band is 37% with no regime alternative.
-(.withholding.rate_buildup.candidates | length) == 5 and ([.withholding.rate_buildup.candidates[] | select(.surcharge_pct == 37)] | length) == 1
+# The four lower Part II bands are settled and present. The above-5cr band is UNSETTLED between 37%
+# (Part II as written) and 25% (the s.115BAC(1A) proviso, now the default regime), so it is emitted
+# as two candidate readings, each tagged with the s195_above_5cr_surcharge interpretation, rather
+# than asserted as 37%-only. The lower four rows carry no interpretation tag.
+(.withholding.rate_buildup.candidates | length) == 6 and ([.withholding.rate_buildup.candidates[] | select(.band != "above_5Cr")] | length) == 4 and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | map(.surcharge_pct) | sort) == [25, 37] and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | all(.interpretation == "s195_above_5cr_surcharge"))
 
 # s.206AA is a no-op on the s.195 branch: applied in law, inoperative in arithmetic. It must not
 # set the rate to 20% (which would REDUCE the deduction) and must not add 20% to it.

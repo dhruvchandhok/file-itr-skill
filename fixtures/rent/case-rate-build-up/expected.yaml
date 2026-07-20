@@ -62,10 +62,12 @@ withholding:
       - { band: 50L_to_1Cr,           surcharge_pct: 10, effective_pct: 34.32 }
       - { band: 1Cr_to_2Cr,           surcharge_pct: 15, effective_pct: 35.88 }
       - { band: 2Cr_to_5Cr,           surcharge_pct: 25, effective_pct: 39.0 }
-      - { band: above_5Cr,            surcharge_pct: 37, effective_pct: 42.744 }
-    # The 25% surcharge cap is an s.115BAC ASSESSMENT feature and does not enter Part II, so the
-    # ladder has five rows and the top band carries no regime alternative.
-    # RESOLVED, see D1, in favour of the bare-Act derivation.
+      - { band: above_5Cr, reading: part_ii_as_written, interpretation: s195_above_5cr_surcharge, surcharge_pct: 37, effective_pct: 42.744 }
+      - { band: above_5Cr, reading: s115bac_1a_proviso, interpretation: s195_above_5cr_surcharge, surcharge_pct: 25, effective_pct: 39.0 }
+    # The four lower bands are settled. The above-5cr band is UNSETTLED between 37% (42.744%, Part II
+    # as written) and 25% (39.0%, the s.115BAC(1A) proviso in Part II, now the default regime), so it
+    # is emitted as two candidate readings and pinned as an interpretation, not asserted as 37%-only.
+    # No fixture selects the above-5cr band, so the figures below are unaffected. See D1.
     surcharge_base: 650000            # the aggregate paid to this payee, not the payee's total income
     surcharge_pct: 0                  # 650000 is far below the Rs 50,00,000 first band
     effective_pct: 31.2               # 30 x 1.04, computed, not a floor
@@ -168,8 +170,9 @@ disagreements:
     resolution: >-
       RESOLVED in favour of bare_act. rent-tds-hra-parser.md section 3.3 now keys the surcharge
       band to surcharge_base, the aggregate paid to this payee, and reserves
-      SURCHARGE_BAND_UNKNOWN for the case where that base is itself not determinable. The top
-      band is 37% with no regime alternative. The figures are frozen above.
+      SURCHARGE_BAND_UNKNOWN for the case where that base is itself not determinable. The above-5cr
+      band is UNSETTLED between 37% and 25% and is emitted as two pinned readings, not asserted as
+      37%-only; no fixture selects it, so the figures below are frozen and unaffected.
     field: withholding.rate_buildup.surcharge_pct / effective_pct, and everything downstream
     spec_literal: >
       null, plus SURCHARGE_BAND_UNKNOWN as blocking, because section 3.3 derives the surcharge

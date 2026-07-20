@@ -551,20 +551,53 @@ surcharge_base = aggregate rent paid or payable to this payee in the FY   [per p
 | above Rs 50,00,000 to Rs 1,00,00,000 | 10% | 34.32% |
 | above Rs 1,00,00,000 to Rs 2,00,00,000 | 15% | 35.88% |
 | above Rs 2,00,00,000 to Rs 5,00,00,000 | 25% | 39.0% |
-| above Rs 5,00,00,000 | 37% | 42.744% |
+| above Rs 5,00,00,000, reading A (Part II as written) | 37% | 42.744% |
+| above Rs 5,00,00,000, reading B (s.115BAC(1A) proviso) | 25% | 39.0% |
 
-**The top band is 37% and carries no regime alternative.** The 25% surcharge cap is a feature of
-**assessment** under s.115BAC and does not enter Part II of the First Schedule, so it never appears
-in a deduction rate. Writing the top band as "37% or 25%" imports the payee's regime choice, which
-the tenant genuinely cannot know, into a computation that does not depend on it.
+**The four lower bands are settled. The top band above Rs 5,00,00,000 is not, and it is pinned
+rather than asserted.** One reading takes Part II of the First Schedule as written, where the top
+slab levies 37% (effective 42.744%). The other reads the proviso Part II itself carries, capping
+surcharge at 25% where the income is chargeable under s.115BAC(1A): that regime is now the DEFAULT,
+so the cap may reach the deduction rate and give 25% (effective 39.0%). The question is genuinely
+open, so this spec does not pick one. It emits both readings as candidates for the band and,
+whenever the selected band is the above-5cr band, records a `PINNED_INTERPRETATION` into
+`interpretations[]` rather than a single computed rate:
+
+```json
+{ "code": "PINNED_INTERPRETATION",
+  "topic": "s195_above_5cr_surcharge",
+  "position": "the above-5cr surcharge is unsettled between 37% (effective 42.744%) and 25% (effective 39.0%); no single rate is computed for this band without human confirmation",
+  "alternatives": [
+    { "reading": "part_ii_as_written",  "surcharge_pct": 37, "effective_pct": 42.744,
+      "basis": "Part II of the First Schedule levies 37% on the top slab; the 25% cap is read as an s.115BAC assessment feature that does not enter the deduction rate" },
+    { "reading": "s115bac_1a_proviso",  "surcharge_pct": 25, "effective_pct": 39.0,
+      "basis": "the proviso in Part II caps surcharge at 25% where income is chargeable under s.115BAC(1A), which is now the DEFAULT regime, so the cap reaches the deduction rate" }
+  ],
+  "confidence": "unsettled",
+  "action": "human confirmation required before filing" }
+```
+
+This is the same discipline the s.115BAC let-out-loss carry-forward pin uses in
+`house-property-parser.md` section 3.8: an unsettled question is recorded and kept visible with both
+bases cited, never resolved silently by picking one and saying nothing. The earlier draft asserted
+"the top band is 37% with no regime alternative" on the ground that the 25% cap is purely an
+assessment feature; because Part II carries the s.115BAC(1A) cap in its own text and that regime is
+now the default, that assertion is not safe to make as settled law.
 
 Therefore:
 
 - Emit the whole ladder as `rate_buildup.candidates[]`, each carrying `surcharge_pct` and its
   arithmetic `effective_pct`, so the figures are derived and the band selection is visible.
-- Where `surcharge_base` is determinable, **select the band from it**, populate `surcharge_pct` and
-  `effective_pct`, and compute every `tds_amount`. Raise `SURCHARGE_BAND_FROM_PAYMENTS` (info)
-  carrying the base and the band selected, so the basis of the selection is on the record.
+- Where `surcharge_base` is determinable **and falls in one of the four lower bands**, select the
+  band from it, populate `surcharge_pct` and `effective_pct`, and compute every `tds_amount`. Raise
+  `SURCHARGE_BAND_FROM_PAYMENTS` (info) carrying the base and the band selected, so the basis of the
+  selection is on the record.
+- The above-5cr band is the one exception to auto-selection. Where `surcharge_base` falls above Rs
+  5,00,00,000 the band is still recorded via `SURCHARGE_BAND_FROM_PAYMENTS`, but `surcharge_pct`,
+  `effective_pct` and every `tds_amount` for the payee are left `null` and a `PINNED_INTERPRETATION`
+  (topic `s195_above_5cr_surcharge`, confidence `unsettled`) is emitted carrying both the
+  37%/42.744% and the 25%/39.0% readings and their competing bases, because the rate is genuinely
+  unsettled and must be confirmed by a human before filing. No fixture exercises this band.
 - `SURCHARGE_BAND_UNKNOWN` (**blocking**) is reserved for the case where `surcharge_base` is itself
   not determinable, that is where `rent_paid_by_month` is absent or the per-payee split is blocked.
   It is **not** raised merely because the landlord's total income is unknown, and it is not the
