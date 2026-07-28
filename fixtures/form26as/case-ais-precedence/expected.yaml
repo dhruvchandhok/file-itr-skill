@@ -1,0 +1,99 @@
+# SYNTHETIC FIXTURE. Ground truth for fixtures/form26as/case-ais-precedence.
+# All values invented. No figure here derives from any real document.
+#
+# Behaviour under test (references/form26as-parser.md section 7, AIS branch): where 26AS and
+# the consumed AIS output disagree on a TDS figure, 26AS is authoritative for the credit
+# claimed. precedence "26as", the per-deductor delta recorded, the AIS figure NEVER adopted
+# into the claim. AIS_26AS_TDS_DELTA raised. SFT / securities absences are expected, not
+# unexplained residuals.
+#
+# Top-level keys are the exact section-9 output schema:
+#   meta, blocking, flags, parts_present, deductors, credit_ledger,
+#   payer_compliance, defaults, reconciliation.
+#
+# DOUBLE ENTRY. Pass (a) follows references/form26as-parser.md literally; pass (b) works from
+# the statutory / structural rules first-principles, ignoring the spec. Both passes AGREE on
+# every figure below (see the note at the bottom), so nothing is disputed.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes: ["form16-parser output", "ais-tis-parser output"]
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "AIS_26AS_TDS_DELTA"
+
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: false
+
+deductors:
+  - name: "VERDANT LOGISTICS SOLUTIONS PVT LTD"
+    tan: "MUMX24817Z"
+    total_amount_credited: 2760000
+    total_tax_deducted: 214800
+    total_tds_deposited: 214800
+    transactions:
+      - { section: "192", transaction_date: "2025-06-30", booking_status: "F", date_of_booking: "2025-07-14", remarks: null, amount_credited: 690000, tax_deducted: 53700, tds_deposited: 53700 }
+      - { section: "192", transaction_date: "2025-09-30", booking_status: "F", date_of_booking: "2025-10-12", remarks: null, amount_credited: 690000, tax_deducted: 53700, tds_deposited: 53700 }
+      - { section: "192", transaction_date: "2025-12-31", booking_status: "F", date_of_booking: "2026-01-11", remarks: null, amount_credited: 690000, tax_deducted: 53700, tds_deposited: 53700 }
+      - { section: "192", transaction_date: "2026-03-31", booking_status: "F", date_of_booking: "2026-04-13", remarks: null, amount_credited: 690000, tax_deducted: 53700, tds_deposited: 53700 }
+  - name: "KESTREL CHEMICALS LIMITED"
+    tan: "DELX61093Y"
+    total_amount_credited: 80000
+    total_tax_deducted: 8000
+    total_tds_deposited: 8000
+    transactions:
+      - { section: "194", transaction_date: "2025-08-12", booking_status: "F", date_of_booking: "2025-08-18", remarks: null, amount_credited: 50000, tax_deducted: 5000, tds_deposited: 5000 }
+      - { section: "194", transaction_date: "2025-11-05", booking_status: "F", date_of_booking: "2025-11-11", remarks: null, amount_credited: 30000, tax_deducted: 3000, tds_deposited: 3000 }
+
+credit_ledger:
+  by_section:
+    "192": { secured: 214800, at_risk: 0 }
+    "194": { secured: 8000, at_risk: 0 }
+  by_deductor:
+    - { tan: "MUMX24817Z", name: "VERDANT LOGISTICS SOLUTIONS PVT LTD", secured: 214800, at_risk: 0 }
+    - { tan: "DELX61093Y", name: "KESTREL CHEMICALS LIMITED", secured: 8000, at_risk: 0 }
+  claimable_tds_total: 222800
+  at_risk_tds_total: 0
+  tcs_total: null
+
+payer_compliance:
+  part_viii_present: false
+  rows: []
+
+defaults: []
+
+reconciliation:
+  form16:
+    present: false
+    deltas: []
+  ais:
+    present: true
+    precedence: "26as"
+    deltas:
+      - { tan: "MUMX24817Z", name: "VERDANT LOGISTICS SOLUTIONS PVT LTD", as26_tds: 214800, ais_tds: 210000, delta: 4800 }
+      - { tan: "DELX61093Y", name: "KESTREL CHEMICALS LIMITED", as26_tds: 8000, ais_tds: 8400, delta: -400 }
+  zero_withholding_employers: []
+
+# ---------------------------------------------------------------------------
+# DOUBLE ENTRY result.
+# Pass (a) literal-spec: section 3 gates on booking status F -> secured 214800 + 8000.
+#   Section 4 aggregates per section. Section 7 AIS branch keys on TAN, emits precedence
+#   "26as", records deltas 26AS-minus-AIS, raises AIS_26AS_TDS_DELTA, never adopts AIS.
+#   SFT/securities in ais.json carry no TDS so produce no residual (section 7 last para).
+# Pass (b) first-principles: TRACES/26AS is the statutory credit source; only Final
+#   bookings are safe to claim (214800 + 8000 = 222800). AIS is an information return, not
+#   a credit source, so a disagreement cannot lower or raise the claim; it is a flagged
+#   delta only. AIS SFT/securities lines are income-side, structurally absent from 26AS,
+#   so their non-appearance is expected, not a reconciliation residual.
+# Both passes agree on every figure above. No disputed fields. Verdict: spec CLEAN on
+# the ais-precedence behaviour.

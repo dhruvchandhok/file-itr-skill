@@ -45,11 +45,18 @@ Pipeline order is **mandatory**:
   silently summed into claimable credit.
 - **TDS figures already include surcharge and cess** (the `#` / `##` footnotes). Never re-gross them.
 - **A payer that deducted nothing has no PART-I block.** Absence of an employer in 26AS is not a zero
-  row; it is detectable only against an external salary list (Form 16 / AIS Annexure II). An employer
-  in Form 16 / Annexure II with no 26AS block **withheld nothing** (a self-assessment-tax gap), the
-  26AS analogue of the AIS zero-TDS-employer check.
+  row; it is detectable only against an external salary list. Two cases that must NOT be conflated: an
+  employer in the **AIS Annexure-II** gross-salary list with **no Form 16 and no PART-I block**
+  **withheld nothing** (a genuine self-assessment-tax gap, `EMPLOYER_NO_TDS_IN_26AS`), the 26AS
+  analogue of the AIS zero-TDS-employer check; whereas an employer that **issued a Form 16** (which
+  certifies deduction) but is **absent from PART-I** is **deducted-but-not-deposited**, a credit still
+  claimable against the certificate under **Rule 37BA**. The latter is `form16-parser.md` section 5's
+  `TDS_NOT_IN_26AS`, never this parser's un-withheld blocker.
 - **PART-IV (assessee as payee) and PART-VIII (assessee as payer) are opposite roles** and must never
-  be merged. Same sections (194-IB, 194-IA, 194M), opposite direction.
+  be merged. Both carry only the challan-cum-statement series **194-IA / 194-IB / 194M / 194S**;
+  **s.195 (payment to a non-resident) is NOT in either part** (it flows via Form 27Q into the
+  **non-resident payee's** PART-I, never the resident payer's PART-VIII), so a tenant's s.195 TDS on
+  an NRI landlord never appears in the tenant's own 26AS.
 - **26AS is not an income statement.** `Amount Paid/Credited` is a TDS base, not total income; SFT and
   securities detail live in AIS, not here. Reconciliation treats those absences as expected.
 
@@ -149,10 +156,15 @@ different schedules; the parser does not merge them into one total.
 
 - **PART-IV** (assessee as payee/landlord/contractor): TDS **credited to** the assessee under
   194-IA/IB/M/S. Feeds the credit ledger.
-- **PART-VIII** (assessee as payer/tenant/buyer): TDS the assessee **deducted and deposited**. This is
-  a **compliance** record, not a credit; it reconciles the assessee's own 194-IB/195/26QC/27Q
-  obligations. A rent-paying tenant's deposited TDS appears here; its **absence** where a deduction
-  obligation exists is a compliance gap (surfaced, not a credit).
+- **PART-VIII** (assessee as payer/tenant/buyer): TDS the assessee **deducted and deposited** under the
+  challan-cum-statement series **194-IA / 194-IB / 194M / 194S** only. This is a **compliance** record,
+  not a credit; it reconciles the assessee's own 26QB/26QC obligations. A tenant who deducted 194-IB on
+  a **resident** landlord (Form 26QC) appears here; its **absence** where such an obligation exists is a
+  compliance gap (surfaced, not a credit).
+- **s.195 (rent/other payment to a non-resident) does NOT appear in PART-VIII.** It is reported on Form
+  27Q and surfaces in the **non-resident landlord's** PART-I, not the resident tenant's 26AS. So a
+  tenant paying an **NRI** landlord will find **no** row here for that deduction, and its 27Q obligation
+  is owned by `rent-tds-hra-parser.md`, not reconciled against PART-VIII.
 
 Never sum PART-IV and PART-VIII into one figure.
 
@@ -176,10 +188,13 @@ Reconcile the credit ledger against the consumed Form 16 and AIS outputs, keyed 
 - **AIS TDS.** Reconcile against `ais` output TDS per deductor. Where they differ, **26AS is
   authoritative**: emit `precedence: "26as"` and the delta; never adopt the AIS figure for the claim.
   Raise `AIS_26AS_TDS_DELTA` (warn) with the per-deductor delta.
-- **Zero-withholding employer.** An employer present in the Form 16 / AIS-Annexure-II salary list with
-  **no** PART-I block here withheld nothing: raise `EMPLOYER_NO_TDS_IN_26AS` (blocking-for-advice)
-  carrying the un-withheld gross, the 26AS analogue of the AIS zero-TDS-employer flag. It drives
-  self-assessment tax; the parser does not compute the tax figure (that is the tax step).
+- **Zero-withholding employer.** An employer present in the **AIS Annexure-II** gross-salary list with
+  **no Form 16 and no** PART-I block withheld nothing: raise `EMPLOYER_NO_TDS_IN_26AS`
+  (blocking-for-advice) carrying the un-withheld gross, the 26AS analogue of the AIS zero-TDS-employer
+  flag. It drives self-assessment tax; the parser does not compute the tax figure (that is the tax
+  step). **Do not raise it for a Form-16 employer absent from PART-I:** a Form 16 certifies deduction,
+  so that is deducted-but-not-deposited (credit claimable under Rule 37BA), owned by
+  `form16-parser.md` section 5's `TDS_NOT_IN_26AS`, not this blocker.
 
 Reconciliation treats SFT, securities, foreign, and house-property absences as **expected** (26AS
 carries none of them), never as unexplained residuals.
@@ -262,8 +277,10 @@ jq -e 'has("payer_compliance") and (.credit_ledger | has("payer_compliance") | n
    field shapes, nesting, and invariants, the per-label column-cut rules arrive later.
 2. **The full self-assessment-tax computation** from the zero-withholding gap; v0 surfaces the gap and
    the un-withheld gross, the tax/234B step is owned by the tax computation, not this parser.
-3. **26QC / 27Q obligation matching** on the PART-VIII side against the rent/TDS spec; v0 surfaces the
-   compliance rows, the obligation reconciliation is owned by `rent-tds-hra-parser.md`.
+3. **26QC (194-IB) obligation matching** on the PART-VIII side against the rent/TDS spec; v0 surfaces
+   the compliance rows, the obligation reconciliation is owned by `rent-tds-hra-parser.md`. The s.195 /
+   27Q obligation is **not** matchable here (27Q surfaces in the non-resident payee's PART-I, not the
+   payer's PART-VIII), so it stays entirely with `rent-tds-hra-parser.md`.
 4. **TCS detail (PART-VI)** beyond a total; the per-collector breakdown is deferred.
 5. **Multi-year / correction-statement** handling (a revised 26AS supersedes); v0 parses one statement.
 

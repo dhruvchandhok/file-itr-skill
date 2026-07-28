@@ -1,0 +1,153 @@
+# SYNTHETIC FIXTURE - case-part1-nesting - expected parser output (section-9 schema shape).
+# SYNTHETIC: every name, PAN, TAN, date and amount is invented. No real taxpayer data.
+#
+# Double-entry: (a) spec-literal (form26as-parser.md section 2, P1.1/P1.2/P1.3) and
+# (b) first-principles (a deductor's deposited total is the sum of its transaction deposits;
+# a below-threshold zero-tax dividend line is a real credit row and is kept; secured vs
+# at-risk is read from booking status, never defaulted) AGREE. Figures below are the agreed set.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes:
+    - "form16-parser output"
+    - "ais-tis-parser output"
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - TDS_CREDIT_AT_RISK
+
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: false
+
+deductors:
+  # Salary employer; four Final quarterly rows. total_tds_deposited == sum(transactions) (P1.1).
+  - name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+    tan: "MUMX10001Z"
+    total_amount_credited: 2000000
+    total_tax_deducted: 182000
+    total_tds_deposited: 182000
+    transactions:
+      - section: "192"
+        transaction_date: "2025-06-30"
+        booking_status: "F"
+        date_of_booking: "2025-07-15"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 45000
+        tds_deposited: 45000
+      - section: "192"
+        transaction_date: "2025-09-30"
+        booking_status: "F"
+        date_of_booking: "2025-10-15"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 45000
+        tds_deposited: 45000
+      - section: "192"
+        transaction_date: "2025-12-31"
+        booking_status: "F"
+        date_of_booking: "2026-01-15"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 45000
+        tds_deposited: 45000
+      - section: "192"
+        transaction_date: "2026-03-31"
+        booking_status: "F"
+        date_of_booking: "2026-04-15"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 47000
+        tds_deposited: 47000
+  # Dividend deductor; first row is a below-threshold credit with tax_deducted 0.00, RETAINED
+  # (P1.2, zero is not absence). Two transactions, not one. total_tds_deposited == 0 + 8500.
+  - name: "MERIDIAN SYNTHETIC MILLS LIMITED"
+    tan: "DELX20002Y"
+    total_amount_credited: 89200
+    total_tax_deducted: 8500
+    total_tds_deposited: 8500
+    transactions:
+      - section: "194"
+        transaction_date: "2025-08-12"
+        booking_status: "F"
+        date_of_booking: "2025-09-07"
+        remarks: null
+        amount_credited: 4200
+        tax_deducted: 0
+        tds_deposited: 0
+      - section: "194"
+        transaction_date: "2025-11-20"
+        booking_status: "F"
+        date_of_booking: "2025-12-07"
+        remarks: null
+        amount_credited: 85000
+        tax_deducted: 8500
+        tds_deposited: 8500
+  # Interest deductor; single Unmatched row routes to at-risk, never silently claimed (P1.3).
+  - name: "SEABIRD LOGISTICS INDIA LIMITED"
+    tan: "BLRX30003W"
+    total_amount_credited: 120000
+    total_tax_deducted: 12000
+    total_tds_deposited: 12000
+    transactions:
+      - section: "194A"
+        transaction_date: "2026-02-28"
+        booking_status: "U"
+        date_of_booking: null
+        remarks: null
+        amount_credited: 120000
+        tax_deducted: 12000
+        tds_deposited: 12000
+
+credit_ledger:
+  by_section:
+    "192":
+      secured: 182000
+      at_risk: 0
+    "194":
+      secured: 8500
+      at_risk: 0
+    "194A":
+      secured: 0
+      at_risk: 12000
+  by_deductor:
+    - tan: "MUMX10001Z"
+      name: "NORTHWIND ANALYTICS PRIVATE LIMITED"
+      secured: 182000
+      at_risk: 0
+    - tan: "DELX20002Y"
+      name: "MERIDIAN SYNTHETIC MILLS LIMITED"
+      secured: 8500
+      at_risk: 0
+    - tan: "BLRX30003W"
+      name: "SEABIRD LOGISTICS INDIA LIMITED"
+      secured: 0
+      at_risk: 12000
+  claimable_tds_total: 190500
+  at_risk_tds_total: 12000
+  tcs_total: null
+
+payer_compliance:
+  part_viii_present: false
+  rows: []
+
+defaults: []
+
+reconciliation:
+  form16:
+    present: false
+    deltas: []
+  ais:
+    present: false
+    precedence: "26as"
+    deltas: []
+  zero_withholding_employers: []

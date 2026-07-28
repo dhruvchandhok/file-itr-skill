@@ -1,0 +1,63 @@
+# SYNTHETIC Form 26AS render. Every PAN/TAN/name/amount/date is invented; no real statement was read.
+# Layout follows references/form26as-layout.md only (nested PART-I headers, running assessee band,
+# "No Transactions Present" for empty parts, booking-status codes F/U).
+
+                                                     Data updated till 20-Jul-2026
+                                Annual Tax Statement
+
+  Permanent Account Number (PAN)  AAAPZ1234Q   Current Status of PAN  Active and Operative
+  Financial Year  2025-26   Assessment Year  2026-27
+  Name of Assessee   SYNTHETIC TAXPAYER ONE
+  Address of Assessee  12 Placeholder Road, Example City
+
+  (All amount values are in INR)
+
+PART-I     Details of Tax Deducted at Source
+
+Sr. No.  Name of Deductor                 TAN of Deductor  Total Amount Paid/Credited  Total Tax Deducted #  Total TDS Deposited
+1        ACME SALARIES PRIVATE LIMITED    MUMX12345Z              1800000.00               200000.00            200000.00
+
+  Sr. No.  Section 1  Transaction Date  Status of Booking*  Date of Booking  Remarks**  Amount Paid/Credited  Tax Deducted ##  TDS Deposited
+  1        192        30-Jun-2025       F                   15-Jul-2025      -              750000.00             90000.00        90000.00
+
+  Assessee PAN: AAAPZ1234Q   Assessee Name: SYNTHETIC TAXPAYER ONE   Assessment Year: 2026-27
+
+  2        192        30-Sep-2025       F                   15-Oct-2025      -              750000.00             90000.00        90000.00
+  3        192        31-Mar-2026       U                   -                -              300000.00             20000.00        20000.00
+
+2        BRIGHT CORP LIMITED              DELX54321Y              1200000.00               150000.00            150000.00
+
+  Sr. No.  Section 1  Transaction Date  Status of Booking*  Date of Booking  Remarks**  Amount Paid/Credited  Tax Deducted ##  TDS Deposited
+  1        192        28-Feb-2026       F                   15-Mar-2026      -             1200000.00            150000.00       150000.00
+
+3        TRUST BANK LIMITED               BLRX98765W                60000.00                 3000.00              3000.00
+
+  Sr. No.  Section 1  Transaction Date  Status of Booking*  Date of Booking  Remarks**  Amount Paid/Credited  Tax Deducted ##  TDS Deposited
+  1        194A       31-Dec-2025       F                   15-Jan-2026      -               60000.00             3000.00         3000.00
+
+PART-II    Details of Tax Deducted at Source for 15G / 15H
+                                No Transactions Present
+
+PART-III   Transactions under proviso to s.194B / first proviso to 194R(1) / proviso to 194S(1) / 194BA(2)
+                                No Transactions Present
+
+PART-IV    TDS u/s 194IA / 194IB / 194M / 194S (For Seller/Landlord/Contractor/Professional/VDA seller)
+                                No Transactions Present
+
+PART-V     Transactions under proviso to 194S(1) as per Form 26QE (For seller of virtual digital asset)
+                                No Transactions Present
+
+PART-VI    Details of Tax Collected at Source
+                                No Transactions Present
+
+PART-VII   Details of Paid Refund
+                                No Transactions Present
+
+PART-VIII  TDS u/s 194IA / 194IB / 194M / 194S (For Buyer/Tenant/Payer/VDA buyer)
+                                No Transactions Present
+
+PART-IX    Transactions/Demand Payments under proviso to 194S(1) as per Form 26QE (For VDA buyer)
+                                No Transactions Present
+
+PART-X     TDS/TCS Defaults (Processing of Statements)
+                                No Transactions Present

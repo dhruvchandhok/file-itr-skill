@@ -1,0 +1,125 @@
+# SYNTHETIC expected output for case-form16-recon, in the form26as-parser.md section-9 schema shape.
+# Computed twice (spec-literal section 7 AND first-principles) and agreed. All values invented.
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes: ["form16-parser output", "ais-tis-parser output"]
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+blocking: []
+flags:
+  - "TDS_CREDIT_AT_RISK"
+  - "TDS_26AS_BELOW_FORM16"
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: false
+deductors:
+  - name: "ACME SALARIES PRIVATE LIMITED"
+    tan: "MUMX12345Z"
+    total_amount_credited: 1800000
+    total_tax_deducted: 200000
+    total_tds_deposited: 200000
+    transactions:
+      - section: "192"
+        transaction_date: "2025-06-30"
+        booking_status: "F"
+        date_of_booking: "2025-07-15"
+        remarks: null
+        amount_credited: 750000
+        tax_deducted: 90000
+        tds_deposited: 90000
+      - section: "192"
+        transaction_date: "2025-09-30"
+        booking_status: "F"
+        date_of_booking: "2025-10-15"
+        remarks: null
+        amount_credited: 750000
+        tax_deducted: 90000
+        tds_deposited: 90000
+      - section: "192"
+        transaction_date: "2026-03-31"
+        booking_status: "U"
+        date_of_booking: null
+        remarks: null
+        amount_credited: 300000
+        tax_deducted: 20000
+        tds_deposited: 20000
+  - name: "BRIGHT CORP LIMITED"
+    tan: "DELX54321Y"
+    total_amount_credited: 1200000
+    total_tax_deducted: 150000
+    total_tds_deposited: 150000
+    transactions:
+      - section: "192"
+        transaction_date: "2026-02-28"
+        booking_status: "F"
+        date_of_booking: "2026-03-15"
+        remarks: null
+        amount_credited: 1200000
+        tax_deducted: 150000
+        tds_deposited: 150000
+  - name: "TRUST BANK LIMITED"
+    tan: "BLRX98765W"
+    total_amount_credited: 60000
+    total_tax_deducted: 3000
+    total_tds_deposited: 3000
+    transactions:
+      - section: "194A"
+        transaction_date: "2025-12-31"
+        booking_status: "F"
+        date_of_booking: "2026-01-15"
+        remarks: null
+        amount_credited: 60000
+        tax_deducted: 3000
+        tds_deposited: 3000
+credit_ledger:
+  by_section:
+    "192":
+      secured: 330000
+      at_risk: 20000
+    "194A":
+      secured: 3000
+      at_risk: 0
+  by_deductor:
+    - tan: "MUMX12345Z"
+      name: "ACME SALARIES PRIVATE LIMITED"
+      secured: 180000
+      at_risk: 20000
+    - tan: "DELX54321Y"
+      name: "BRIGHT CORP LIMITED"
+      secured: 150000
+      at_risk: 0
+    - tan: "BLRX98765W"
+      name: "TRUST BANK LIMITED"
+      secured: 3000
+      at_risk: 0
+  claimable_tds_total: 333000
+  at_risk_tds_total: 20000
+  tcs_total: null
+payer_compliance:
+  part_viii_present: false
+  rows: []
+defaults: []
+reconciliation:
+  form16:
+    present: true
+    deltas:
+      - tan: "MUMX12345Z"
+        secured_192: 180000
+        form16_tds: 200000
+        delta: -20000
+        below_form16: true
+      - tan: "DELX54321Y"
+        secured_192: 150000
+        form16_tds: 150000
+        delta: 0
+        below_form16: false
+  ais:
+    present: false
+    precedence: "26as"
+    deltas: []
+  zero_withholding_employers: []

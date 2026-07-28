@@ -1,0 +1,16 @@
+{
+  "_comment": "SYNTHETIC consumed form16-parser output. Invented values only.",
+  "employer_count": 2,
+  "employers": [
+    {
+      "employer_name": "ACME SALARIES PRIVATE LIMITED",
+      "tan": "MUMX12345Z",
+      "tds_total": 200000
+    },
+    {
+      "employer_name": "BRIGHT CORP LIMITED",
+      "tan": "DELX54321Y",
+      "tds_total": 150000
+    }
+  ]
+}

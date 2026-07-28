@@ -1,0 +1,104 @@
+# SYNTHETIC ground-truth output for case-defaults-partx, in the form26as-parser.md section-9 shape.
+# Computed twice (spec-literal and first-principles) and reconciled; both agree.
+# Both PART-I deductors book Final (F) => secured; claimable = 50000 + 20000 = 70000, at_risk = 0.
+# PART-X carries one default row against MUMX12345Z, a claimed deductor => DEDUCTOR_DEFAULT_PRESENT
+# (warn, not blocking): the deposit may be unsecured despite an F-looking summary. The booking-status
+# gate is unchanged, so the credit stays claimable and is only flagged, never silently moved to at-risk.
+# total_default = 12000 (short payment) + 0 (short deduction) + 2000 (234E) + 1500 (220(2)) = 15500.
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes:
+    - "form16-parser output"
+    - "ais-tis-parser output"
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "DEDUCTOR_DEFAULT_PRESENT"
+
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: true
+
+deductors:
+  - name: "ORION CAPITAL ADVISORS PRIVATE LIMITED"
+    tan: "MUMX12345Z"
+    total_amount_credited: 500000
+    total_tax_deducted: 50000
+    total_tds_deposited: 50000
+    transactions:
+      - section: "194A"
+        transaction_date: "2025-06-15"
+        booking_status: "F"
+        date_of_booking: "2025-07-20"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 50000
+        tds_deposited: 50000
+  - name: "HELIOS BROADCAST NETWORK LIMITED"
+    tan: "DELX54321Y"
+    total_amount_credited: 200000
+    total_tax_deducted: 20000
+    total_tds_deposited: 20000
+    transactions:
+      - section: "194K"
+        transaction_date: "2025-08-10"
+        booking_status: "F"
+        date_of_booking: "2025-09-12"
+        remarks: null
+        amount_credited: 200000
+        tax_deducted: 20000
+        tds_deposited: 20000
+
+credit_ledger:
+  by_section:
+    "194A":
+      secured: 50000
+      at_risk: 0
+    "194K":
+      secured: 20000
+      at_risk: 0
+  by_deductor:
+    - tan: "MUMX12345Z"
+      name: "ORION CAPITAL ADVISORS PRIVATE LIMITED"
+      secured: 50000
+      at_risk: 0
+    - tan: "DELX54321Y"
+      name: "HELIOS BROADCAST NETWORK LIMITED"
+      secured: 20000
+      at_risk: 0
+  claimable_tds_total: 70000
+  at_risk_tds_total: 0
+  tcs_total: null
+
+payer_compliance:
+  part_viii_present: false
+  rows: []
+
+defaults:
+  - tan: "MUMX12345Z"
+    name: "ORION CAPITAL ADVISORS PRIVATE LIMITED"
+    financial_year: "2025-26"
+    short_payment: 12000
+    short_deduction: 0
+    late_fee_234e: 2000
+    interest_220_2: 1500
+    total_default: 15500
+    claimed_deductor: true
+
+reconciliation:
+  form16:
+    present: false
+    deltas: []
+  ais:
+    present: false
+    precedence: "26as"
+    deltas: []
+  zero_withholding_employers: []

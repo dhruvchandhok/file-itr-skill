@@ -1,0 +1,51 @@
+# SYNTHETIC FIXTURE checks - case-part1-nesting.
+# One jq boolean per line. Run each with: jq -e '<expr>' actual.json
+# Comment lines start with '#'. A jq error is a failure, not a pass.
+# Paths are section-9 output-schema paths (meta/blocking/flags/parts_present/deductors/
+# credit_ledger/payer_compliance/defaults/reconciliation).
+
+# Nesting: every deductor object carries tan, name and a non-empty transactions array.
+[.deductors[] | has("tan") and has("name") and has("transactions") and (.transactions | length > 0)] | all
+
+# P1.1 Deductor total identity: each deductor's total_tds_deposited equals the sum of its
+# transaction deposits, within tolerance.
+[.deductors[] | (((.total_tds_deposited) - ([.transactions[].tds_deposited] | add)) | fabs) <= 1.0] | all
+
+# P1.2 Zero is not absence: the dividend deductor keeps BOTH rows, including the zero-tax one.
+([.deductors[] | select(.tan == "DELX20002Y") | .transactions[]] | length) == 2
+
+# P1.2 The zero-tax dividend row is present with tax_deducted == 0 (found-and-zero, not dropped).
+([.deductors[] | select(.tan == "DELX20002Y") | .transactions[] | select(.tax_deducted == 0)] | length) == 1
+
+# P1.2 zero != null: every retained transaction has a read (non-null) tax_deducted.
+[.deductors[].transactions[] | .tax_deducted != null] | all
+
+# P1.3 Booking status is read, never defaulted: the interest deductor's row is Unmatched.
+([.deductors[] | select(.tan == "BLRX30003W") | .transactions[] | .booking_status] | index("U")) != null
+
+# Computed VALUE: the salary deductor's total_tds_deposited.
+(([.deductors[] | select(.tan == "MUMX10001Z") | .total_tds_deposited][0]) - 182000 | fabs) <= 1.0
+
+# Computed VALUE: claimable credit is secured-only (192 + secured 194), the Unmatched 194A excluded.
+((.credit_ledger.claimable_tds_total) - 190500 | fabs) <= 1.0
+
+# Computed VALUE: at-risk total is exactly the Unmatched 194A deposit.
+((.credit_ledger.at_risk_tds_total) - 12000 | fabs) <= 1.0
+
+# The zero-tax line contributes 0 to credit yet the deductor is still summed: secured 194 == 8500.
+((.credit_ledger.by_section["194"].secured) - 8500 | fabs) <= 1.0
+
+# Salary (192) is kept separate from non-salary and is fully secured.
+((.credit_ledger.by_section["192"].secured) - 182000 | fabs) <= 1.0 and ((.credit_ledger.by_section["192"].at_risk) | fabs) <= 1.0
+
+# A non-empty at-risk set raises the warn flag, not a blocking one.
+(.flags | index("TDS_CREDIT_AT_RISK")) != null and ((.blocking | length) == 0)
+
+# PART-I present; empty parts rendered "No Transactions Present" read as not-present, not malformed.
+.parts_present.I == true and .parts_present.IV == false and .parts_present.VI == false and .parts_present.VIII == false
+
+# PART-VI empty: tcs_total is null (found-nothing), never a fabricated 0.
+.credit_ledger.tcs_total == null
+
+# PART-IV/PART-VIII role split preserved: payer_compliance is separate from the credit ledger.
+(has("payer_compliance")) and (.credit_ledger | has("payer_compliance") | not) and (.payer_compliance.part_viii_present == false)

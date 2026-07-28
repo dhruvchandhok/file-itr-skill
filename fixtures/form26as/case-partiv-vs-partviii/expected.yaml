@@ -1,0 +1,106 @@
+# SYNTHETIC ground truth for case-partiv-vs-partviii. Every PAN, TAN, name, amount, date,
+# acknowledgement and certificate number is invented; nothing derives from any real statement.
+#
+# Behaviour under test: PART-IV (assessee as payee, 194-IB rent credited TO him) feeds the
+# credit ledger; PART-VIII (assessee as payer: 194-IA property purchase) is a compliance record,
+# never credit. The two roles are never merged. s.195 rent to the NRI landlord is NOT in PART-VIII
+# (it flows via 27Q to the landlord's PART-I), so it is correctly absent here.
+#
+# Written from the AGREED figures of a double entry:
+#   (a) form26as-parser.md read literally (section 5 role split), and
+#   (b) the statutory roles from first principles with the spec ignored.
+# Both agree on every rupee: claimable credit = 185000 (192) + 7200 (194IB) = 192200;
+# payer compliance = 60000 (194IA) only, carried separately; no 195 row exists.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes:
+    - "form16-parser output"
+    - "ais-tis-parser output"
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking: []
+
+flags: []
+
+parts_present:
+  I: true
+  IV: true
+  VI: false
+  VIII: true
+  X: false
+
+# PART-I deductors only (section 2 is PART-I nested extraction). The salary employer.
+deductors:
+  - name: "NOVEMBRA SOFTWARE INDIA PRIVATE LIMITED"
+    tan: "MUMX44821Z"
+    total_amount_credited: 2450000
+    total_tax_deducted: 185000
+    total_tds_deposited: 185000
+    transactions:
+      - section: "192"
+        transaction_date: "2025-09-30"
+        booking_status: "F"
+        date_of_booking: "2025-10-12"
+        remarks: null
+        amount_credited: 1225000
+        tax_deducted: 92500
+        tds_deposited: 92500
+      - section: "192"
+        transaction_date: "2026-03-31"
+        booking_status: "F"
+        date_of_booking: "2026-04-10"
+        remarks: null
+        amount_credited: 1225000
+        tax_deducted: 92500
+        tds_deposited: 92500
+
+# PART-I 192 secured + PART-IV 194IB secured. PART-VIII figures are NOT here.
+credit_ledger:
+  by_section:
+    "192":
+      secured: 185000
+      at_risk: 0
+    "194IB":
+      secured: 7200
+      at_risk: 0
+  by_deductor:
+    - tan: "MUMX44821Z"
+      name: "NOVEMBRA SOFTWARE INDIA PRIVATE LIMITED"
+      secured: 185000
+      at_risk: 0
+    - tan: "BBBPY2210R"
+      name: "SUHANI R DEODHAR"
+      secured: 7200
+      at_risk: 0
+  claimable_tds_total: 192200
+  at_risk_tds_total: 0
+  tcs_total: null
+
+# PART-VIII: the assessee's own deductions as buyer/tenant. Compliance only, never credit.
+payer_compliance:
+  part_viii_present: true
+  rows:
+    - section: "194IA"
+      role: "buyer"
+      counterparty_name: "MEHUL K TANWAR"
+      counterparty_pan: "CCCPX5567S"
+      transaction_date: "2025-11-22"
+      transaction_amount: 6000000
+      booking_status: "F"
+      tds_deposited: 60000
+
+defaults: []
+
+reconciliation:
+  form16:
+    present: false
+    deltas: []
+  ais:
+    present: false
+    precedence: "26as"
+    deltas: []
+  zero_withholding_employers: []
