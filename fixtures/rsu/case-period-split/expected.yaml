@@ -1,0 +1,68 @@
+# expected.yaml - ground-truth RSU period-split parse for fixtures/rsu/case-period-split/
+# SYNTHETIC FIXTURE - every amount, share count, price, date, name, and surrogate is invented.
+# FY 2025-26 / AY 2026-27. Behaviour under test: period-split routing across three feeds.
+#
+# Three vests route by period, verified by DOUBLE ENTRY (spec-literal vs bare statute; both agree):
+#   Feb-2025 vest  -> FY 2024-25 salary (NOT this year's salary_feed); CG in FY 2024-25 (NOT cg_feed);
+#                     retained lot held through CY 2025 -> Schedule FA A3 (CY 2025).
+#   Dec-2025 vest  -> salary_feed (FY 2025-26) + cg_feed disposal + Schedule FA A3 (CY 2025).
+#   Jan-2026 vest  -> salary_feed (FY 2025-26) + cg_feed disposal; CY 2026 asset -> future_fa_seed,
+#                     NEVER the filed Schedule FA A3.
+# Rule 115 INR figures agree under both readings (Rule 115 is the statutory resident FX mechanism).
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "rsu-shareworks"
+  tolerance: 1.0
+
+blocking: []
+flags:
+  - FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER
+  - FUTURE_FA_SEED_PRESENT
+  - FTC_SOURCE_ALLOCATION_UNEVIDENCED
+
+# --- Section 5: period-basis routing ---
+salary_feed:
+  period: "fy_2025_26"
+  per_vest_count: 2               # Dec-2025 + Jan-2026; Feb-2025 excluded (FY 2024-25)
+  release_dates: ["2025-12-10", "2026-01-20"]
+  perquisite_usd_total: 19000     # 10000 + 9000
+  perquisite_inr_total: 1610000   # 845000 (Dec @ 84.50) + 765000 (Jan @ 85.00)
+  per_vest:
+    - lot_id: "ZPHY-2025-12-10"
+      perquisite_usd: 10000        # fmv 50 x released 200
+      perquisite_inr: 845000       # Rule 115 rate_date 2025-11-30 @ 84.50
+    - lot_id: "ZPHY-2026-01-20"
+      perquisite_usd: 9000         # fmv 60 x released 150
+      perquisite_inr: 765000       # Rule 115 rate_date 2025-12-31 @ 85.00
+
+cg_feed:
+  period: "fy_2025_26"
+  stcg_foreign_slab_lot_count: 2  # Dec-2025 + Jan-2026 trades; Feb-2025 trade is FY 2024-25
+  stcg_foreign_slab_lots: ["ZPHY-2025-12-10", "ZPHY-2026-01-20"]
+  gain_inr: 18620                  # 13520 + 5100
+
+# --- Section 6: Schedule FA (CY 2025, per lot) ---
+schedule_fa_feed:
+  period: "cy_2025"
+  required: true                   # residential_status ROR (evidence)
+  a2_rows: 1
+  expected_accounts: 1
+  a3_rows: 2                       # Feb-2025 + Dec-2025; Jan-2026 excluded (CY 2026)
+  expected_lots_held_anytime_in_cy: 2
+  a3_lot_ids: ["ZPHY-2025-02-14", "ZPHY-2025-12-10"]
+
+# --- Section 5.1: Jan-Mar 2026 quarantine ---
+future_fa_seed:
+  not_fileable_for_ay_2026_27: true
+  lot_count: 1
+  lot_ids: ["ZPHY-2026-01-20"]
+
+# --- Bidirectional contamination guarantees ---
+contamination:
+  feb_2025_in_salary_feed: false
+  jan_2026_in_schedule_fa_a3: false
+  future_seed_lot_in_a3: false
+  salary_entries_carry_fa_fields: false
+  a3_rows_carry_salary_fields: false

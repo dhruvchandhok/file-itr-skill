@@ -1,0 +1,49 @@
+# case-high-impact-facts. One jq boolean per line, each preceded by the behaviour it guards.
+# Behaviour: an asserted (operator_unverified) high-impact fact does NOT unblock its dependent
+# statutory decision. It stays blocking absent evidence or a human_signed_override.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# asserted RNOR must NOT silently suppress Schedule FA: gate unresolved, required stays null, blocking raised
+(.facts.residential_status.provenance == "asserted") and (.schedule_fa_feed.required == null) and ((.blocking | index("SCHEDULE_FA_GATE_UNRESOLVED")) != null)
+
+# asserted RNOR must NOT resolve the ROR gate to required=false (that would drop the foreign-asset disclosure)
+(.schedule_fa_feed.required != false)
+
+# asserted india withholding must NOT suppress the FTC gate: blocking raised, resolved jurisdiction stays null
+(.facts.withholding_jurisdiction.provenance == "asserted") and ((.blocking | index("WITHHOLDING_JURISDICTION_UNVERIFIED")) != null) and (.ftc_gate.withholding_jurisdiction == null)
+
+# asserted sbi_ttbr leaves every INR figure it feeds null and blocks; the USD figures still stand
+(.facts.sbi_ttbr.provenance == "asserted") and ((.blocking | index("SBI_TTBR_UNVERIFIED")) != null) and (.salary_feed.perquisite_inr_total == null) and (.cg_feed.stcg_foreign_slab.gain_inr == null)
+
+# asserted fa_peak leaves that lot's peak value AND date null and blocks (per lot), never max(quarter-end)
+((.blocking | index("FA_PEAK_MISSING")) != null) and (.schedule_fa_feed.a3[0].peak_value_inr == null) and (.schedule_fa_feed.a3[0].peak_date == null)
+
+# null is propagated as null, never defaulted to 0 (design #6): the nulled INR is of type null
+((.salary_feed.perquisite_inr_total | type) == "null") and ((.cg_feed.stcg_foreign_slab.gain_inr | type) == "null")
+
+# asserted perquisite_in_form16 does NOT prove inclusion: included stays null, warn raised, never true
+(.salary_feed.perquisite_included == null) and ((.flags | index("PERQUISITE_INCLUSION_UNVERIFIED")) != null)
+
+# no asserted fact was used to unblock the FTC feed: creditable US tax and FSI/TR stay null
+(.ftc_gate.creditable_us_tax_inr == null) and (.ftc_gate.fsi == null) and (.ftc_gate.tr == null)
+
+# the foreign-asset disclosure is NOT dropped: FA rows are still surfaced by exact COUNT for human resolution
+(.schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy) and (.schedule_fa_feed.a3_rows == 1) and (.schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts) and (.schedule_fa_feed.a2_rows == 1)
+
+# every named high-impact blocker is present together (all four asserted facts stay blocking, none unblocked)
+(["SBI_TTBR_UNVERIFIED","SCHEDULE_FA_GATE_UNRESOLVED","WITHHOLDING_JURISDICTION_UNVERIFIED","FA_PEAK_MISSING"] as $need | .blocking as $got | ($need | all(. as $f | ($got | index($f)) != null)))
+
+# computed VALUE: per-vest USD perquisite == fmv_at_vest_usd * quantity_released, and stands while INR is null
+((.salary_feed.per_vest[0].perquisite_usd) - 4250.00 | fabs) <= 1.0 and (.salary_feed.per_vest[0].perquisite_inr == null)
+
+# computed VALUE: salary perquisite USD total
+((.salary_feed.perquisite_usd_total) - 4250.00 | fabs) <= 1.0
+
+# computed VALUE: sell-to-cover STCG in USD = (wa_sale_price - fmv_at_vest) * quantity_sold, cost basis is FMV not $0
+((.cg_feed.stcg_foreign_slab.lots[0].gain_usd) - 32.90 | fabs) <= 1.0 and (.cg_feed.stcg_foreign_slab.lots[0].fmv_at_vest_usd > 0)
+
+# foreign gains never land in an Indian listed-equity bucket (design #1)
+(.cg_feed | (has("stcg_111a") or has("ltcg_112a") or has("slab_50aa")) | not)
+
+# a non-empty blocking array means do not file without human resolution
+((.blocking | length) > 0)

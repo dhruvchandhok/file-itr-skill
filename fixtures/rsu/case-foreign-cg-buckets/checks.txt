@@ -1,0 +1,40 @@
+# foreign-cg-buckets: foreign lots never land in an Indian listed-equity / debt bucket (design #1, 9.1 check 1)
+(.cg_feed | has("stcg_111a") or has("ltcg_112a") or has("slab_50aa") | not)
+# foreign-cg-buckets: the two explicit foreign buckets are the ones present
+(.cg_feed | has("stcg_foreign_slab") and has("ltcg_112_foreign"))
+# foreign-cg-buckets: s.112 foreign bucket carries the 12.5% tax rate and NO indexation (9.1 check 2)
+(.cg_feed.ltcg_112_foreign.rate == 0.125 and .cg_feed.ltcg_112_foreign.indexation == false)
+# foreign-cg-buckets: the short-term foreign bucket is taxed at slab, not a fixed rate
+(.cg_feed.stcg_foreign_slab.rate == "slab")
+# foreign-cg-buckets: NO Rs 1,25,000 exemption field exists on cg_feed or either foreign bucket (112A-only, excluded here)
+((.cg_feed | has("exemption")) or (.cg_feed.ltcg_112_foreign | has("exemption")) or (.cg_feed.stcg_foreign_slab | has("exemption")) | not)
+# foreign-cg-buckets VALUE: net short-term foreign gain in INR = sum of both lots (7943 + -4225)
+((.cg_feed.stcg_foreign_slab.gain_inr) - 3718 | fabs) <= 1.0
+# foreign-cg-buckets VALUE: full value of consideration in INR (206518 + 164775)
+((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - 371293 | fabs) <= 1.0
+# foreign-cg-buckets VALUE: cost of acquisition in INR = FMV-at-vest basis, never $0 (198575 + 169000)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - 367575 | fabs) <= 1.0
+# foreign-cg-buckets: bucket gain reconciles by construction (FVC - COA - expenditure == gain)
+(((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - (.cg_feed.stcg_foreign_slab.expenditure_inr) - (.cg_feed.stcg_foreign_slab.gain_inr)) | fabs) <= 1.0
+# foreign-cg-buckets COUNT: exactly two disposal lots sit in the slab bucket (loss lot is NOT dropped or misrouted)
+(.cg_feed.stcg_foreign_slab.lots | length) == 2
+# foreign-cg-buckets COUNT: the s.112 bucket is present but unpopulated in-year (sell-to-cover holds <= 24 months)
+(.cg_feed.ltcg_112_foreign.lots | length) == 0
+# foreign-cg-buckets VALUE: the sell-to-cover loss lot lands in the slab bucket with its sign preserved (-4225)
+((.cg_feed.stcg_foreign_slab.lots[1].gain_inr) - -4225 | fabs) <= 1.0
+# foreign-cg-buckets: 24-month test — both lots held <= 24 months are classified stcg_foreign_slab
+(.cg_feed.stcg_foreign_slab.lots | all(.holding_le_24_months == true and .classification == "stcg_foreign_slab"))
+# foreign-cg-buckets VALUE: holding period of lot A is 1 day (sell-to-cover), short-term short of the 24-month boundary
+((.cg_feed.stcg_foreign_slab.lots[0].holding_days) - 1 | fabs) <= 0.5
+# foreign-cg-buckets: cost basis is the positive FMV-at-vest, never the $0 award price (s.49(2AA))
+(.cg_feed.stcg_foreign_slab.lots | all(.fmv_at_vest_usd > 0 and .cost_inr > 0))
+# foreign-cg-buckets: an fx sub-object per figure on the bucket, rule 115
+((.cg_feed.stcg_foreign_slab.fx_consideration | has("rate") and has("rate_date") and .rule == "115") and (.cg_feed.stcg_foreign_slab.fx_cost | has("rate") and has("rate_date") and .rule == "115"))
+# foreign-cg-buckets: an fx sub-object per figure on every lot, rule 115
+(.cg_feed.stcg_foreign_slab.lots | all((.fx_cost.rule == "115") and (.fx_consideration.rule == "115") and (.fx_cost | has("rate")) and (.fx_consideration | has("rate"))))
+# foreign-cg-buckets: the s.112 foreign bucket also carries fx sub-objects keyed to rule 115
+((.cg_feed.ltcg_112_foreign.fx_consideration.rule == "115") and (.cg_feed.ltcg_112_foreign.fx_cost.rule == "115"))
+# foreign-cg-buckets: Rule 115A named as excluded on the resident path (never Rule 115A)
+(.meta.rule_115a_excluded == true)
+# foreign-cg-buckets: cg_feed keeps its own FY period key (not summed across the CY FA feed)
+(.cg_feed.period == "fy_2025_26")

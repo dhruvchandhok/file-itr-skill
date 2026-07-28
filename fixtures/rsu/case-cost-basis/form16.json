@@ -1,0 +1,9 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Invented values. Consumed form16-parser output shape.",
+  "consolidated": {
+    "employer_tan": "BLRX00000W",
+    "gross_salary_17_1": 3600000,
+    "perquisites_17_2": 600000,
+    "tds_total": 480000
+  }
+}

@@ -1,0 +1,51 @@
+SYNTHETIC FIXTURE. Every name, ticker, date, amount, share count, price, CUSIP, account and
+order reference below is invented for testing the RSU equity parser. Issuer is an INVENTED
+company (Aetherforge Robotics, Inc. / AETH), not the real Shareworks issuer. This is a
+pdftotext -layout render mock of one per-vest Release Confirmation.
+
+This vest straddles the year boundary: released 29-Dec-2025 (vest-month rate date 30-Nov-2025)
+but the sell-to-cover settled on Trade Date 05-Jan-2026 (transfer-month rate date 31-Dec-2025).
+
+                                                          Aetherforge Robotics, Inc.
+Release Confirmation                                      Shareworks by Morgan Stanley
+                                                          1 Synthetic Plaza, Testville
+                                                          Corporation Tax ID: 00-SYN0000
+                                                          Customer Service: 1-800-SYN-0000
+
+Grantee: A. Synthetic-Taxpayer
+Address: 12 Placeholder Marg, Bengaluru
+
+You sold 30.0000 shares at $44.000000 per share on Trade Date 05-Jan-2026
+
+Transaction Detail
+
+Security Name:            Aetherforge Robotics, Inc.     Total Gain (FMV x Quantity Released):   $3,200.00
+Trading Symbol:          AETH                            Aggregate Award Price:                  $0.00
+Plan Name:               Aetherforge 2019 EIP (RSU)      Taxable Compensation:                   $3,200.00
+Award Date:              20-Feb-2024
+Award Type:              RSU                             Tax Information
+Award ID:                U000102                         ***Total Tax Amount Due:                $1,320.00
+Award Price:             $0.0000
+Release Date:            29-Dec-2025
+Settlement Date:         31-Dec-2025
+**FMV @ Vest:            $40.0000
+Quantity Released:       80.0000
+Quantity Sold:           (30.0000)
+Net Quantity:            50.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $44.00/05-Jan-2026
+Sale PricexQuantity Sold:                     ($1,320.00)
+Less Total Release Cost:                      ($1,320.00)
+Net Proceeds:                                 $0.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                  $0.00
+Total Tax Amount Due:                         $1,320.00
+Total Release Cost:                           ($1,320.00)
+Primary Payment Method: STC
+Additional Tax Withholding:                   $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000102
+Morgan Stanley Smith Barney acted as agent.

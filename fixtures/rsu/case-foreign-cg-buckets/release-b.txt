@@ -1,0 +1,46 @@
+SYNTHETIC FIXTURE. Every value invented. Not a real document. Issuer/ticker are fabricated.
+pdftotext -layout render of a Shareworks-style Release Confirmation (vest event B, sell-to-cover LOSS).
+
+Release Confirmation                                        Aether Dynamics, Inc.
+                                                            Shareworks by Synthetic Broker
+                                                            1 Invented Way, Testville, CA 00000
+                                                            Corporation Tax ID: 00-SYN0000
+                                                            Customer Service: 800-555-0100
+
+Grantee: Synthetic Employee
+Address: 2 Fixture Road, Bengaluru
+
+You sold 25.0000 shares at $78.000000 per share on Trade Date 11-Apr-2025
+
+Transaction Detail
+
+Security Name:            Aether Dynamics, Inc.        Total Gain (FMV x Quantity Released):   $4800.00
+Trading Symbol:           AETH                         Aggregate Award Price:                  $0.00
+Plan Name:                Synthetic RSU Plan (R01)     Taxable Compensation:                   $4800.00
+Award Date:               15-Feb-2022
+Award Type:               RSU                          Tax Information
+Award ID:                 U000002                      ***Total Tax Amount Due:                $1950.00
+Award Price:              $0.0000
+Release Date:             10-Apr-2025
+Settlement Date:          12-Apr-2025
+**FMV @ Vest:             $80.0000
+Quantity Released:        60.0000
+Quantity Sold:            (25.0000)
+Net Quantity:             35.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $78.00/11-Apr-2025
+Sale PricexQuantity Sold:                     ($1950.00)
+Less Total Release Cost:                       ($1950.00)
+Net Proceeds:                                  $0.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $1950.00
+Total Release Cost:                            ($1950.00)
+Primary Payment Method:                        STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000002
+Morgan Stanley Smith Barney acted as agent.

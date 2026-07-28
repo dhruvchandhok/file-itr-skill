@@ -41,6 +41,18 @@ for f in $files; do
   # IFSC
   grep -Eq '\b[A-Z]{4}0[A-Z0-9]{6}\b' "$f" && note "$f: IFSC-shaped token"
 
+  # US SSN / ITIN (NNN-NN-NNNN). Never allowed in a fixture; W-8BEN carries a real one.
+  grep -Eq '\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b' "$f" && note "$f: SSN/ITIN-shaped token"
+
+  # US employer identification number / corporation tax id (NN-NNNNNNN). Fixtures use 00-SYN0000.
+  while read -r m; do
+    [ -z "$m" ] && continue
+    echo "$m" | grep -Eq '^00-SYN0000$' || note "$f: non-allowlisted US EIN-shaped token '$m'"
+  done < <(grep -oE '\b[0-9]{2}-[0-9]{7}\b' "$f" | sort -u)
+
+  # CUSIP (9 alnum, letters+digits). Fixtures use SYN000000. Real ones are issuer identifiers.
+  grep -Eq '\bCUSIP:? *[0-9A-Z]{9}\b' "$f" && ! grep -Eq 'CUSIP:? *SYN000000' "$f" && note "$f: CUSIP-shaped token"
+
   # e-Stamp certificate number. Real ones are IN-<state><long run>; fixtures use IN-SY######Z.
   while read -r m; do
     [ -z "$m" ] && continue

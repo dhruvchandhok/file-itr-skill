@@ -1,0 +1,68 @@
+# SYNTHETIC FIXTURE checks. One jq boolean per line, run with jq -e against ACTUAL
+# spec-computed output. A jq error is a failure, not a pass. Money uses ((.path)-N|fabs)<=1.0.
+# Behaviour under test: fa-acquisition-ledger. The CY acquisition ledger is required; a
+# Jan-Mar 2025 lot sold in-year must still appear in CY2025 FA A3; a3_rows equals
+# expected_lots_held_anytime_in_cy exactly (from the ledger, not the release confirms).
+
+# a3 row COUNT equals the ledger-derived expected count, exactly (not all(has())).
+.schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy
+
+# Exact literal: three lots held at any time in CY 2025.
+.schedule_fa_feed.a3_rows == 3
+
+# a3 array length agrees with the reported a3_rows (no phantom count).
+(.schedule_fa_feed.a3 | length) == .schedule_fa_feed.a3_rows
+
+# Ledger authority: expected lot count (3) exceeds the number of release confirms (2),
+# proving a prior-year open lot with no CY release confirm is still counted.
+.schedule_fa_feed.expected_lots_held_anytime_in_cy > .input_contract.release_confirms
+
+# The three ledger lot_ids are all present in a3 (set membership, alongside the count check).
+([.schedule_fa_feed.a3[].lot_id] | sort) == ["L1","L2","L3"]
+
+# THE behaviour: the Jan-Mar 2025 lot sold in-year (L2) is present in A3 and did not vanish.
+([.schedule_fa_feed.a3[] | select(.lot_id == "L2")] | length) == 1
+
+# L2 reports as closed before year-end: held_at_year_end false, closing null, proceeds present.
+(.schedule_fa_feed.a3[] | select(.lot_id == "L2") | (.held_at_year_end == false) and (.closing_value_inr == null) and (.gross_proceeds_inr != null))
+
+# Prior-year open lot L1 (no release confirm) is present and held at year end.
+(.schedule_fa_feed.a3[] | select(.lot_id == "L1") | .held_at_year_end == true)
+
+# L1 initial value is SOURCED (fa_initial_value fact), so it is populated and no blocking flag fires.
+(.schedule_fa_feed.a3[] | select(.lot_id == "L1") | .initial_value_inr != null)
+((.blocking | index("FACT_MISSING_FA_INITIAL_VALUE")) == null)
+
+# VALUE CHECK: L1 initial_value_inr = 4000 USD x 84.00 = 336000 (acquisition-date rate, from the fact).
+((.schedule_fa_feed.a3[] | select(.lot_id == "L1") | .initial_value_inr) - 336000 | fabs) <= 1.0
+
+# Anti-smuggle: L1 initial value is NOT the peak and NOT the closing value (never back-derived from either).
+(.schedule_fa_feed.a3[] | select(.lot_id == "L1") | (.initial_value_inr != .peak_value_inr) and (.initial_value_inr != .closing_value_inr))
+
+# Exactly one A3 lot is closed-in-year (held_at_year_end false): only L2.
+([.schedule_fa_feed.a3[] | select(.held_at_year_end == false)] | length) == 1
+
+# Every closed-in-year lot carries gross_proceeds and a null closing (a sold lot reports proceeds).
+([.schedule_fa_feed.a3[] | select(.held_at_year_end == false) | (.gross_proceeds_inr != null) and (.closing_value_inr == null)] | all)
+
+# VALUE CHECK: L2 peak_value_inr = 2880 USD x 85.00 = 244800.
+((.schedule_fa_feed.a3[] | select(.lot_id == "L2") | .peak_value_inr) - 244800 | fabs) <= 1.0
+
+# VALUE CHECK: L2 gross_proceeds_inr = 2760 USD x 85.80 = 236808.
+((.schedule_fa_feed.a3[] | select(.lot_id == "L2") | .gross_proceeds_inr) - 236808 | fabs) <= 1.0
+
+# A2 custodial account row count equals expected accounts, exactly.
+.schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts and .schedule_fa_feed.a2_rows == 1
+
+# ROR (evidence) so Schedule FA is required and emitted.
+.schedule_fa_feed.required == true
+
+# Ledger present and cardinality satisfied: neither FA cardinality nor NO_CY_LEDGER blocks.
+((.blocking | index("FA_A3_CARDINALITY")) == null) and ((.blocking | index("FA_A2_CARDINALITY")) == null) and ((.blocking | index("NO_CY_LEDGER")) == null)
+
+# Schedule FA runs on the calendar year while the other feeds run on the FY.
+.schedule_fa_feed.period == "cy_2025" and .salary_feed.period == "fy_2025_26"
+
+# The L2 lot is NOT double-counted into the FY capital-gains feed (deferred #3: retained
+# lot sold in a later period is carried only into Schedule FA, not a v0 CG computation).
+([.cg_feed.stcg_foreign_slab.lots[]?.lot_id] | index("L2")) == null

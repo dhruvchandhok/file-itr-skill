@@ -1,0 +1,66 @@
+# SYNTHETIC. Invented facts. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# VARIANT A (india_variant): behaviour (a). India source-allocation fact evidenced. The Release
+# Confirm "Total Tax Amount Due" is Indian s.192 TDS and reconciles to Form 16; NO FTC feed.
+# W-8BEN on file, yet no credit arises (design #4: W-8BEN is context, not a source-allocation fact).
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card (RBI reference), keyed by date"
+  rates:
+    "2025-04-30": 83.20   # last day of month before May vest / May sale
+    "2025-07-31": 83.60   # last day of month before Aug vest / Aug sale
+    "2025-11-10": 83.90   # FA peak date
+    "2025-12-31": 84.10   # FA year-end closing
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 16, employer Zephyr India Pvt Ltd"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "Employer payroll register; Form 16 TDS entry TAN MUMX12345Z"
+  override_reason: null
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "Passport days-in-India worksheet; s.6 test"
+  override_reason: null
+
+# The source-allocation fact (design #4, section 7.4). Here it establishes India-sourced
+# employment income with Indian payroll withholding and NO US wage tax: FTC is not enabled.
+source_allocation:
+  value: india_services_resident
+  state: present
+  provenance: evidence
+  evidence_ref: "Employer letter: services rendered in India; Indian tax resident; no Form 1042-S"
+  override_reason: null
+
+w8ben_on_file: true
+
+# Per-lot Schedule FA peaks (high-impact, evidenced), so no FA_PEAK_MISSING blocking.
+fa_peak:
+  - lot_id: ZPHR-2025-05
+    peak_value_inr: 228711
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+  - lot_id: ZPHR-2025-08
+    peak_value_inr: 197165
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+
+# No US dividend in this variant.
+dividend_income:
+  state: absent
+  provenance: null

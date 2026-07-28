@@ -1,0 +1,46 @@
+# SYNTHETIC FIXTURE. All values invented. No real rates/status/PII.
+# facts.yaml for the cost-basis case (section 0.3 three-state, provenance).
+# Every high-impact fact is evidence-backed so the run is clean and the CG INR
+# figures compute (design #2): the check target is the cost basis, not a block path.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI-TTBR-card-2025"
+  # Rule 115 keyed set (section 0.5). Vest month-before date and transfer month-before date.
+  rates:
+    "2025-04-30": 84.50   # last day of month before vest (salary + CG cost leg)
+    "2025-05-31": 85.00   # last day of month before transfer (CG consideration leg)
+    "2025-12-31": 86.00   # FA closing-date rate
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form12BA-2025-26-line-perquisite"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "payroll-TDS-statement-2025-05"
+  override_reason: null
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "passport-days-workings-2025-26"
+  override_reason: null
+
+# Per-lot FA peak (section 0.4 fa_peak_<lot>), evidence-backed.
+fa_peak:
+  - lot_id: "ZPHY-2025-05-15"
+    peak_value_inr: 480000
+    peak_date: "2025-11-30"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker-daily-high-2025"
+
+w8ben_on_file: true

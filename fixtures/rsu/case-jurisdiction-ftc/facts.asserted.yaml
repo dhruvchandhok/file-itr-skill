@@ -1,0 +1,64 @@
+# SYNTHETIC. Invented facts. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# VARIANT D (asserted_variant): design #2. withholding_jurisdiction = india is only ASSERTED
+# (operator_unverified), not evidenced. An asserted high-impact fact does NOT unblock its
+# dependent statutory decision: the FTC gate stays blocking (WITHHOLDING_JURISDICTION_UNVERIFIED).
+# An unverified "it was all Indian TDS" must not silently forgo or claim a credit.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card (RBI reference), keyed by date"
+  rates:
+    "2025-04-30": 83.20
+    "2025-07-31": 83.60
+    "2025-11-10": 83.90
+    "2025-12-31": 84.10
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 16, employer Zephyr India Pvt Ltd"
+  override_reason: null
+
+# ASSERTED only. This is the crux of design #2.
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: asserted
+  evidence_ref: null
+  override_reason: null
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "Passport days-in-India worksheet; s.6 test"
+  override_reason: null
+
+source_allocation:
+  value: india_services_resident
+  state: present
+  provenance: asserted
+  evidence_ref: null
+  override_reason: null
+
+w8ben_on_file: true
+
+fa_peak:
+  - lot_id: ZPHR-2025-05
+    peak_value_inr: 228711
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+  - lot_id: ZPHR-2025-08
+    peak_value_inr: 197165
+    peak_date: "2025-11-10"
+    state: present
+    provenance: evidence
+    evidence_ref: "Broker daily high 2025-11-10 x SBI TTBR"
+
+dividend_income:
+  state: absent
+  provenance: null

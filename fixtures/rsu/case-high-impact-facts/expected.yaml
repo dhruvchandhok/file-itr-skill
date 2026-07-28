@@ -1,0 +1,57 @@
+# SYNTHETIC FIXTURE. Every value invented. Frozen ONLY from agreed double-entry figures.
+# Double entry (both agree, so no defect):
+#   Reading A (rsu-equity-parser.md literal): section 0.4 keeps every asserted high-impact fact
+#     blocking; INR nulled by asserted sbi_ttbr; FA gate unresolved (required=null); FTC gate
+#     unresolved; peak nulled; inclusion unproven. USD figures stand.
+#   Reading B (bare statute): an unverified RNOR self-claim cannot drop a Black-Money-Act
+#     foreign-asset disclosure; FTC (Rule 128/s.90) needs evidenced foreign tax, not a self-claim;
+#     Rule 115 INR needs a real SBI TT rate; a quarter-end close is not the CY peak; Form 12BA, not
+#     a self-claim, proves inclusion. Same USD perquisite (s.17(2)(vi) FMV x released) and same
+#     STCG (s.49(2AA) basis = FMV, gain = (sale - FMV) x sold).
+# Agreement on every figure and every gate outcome -> CLEAN, expected frozen below.
+
+blocking:
+  - SBI_TTBR_UNVERIFIED
+  - SCHEDULE_FA_GATE_UNRESOLVED
+  - WITHHOLDING_JURISDICTION_UNVERIFIED
+  - FA_PEAK_MISSING
+flags:
+  - FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER
+  - PERQUISITE_INCLUSION_UNVERIFIED
+
+salary_feed:
+  perquisite_usd_total: 4250.00      # 42.50 FMV x 100 released
+  perquisite_inr_total: null          # asserted sbi_ttbr -> null, not 0
+  perquisite_included: null           # asserted Form-12BA claim does not prove inclusion
+  per_vest:
+    - trading_symbol: ZDYN
+      perquisite_usd: 4250.00
+      perquisite_inr: null
+
+cg_feed:
+  stcg_foreign_slab:
+    gain_inr: null
+    lots:
+      - lot_id: ZDYN-2025-08-15
+        gain_per_share_usd: 0.70      # 43.20 sale - 42.50 FMV
+        gain_usd: 32.90               # 0.70 x 47 sold
+        term: short                   # 0 months held, <= 24 -> slab
+        fmv_at_vest_usd: 42.50        # s.49(2AA) basis, never $0
+
+schedule_fa_feed:
+  required: null                      # asserted RNOR leaves the ROR gate unresolved
+  expected_accounts: 1
+  expected_lots_held_anytime_in_cy: 1
+  a2_rows: 1
+  a3_rows: 1
+  a3:
+    - lot_id: ZDYN-2025-08-15
+      peak_value_inr: null
+      peak_date: null
+
+ftc_gate:
+  withholding_jurisdiction: null      # asserted india does not resolve the gate
+  creditable_us_tax_inr: null
+  fsi: null
+  tr: null
+  form67_due: "2027-03-31"

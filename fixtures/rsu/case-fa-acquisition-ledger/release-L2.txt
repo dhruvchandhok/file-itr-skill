@@ -1,0 +1,44 @@
+SYNTHETIC FIXTURE. All values invented. Issuer name and ticker are invented (not the real issuer).
+Note: this vest is 20-Feb-2025, i.e. FY 2024-25 (prior FY) but CY 2025. It feeds Schedule FA only.
+
+                                                        Aether Systems, Inc.
+                                                        Shareworks by Morgan Stanley
+                                                        1 Market Plaza, Suite 400
+                                                        Corporation Tax ID: 00-SYN0000
+
+Release Confirmation
+
+You sold 20.0000 shares at $45.500000 per share on Trade Date 20-Feb-2025
+
+Transaction Detail
+
+Security Name:            Aether Systems, Inc.        Total Gain (FMV x Quantity Released):   $3,600.00
+Trading Symbol:          AETH                         Aggregate Award Price:                  $0.00
+Plan Name:               Aether 2019 EIP (R..)        Taxable Compensation:                   $3,600.00
+Award Date:              20-Feb-2023
+Award Type:              RSU                          Tax Information
+Award ID:                USYN0031                     ***Total Tax Amount Due:                $910.00
+Award Price:             $0.0000
+Release Date:            20-Feb-2025
+Settlement Date:         24-Feb-2025
+**FMV @ Vest:            $45.0000
+Quantity Released:       80.0000
+Quantity Sold:           (20.0000)
+Net Quantity:            60.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $45.50/20-Feb-2025
+Sale PricexQuantity Sold:                     ($910.00)
+Less Total Release Cost:                       ($910.00)
+Net Proceeds:                                  $0.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $910.00
+Total Release Cost:                            ($910.00)
+Primary Payment Method:                        STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000088
+Morgan Stanley Smith Barney acted as agent.

@@ -1,0 +1,70 @@
+# SYNTHETIC FIXTURE checks. One jq boolean per line, run with: jq -e '<line>' against the ACTUAL
+# parser output (/tmp/rsu-rate-dates-actual.json), never expected.yaml. A jq error is a failure.
+# Behaviour: Rule 115 date selection (perquisite = last day of month before vest; CG consideration =
+# last day of month before transfer) PLUS the UNSETTLED two-reading CG spread presented as equal
+# named fields, neither filed (spec 3.3).
+
+# rate-dates: perquisite fx rate_date is the last day of the month BEFORE the Aug-2025 vest (Jul 31)
+.salary_feed.per_vest[0].fx.rate_date == "2025-07-31"
+
+# rate-dates: the perquisite conversion is tagged Rule 115
+.salary_feed.per_vest[0].fx.rule == "115"
+
+# rate-dates VALUE: perquisite_inr uses the vest-month rate 83.20 (a transfer-rate mutation to 84.50 would give 359125 and fail)
+((.salary_feed.per_vest[0].perquisite_inr) - 353600 | fabs) <= 1.0
+
+# rate-dates: CG consideration fx rate_date is the last day of the month BEFORE the Sep-2025 transfer (Aug 31)
+.cg_feed.stcg_foreign_slab.fx_consideration.rate_date == "2025-08-31"
+
+# rate-dates: CG cost fx rate_date is the vest-month date (Jul 31), the s.49(2AA) basis crystallised at vest
+.cg_feed.stcg_foreign_slab.fx_cost.rate_date == "2025-07-31"
+
+# rate-dates: cost and consideration legs use DIFFERENT rate dates, so no single same-day rate serves both
+.cg_feed.stcg_foreign_slab.fx_cost.rate_date != .cg_feed.stcg_foreign_slab.fx_consideration.rate_date
+
+# rate-dates VALUE: consideration_inr uses transfer-month rate 84.50 (=44.0*47*84.50)
+((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - 174746 | fabs) <= 1.0
+
+# rate-dates VALUE: component-wise cost leg uses vest-month rate 83.20 (=42.5*47*83.20)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - 166192 | fabs) <= 1.0
+
+# rate-dates VALUE: single-rate cost leg converts the SAME basis at the transfer-month rate 84.50 (=42.5*47*84.50 = 168789)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr_single_rate) - 168789 | fabs) <= 1.0
+
+# rate-dates VALUE: component-wise gain = consideration(transfer rate) - cost(vest rate) = 8554
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr) - 8554 | fabs) <= 1.0
+
+# rate-dates VALUE: single-rate gain converts BOTH legs at the transfer date -> 174746 - 168789 = 5957
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr) - 5957 | fabs) <= 1.0
+
+# rate-dates VALUE: delta = single_rate - component_wise = -2597 (the spread the human sees)
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.delta) - (-2597) | fabs) <= 1.0
+
+# rate-dates: BOTH readings are equal-standing named fields; component-wise = consideration - component cost
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr) - ((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr)) | fabs) <= 1.0
+
+# rate-dates: single-rate = consideration - single-rate cost (both legs at the one transfer rate)
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr) - ((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr_single_rate)) | fabs) <= 1.0
+
+# rate-dates: NEITHER reading is THE filed figure - the pin withholds it
+.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null and .cg_feed.stcg_foreign_slab.gain_inr == null
+
+# rate-dates: the reading is pinned UNSETTLED, human confirmation required before filing
+.cg_feed.stcg_foreign_slab.rule115_interpretation.status == "PINNED_INTERPRETATION" and .cg_feed.stcg_foreign_slab.rule115_interpretation.confidence == "unsettled" and (.cg_feed.stcg_foreign_slab.rule115_interpretation.action | test("human confirmation required before filing"))
+
+# rate-dates: the competing statutory bases are both cited (s.49(2AA) INR cost vs Rule 115 Explanation 2)
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.component_wise_basis | test("49\\(2AA\\)")) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.single_rate_basis | test("Explanation 2"))
+
+# rate-dates: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance (flags[] is a STRING-code array parallel to blocking[])
+(.flags | index("RULE115_INTERPRETATION")) != null
+# rate-dates companion: the interpretation DETAIL lives in the dedicated rule115_interpretation field, both gain readings present and filed_figure withheld
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null)
+
+# rate-dates: both CG fx legs are tagged Rule 115
+.cg_feed.stcg_foreign_slab.fx_cost.rule == "115" and .cg_feed.stcg_foreign_slab.fx_consideration.rule == "115"
+
+# rate-dates: Rule 115A is named as excluded on the resident path
+.meta.rule_115a_excluded == true
+
+# rate-dates: the Rule 115A exclusion reason states it is non-residents only
+(.meta.rule_115a_exclusion_reason | test("non-resident"))

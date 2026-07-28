@@ -1,0 +1,49 @@
+### SYNTHETIC Shareworks Release Confirmation render. Every name, ticker, amount, share count,
+### date, CUSIP, account and order reference below is INVENTED for fixture use. Issuer and broker
+### are fabricated. Not derived from, and not comparable to, any real Release Confirmation.
+### Simulates: pdftotext -layout release.pdf out.txt   (AY 2026-27 / FY 2025-26)
+### Vest lot L3: ZPHY vested 15-May-2025, sell-to-cover, 60 net retained (a CY-2025 FA lot).
+
+Release Confirmation
+                                                        Zephyr Dynamics, Inc.
+                                                        Sharesuite by Meridian Stanley
+                                                        410 Placeholder Ave, Synth City
+                                                        Corporation Tax ID: 00-SYN0000
+                                                        Customer Service: 1-800-SYNTHET
+
+RIDDHI PLACEHOLDER SHARMA
+22 Fixture Lane, Bengaluru
+
+You sold 40.0000 shares at $82.000000 per share on Trade Date 17-May-2025
+
+Transaction Detail
+Security Name:            Zephyr Dynamics, Inc.        Total Gain (FMV x Quantity Released):   $8,000.00
+Trading Symbol:           ZPHY                         Aggregate Award Price:                  $0.00
+Plan Name:                Zephyr RSU Plan (R01)        Taxable Compensation:                   $8,000.00
+Award Date:               15-May-2023
+Award Type:               RSU                          Tax Information
+Award ID:                 USYN01                       ***Total Tax Amount Due:                $2,500.00
+Award Price:              $0.0000
+Release Date:             15-May-2025
+Settlement Date:          17-May-2025
+**FMV @ Vest:             $80.0000
+Quantity Released:        100.0000
+Quantity Sold:            (40.0000)
+Net Quantity:             60.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $82.00/17-May-2025
+Sale PricexQuantity Sold:                     ($3,280.00)
+Less Total Release Cost:                       ($2,500.00)
+Net Proceeds:                                  $780.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $2,500.00
+Total Release Cost:                            ($2,500.00)
+Primary Payment Method:                        STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000003
+Meridian Stanley Synth Barney acted as agent.

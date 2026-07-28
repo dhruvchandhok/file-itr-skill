@@ -1,0 +1,81 @@
+# SYNTHETIC FIXTURE. All values invented.
+# facts.yaml: three-state facts with provenance (spec section 0.3).
+# All high-impact facts are evidence-backed here so the FA feed is emitted and
+# nothing else blocks, isolating the fa-acquisition-ledger behaviour under test.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card FY2025-26 / CY2025"
+  rates:
+    "2024-11-15": 84.00   # L1 acquisition-date rate (initial value)
+    "2025-02-20": 86.50   # L2 acquisition-date rate (initial value)
+    "2025-04-30": 85.00   # L2 peak date
+    "2025-06-10": 85.80   # L2 disposal proceeds date
+    "2025-07-31": 87.50   # L1 peak date; also L3 salary/CG Rule 115 month-before rate
+    "2025-08-15": 87.00   # L3 acquisition-date rate (initial value)
+    "2025-11-28": 88.20   # L3 peak date; A2 account peak date
+    "2025-12-31": 88.50   # CY closing date
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "residency worksheet AY2026-27: 182+ days, ROR"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "payroll register: sell-to-cover remitted as s.192 TDS"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line 17(2)(vi) RSU perquisite"
+  override_reason: null
+
+# Per-lot CY peak facts (high-impact). USD peak value + peak date, evidence-backed.
+fa_peak:
+  - lot_id: L1
+    peak_value_usd: 5200.00       # 100 sh x $52.00 on peak date
+    peak_date: 2025-07-31
+    state: present
+    provenance: evidence
+    evidence_ref: "broker peak-value report L1"
+  - lot_id: L2
+    peak_value_usd: 2880.00       # 60 sh x $48.00 on peak date
+    peak_date: 2025-04-30
+    state: present
+    provenance: evidence
+    evidence_ref: "broker peak-value report L2"
+  - lot_id: L3
+    peak_value_usd: 4400.00       # 80 sh x $55.00 on peak date
+    peak_date: 2025-11-28
+    state: present
+    provenance: evidence
+    evidence_ref: "broker peak-value report L3"
+
+# Per-lot A3 initial value. Required only for a prior-year open lot with no CY release
+# confirm (L1); L2/L3 take their initial value from their release confirm's FMV @ Vest.
+fa_initial_value:
+  - lot_id: L1
+    initial_value_usd: 4000.00        # 100 sh x $40.00 acquisition FMV-at-vest
+    acquisition_date: 2024-11-15
+    state: present
+    provenance: evidence
+    evidence_ref: "prior ITR AY2025-26 Schedule FA A3 row L1 / broker acquisition record"
+
+# Account-level A2 peak (its own fact).
+fa_peak_account:
+  - account_ref: MSSYN004417
+    peak_value_usd: 9900.00       # 180 sh x $55.00
+    peak_date: 2025-11-28
+    state: present
+    provenance: evidence
+    evidence_ref: "broker account peak-value report"
+
+w8ben_on_file: true

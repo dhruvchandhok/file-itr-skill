@@ -1,0 +1,43 @@
+# checks for fixtures/rsu/case-form16-recon - behaviour "form16-recon" (SYNTHETIC fixture)
+# One jq boolean per line, each preceded by a comment naming the behaviour it guards.
+# Comment-only and blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Run with jq -e against the ACTUAL parser output (/tmp/rsu-f16recon/out.json), not expected.yaml.
+# Section 2.4: sum(perquisite_inr) <= form16 perquisites_17_2 + tol is the ONLY mechanical check;
+# a violation raises PERQUISITE_NOT_IN_FORM16 (blocking); inclusion needs the Form 12BA fact and
+# cannot be proven mechanically. The two double-entry readings agree on every figure asserted here.
+
+# form16-recon: per-vest perquisite INR sum to the computed 647600 (338000 + 309600)
+def fabs: if . < 0 then -. else . end; (([.salary_feed.per_vest[].perquisite_inr] | add) - 647600 | fabs) <= 1.0
+
+# form16-recon: the salary feed's own INR total equals that sum (647600), not 0, not null
+def fabs: if . < 0 then -. else . end; (.salary_feed.perquisite_inr_total != null) and ((.salary_feed.perquisite_inr_total - 647600 | fabs) <= 1.0)
+
+# form16-recon: the ONE mechanical check holds - sum(perquisite_inr) <= perquisites_17_2 + tol
+(.salary_feed.perquisite_inr_total) <= (.salary_feed.form16_perquisites_17_2 + .meta.tolerance)
+
+# form16-recon: necessary_condition_ok is true on this passing case
+.salary_feed.necessary_condition_ok == true
+
+# form16-recon: passing the inequality does NOT raise the blocking flag
+(.blocking | index("PERQUISITE_NOT_IN_FORM16")) == null
+
+# form16-recon: the blocking flag and necessary_condition_ok are exactly coupled (guards the violation branch too)
+if (.blocking | index("PERQUISITE_NOT_IN_FORM16")) then (.salary_feed.necessary_condition_ok == false) else (.salary_feed.necessary_condition_ok == true) end
+
+# form16-recon: inclusion cannot be proven mechanically - passing leaves perquisite_included null, never true
+.salary_feed.perquisite_included == null
+
+# form16-recon: an ASSERTED perquisite_in_form16 fact never sets inclusion true
+if (.facts.perquisite_in_form16.provenance == "asserted") then (.salary_feed.perquisite_included == null) else true end
+
+# form16-recon: unproven inclusion is a WARN (PERQUISITE_INCLUSION_UNVERIFIED in flags), never blocking
+(.flags | index("PERQUISITE_INCLUSION_UNVERIFIED")) != null and (.blocking | index("PERQUISITE_INCLUSION_UNVERIFIED")) == null
+
+# form16-recon: computed necessary-condition margin (perquisites_17_2 - sum) is 72400
+def fabs: if . < 0 then -. else . end; ((.salary_feed.form16_perquisites_17_2 - .salary_feed.perquisite_inr_total) - 72400 | fabs) <= 1.0
+
+# form16-recon: perquisite uses RELEASED quantity - per-vest USD perquisite == fmv * released
+def fabs: if . < 0 then -. else . end; [range(0; (.vests|length)) as $i | ((.vests[$i].fmv_at_vest_usd * .vests[$i].quantity_released) - (.salary_feed.per_vest[$i].perquisite_usd) | fabs) <= 1.0] | all
+
+# form16-recon: the sum is over ALL FY vests (both release confirms), not just one
+(.salary_feed.per_vest | length) == 2
