@@ -1,0 +1,95 @@
+# Each line is one jq boolean, preceded by a comment naming the behaviour it guards.
+# Run against the ACTUAL parser output for this fixture, not against expected.yaml.
+# A jq error is a failure, not a pass. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Behaviour under test: the s.195 rate is a conditional build-up over the surcharge ladder, whose
+# band comes from the sum this deductor pays this payee, so 31.2% is reached as a computed answer
+# and never as a hard-coded constant; s.206AA is a no-op where rates in force already exceed 20%;
+# s.195A grosses up where the contract is net of tax.
+
+# The fork is residential status, not quantum: a non-resident landlord has no threshold at all.
+(.landlord.residential_status == "non_resident") and (.withholding.section == "195") and (.withholding.threshold_applies == false) and (.withholding.threshold_amount_monthly == null)
+
+# The rate comes from the statute, never from the contract's clause 4.
+.withholding.rate_buildup.derived_from == "statute"
+
+# The build-up is emitted component-wise. A single effective_pct with no base and no cess is a
+# constant wearing a build-up's clothes.
+.withholding.rate_buildup | (.base_pct == 30) and (.cess_pct == 4) and has("surcharge_pct")
+
+# The band comes from the sum THIS deductor pays THIS payee, which the tenant knows exactly,
+# so the chain resolves: 650000 is far below 50,00,000, the surcharge is nil, the rate is 31.2.
+(.withholding.rate_buildup.surcharge_base != null) and (.withholding.rate_buildup.surcharge_base < 5000000) and (.withholding.rate_buildup.surcharge_pct == 0) and ((.withholding.rate_buildup.effective_pct - 31.2 | fabs) <= 0.001)
+
+# The band is determinable, so it does NOT block. Blocking an ordinary tenancy on a fact no
+# operator can supply leaves the tenant deducting nothing while s.201(1A) runs at 1% a month.
+([.blocking[] | select(. == "SURCHARGE_BAND_UNKNOWN")] | length) == 0
+
+# The selection is on the record, carrying the base it was made from.
+([.flags[] | select(.code == "SURCHARGE_BAND_FROM_PAYMENTS")] | length) == 1
+
+# Every blocking flag appears both as a bare string in blocking[] and as a full object in flags[].
+[.blocking[] as $c | ([.flags[] | select(.code == $c and .severity == "blocking")] | length) == 1] | all
+
+# ...and the converse: the expected blockers are actually THERE. Without this the check above is
+# satisfied by an empty blocking[], which is exactly how a dropped blocker escapes notice.
+(.blocking | sort) == ["CONTRACT_RATE_BELOW_STATUTE", "LANDLORD_PAN_REQUIRED_OVER_1L", "NO_FORM16_FEED"]
+
+# The human resolves a BAND, not a rate: the whole ladder is emitted as candidates.
+(.withholding.rate_buildup.candidates | length) >= 5
+
+# VALUE CHECK: every candidate satisfies effective = 30 * (1 + surcharge/100) * 1.04. This is the
+# check that catches a hand-typed ladder, which is how 31.2 becomes a constant in the first place.
+[.withholding.rate_buildup.candidates[] | ((.effective_pct) - (30 * (1 + .surcharge_pct / 100) * 1.04) | fabs) <= 0.001] | all
+
+# VALUE CHECK: the ladder actually spans the bands, so no implementation ships only the first row.
+([.withholding.rate_buildup.candidates[] | select(.surcharge_pct == 0) | .effective_pct] | first | . - 31.2 | fabs) <= 0.001 and ([.withholding.rate_buildup.candidates[] | select(.surcharge_pct == 10) | .effective_pct] | first | . - 34.32 | fabs) <= 0.001 and ([.withholding.rate_buildup.candidates[] | select(.surcharge_pct == 37) | .effective_pct] | first | . - 42.744 | fabs) <= 0.001
+
+# The fenced floor is for the case where the base itself is unknown. Here it is known, so the
+# floor is not emitted: a computed 31.2 and a floor of 31.2 side by side is the ambiguity the
+# floor exists to prevent.
+.withholding.surcharge_unknown_floor == null
+
+# The four lower Part II bands are settled and present. The above-5cr band is UNSETTLED between 37%
+# (Part II as written) and 25% (the s.115BAC(1A) proviso, now the default regime), so it is emitted
+# as two candidate readings, each tagged with the s195_above_5cr_surcharge interpretation, rather
+# than asserted as 37%-only. The lower four rows carry no interpretation tag.
+(.withholding.rate_buildup.candidates | length) == 6 and ([.withholding.rate_buildup.candidates[] | select(.band != "above_5Cr")] | length) == 4 and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | map(.surcharge_pct) | sort) == [25, 37] and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | all(.interpretation == "s195_above_5cr_surcharge"))
+
+# s.206AA is a no-op on the s.195 branch: applied in law, inoperative in arithmetic. It must not
+# set the rate to 20% (which would REDUCE the deduction) and must not add 20% to it.
+(.withholding.s206AA.applied == true) and (.withholding.s206AA.inoperative == true) and (.withholding.s206AA.rate_pct == null) and (.withholding.s206AA.cap_amount == null)
+
+# The 206AA no-op is reachable only because the PAN is genuinely absent; if the PAN were present
+# the invariant would be vacuous and this fixture would prove nothing.
+(.landlord.pan_present == false) and (([.flags[] | select(.code == "S206AA_INOPERATIVE_NR")] | length) == 1)
+
+# s.195A gross-up arises because the fee is genuinely net to the licensor with the tax borne by
+# the licensee. VALUE CHECK: 650000 / (1 - 0.312) = 944767.44, of which the tax is 294767.44.
+([.flags[] | select(.code == "NET_OF_TAX_GROSS_UP") | .severity] | first == "warn") and (.contract_reconciliation.net_of_tax_contract == true) and ((.withholding.per_payee[0].grossed_up_amount - 944767.44 | fabs) <= 1.0) and ((.withholding.per_payee[0].tds_amount - 294767.44 | fabs) <= 1.0)
+
+# VALUE CHECK: the aggregate rent the gross-up would apply to is the rent ACTUALLY PAID in the FY,
+# ten months at 65000, not the eleven contractual months and not the e-Stamp consideration price.
+((.withholding.per_payee[0].aggregate_rent) - 650000 | fabs) <= 1.0 and ((.tenancy.rent_paid_in_fy) - 650000 | fabs) <= 1.0 and (.withholding.per_payee[0].aggregate_rent != .document.estamp.consideration_price)
+
+# The contractual 5% is below even the no-surcharge floor, so it is classified as below-statute
+# without needing the band. The contract is compared, never consumed.
+(.contract_reconciliation.divergence == "below_statute") and (.contract_reconciliation.contract_rate_pct == 5)
+
+# A null rate must never leave the object silently quiet: on the s.195 branch, an unpopulated
+# effective_pct has to be accompanied by a blocking flag that explains it.
+if (.withholding.section == "195" and .withholding.rate_buildup.effective_pct == null) then ([.blocking[] | select(. == "SURCHARGE_BAND_UNKNOWN")] | length) > 0 else true end
+
+# RESOLVED in favour of the bare-Act derivation; see expected.yaml note D1. Part II of the
+# First Schedule keys the s.195 surcharge to the income "paid or likely to be paid and subject to
+# the deduction" BY THIS DEDUCTOR, not to the payee's total income. At 650000 of rent the aggregate
+# is below 50,00,000, so surcharge is 0 and 31.2% is a COMPUTED answer, not a floor.
+if (.withholding.section == "195" and .withholding.per_payee[0].aggregate_rent < 5000000) then (.withholding.rate_buildup.surcharge_pct == 0) and ((.withholding.rate_buildup.effective_pct - 31.2 | fabs) <= 0.001) else true end
+
+# hra_feed shape under NO_FORM16_FEED. Third fixture on the same condition, so the same pinned
+# 4.1 object shape as ../case-exposure and ../case-contract-mismatch.
+(.hra_feed | type) == "object"
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

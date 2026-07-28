@@ -1,0 +1,110 @@
+# SYNTHETIC FIXTURE. Second facts file for fixtures/hp/case-co-ownership, same cert.txt.
+# Every value invented. No figure, name or identifier here derives from any real document.
+#
+# Behaviour under test: s.26 FAILS. The deed conveys the property "jointly" without
+# quantifying either share, so the shares are not definite and ascertainable. The
+# operator has nonetheless written 0.50 / 0.50 into the file, which is precisely the
+# trap: the numbers sum to 1 and look computable. They must not be used. The property
+# is assessed as an AOP, which this spec does not compute.
+
+property_id: "PROP-SYNTH-1"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#recital-2"
+
+shares_definite_and_ascertainable:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-2#operative-part: conveys 'jointly', no share stated"
+
+co_owners:
+  value:
+    - ref: "CO-A"
+      name: "A SYNTHETIC OWNER"
+      share: 0.50
+      is_owner: true
+      is_borrower: true
+    - ref: "CO-B"
+      name: "B SYNTHETIC OWNER"
+      share: 0.50
+      is_owner: true
+      is_borrower: false
+  provenance: operator_unverified
+  source_ref: "operator note: assumed equal, deed does not say"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-2#operative-part"
+
+municipal_value:
+  value: 300000
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-1#assessment"
+
+fair_rent:
+  value: 340000
+  provenance: valuer_report
+  source_ref: "SYNTH-VALUER-1#para-4"
+
+standard_rent:
+  value: not_applicable
+  provenance: agreement
+  source_ref: "no rent-control notification for this ward"
+
+actual_rent_received:
+  value: 480000
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-3"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-1"
+
+unrealised_rent:
+  value: 0
+  provenance: agreement
+  source_ref: "SYNTH-LEASE-1#clause-3"
+
+municipal_taxes_paid_by_owner:
+  value: 36000
+  provenance: municipal_receipt
+  source_ref: "SYNTH-MUNI-1#receipt"
+
+completion_date:
+  value: "2019-11-20"
+  provenance: completion_certificate
+  source_ref: "SYNTH-OC-1"
+
+borrow_date:
+  value: "2018-06-10"
+  provenance: loan_sanction_letter
+  source_ref: "SYNTH-SANCTION-1"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: loan_sanction_letter
+  source_ref: "SYNTH-SANCTION-1#clause-1"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYNTH-F16-1#part-B"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-2#endorsement"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTH-DEED-2#operative-part"

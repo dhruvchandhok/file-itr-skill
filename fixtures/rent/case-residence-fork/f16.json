@@ -1,0 +1,21 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Invented figures. Stands in for form16-parser published output.",
+  "meta": {
+    "fy": "2025-26",
+    "ay": "2026-27",
+    "regime": "old"
+  },
+  "employers": [
+    {
+      "ref": "SYN-EMP-1",
+      "period_from": "2025-04-01",
+      "period_to": "2026-03-31"
+    }
+  ],
+  "consolidated": {
+    "gross_17_1": 2100000,
+    "section10_exemptions": {
+      "hra_10_13A": 0
+    }
+  }
+}

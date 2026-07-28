@@ -1,0 +1,111 @@
+# SYNTHETIC FIXTURE EXPECTATION. All identifiers, amounts and dates invented for this test.
+# Behaviour under test: rent-tds-hra-parser.md section 3.6. s.201(1A) 1% vs 1.5% by failure
+# type, s.234E Rs 200 per day capped at the statement TDS, s.271H one-year relief.
+#
+# DOUBLE ENTRY. Every figure below is one on which two independent derivations AGREE:
+#   (a) following section 3.6 of the spec literally, and
+#   (b) from ss.201(1A), 234E and 271H plus Rule 31A(4B), ignoring the spec.
+# Where the two derivations disagreed, or where the spec supplies no rule, the figure is
+# reported in the verifier output and NOT frozen here. See the trailing note.
+
+meta:
+  financial_year: "2025-26"
+  assessment_year: "2026-27"
+  parser_spec_version: "v0"
+  as_of_date: "2026-09-15"
+  tolerance: 1
+
+blocking:
+  - NO_FORM16_FEED          # HRA feed only; the withholding object and exposure still emit
+
+flags:
+  - NO_TEXT_LAYER
+  - CONTRACT_RATE_STALE
+  - CONTRACT_RATE_ABOVE_STATUTE
+  - EXECUTION_DATE_UNRECOVERABLE
+  - FACT_ASSERTED_UNVERIFIED
+
+withholding:
+  section: "194-IB"
+  tds_required: true
+  rate_pct: 2
+  tan_required: false
+  deduction_event:
+    when: last_month_of_fy_or_tenancy
+    month: "2026-03"
+  statement:
+    form: "26QC"
+    due: "2026-04-30"        # 30 days from the end of the deduction month
+  certificate:
+    form: "16C"
+    due: "2026-05-15"        # 15 days from the 26QC due date
+  per_payee:
+    - ref: "licensor_1"
+      aggregate_rent: 900000
+      tds_amount: 18000      # 2% of 900000
+
+exposure:
+  as_of_date: "2026-09-15"
+  tds_deducted: 18000
+  tds_deposited: 18000
+  s201_default: false        # deducted and, by the as-of date, deposited
+
+  s201_proviso:
+    route: "Form 26A"
+    verified_for_non_resident_payee: null
+
+  s201_1A:
+    basis: deducted_not_deposited   # predicate is the deduction fact, not lateness
+    rate_pct_applied: 1.5
+    from_date: "2026-03-31"
+    to_date: "2026-09-15"
+    months: 7                # month or part: Mar Apr May Jun Jul Aug Sep, never pro-rated
+    amount: 1890             # 18000 x 1.5% x 7
+
+  s234E:
+    statement_due_date: "2026-04-30"
+    statement_filed_date: "2026-09-15"
+    days_late: 138
+    rate_per_day: 200
+    amount_uncapped: 27600   # 200 x 138
+    cap_amount: 18000        # the TDS in that statement
+    capped_at_statement_tds: true
+    amount: 18000            # cap binds, 27600 is not the charge
+
+  s271H:
+    exposed: true
+    range_min: 10000
+    range_max: 100000
+    relief_available: true
+    relief_basis: "s.271H(3): statement within one year of the due date, with tax, fee and interest paid"
+    relief_deadline: "2027-04-30"
+    days_remaining_for_relief: 227
+
+  total: 19890               # 1890 interest + 18000 capped fee
+  advisory_only: true
+  auto_file: false
+
+# NO_FORM16_FEED blocks the exemption figure, not the container. Spec 4.1 pins the object
+# shape: the object is always emitted and the nulls sit in its fields. Same condition and same
+# shape as ../case-contract-mismatch and ../case-rate-build-up.
+hra_feed:
+  computable: false          # the parser's own answer, unrecoverable from an absent object
+  segments: []               # no segment derivable without the feed; empty, not null
+  exempt_if_old_regime: null # not determinable, so null and never 0
+  exempt_if_new_regime: 0    # computed and disallowed whatever the feed says
+  exempt_bounds: null        # no DA ambiguity to bound; nothing was computed at all
+  landlord_pan_required: true  # rent paid in the FY 900000 > 100000; keyed off rent, not Form 16
+  form16_crosscheck:
+    employer_granted_hra_10_13A: null
+    computed: null
+    status: "UNCOMPUTED"
+
+# NOT FROZEN, reported instead:
+#  - `exposure.total` has no composition rule anywhere in the spec. The 19890 above is the sum
+#    of the two crystallised money charges, with the s.271H penalty out because the relief is
+#    available and the principal out because it is deposited. Both derivations reach 19890 by
+#    that reading, but the reading is the verifier's, not the spec's.
+#  - `range_min`, `range_max`, `amount_uncapped`, `cap_amount`, `statement_due_date`,
+#    `from_date`, `to_date`, `advisory_only` and `auto_file` are absent from the spec's
+#    section 6 schema. They are carried here because the behaviour cannot be checked without
+#    them, not because the spec emits them.

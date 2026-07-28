@@ -1,0 +1,127 @@
+# interest-caps checks. One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Checks 1-17 encode figures on which both independent passes agreed.
+# Checks 18-20 encode the fourth proviso to s.24: the aggregate ceiling is a flat Rs 2,00,000.
+# They were the DEFECT WITNESSES for the "lower of the applicable rungs" reading that section 3.4
+# used to carry; that section now states the flat aggregate, so they hold against it.
+
+# every fact is evidence-backed and present, so nothing blocks and no figure is null
+(.blocking | length) == 0
+
+# self-occupied annual value is nil u/s 23(2), so the whole pre-interest chain is zero
+[.co_owners[] | .schedule_hp.gross_rent_or_letable_value == 0 and .schedule_hp.annual_value == 0 and .schedule_hp.standard_deduction_24a == 0] | all
+
+# the ladder did NOT drop property A to a 30k rung: post-1999 acquisition loan completed inside
+# 5 years of the end of the FY of borrowing is rung 4
+[.co_owners[] | .interest_24b.cap_rung == "standard"] | all
+
+# the 5-year test runs from the end of the FY of borrowing, not the borrow date: FY 2015-16 ends
+# 31-03-2016, completion 20-08-2017 is inside, so no not_completed_5y rung
+[.co_owners[] | .interest_24b.cap_rung != "not_completed_5y"] | all
+
+# computed VALUE: s.24(b) gross per co-owner is the ACCRUED figure times share, 380000 x 0.5
+[.co_owners[] | ((.interest_24b.gross) - 190000 | fabs) <= 1.0] | all
+
+# gross uses interest debited, never the repayment-side interest paid (372000 x 0.5 = 186000)
+[.co_owners[] | ((.interest_24b.gross) - 186000 | fabs) > 1.0] | all
+
+# the breakup invariant holds, so the Charges line was parsed out rather than folded into interest
+((.certificate.repayment_total) - (.certificate.repayment_principal + .certificate.repayment_interest + .certificate.repayment_charges) | fabs) <= 1.0
+
+# charges never reach the interest deduction: gross is debited x share, with 4800 x 0.5 not added
+. as $r | [$r.co_owners[] | ((.interest_24b.gross) - (($r.certificate.interest_debited * .share) + ($r.certificate.repayment_charges * .share)) | fabs) > 1.0] | all
+
+# the cap is PER CO-OWNER, not per property: two equal co-owners carry the same ceiling
+(.co_owners[0].interest_24b.cap_applied) == (.co_owners[1].interest_24b.cap_applied)
+
+# computed VALUE: neither co-owner's ceiling is scaled to 0.5 x 200000 = 100000
+[.co_owners[] | ((.interest_24b.cap_applied) - 100000 | fabs) > 1.0] | all
+
+# the allowed deduction never exceeds the ceiling that was applied
+[.co_owners[] | select(.interest_24b.allowed != null) | .interest_24b.allowed <= .interest_24b.cap_applied] | all
+
+# schedule HP interest line is the capped figure, not the gross
+[.co_owners[] | .schedule_hp.interest_borrowed_capital_24b == .interest_24b.allowed] | all
+
+# the income line is NAV less 24(a) less 24(b), interest deducted last
+[.co_owners[] | ((.schedule_hp.income_from_house_property) - (.schedule_hp.annual_value - .schedule_hp.standard_deduction_24a - .schedule_hp.interest_borrowed_capital_24b) | fabs) <= 1.0] | all
+
+# the second self-occupied property sits on the repair-or-renovation rung, flagged per co-owner
+([.flags[] | select(.code == "CAP_LADDER_30K")] | length) == 2 and ([.flags[] | select(.code == "CAP_LADDER_30K") | .detail.cap == 30000] | all)
+
+# two self-occupied properties on different rungs raise CAP_RUNG_CONFLICT rather than resolving silently
+([.flags[] | select(.code == "CAP_RUNG_CONFLICT")] | length) == 2
+
+# computed VALUE: the s.71(3A) inter-head ceiling is the constant Rs 2,00,000, emitted not applied
+[.co_owners[] | ((.setoff.s71_3a_cap) - 200000 | fabs) <= 1.0] | all
+
+# s.71(3A): the amount offered for inter-head set-off never exceeds the cap
+[.co_owners[] | select(.setoff.loss_eligible_for_setoff != null) | .setoff.loss_eligible_for_setoff <= .setoff.s71_3a_cap] | all
+
+# s.71B: set-off plus carry-forward exhausts the loss, nothing is lost between the two
+[.co_owners[] | ((.setoff.loss_eligible_for_setoff + .setoff.loss_carry_forward_s71b) - (- .setoff.hp_loss) | fabs) <= 1.0] | all
+
+# computed VALUE: 80C principal is the certificate principal times share, no charges folded in
+[.co_owners[] | ((.deduction_80c.principal_repaid) - 60000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 18. Fourth proviso to s.24: where the two nil-AV properties sit on different
+# rungs the AGGREGATE ceiling is a flat Rs 2,00,000, with the 30k property individually limited to
+# 30,000. It is not the lower rung, and spec 3.4 now says so.
+[.co_owners[] | ((.interest_24b.aggregate_across_self_occupied.ceiling) - 200000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 19. computed VALUE: per co-owner the combined admissible s.24(b) is
+# min(190000, 200000) + min(45000, 30000) = 220000, aggregate-limited to 200000.
+[.co_owners[] | ((.interest_24b.aggregate_across_self_occupied.combined_allowed) - 200000 | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 20. computed VALUE: the resulting head loss per co-owner is Rs 2,00,000, which
+# exactly exhausts the s.71(3A) ceiling and carries nothing forward u/s 71B.
+[.co_owners[] | ((.setoff.hp_loss) - (-200000) | fabs) <= 1.0] | all
+
+# DEFECT WITNESS 21. Schedule completeness (spec 3.9): both self-occupied properties are carried as
+# their own schedule line in schedule_hp_properties[], so the per-property incomes sum to the head
+# loss. A schedule_hp that holds only PROP-A sums to -190000 and fails this against hp_loss -200000;
+# a missing schedule_hp_properties errors, which is also a failure. PROP-B's 10000 cannot be dropped.
+[.co_owners[] | (([.schedule_hp_properties[].income_from_house_property] | add) - .setoff.hp_loss | fabs) <= 1.0] | all
+
+# --- spec 3.8: the per-regime pair, on a DECLARED-OLD run where the arms genuinely diverge ---
+
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+[.co_owners[] | ((.setoff.loss_eligible_for_setoff_old_regime - .setoff.loss_eligible_for_setoff) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: s.115BAC disallows self-occupied interest OUTRIGHT in the new arm. Zero, and
+# not the 30000 rung, not the 200000 rung, not the 190000 the old arm allows for PROP-A.
+[.co_owners[] | .schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b == 0] | all
+[.co_owners[] | .schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b != 30000 and .schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b != 200000] | all
+[.co_owners[] | ((.schedule_hp_by_regime.old.interest_borrowed_capital_24b) - 190000 | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: against a nil annual value the refusal leaves the new arm's head at nil, not
+# at a loss. This is the pair's whole point here: the two arms are 190000 apart per property.
+[.co_owners[] | .schedule_hp_by_regime.new_115bac.income_from_house_property == 0] | all
+[.co_owners[] | .schedule_hp_by_regime.old.income_from_house_property != .schedule_hp_by_regime.new_115bac.income_from_house_property] | all
+
+# COMPUTED VALUE: head level spans BOTH self-occupied properties, so the old arm is 400000 of
+# interest across the two co-owners (the third-proviso aggregate of 200000 each), not 2 x 190000
+((.regimes.old.interest_24b_allowed) - 400000 | fabs) <= 1.0
+((.regimes.old.income_from_house_property) - -400000 | fabs) <= 1.0
+((.regimes.old.income_from_house_property) - ([.co_owners[] | .setoff.hp_loss] | add) | fabs) <= 1.0
+
+# COMPUTED VALUE: switching regime costs this household the whole 400000 and all of its set-off
+.regimes.new_115bac.interest_24b_allowed == 0
+.regimes.new_115bac.income_from_house_property == 0
+((.regimes.old.loss_eligible_for_setoff) - 400000 | fabs) <= 1.0
+.regimes.new_115bac.loss_eligible_for_setoff == 0
+
+# The refusal is announced on this OLD run too: the flag is keyed to the ARM, not the declaration
+[.flags[] | .code == "SOP_INTEREST_DISALLOWED_115BAC"] | any
+
+# 80C eligibility is the REGIME's rule
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+
+# Both properties are self-occupied, so no let-out loss arises in either arm and 3.8 pins nothing
+(.interpretations | length) == 0

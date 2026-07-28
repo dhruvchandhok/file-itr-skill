@@ -1,0 +1,114 @@
+# SYNTHETIC facts file - fixtures/hp/case-regime-feed/facts.yaml
+# Pairs with cert.txt. Behaviour under test: regime-feed.
+# Let-out, two co-owners with definite shares, regime new_115bac, a brought-forward HP loss
+# carried in from the prior year's Schedule CFL.
+# Every name, share, date and amount below is INVENTED. Not a real taxpayer document.
+
+property_id:
+  value: PROP-SY-01
+  provenance: sale_deed
+  source_ref: "deed-SY-01#recital-1"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "leave-and-licence-SY-01#clause-2"
+
+co_owners:
+  - ref: rajiv
+    share: 0.6
+    is_owner: true
+    is_borrower: true
+    provenance: sale_deed
+    source_ref: "deed-SY-01#schedule-B"
+  - ref: sunita
+    share: 0.4
+    is_owner: true
+    is_borrower: true
+    provenance: sale_deed
+    source_ref: "deed-SY-01#schedule-B"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "deed-SY-01#schedule-B"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "deed-SY-01#schedule-B"
+
+municipal_value:
+  value: 240000
+  provenance: municipal_receipt
+  source_ref: "mcgm-bill-2025-26#assessed-value"
+
+fair_rent:
+  value: 264000
+  provenance: agreement
+  source_ref: "valuer-note-SY-01"
+
+standard_rent:
+  value: not_applicable
+  provenance: agreement
+  source_ref: "no rent-control notification for this ward"
+
+actual_rent_received:
+  value: 360000
+  provenance: agreement
+  source_ref: "leave-and-licence-SY-01#clause-4"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "leave-and-licence-SY-01#clause-3"
+
+unrealised_rent:
+  value: 0
+  provenance: agreement
+  source_ref: "rent ledger SY-01, no default"
+
+municipal_taxes_paid_by_owner:
+  value: 18000
+  provenance: municipal_receipt
+  source_ref: "mcgm-receipt-2025-11#paid"
+
+completion_date:
+  value: "2019-11-20"
+  provenance: completion_certificate
+  source_ref: "occupation-certificate-SY-01"
+
+borrow_date:
+  value: "2017-06-15"
+  provenance: loan_sanction_letter
+  source_ref: "sanction-letter-SY-01"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: loan_sanction_letter
+  source_ref: "sanction-letter-SY-01#purpose"
+
+pre_construction_interest_total:
+  value: 0
+  provenance: lender_statement
+  source_ref: "lender statement SY-01, no pre-completion drawdown"
+
+regime:
+  value: new_115bac
+  provenance: form16
+  source_ref: "form16-SY-01#part-B-regime-declaration"
+
+stamp_duty_and_registration:
+  value: 0
+  provenance: sale_deed
+  source_ref: "paid in FY 2019-20, not this year"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "deed-SY-01, still held"
+
+brought_forward_hp_loss:
+  value: 150000
+  provenance: prior_year_itr
+  source_ref: "AY 2025-26 ITR-2 Schedule CFL"

@@ -1,0 +1,124 @@
+# jq booleans for fixtures/hp/case-co-ownership, run with `jq -e -f <line> out.json`.
+# Money comparisons use ((.path) - N | fabs) <= 1.0. Behaviour: s.26 apportionment.
+
+# s.26 applies: shares are definite and ascertainable, so the unit is the co-owners
+.assessment_unit == "CO_OWNERS" and (.blocking | length) == 0
+
+# Shares came from the deed and were not defaulted to equal among the two certificate names
+((([.co_owners[] | .share] | add)) - 1.0 | fabs) <= 0.0001
+([.co_owners[] | select(.share == 0.5)] | length) == 0
+
+# The certificate's two-name borrower list is surfaced as info and never used as ownership
+([.flags[] | select(.code == "BORROWER_LIST_NOT_OWNERSHIP")] | length) == 1
+(.certificate.borrowers | length) == 2
+([.certificate.borrowers[] | . == "B SYNTHETIC OWNER"] | any) | not
+
+# COMPUTED VALUE: apportionment is by deed share off the property chain, GAV 480000, NAV 444000
+((.property.gav) - 480000 | fabs) <= 1.0
+((.property.nav) - 444000 | fabs) <= 1.0
+((.co_owners[] | select(.ref == "CO-A") | .schedule_hp.gross_rent_or_letable_value) - 288000 | fabs) <= 1.0
+((.co_owners[] | select(.ref == "CO-B") | .schedule_hp.gross_rent_or_letable_value) - 192000 | fabs) <= 1.0
+((.co_owners[] | select(.ref == "CO-A") | .schedule_hp.annual_value) - 266400 | fabs) <= 1.0
+((.co_owners[] | select(.ref == "CO-B") | .schedule_hp.annual_value) - 177600 | fabs) <= 1.0
+
+# Every co-owner line is the property line times that co-owner's share, to the rupee
+. as $r | [$r.co_owners[] | (((.schedule_hp.gross_rent_or_letable_value) - ($r.property.gav * .share)) | fabs) <= 1.0] | all
+. as $r | [$r.co_owners[] | (((.schedule_hp.taxes_paid_to_local_authority) - ($r.property.municipal_taxes_paid * .share)) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: rent banked entirely by CO-A is irrelevant. CO-B is taxed on 192000 of gross
+# rent and 124320 of income despite receiving nothing into her account.
+((.co_owners[] | select(.ref == "CO-B") | .schedule_hp.income_from_house_property) - 124320 | fabs) <= 1.0
+([.flags[] | select(.code == "RENT_SPLIT_NOT_SHARE_SPLIT")] | length) == 1
+[.flags[] | select(.code == "RENT_SPLIT_NOT_SHARE_SPLIT") | .detail.used == "ownership_shares"] | all
+
+# The asserted 100/0 rent split never reaches any computed figure
+[.co_owners[] | select(.ref == "CO-B") | .schedule_hp.gross_rent_or_letable_value != 0] | all
+
+# COMPUTED VALUE: CO-A is owner AND borrower, so 60% of the accrued 412000 is deductible
+((.co_owners[] | select(.ref == "CO-A") | .interest_24b.allowed) - 247200 | fabs) <= 1.0
+((.co_owners[] | select(.ref == "CO-A") | .schedule_hp.income_from_house_property) - -60720 | fabs) <= 1.0
+
+# s.24(b) needs owner AND borrower: CO-B owns but did not borrow, so nil, with the warn
+(.co_owners[] | select(.ref == "CO-B") | .interest_24b.allowed) == 0
+([.flags[] | select(.code == "INTEREST_OWNER_NOT_BORROWER" and .co_owner == "CO-B")] | length) == 1
+
+# CO-C is on the loan but not on the deed, so nil everywhere, with the warn
+(.co_owners[] | select(.ref == "CO-C") | .is_owner) == false
+(.co_owners[] | select(.ref == "CO-C") | .interest_24b.allowed) == 0
+(.co_owners[] | select(.ref == "CO-C") | .schedule_hp.income_from_house_property) == 0
+([.flags[] | select(.code == "INTEREST_CLAIMANT_NOT_OWNER" and .co_owner == "CO-C")] | length) == 1
+
+# Generalised: nobody who is not both owner and borrower gets any interest
+[.co_owners[] | select(.is_owner == false or .is_borrower == false) | (.interest_24b.allowed // 0) == 0] | all
+
+# COMPUTED VALUE: interest is NOT linear in share. The 40% slice referable to CO-B's share is
+# claimable by nobody, so the co-owner interest total is 247200, not the full 412000.
+(([.co_owners[] | .interest_24b.allowed] | add) - 247200 | fabs) <= 1.0
+([.co_owners[] | .interest_24b.allowed] | add) != .certificate.interest_debited
+
+# COMPUTED VALUE: consequently the co-owner incomes sum to 63600, not to a property-level
+# 444000 - 133200 - 412000 = -101200. A parser that splits a property-level income by share
+# would report -60720 / -40480 / 0 and understate CO-B by 164800.
+(([.co_owners[] | .schedule_hp.income_from_house_property] | add) - 63600 | fabs) <= 1.0
+(([.co_owners[] | .schedule_hp.income_from_house_property] | add) - -101200 | fabs) > 1.0
+
+# The 30% is of each co-owner's NAV, never of GAV, and the ordering invariant holds per co-owner
+[.co_owners[] | select(.schedule_hp.annual_value != null) | .schedule_hp.standard_deduction_24a == (if .schedule_hp.annual_value > 0 then (.schedule_hp.annual_value * 0.30 | round) else 0 end)] | all
+[.co_owners[] | select(.schedule_hp.annual_value != null) | ((.schedule_hp.annual_value - (.schedule_hp.gross_rent_or_letable_value - .schedule_hp.taxes_paid_to_local_authority)) | fabs) <= 1.0] | all
+
+# Let-out interest is uncapped for every co-owner, including the ones entitled to nothing
+[.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all
+
+# 80C principal follows the SAME owner-and-borrower gate as s.24(b). CO-B borrowed nothing, so
+# there is no "amount borrowed by the assessee" for her to repay under s.80C(2)(xviii)(c).
+((.co_owners[] | select(.ref == "CO-B") | .deduction_80c.principal_repaid) - 0 | fabs) <= 1.0
+
+# 80C also needs income chargeable under the head, which CO-C does not have
+(.co_owners[] | select(.ref == "CO-C") | .deduction_80c.eligible) == false
+
+# COMPUTED VALUE: CO-A's 80C principal is 60% of the certificate principal, charges excluded
+((.co_owners[] | select(.ref == "CO-A") | .deduction_80c.principal_repaid) - 118800 | fabs) <= 1.0
+[.co_owners[] | select(.deduction_80c.principal_repaid != null) | .deduction_80c.principal_repaid <= 198000] | all
+
+# The deed facts are echoed with their provenance so a reviewer can see what the split rests on
+([.assumptions[] | select(.fact == "ownership_shares")] | length == 1 and all(.provenance == "sale_deed" and .evidence_backed == true))
+[.assumptions[] | select(.fact == "shares_definite_and_ascertainable")] | length == 1
+.assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run ---
+
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: the head-level interest is 247200 in BOTH arms, not the certificate's 412000.
+# The regime pair does not resurrect the slice referable to CO-B's share, which nobody can claim.
+((.regimes.old.interest_24b_allowed) - 247200 | fabs) <= 1.0
+((.regimes.new_115bac.interest_24b_allowed) - 247200 | fabs) <= 1.0
+.regimes.old.interest_24b_allowed != .certificate.interest_debited
+
+# COMPUTED VALUE: the head income is the SIGNED sum, +63600, in both arms, even though CO-A is
+# at a loss. Set-off works off the individual losses, so old settles 60720 and new settles none.
+((.regimes.old.income_from_house_property) - 63600 | fabs) <= 1.0
+((.regimes.old.loss_eligible_for_setoff) - 60720 | fabs) <= 1.0
+.regimes.new_115bac.loss_eligible_for_setoff == 0
+((.regimes.new_115bac.loss_carry_forward_s71b) - 60720 | fabs) <= 1.0
+
+# The owner-and-borrower gate binds in BOTH arms: a non-borrower gets no interest under either
+# regime, so the pair never rescues what 3.6 already refused
+[.co_owners[] | select(.is_owner == false or .is_borrower == false) | .schedule_hp_by_regime.old.interest_borrowed_capital_24b == 0 and .schedule_hp_by_regime.new_115bac.interest_borrowed_capital_24b == 0] | all
+
+# 80C eligibility at head level is the REGIME's rule and is NOT an aggregate of the co-owner
+# booleans: it is true under the old regime while CO-B and CO-C are both individually ineligible
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+([.co_owners[] | select(.deduction_80c.eligible == false)] | length) == 2
+
+# The new arm denies brought-forward loss as a computed 0, distinct from the old arm's null
+.regimes.new_115bac.brought_forward_hp_loss == 0 and .regimes.old.brought_forward_hp_loss == null
+
+# CO-A's let-out loss arises in the new arm, so 3.8's pinned position is emitted on this OLD run
+[.interpretations[] | select(.topic == "115bac_letout_loss_carry_forward") | .confidence == "unsettled"] | any

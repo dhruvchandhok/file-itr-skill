@@ -1,0 +1,73 @@
+# SYNTHETIC FIXTURE. All values invented for testing. Not derived from any real facts file.
+# Case: contract-mismatch. The agreement's clause 5 states a 5% rate and an internally
+# coherent net/TDS split. The statute gives 2% under s.194-IB for FY 2025-26.
+# No form16-parser output is supplied, so the HRA feed is blocked and the withholding
+# object is still emitted (spec 0.1).
+
+landlord_residential_status:
+  value: resident
+  provenance: tax_residency_certificate
+  source_ref: "SYN-TRC-01"
+
+landlord_pan:
+  value: AAAPZ1234Q
+  provenance: agreement
+  source_ref: "SYN-AGR-01"
+
+landlord_shares:
+  value:
+    - ref: LICENSOR_1
+      share: 1.0
+  provenance: agreement
+  source_ref: "SYN-AGR-01"
+
+rent_paid_by_month:
+  value:
+    "2025-09": 75000
+    "2025-10": 75000
+    "2025-11": 75000
+    "2025-12": 75000
+    "2026-01": 75000
+    "2026-02": 75000
+    "2026-03": 75000
+  provenance: bank_statement
+  source_ref: "SYN-BANK-01"
+
+occupancy_months_in_fy:
+  value: ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+  provenance: rent_receipt
+  source_ref: "SYN-RCPT-01"
+
+premises_city:
+  value: Bengaluru
+  provenance: agreement
+  source_ref: "SYN-AGR-01"
+
+tds_actually_deducted:
+  value: 26250
+  provenance: bank_statement
+  source_ref: "SYN-BANK-01"
+
+tds_actually_deposited:
+  value:
+    amount: 26250
+    date: "2026-04-25"
+  provenance: form_26as
+  source_ref: "SYN-26AS-01"
+
+statement_filed:
+  value:
+    form: 26QC
+    date: "2026-04-25"
+  provenance: form_26as
+  source_ref: "SYN-26AS-01"
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-01"
+
+net_of_tax_contract:
+  value: false
+  provenance: agreement
+  source_ref: "SYN-AGR-01"

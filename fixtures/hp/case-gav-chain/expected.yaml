@@ -1,0 +1,192 @@
+# expected.yaml — ground-truth Schedule-HP parse for fixtures/hp/case-gav-chain/
+# Behaviour: the s.23(1) GAV chain. FY 2025-26 / AY 2026-27, old regime, let out, two co-owners.
+# All amounts SYNTHETIC. Do not treat as real taxpayer data.
+#
+# Written only after two independent computations agreed on every figure:
+#   route A, references/house-property-parser.md sections 1, 2, 3.1, 3.2, 3.3, 3.7 followed literally
+#   route B, the bare Act: s.23(1)(a)/(b), the s.23 proviso, s.24(a), s.24(b), s.26
+# The two routes agreed to the rupee. See the section-0 note below for the derivation.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  generated_from: "bank-interest-certificate + facts.yaml"
+  regime: "old"
+  tolerance: 1.0
+
+# --- 0. The chain, once, at property level ---
+#   expected rent = min( max(municipal_value 240000, fair_rent 300000), standard_rent 276000 )
+#                 = min(300000, 276000) = 276000
+#   GAV           = max(expected 276000, actual rent 264000) = 276000   <- NOT rent received
+#   less          : municipal taxes ACTUALLY PAID BY THE OWNER = 21000
+#                   (36000 was levied; the tenant paid 15000 of it; neither figure is used)
+#   NAV           = 276000 - 21000 = 255000
+#   less          : 30% of NAV = 76500                                   <- never 30% of GAV (82800)
+#   less          : s.24(b) interest 189000, uncapped because the property is let out
+#   income        = 255000 - 76500 - 189000 = -10500 (loss)
+
+blocking: []
+
+flags:
+  - code: BORROWER_LIST_NOT_OWNERSHIP
+    severity: info
+    detail: { borrower_count: 2 }
+  - code: CHARGES_UNALLOCATED
+    severity: warn
+    detail: { charges: 3540.00 }
+
+# Spec 3.8: the pinned position is emitted whenever a let-out loss arises in EITHER arm. The
+# declared regime here is old, but the new arm carries a loss whose carry-forward rests on the
+# unsettled reading, and regimes.new_115bac below reports that carry-forward.
+interpretations:
+  - code: "PINNED_INTERPRETATION"
+    topic: "115bac_letout_loss_carry_forward"
+    confidence: "unsettled"
+    action: "human confirmation required before filing"
+
+assessment_unit: "CO_OWNERS"
+
+certificate:
+  certificate_date: "2026-05-15"
+  lender_pan: "AAAPZ1234Q"        # the BANK's PAN, never the assessee's
+  borrowers: ["Mr. RAVI SYNTHETIC KUMAR", "Mrs. MEERA SYNTHETIC KUMAR"]
+  account_no: "LNSYN004417"
+  limit_sanctioned: 2400000.00
+  present_rate_of_interest: 8.65
+  interest_debited: 189000.00     # accrual; s.24(b) uses this figure per section 1.6
+  period_from: "April 2025"
+  period_to: "March 2026"
+  repayment_principal: 96000.00
+  repayment_interest: 189000.00   # equals debited here, so no divergence flag
+  repayment_charges: 3540.00      # neither 24(b) nor 80C
+  repayment_total: 288540.00
+
+property:
+  property_id: "PROP-SYN-1"
+  use: "let_out"
+  expected_rent:
+    municipal_value: 240000.00
+    fair_rent: 300000.00
+    standard_rent: 276000.00
+    value: 276000.00
+  actual_rent_received: 264000.00
+  unrealised_rent_excluded: 0.00
+  vacancy_months: 0
+  gav: 276000.00
+  gav_basis: "expected_rent"
+  municipal_taxes_paid: 21000.00
+  nav: 255000.00
+
+co_owners:
+  - ref: "CO1"
+    share: 0.6
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 165600.00
+      taxes_paid_to_local_authority: 12600.00
+      annual_value: 153000.00
+      standard_deduction_24a: 45900.00      # 30% of 153000, not of 165600
+      interest_borrowed_capital_24b: 113400.00
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: -6300.00
+    # Spec 3.8: both arms on every run, including a declared-old one. Let-out interest is
+    # uncapped in both regimes, so the two arms agree to the rupee here. They are still both
+    # emitted: a comparison step must not have to infer that they coincide.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 113400.00
+        income_from_house_property: -6300.00
+      new_115bac:
+        interest_borrowed_capital_24b: 113400.00
+        income_from_house_property: -6300.00
+    interest_24b:
+      gross: 113400.00
+      allowed_old_regime: 113400.00       # declared arm is old, so this repeats `allowed` (3.9)
+      pre_construction_instalment: 0.00
+      pre_construction_instalment_index: null
+      cap_applied: null
+      cap_rung: "none_letout"
+      allowed: 113400.00
+    deduction_80c:
+      principal_repaid: 57600.00
+      stamp_duty_and_registration: 0.00
+      total_unclamped: 57600.00
+      eligible: true
+      clawback_risk: false
+    setoff:
+      hp_loss: -6300.00
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 6300.00
+      loss_carry_forward_s71b: 0.00
+      brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 6300.00   # min(6300, 200000); repeats the primary (3.9)
+      loss_carry_forward_s71b_old_regime: 0.00       # 6300 - 6300
+      brought_forward_hp_loss_old_regime: null       # facts.yaml states no b/f loss; unknown, not 0
+
+  - ref: "CO2"
+    share: 0.4
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 110400.00
+      taxes_paid_to_local_authority: 8400.00
+      annual_value: 102000.00
+      standard_deduction_24a: 30600.00      # 30% of 102000, not of 110400
+      interest_borrowed_capital_24b: 75600.00
+      arrears_unrealised_rent_25a: null
+      income_from_house_property: -4200.00
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 75600.00
+        income_from_house_property: -4200.00
+      new_115bac:
+        interest_borrowed_capital_24b: 75600.00
+        income_from_house_property: -4200.00
+    interest_24b:
+      gross: 75600.00
+      allowed_old_regime: 75600.00
+      pre_construction_instalment: 0.00
+      pre_construction_instalment_index: null
+      cap_applied: null
+      cap_rung: "none_letout"
+      allowed: 75600.00
+    deduction_80c:
+      principal_repaid: 38400.00
+      stamp_duty_and_registration: 0.00
+      total_unclamped: 38400.00
+      eligible: true
+      clawback_risk: false
+    setoff:
+      hp_loss: -4200.00
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 4200.00
+      loss_carry_forward_s71b: 0.00
+      brought_forward_hp_loss: null
+      loss_eligible_for_setoff_old_regime: 4200.00   # min(4200, 200000)
+      loss_carry_forward_s71b_old_regime: 0.00
+      brought_forward_hp_loss_old_regime: null
+
+# Head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5). The interest
+# and income lines coincide because let-out interest is uncapped in both regimes; the set-off
+# lines are where the two arms actually part company, and that is what this pair exists to show.
+regimes:
+  old:
+    interest_24b_allowed: 189000.00          # 113400 + 75600, the whole certificate accrual
+    income_from_house_property: -10500.00    # -6300 + -4200
+    loss_eligible_for_setoff: 10500.00       # 6300 + 4200, both well under the s.71(3A) ceiling
+    loss_carry_forward_s71b: 0.00            # nothing left over to carry
+    brought_forward_hp_loss: null            # not stated in facts.yaml, so unknown and not 0
+    deduction_80c_eligible: true             # the regime's rule; 3.10's gate applies on top
+  new_115bac:
+    interest_24b_allowed: 189000.00          # unchanged: the 115BAC bar is self-occupied only
+    income_from_house_property: -10500.00
+    loss_eligible_for_setoff: 0.00           # s.115BAC bars inter-head set-off. Zero, not null
+    loss_carry_forward_s71b: 10500.00        # the whole loss, per the pinned interpretation
+    brought_forward_hp_loss: 0.00            # denied outright, so a computed 0 and not the null above
+    deduction_80c_eligible: false
+
+# assumptions[] is emitted in the JSON output with all 18 consumed facts, each carrying
+# value, provenance and evidence_backed. Every fact here is evidence-backed, so no
+# FACT_ASSERTED_UNVERIFIED warn arises.

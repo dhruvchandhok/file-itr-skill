@@ -1,0 +1,105 @@
+# SYNTHETIC FIXTURE. Every value invented. Variant A of case-residence-fork.
+# Landlord is RESIDENT. Pairs with agreement.txt (Rs 90,000 per month).
+# Expected fork: s.194-IB, 2%, threshold Rs 50,000 crossed, one deduction in 2026-03,
+# Form 26QC, Form 16C, no TAN.
+
+fy: "2025-26"
+as_of_date: "2026-07-20"
+
+# Tenant is a salaried individual not liable to audit u/s 44AB, so s.194-I is not the payer class.
+tenant_liable_to_audit:
+  value: false
+  provenance: form16
+  source_ref: "SYN-F16-A"
+
+landlord_residential_status:
+  value: resident
+  provenance: passport_stay_record
+  source_ref: "SYN-STAY-A"
+
+landlord_pan:
+  value: AAAPZ4417Q
+  provenance: agreement
+  source_ref: "SYN-AGR-A"
+
+landlord_shares:
+  value:
+    - ref: "RAMESHWAR N BHOSALE"
+      share: 1.0
+  provenance: agreement
+  source_ref: "SYN-AGR-A"
+
+rent_paid_by_month:
+  value:
+    "2025-09": 90000
+    "2025-10": 90000
+    "2025-11": 90000
+    "2025-12": 90000
+    "2026-01": 90000
+    "2026-02": 90000
+    "2026-03": 90000
+  provenance: bank_statement
+  source_ref: "SYN-BANK-A"
+
+occupancy_months_in_fy:
+  value: ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+  provenance: rent_receipt
+  source_ref: "SYN-RCPT-A"
+
+premises_city:
+  value: Bengaluru
+  provenance: agreement
+  source_ref: "SYN-AGR-A"
+
+salary_components_by_period:
+  value:
+    - from: "2025-04-01"
+      to: "2026-03-31"
+      basic: 1200000
+      da: 0
+      da_in_retirement_benefits: false
+      commission_on_turnover: 0
+  provenance: salary_slip
+  source_ref: "SYN-SLIP-A"
+
+hra_received_by_period:
+  value:
+    - from: "2025-04-01"
+      to: "2026-03-31"
+      amount: 540000
+  provenance: salary_slip
+  source_ref: "SYN-SLIP-A"
+
+tds_actually_deducted:
+  value: 12600
+  provenance: bank_statement
+  source_ref: "SYN-BANK-A"
+
+tds_actually_deposited:
+  value:
+    amount: 12600
+    date: "2026-04-20"
+  provenance: form_26as
+  source_ref: "SYN-26AS-A"
+
+statement_filed:
+  value:
+    form: "26QC"
+    date: "2026-04-20"
+  provenance: form_26as
+  source_ref: "SYN-26AS-A"
+
+landlord_total_income_band:
+  value: unknown
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-A"
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-A"
+
+net_of_tax_contract:
+  value: false
+  provenance: agreement
+  source_ref: "SYN-AGR-A"

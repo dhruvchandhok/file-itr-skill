@@ -1,0 +1,31 @@
+# target: .self_occupied
+# regime-feed checks, self-occupied limb (cert-sop.txt + facts-sop.yaml).
+# One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# new regime disallows self-occupied interest outright: allowed is nil, not a capped figure
+[.co_owners[] | .interest_24b.allowed == 0] | all
+
+# outright means outright: allowed is not the 30000 rung and not the 200000 rung
+[.co_owners[] | .interest_24b.allowed != 30000 and .interest_24b.allowed != 200000] | all
+
+# computed VALUE: gross interest stays populated at 245000 so the old-regime arm can use it
+((.co_owners[0].interest_24b.gross) - 245000 | fabs) <= 1.0
+
+# the disallowance is announced, not silent
+[.flags[] | .code == "SOP_INTEREST_DISALLOWED_115BAC"] | any
+
+# nil annual value u/s 23(2) with interest disallowed leaves the head at nil, not at a loss
+((.co_owners[0].schedule_hp.income_from_house_property) - 0 | fabs) <= 1.0
+
+# brought-forward HP loss is old regime only
+[.co_owners[] | .setoff.brought_forward_hp_loss == 0] | all
+
+# per-regime output pair: an old-regime arm exists alongside the new one
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# computed VALUE: the old arm allows min(245000, 200000) = 200000 against a nil annual value
+((.co_owners[0].interest_24b.allowed_old_regime) - 200000 | fabs) <= 1.0
+
+# computed VALUE: the old arm's head is therefore a loss of 200000
+((.co_owners[0].schedule_hp_by_regime.old.income_from_house_property) - (-200000) | fabs) <= 1.0
