@@ -1,0 +1,6 @@
+# SYNTHETIC facts - fixtures/prior-itr/case-cfl-layering/facts.yaml
+# Pairs with src.json (filed ITR-2, prior AY 2025-26). Behaviour under test: cfl-layering.
+# The target year being prepared is AY 2026-27; the prior return must be exactly one AY earlier.
+# Every value is INVENTED. Not a real taxpayer document.
+
+target_ay: "2026-27"

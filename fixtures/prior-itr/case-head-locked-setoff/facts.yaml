@@ -1,0 +1,5 @@
+# facts.yaml - SYNTHETIC. Not real taxpayer data.
+# Target-year context for the prior-ITR parser. Prior return AY 2025-26, target AY 2026-27.
+_SYNTHETIC: true
+target_ay: "2026-27"
+prior_ay: "2025-26"

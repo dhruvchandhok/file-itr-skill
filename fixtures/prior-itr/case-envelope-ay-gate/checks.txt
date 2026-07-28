@@ -1,0 +1,34 @@
+# Envelope gate: prior return IS ITR.ITR2, so NON_ITR2_ENVELOPE must not be raised.
+(.blocking | index("NON_ITR2_ENVELOPE")) == null
+# Prior-AY gate: prior AY is exactly one year before target, so WRONG_PRIOR_AY must not be raised.
+(.blocking | index("WRONG_PRIOR_AY")) == null
+# Both gates pass on a well-formed input, so blocking is an empty array (nothing aborts).
+(.blocking | type) == "array" and (.blocking | length) == 0
+# Computed-VALUE gate check: target AY start year minus prior AY start year is exactly 1.
+((.meta.target_ay | split("-")[0] | tonumber) - (.meta.prior_ay | split("-")[0] | tonumber)) == 1
+# Prior AY is the immediately-preceding year that the parser derived from the filed return.
+.meta.prior_ay == "2025-26"
+# Target AY comes from facts.yaml and is echoed into meta.
+.meta.target_ay == "2026-27"
+# Carry-forward is layered per originating AY, never a single lump.
+(.carry_forward.layers | type) == "array" and (.carry_forward.layers | length) == 3
+# Computed VALUE: HP brought-forward total equals the sum of the HP layers (money tol 1.0).
+([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) as $s | (((.carry_forward.by_head.hp // 0) - $s) | fabs) <= 1.0
+# Computed VALUE: STCL brought-forward total equals the sum of the STCL layers.
+([.carry_forward.layers[] | select(.head=="stcl") | .amount_inr] | add // 0) as $s | (((.carry_forward.by_head.stcl // 0) - $s) | fabs) <= 1.0
+# Computed VALUE: LTCL brought-forward total equals the sum of the LTCL layers.
+([.carry_forward.layers[] | select(.head=="ltcl") | .amount_inr] | add // 0) as $s | (((.carry_forward.by_head.ltcl // 0) - $s) | fabs) <= 1.0
+# by_head must agree with total_cf_summary per head within tolerance (HP).
+(((.carry_forward.by_head.hp // 0) - (.carry_forward.total_cf_summary.hp // 0)) | fabs) <= 1.0
+# No layer expired: the correct AY gate keeps aging correct, so LOSS_EXPIRED is never blocking here.
+([.carry_forward.layers[] | select(.status=="already_expired")] | length) == 0 and ((.blocking | index("LOSS_EXPIRED")) == null)
+# All capital-loss layers were filed timely (139(1)), so INVALID_CAPITAL_LOSS_CF is not raised.
+([.carry_forward.layers[] | select(.head=="stcl" or .head=="ltcl") | select(.valid_cf==false)] | length) == 0 and ((.blocking | index("INVALID_CAPITAL_LOSS_CF")) == null)
+# Regime reading: OptOutNewTaxRegime "Y" resolves to old regime.
+.filing_status.regime == "old"
+# A brought-forward HP loss forces the old-regime requirement marker for the target year.
+(.carry_forward.by_head.hp // 0) > 0 and .regime_continuity.target_regime_required_for_bf_loss == "old"
+# BFLA roll-forward reconciles cleanly with the filed TotalLossCFSummary.
+.already_absorbed.reconciles == true
+# Prior FA baseline is surfaced for continuity; still_held is unknown from the prior return alone.
+(.fa_continuity | length) >= 1 and (.fa_continuity[0].still_held == null)

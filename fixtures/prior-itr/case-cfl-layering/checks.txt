@@ -1,0 +1,51 @@
+# cfl-layering checks (src.json + facts.yaml). One jq boolean per line, each preceded by the
+# behaviour it guards. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Every path is a section-9 output-schema path.
+
+# the ledger is an array of layers, never a single lumped total
+(.carry_forward.layers | type) == "array"
+
+# one entry per (originating AY, head): the four synthetic layers are all distinct pairs
+([.carry_forward.layers[] | (.originating_ay + "|" + .head)] | unique | length) == (.carry_forward.layers | length)
+
+# every layer keeps its originating AY and DateOfFiling, because expiry is measured per layer
+[.carry_forward.layers[] | (.originating_ay != null) and (.date_of_filing != null)] | all
+
+# the two HP layers arise in different years and are not merged into one
+([.carry_forward.layers[] | select(.head=="hp") | .originating_ay] | unique | length) == 2
+
+# computed VALUE: the HP brought-forward total equals the sum of the HP layers, 150000 + 90000
+(([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) - 240000 | fabs) <= 1.0
+
+# by_head HP equals the sum of the HP layers within tolerance
+(([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) - (.carry_forward.by_head.hp // 0) | fabs) <= 1.0
+
+# by_head STCL equals the single STCL layer
+(([.carry_forward.layers[] | select(.head=="stcl") | .amount_inr] | add // 0) - (.carry_forward.by_head.stcl // 0) | fabs) <= 1.0
+
+# by_head LTCL equals the single LTCL layer
+(([.carry_forward.layers[] | select(.head=="ltcl") | .amount_inr] | add // 0) - (.carry_forward.by_head.ltcl // 0) | fabs) <= 1.0
+
+# cross-check identity: per-head layer sum agrees with the filed TotalLossCFSummary for every head
+[["hp","stcl","ltcl"][] as $h | (([.carry_forward.layers[] | select(.head==$h) | .amount_inr] | add // 0) - (.carry_forward.total_cf_summary[$h] // 0) | fabs) <= 1.0] | all
+
+# CFL_LAYER_SUM_MISMATCH fires iff the HP layer sum diverges from total_cf_summary beyond tol; here it agrees, so absent
+if ((([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) - (.carry_forward.total_cf_summary.hp // 0)) | fabs) > 1.0 then (.flags | index("CFL_LAYER_SUM_MISMATCH")) != null else (.flags | index("CFL_LAYER_SUM_MISMATCH")) == null end
+
+# an absent head is null, never a silent zero
+.carry_forward.by_head.race_horse == null and .carry_forward.total_cf_summary.race_horse == null
+
+# every layer whose window is still open is live: none of the 2022-24 layers expired against target 2026-27
+[.carry_forward.layers[] | .status == "live"] | all
+
+# nothing blocking: no expired layer, no proven-belated capital loss, envelope and AY correct
+(.blocking | length) == 0
+
+# HP b/f loss present forces the old-regime continuity marker
+if (.carry_forward.by_head.hp // 0) > 0 then .regime_continuity.target_regime_required_for_bf_loss == "old" else true end
+
+# regime reading resolves to old or new, never unset
+.filing_status.regime == "old" or .filing_status.regime == "new"
+
+# HP layers carry regardless of the timely-filing bar (valid_cf true); capital layers are unverified, never assumed valid
+[.carry_forward.layers[] | if .head=="hp" then .valid_cf==true else .valid_cf==null end] | all

@@ -1,0 +1,115 @@
+# SYNTHETIC ground truth for fixtures/prior-itr/case-bfla-rollforward/src.json.
+# Behaviour under test: bfla-rollforward (spec section 5). Per head the parser asserts
+#   TotalOfBFLossesEarlierYrs - AdjTotBFLossInBFLA + CurrentAYloss == TotalLossCFSummary (within tol).
+# HP reconciles (300000 - 120000 + 50000 == 230000). LTCL breaks (200000 - 80000 + 0 == 120000,
+# but the filed TotalLossCFSummary is 150000, off by 30000). The break raises CFL_ROLLFORWARD_MISMATCH
+# (warn), and the filed 150000 stays authoritative: the parser records the recomputed 120000 in the
+# detail but never overwrites carry_forward. Every value is invented. Not real taxpayer data.
+#
+# DOUBLE ENTRY (both passes agreed before this file was written):
+#   (a) Spec-literal (section 5): identity per head; HP holds, LTCL breaks by 30000 -> warn;
+#       carry_forward.total_cf_summary reports the filed 150000, no recompute. reconciles = false.
+#   (b) First-principles carry-forward: CF out = (b/f not set off) + current-year fresh loss.
+#       HP: (300000 - 120000) + 50000 = 230000, matches the filed summary. LTCL: (200000 - 80000) + 0
+#       = 120000, so a filed 150000 over-states CF by 30000; read-as-filed keeps 150000 and flags it.
+#   Both passes agree: reconciles = false, CFL_ROLLFORWARD_MISMATCH warn, filed figure authoritative.
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "CFL_ROLLFORWARD_MISMATCH"
+  - "TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS"
+  - "FA_PRIOR_BASELINE_PRESENT"
+
+filing_status:
+  regime: "old"
+  return_section: "139(1)"
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "old"
+  target_regime_required_for_bf_loss: "old"
+
+carry_forward:
+  layers:
+    - originating_ay: "2023-24"
+      date_of_filing: "2023-07-20"
+      head: "hp"
+      amount_inr: 80000
+      filed_section: "139(1)"
+      valid_cf: true
+      status: "live"
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-15"
+      head: "hp"
+      amount_inr: 100000
+      filed_section: "139(1)"
+      valid_cf: true
+      status: "live"
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-07-18"
+      head: "hp"
+      amount_inr: 50000
+      filed_section: "139(1)"
+      valid_cf: true
+      status: "live"
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-15"
+      head: "ltcl"
+      amount_inr: 150000
+      filed_section: "139(1)"
+      valid_cf: true
+      status: "live"
+  by_head:
+    hp: 230000
+    stcl: null
+    ltcl: 150000
+    race_horse: null
+  total_cf_summary:
+    hp: 230000
+    stcl: null
+    ltcl: 150000
+    race_horse: null
+
+already_absorbed:
+  reconciles: false
+  detail:
+    hp:
+      total_bf_earlier: 300000
+      adj_bf_in_bfla: 120000
+      current_ay_loss: 50000
+      rollforward_expected: 230000
+      total_cf_summary_filed: 230000
+      reconciles: true
+    ltcl:
+      total_bf_earlier: 200000
+      adj_bf_in_bfla: 80000
+      current_ay_loss: 0
+      rollforward_expected: 120000
+      total_cf_summary_filed: 150000
+      reconciles: false
+
+fa_continuity:
+  - country: "United States of America"
+    nature_of_asset: "Foreign equity RSU"
+    ownership: "Beneficial owner"
+    date_of_acquisition: "2022-11-15"
+    total_investment_inr: 850000
+    income_derived_inr: 0
+    still_held: null
+
+al_baseline:
+  immovable: []
+  movable: []
+  liabilities: []

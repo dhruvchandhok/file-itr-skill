@@ -1,0 +1,125 @@
+{
+  "_comment": "SYNTHETIC filed ITR-2 (AY 2025-26). All PAN, amounts, dates, countries invented. Exercises ScheduleCFL 8-AY / 4-AY expiry aging relative to target AY 2026-27: one already-expired STCL layer (orig 2017-18), two expiring layers (HP orig 2018-19 and race-horse orig 2022-23), two live layers (LTCL orig 2020-21 and LTCL orig 2022-23). No real taxpayer data.",
+  "ITR": {
+    "ITR2": {
+      "Form_ITR2": {
+        "FormName": "ITR-2",
+        "AssessmentYear": "2025-26",
+        "SchemaVer": "Ver1.0"
+      },
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "BBBPY1234R"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "Y",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        }
+      },
+      "ScheduleCFL": {
+        "LossCFFromPrev8thYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2017-07-25",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrev7thYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2018-07-28",
+            "TotalHPPTILossCF": 200000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrev5thYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2020-07-20",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 300000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrev3rdYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2022-07-30",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 120000,
+            "OthSrcLossRaceHorseCF": 80000
+          }
+        },
+        "TotalOfBFLossesEarlierYrs": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 200000,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 420000,
+            "OthSrcLossRaceHorseCF": 80000
+          }
+        },
+        "AdjTotBFLossInBFLA": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "CurrentAYloss": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 200000,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 420000,
+            "OthSrcLossRaceHorseCF": 80000
+          }
+        }
+      },
+      "ScheduleBFLA": {
+        "TotalBFLossSetOff": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "IncomeOfCurrYrAftCYLABFLA": {
+          "TotalIncomeOfCurrYrAftCYLABFLA": 0
+        }
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "United States of America",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94040",
+            "NatureOfAsset": "Listed foreign equity - RSU",
+            "Ownership": "Direct",
+            "DateOfAcq": "2022-08-10",
+            "TotalInvestment": 850000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "Capital gains",
+            "IncTaxAmt": 0,
+            "IncTaxSch": "",
+            "IncTaxSchNo": ""
+          }
+        ]
+      }
+    }
+  }
+}

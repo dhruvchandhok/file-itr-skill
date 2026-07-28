@@ -1,0 +1,127 @@
+{
+  "_comment": "SYNTHETIC filed ITR-2 JSON. Every PAN, amount, date and country is invented. Not real taxpayer data. Prior return AY 2025-26; target AY 2026-27. Exercises head-locked set-off: four brought-forward heads (hp, stcl, ltcl, race_horse) kept separate across ScheduleCFL layers.",
+  "_SYNTHETIC": true,
+  "ITR": {
+    "ITR2": {
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "AAAPZ1234Q"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "Y",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        },
+        "Form_ITR2": {
+          "FormName": "ITR-2",
+          "AssessmentYear": "2025",
+          "SchemaVer": "Ver1.0"
+        }
+      },
+      "ScheduleCFL": {
+        "LossCFFromPrev3rdYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2022-07-25",
+            "TotalHPPTILossCF": 200000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrev2ndYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2023-07-20",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrevYrToAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2024-07-28",
+            "TotalHPPTILossCF": 100000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 300000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "CurrentAYloss": {
+          "LossSummaryDetail": {
+            "DateOfFiling": "2025-07-30",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 50000
+          }
+        },
+        "TotalOfBFLossesEarlierYrs": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 300000,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 300000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "AdjTotBFLossInBFLA": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 300000,
+            "TotalSTCGPTILossCF": 150000,
+            "TotalLTCGPTILossCF": 300000,
+            "OthSrcLossRaceHorseCF": 50000
+          }
+        }
+      },
+      "ScheduleBFLA": {
+        "Salary": { "IncBFLA": { "IncCYLA_BFLA": 0, "BFsetoff": 0, "IncOfCurYrAfterSetOffBFLosses": 0 } },
+        "HP": { "IncBFLA": { "IncCYLA_BFLA": 0, "BFsetoff": 0, "IncOfCurYrAfterSetOffBFLosses": 0 } },
+        "STCG15Per": { "IncBFLA": { "IncCYLA_BFLA": 0, "BFsetoff": 0, "IncOfCurYrAfterSetOffBFLosses": 0 } },
+        "LTCG10Per": { "IncBFLA": { "IncCYLA_BFLA": 0, "BFsetoff": 0, "IncOfCurYrAfterSetOffBFLosses": 0 } },
+        "TotalBFLossSetOff": { "TotBFLossSetoff": 0 },
+        "IncomeOfCurrYrAftCYLABFLA": 0
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "SYNTHETICLAND",
+            "CountryCodeExcludingIndia": "9999",
+            "ZipCode": "00000",
+            "NatureOfAsset": "RSU",
+            "Ownership": "DIRECT",
+            "DateOfAcq": "2022-11-15",
+            "TotalInvestment": 450000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "NA",
+            "IncTaxAmt": 0,
+            "IncTaxSch": "NA",
+            "IncTaxSchNo": "NA"
+          }
+        ]
+      },
+      "ScheduleAL": {
+        "ImmovableDetails": [
+          {
+            "Description": "SYNTHETIC residential flat",
+            "AddressAL": "SYNTHETIC address",
+            "CostOfAcquisition": 5000000
+          }
+        ],
+        "MovableAsset": {
+          "BankBalance": 200000,
+          "SharesAndSecurities": 350000
+        },
+        "LiabilityInRelatAssets": 1200000
+      }
+    }
+  }
+}

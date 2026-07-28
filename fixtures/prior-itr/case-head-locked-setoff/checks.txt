@@ -1,0 +1,66 @@
+# checks for fixtures/prior-itr/case-head-locked-setoff - behaviour "head-locked-setoff"
+# One jq boolean per line, each preceded by a comment naming what it guards. Comment-only and
+# blank lines are not checks. Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Every check is asserted over figures on which the spec-literal (parser sections 2-5, 9) and the
+# first-principles statutory reading AGREE. Brought-forward HP loss sets off only against HP;
+# STCL against STCG then LTCG; LTCL against LTCG only; race-horse against race-horse. No merge.
+
+# layering: the carry-forward is a per-layer ledger, never a single lump
+(.carry_forward.layers | type) == "array"
+
+# head-lock: by_head carries EXACTLY the four separate heads, with no merged/total key
+(.carry_forward.by_head | keys | sort) == ["hp", "ltcl", "race_horse", "stcl"]
+
+# head-lock: total_cf_summary is likewise the four separate heads, never a merged number
+(.carry_forward.total_cf_summary | keys | sort) == ["hp", "ltcl", "race_horse", "stcl"]
+
+# head-lock, COMPUTED VALUE: HP brought-forward is the sum of its own two layers only (200000 + 100000)
+(([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add) - 300000 | fabs) <= 1.0
+
+# head-lock: by_head.hp equals the sum of the HP layers and nothing else
+((.carry_forward.by_head.hp) - ([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add) | fabs) <= 1.0
+
+# head-lock: by_head.stcl equals the sum of the STCL layers only
+((.carry_forward.by_head.stcl) - ([.carry_forward.layers[] | select(.head=="stcl") | .amount_inr] | add) | fabs) <= 1.0
+
+# head-lock: by_head.ltcl equals the sum of the LTCL layers only
+((.carry_forward.by_head.ltcl) - ([.carry_forward.layers[] | select(.head=="ltcl") | .amount_inr] | add) | fabs) <= 1.0
+
+# head-lock: by_head.race_horse equals the sum of the race-horse layers only
+((.carry_forward.by_head.race_horse) - ([.carry_forward.layers[] | select(.head=="race_horse") | .amount_inr] | add) | fabs) <= 1.0
+
+# head-lock, COMPUTED VALUE: STCL and LTCL are kept apart (150000 vs 300000), not one capital lump
+((.carry_forward.by_head.stcl) - 150000 | fabs) <= 1.0 and ((.carry_forward.by_head.ltcl) - 300000 | fabs) <= 1.0
+
+# no merge, COMPUTED VALUE: the four heads sum to 800000 but NO single head equals that lump
+(([.carry_forward.by_head.hp, .carry_forward.by_head.stcl, .carry_forward.by_head.ltcl, .carry_forward.by_head.race_horse] | add) - 800000 | fabs) <= 1.0
+
+# no merge: the HP head strictly excludes the capital and race-horse losses (300000 != 800000)
+(.carry_forward.by_head.hp) < ([.carry_forward.by_head.hp, .carry_forward.by_head.stcl, .carry_forward.by_head.ltcl, .carry_forward.by_head.race_horse] | add)
+
+# head-lock: the layer ledger tags all four heads, kept distinct
+([.carry_forward.layers[].head] | unique | sort) == ["hp", "ltcl", "race_horse", "stcl"]
+
+# consistency: total_cf_summary agrees with by_head on every head, head by head
+(.carry_forward.total_cf_summary.hp == .carry_forward.by_head.hp) and (.carry_forward.total_cf_summary.stcl == .carry_forward.by_head.stcl) and (.carry_forward.total_cf_summary.ltcl == .carry_forward.by_head.ltcl) and (.carry_forward.total_cf_summary.race_horse == .carry_forward.by_head.race_horse)
+
+# BFLA identity per head: bf_earlier - adj_bfla + current_ay == cf_summary, no head merged
+([.already_absorbed.detail | to_entries[] | ((.value.bf_earlier - .value.adj_bfla + .value.current_ay) - .value.cf_summary) | fabs <= 1.0] | all) and (.already_absorbed.reconciles == true)
+
+# BFLA, COMPUTED VALUE: race-horse cf_summary is its own current-year loss (0 - 0 + 50000 = 50000)
+((.already_absorbed.detail.race_horse.cf_summary) - 50000 | fabs) <= 1.0
+
+# regime reading: OptOutNewTaxRegime Y => old
+.filing_status.regime == "old"
+
+# regime continuity: a brought-forward HP loss forces the old-regime requirement marker
+(.carry_forward.by_head.hp) > 0 and (.regime_continuity.target_regime_required_for_bf_loss == "old")
+
+# no belated layer here, so INVALID_CAPITAL_LOSS_CF must not appear in blocking
+(.blocking | index("INVALID_CAPITAL_LOSS_CF")) == null
+
+# every layer is within its window, so LOSS_EXPIRED must not appear in blocking
+(.blocking | index("LOSS_EXPIRED")) == null
+
+# all layers live, all timely: nothing blocks the carry-forward
+.blocking == [] and ([.carry_forward.layers[] | .status == "live"] | all)

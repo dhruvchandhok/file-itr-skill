@@ -1,0 +1,81 @@
+{
+  "_comment": "SYNTHETIC filed ITR-2 (Download JSON). All identifiers, amounts, dates and countries invented. Prior AY 2025-26, target AY 2026-27. Behaviour under test: prior-itr-parser.md section 1 regime reading + the target_regime_required_for_bf_loss marker driven by a brought-forward house-property loss, filed under the NEW regime.",
+  "_SYNTHETIC": true,
+  "ITR": {
+    "ITR2": {
+      "Form_ITR2": {
+        "FormName": "ITR-2",
+        "AssessmentYear": "2025-26",
+        "SchemaVer": "Ver1.0",
+        "FormVer": "Ver1.0"
+      },
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "AAAPZ1234Q"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "N",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        }
+      },
+      "ScheduleCFL": {
+        "LossCFFromPrev2ndYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2023-07-20",
+            "TotalHPPTILossCF": 300000
+          }
+        },
+        "TotalOfBFLossesEarlierYrs": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 300000
+          }
+        },
+        "AdjTotBFLossInBFLA": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0
+          }
+        },
+        "CurrentAYloss": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0
+          }
+        },
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "DateOfFiling": "2025-07-15",
+            "TotalHPPTILossCF": 300000
+          }
+        }
+      },
+      "ScheduleBFLA": {
+        "HP": {
+          "IncBFLA": {
+            "BFlossPrevYrUnderThisHeadSetoff": 0
+          }
+        },
+        "TotalBFLossSetOff": {
+          "TotalBFSetoffLoss": 0
+        },
+        "IncomeOfCurrYrAftCYLABFLA": 0
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "United States",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94105",
+            "NatureOfAsset": "Listed equity (RSU)",
+            "Ownership": "Direct",
+            "DateOfAcq": "2021-05-10",
+            "TotalInvestment": 450000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "Dividend"
+          }
+        ]
+      }
+    }
+  }
+}

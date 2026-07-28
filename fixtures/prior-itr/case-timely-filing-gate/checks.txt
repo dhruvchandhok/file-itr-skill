@@ -1,0 +1,91 @@
+# Carry-forward is layered per originating AY, not a single lump (spec section 2 / check 1).
+(.carry_forward.layers | type) == "array"
+
+# Exactly three distinct layers, one per (originating AY, head).
+([.carry_forward.layers[] | {a:.originating_ay,h:.head}] | unique | length) == (.carry_forward.layers | length)
+(.carry_forward.layers | length) == 3
+
+# ARM A: the belated (139(4)) capital-loss layer exists and is marked invalid.
+([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .filed_section=="139(4)" and .valid_cf==false)] | length) == 1
+
+# ARM A: that invalid capital-loss carry-forward raises the blocking code.
+(.blocking | index("INVALID_CAPITAL_LOSS_CF")) != null
+
+# ARM A cross-check (spec check 3): whenever any capital-loss layer is valid_cf==false the block fires.
+if ([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .valid_cf==false)] | length) > 0 then (.blocking | index("INVALID_CAPITAL_LOSS_CF")) != null else true end
+
+# ARM B: the HP loss layer is exempt from the bar: valid_cf true even though its section is null.
+([.carry_forward.layers[] | select(.head=="hp")] | length) >= 1 and ([.carry_forward.layers[] | select(.head=="hp")] | all(.valid_cf==true))
+
+# ARM B: no HP layer is ever marked invalid, regardless of section.
+([.carry_forward.layers[] | select(.head=="hp" and .valid_cf!=true)] | length) == 0
+
+# ARM B: an HP layer whose section is null is still valid (not unverified, not invalid).
+([.carry_forward.layers[] | select(.head=="hp" and .filed_section==null) | .valid_cf] | all(. == true))
+
+# ARM C: a capital-loss layer with underivable section has valid_cf null, never assumed valid.
+([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .filed_section==null)] | length) == 1
+([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .filed_section==null)] | all(.valid_cf==null))
+
+# ARM C: the underivable layer raises the warn code, and it is NOT blocking.
+(.flags | index("CF_VALIDITY_UNVERIFIED")) != null
+(.blocking | index("CF_VALIDITY_UNVERIFIED")) == null
+
+# ARM C guard: null validity only ever occurs when the section is genuinely underivable.
+([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .valid_cf==null and .filed_section!=null)] | length) == 0
+
+# SPEC check 2: HP brought-forward total equals the sum of the HP layers.
+(([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) as $s | ((.carry_forward.by_head.hp // 0) - $s | fabs) <= 1.0)
+
+# COMPUTED VALUE: STCL by_head equals the single belated layer amount.
+((.carry_forward.by_head.stcl) - 120000 | fabs) <= 1.0
+
+# COMPUTED VALUE: LTCL by_head equals the single unverified layer amount.
+((.carry_forward.by_head.ltcl) - 80000 | fabs) <= 1.0
+
+# COMPUTED VALUE: HP by_head equals the exempt layer amount.
+((.carry_forward.by_head.hp) - 300000 | fabs) <= 1.0
+
+# COMPUTED VALUE + rollforward identity (spec section 5) for the STCL head:
+# brought_forward_earlier - adjusted_in_bfla + current_ay_loss == total_cf_summary.stcl.
+((.already_absorbed.detail.stcl.brought_forward_earlier - .already_absorbed.detail.stcl.adjusted_in_bfla + .already_absorbed.detail.stcl.current_ay_loss) - .carry_forward.total_cf_summary.stcl | fabs) <= 1.0
+
+# COMPUTED VALUE + rollforward identity for the HP head.
+((.already_absorbed.detail.hp.brought_forward_earlier - .already_absorbed.detail.hp.adjusted_in_bfla + .already_absorbed.detail.hp.current_ay_loss) - .carry_forward.total_cf_summary.hp | fabs) <= 1.0
+
+# Already-absorbed reconciles (no roll-forward break).
+.already_absorbed.reconciles == true
+
+# by_head ties to total_cf_summary per head (read-as-filed), for the three populated heads.
+(((.carry_forward.by_head.stcl) - (.carry_forward.total_cf_summary.stcl)) | fabs) <= 1.0
+(((.carry_forward.by_head.ltcl) - (.carry_forward.total_cf_summary.ltcl)) | fabs) <= 1.0
+(((.carry_forward.by_head.hp) - (.carry_forward.total_cf_summary.hp)) | fabs) <= 1.0
+
+# SPEC check 4: a brought-forward HP loss flags the old-regime requirement.
+if (.carry_forward.by_head.hp // 0) > 0 then .regime_continuity.target_regime_required_for_bf_loss == "old" else true end
+
+# The old-regime info flag is present alongside the HP carry-forward.
+(.flags | index("TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS")) != null
+
+# SPEC check 5: regime reads to old or new.
+.filing_status.regime == "old" or .filing_status.regime == "new"
+
+# Prior return is a belated new-regime filing.
+.filing_status.regime == "new" and .filing_status.return_section == "139(4)"
+
+# SPEC check 6: no layer is expired here, so LOSS_EXPIRED must be absent.
+if ([.carry_forward.layers[] | select(.status=="already_expired")] | length) > 0 then (.blocking | index("LOSS_EXPIRED")) != null else (.blocking | index("LOSS_EXPIRED")) == null end
+
+# Every layer is live, isolating the timely-filing behaviour from expiry.
+([.carry_forward.layers[] | .status] | all(. == "live"))
+
+# FA prior baseline surfaced as continuity, still_held null (only the target year knows).
+(.flags | index("FA_PRIOR_BASELINE_PRESENT")) != null
+(.fa_continuity | type) == "array" and (.fa_continuity | length) >= 1
+([.fa_continuity[] | .still_held] | all(. == null))
+
+# blocking is exactly the one expected code: no spurious LOSS_EXPIRED / WRONG_PRIOR_AY / NON_ITR2.
+(.blocking | sort) == ["INVALID_CAPITAL_LOSS_CF"]
+
+# Prior AY is exactly one year before the target AY (no WRONG_PRIOR_AY).
+.meta.prior_ay == "2025-26" and .meta.target_ay == "2026-27"

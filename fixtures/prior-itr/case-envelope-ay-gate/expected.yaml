@@ -1,0 +1,101 @@
+# SYNTHETIC expected output for case-envelope-ay-gate. All values invented.
+# Shape is the parser's section-9 output JSON schema exactly (meta, blocking, flags,
+# filing_status, regime_continuity, carry_forward, already_absorbed, fa_continuity, al_baseline).
+# Behaviour under test: envelope is ITR.ITR2 and prior AY (2025-26) is exactly one year before
+# target AY (2026-27), so both gates PASS and blocking is empty.
+_SYNTHETIC: true
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+blocking: []
+flags:
+  - "TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS"
+  - "FA_PRIOR_BASELINE_PRESENT"
+filing_status:
+  regime: "old"
+  return_section: "139(1)"
+  residential_status: "RES"
+regime_continuity:
+  prior_regime: "old"
+  target_regime_required_for_bf_loss: "old"
+carry_forward:
+  layers:
+    - originating_ay: "2022-23"
+      date_of_filing: "2022-07-15"
+      head: "hp"
+      amount_inr: 100000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2030-31"
+      status: "live"
+    - originating_ay: "2023-24"
+      date_of_filing: "2023-07-20"
+      head: "stcl"
+      amount_inr: 50000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2031-32"
+      status: "live"
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-07-25"
+      head: "ltcl"
+      amount_inr: 30000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2033-34"
+      status: "live"
+  by_head:
+    hp: 100000
+    stcl: 50000
+    ltcl: 30000
+    race_horse: null
+  total_cf_summary:
+    hp: 100000
+    stcl: 50000
+    ltcl: 30000
+    race_horse: null
+already_absorbed:
+  reconciles: true
+  detail:
+    hp:
+      bf_earlier_yrs: 100000
+      adj_bfla: 0
+      current_ay_loss: 0
+      total_cf_summary: 100000
+    stcl:
+      bf_earlier_yrs: 50000
+      adj_bfla: 0
+      current_ay_loss: 0
+      total_cf_summary: 50000
+    ltcl:
+      bf_earlier_yrs: 0
+      adj_bfla: 0
+      current_ay_loss: 30000
+      total_cf_summary: 30000
+fa_continuity:
+  - country: "United States"
+    nature_of_asset: "RSU - Listed equity"
+    ownership: "Direct"
+    date_of_acquisition: "2021-05-14"
+    total_investment_inr: 250000
+    income_derived_inr: 0
+    still_held: null
+al_baseline:
+  immovable:
+    - description: "Residential flat"
+      cost_inr: 8500000
+  movable:
+    - description: "Deposit accounts"
+      cost_inr: 400000
+    - description: "Shares and securities"
+      cost_inr: 1200000
+  liabilities:
+    - description: "Liability in relation to assets"
+      amount_inr: 3000000

@@ -1,0 +1,144 @@
+# expected.yaml - SYNTHETIC ground truth for fixtures/prior-itr/case-head-locked-setoff/
+# SYNTHETIC: every amount, PAN, date and country is invented. Not real taxpayer data.
+# Prior return AY 2025-26 -> target AY 2026-27. Behaviour under test: HEAD-LOCKED SET-OFF.
+#
+# DOUBLE ENTRY. Every asserted figure was computed twice, independently:
+#   (a) following references/prior-itr-parser.md sections 2-5 and 9 literally, and
+#   (b) from the statutory carry-forward rules from first principles, ignoring the spec:
+#       brought-forward HP loss sets off only against HP income; STCL against STCG then LTCG;
+#       LTCL against LTCG only; race-horse against race-horse. Heads are never merged.
+# The two readings AGREE on every by_head total, every total_cf_summary head, every layer head
+# tag, and the reconciliation. HP aggregates ONLY its own two layers (200000 + 100000 = 300000);
+# the four heads stay separate (300000 / 150000 / 300000 / 50000), never a single 800000 lump.
+#
+# Shape is the section-9 output JSON schema exactly: top-level meta, blocking, flags,
+# filing_status, regime_continuity, carry_forward, already_absorbed, fa_continuity, al_baseline.
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "FA_PRIOR_BASELINE_PRESENT"
+  - "TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS"
+
+filing_status:
+  regime: "old"
+  return_section: "11"
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "old"
+  target_regime_required_for_bf_loss: "old"
+
+carry_forward:
+  # One entry per (originating AY, head). Each layer keeps its own head tag; heads never merge.
+  layers:
+    - originating_ay: "2022-23"
+      date_of_filing: "2022-07-25"
+      head: "hp"
+      amount_inr: 200000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2030-31"
+      status: "live"
+    - originating_ay: "2023-24"
+      date_of_filing: "2023-07-20"
+      head: "stcl"
+      amount_inr: 150000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2031-32"
+      status: "live"
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-28"
+      head: "hp"
+      amount_inr: 100000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2032-33"
+      status: "live"
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-28"
+      head: "ltcl"
+      amount_inr: 300000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2032-33"
+      status: "live"
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-07-30"
+      head: "race_horse"
+      amount_inr: 50000
+      filed_section: "139(1)"
+      valid_cf: true
+      expires_after_ay: "2029-30"
+      status: "live"
+  # Head-locked aggregation: each head summed only within itself. hp = 200000 + 100000.
+  by_head:
+    hp: 300000
+    stcl: 150000
+    ltcl: 300000
+    race_horse: 50000
+  # Filed TotalLossCFSummary per head; agrees with by_head, still four separate heads.
+  total_cf_summary:
+    hp: 300000
+    stcl: 150000
+    ltcl: 300000
+    race_horse: 50000
+
+already_absorbed:
+  # BFLA identity per head: bf_earlier - adj_bfla + current_ay == cf_summary. No head merged.
+  reconciles: true
+  detail:
+    hp:
+      bf_earlier: 300000
+      adj_bfla: 0
+      current_ay: 0
+      cf_summary: 300000
+    stcl:
+      bf_earlier: 150000
+      adj_bfla: 0
+      current_ay: 0
+      cf_summary: 150000
+    ltcl:
+      bf_earlier: 300000
+      adj_bfla: 0
+      current_ay: 0
+      cf_summary: 300000
+    race_horse:
+      bf_earlier: 0
+      adj_bfla: 0
+      current_ay: 50000
+      cf_summary: 50000
+
+fa_continuity:
+  - country: "SYNTHETICLAND"
+    nature_of_asset: "RSU"
+    ownership: "DIRECT"
+    date_of_acquisition: "2022-11-15"
+    total_investment_inr: 450000
+    income_derived_inr: 0
+    still_held: null
+
+al_baseline:
+  immovable:
+    - description: "SYNTHETIC residential flat"
+      cost_of_acquisition_inr: 5000000
+  movable:
+    - description: "Bank balance"
+      value_inr: 200000
+    - description: "Shares and securities"
+      value_inr: 350000
+  liabilities:
+    - description: "Liability in relation to assets"
+      value_inr: 1200000

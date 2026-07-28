@@ -1,0 +1,32 @@
+# fa-baseline-feed (section 6). Paths are section-9 output-schema paths; every one resolves
+# against this fixture's expected.yaml. Money checks use ((.path) - N | fabs) <= 1.0.
+
+# --- shape: the full prior FA set is surfaced as an array ---
+(.fa_continuity | type) == "array"  # section 6: prior FA rows emitted as continuity records
+(.fa_continuity | length) == 3  # full prior set surfaced so a dropped target-year asset is catchable
+
+# --- still_held is null on every row (only the target year knows), never assumed ---
+([.fa_continuity[] | .still_held == null] | all)  # section 6: still_held null in the prior feed
+
+# --- each record carries the acquisition baseline the RSU parser needs ---
+([.fa_continuity[] | has("total_investment_inr") and has("date_of_acquisition")] | all)  # baseline present per row
+([.fa_continuity[] | has("income_derived_inr")] | all)  # income_derived_inr carried per row
+
+# --- computed VALUE checks: the acquisition baseline is read as-filed, per row ---
+((.fa_continuity[1].total_investment_inr) - 1250000 | fabs) <= 1.0  # row 2 TotalInvestment -> total_investment_inr
+.fa_continuity[1].date_of_acquisition == "2024-05-20"  # row 2 DateOfAcq -> date_of_acquisition
+((.fa_continuity[0].total_investment_inr) - 850000 | fabs) <= 1.0  # row 1 baseline read as-filed
+((.fa_continuity[2].total_investment_inr) - 600000 | fabs) <= 1.0  # row 3 baseline read as-filed
+((.fa_continuity[2].income_derived_inr) - 15000 | fabs) <= 1.0  # row 3 income derived carried as-filed
+.fa_continuity[2].country == "Germany"  # row 3 country read as-filed
+
+# --- income_derived_inr distinguishes found-zero (0) from absent (null): row 1 filed a real 0 ---
+.fa_continuity[0].income_derived_inr == 0  # convention: 0 means found-and-zero, not missing
+
+# --- FA baseline emission is signalled, and it is informational (not blocking) ---
+(.flags | index("FA_PRIOR_BASELINE_PRESENT")) != null  # section 8: info flag raised
+(.blocking | length) == 0  # a pure FA-continuity feed carries nothing blocking
+(.blocking | index("FA_PRIOR_BASELINE_PRESENT")) == null  # FA baseline is info, never blocking
+
+# --- regime read: OptOutNewTaxRegime "N" => new ---
+.filing_status.regime == "new"  # section 1: did not opt out => new regime

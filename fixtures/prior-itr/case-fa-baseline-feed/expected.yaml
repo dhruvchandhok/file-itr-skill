@@ -1,0 +1,78 @@
+# SYNTHETIC expected output for prior-itr-parser over case-fa-baseline-feed/src.json.
+# Behaviour under test: fa-baseline-feed (section 6). Each ScheduleFA.DetailsOthAssets row is emitted
+# as an fa_continuity record carrying total_investment_inr + date_of_acquisition (the prior-year
+# acquisition baseline rsu-equity-parser section 6.2 needs), income_derived_inr, and still_held: null
+# (only the target year knows). The full prior set is surfaced so a dropped asset is catchable.
+# Keys follow references/prior-itr-parser.md section 9 exactly. All values invented. Not real data.
+_SYNTHETIC: true
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "FA_PRIOR_BASELINE_PRESENT"
+
+filing_status:
+  regime: "new"
+  return_section: "139(1)"
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "new"
+  target_regime_required_for_bf_loss: null
+
+carry_forward:
+  layers: []
+  by_head:
+    hp: 0
+    stcl: 0
+    ltcl: 0
+    race_horse: 0
+  total_cf_summary:
+    hp: 0
+    stcl: 0
+    ltcl: 0
+    race_horse: 0
+
+already_absorbed:
+  reconciles: null
+  detail: {}
+
+# Section 6: the full prior FA set, in filed order. still_held is null on every row.
+fa_continuity:
+  - country: "United States of America"
+    nature_of_asset: "Listed foreign equity - RSU"
+    ownership: "Direct"
+    date_of_acquisition: "2023-11-15"
+    total_investment_inr: 850000
+    income_derived_inr: 0
+    still_held: null
+  - country: "United States of America"
+    nature_of_asset: "Listed foreign equity - RSU"
+    ownership: "Direct"
+    date_of_acquisition: "2024-05-20"
+    total_investment_inr: 1250000
+    income_derived_inr: 3400
+    still_held: null
+  - country: "Germany"
+    nature_of_asset: "Other capital asset"
+    ownership: "Direct"
+    date_of_acquisition: "2022-08-01"
+    total_investment_inr: 600000
+    income_derived_inr: 15000
+    still_held: null
+
+al_baseline:
+  immovable: []
+  movable: []
+  liabilities: []

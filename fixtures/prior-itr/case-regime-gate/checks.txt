@@ -1,0 +1,56 @@
+# SYNTHETIC FIXTURE CHECKS. Behaviour under test: prior-itr-parser.md section 1 regime reading and
+# the regime_continuity.target_regime_required_for_bf_loss marker (sections 1 and 8).
+# One jq boolean per line, run with jq -e against the ACTUAL parser output.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# (1) OptOutNewTaxRegime "N" reads as the NEW regime (Y => old, N => new)
+.filing_status.regime == "new"
+
+# (2) The regime reading is one of the two legal values, never blank or a raw "Y"/"N"
+.filing_status.regime == "old" or .filing_status.regime == "new"
+
+# (3) ReturnFileSec 11 is carried as the filed section (139(1) timely per the schema mapping)
+.filing_status.return_section == 11
+
+# (4) The prior regime is surfaced as the continuity signal, matching the filed regime
+.regime_continuity.prior_regime == "new" and .regime_continuity.prior_regime == .filing_status.regime
+
+# (5) A brought-forward HP loss is present, so it can drive the old-regime requirement non-vacuously
+(.carry_forward.by_head.hp // 0) > 0
+
+# (6) COMPUTED VALUE: the HP brought-forward total equals the sum of the HP layers, Rs 3,00,000
+((.carry_forward.by_head.hp) - ([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) | fabs) <= 1.0
+
+# (7) The marker is set to "old" because an HP loss is carried, per spec check (4)
+(if (.carry_forward.by_head.hp // 0) > 0 then .regime_continuity.target_regime_required_for_bf_loss == "old" else true end)
+
+# (8) INDEPENDENCE: the "old" requirement holds even though the PRIOR regime is "new"; the prior
+# regime does not bind the target year, the loss does
+.regime_continuity.prior_regime == "new" and .regime_continuity.target_regime_required_for_bf_loss == "old"
+
+# (9) The old-regime-required marker is mirrored by its info flag, never emitted silently
+(if .regime_continuity.target_regime_required_for_bf_loss == "old" then (.flags | index("TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS")) != null else true end)
+
+# (10) The HP layer is not blocked or dropped: no expiry, no invalid-cf blocking on a carried HP loss
+(.blocking | length) == 0
+
+# (11) HP loss is EXEMPT from the 139(1) timely-filing bar: valid_cf is true even with no derivable section
+[.carry_forward.layers[] | select(.head=="hp")] | all(.valid_cf == true)
+
+# (12) The HP layer is live (its 8-AY window closes after the target AY), so it is carried, not expired
+[.carry_forward.layers[] | select(.head=="hp")] | all(.status == "live")
+
+# (13) COMPUTED VALUE: the HP layer's 8-AY window from originating AY 2023-24 closes at AY 2031-32
+[.carry_forward.layers[] | select(.head=="hp")] | all(.expires_after_ay == "2031-32")
+
+# (14) A regime-neutral head is null, not a found-zero: the fixture carries only an HP loss
+.carry_forward.by_head.stcl == null and .carry_forward.by_head.ltcl == null
+
+# (15) The BFLA roll-forward reconciles: 300000 bf - 0 setoff + 0 current == 300000 cf
+.already_absorbed.reconciles == true
+
+# (16) COMPUTED VALUE: reconciliation identity holds to the rupee across the detail fields
+((.already_absorbed.detail.hp.bf_earlier - .already_absorbed.detail.hp.adj_bfla + .already_absorbed.detail.hp.current_ay_loss) - .already_absorbed.detail.hp.cf_summary | fabs) <= 1.0
+
+# (17) total_cf_summary HP equals by_head HP: the filed summary is authoritative and consistent
+((.carry_forward.total_cf_summary.hp) - (.carry_forward.by_head.hp) | fabs) <= 1.0
