@@ -31,7 +31,7 @@ flags:
 
 filing_status:
   regime: "new"              # OptOutNewTaxRegime "N" => did NOT opt out => NEW regime
-  return_section: 11         # ReturnFileSec 11 => 139(1) timely (raw code, per section 1)
+  return_section: "139(1)"
   residential_status: "RES"
 
 regime_continuity:
@@ -73,7 +73,7 @@ fa_continuity:
     nature_of_asset: "Listed equity (RSU)"
     ownership: "Direct"
     date_of_acquisition: "2021-05-10"
-    total_investment_inr: 450000
+    initial_value_inr: 450000
     income_derived_inr: 0
     still_held: null           # unknown from the prior return alone; the target year resolves it
 
@@ -83,8 +83,6 @@ al_baseline:
   liabilities: []
 
 # NOT FROZEN, reported instead:
-#  - `filing_status.return_section` is the raw ReturnFileSec code (11), per section 1's literal
-#    `return_section = ReturnFileSec`; the 11 => 139(1) mapping lives in the schema comment, not in
 #    the emitted value, so no "139(1)" string is frozen.
 #  - `already_absorbed.detail` shape (the per-head bf_earlier/adj_bfla/current_ay_loss/cf_summary
 #    object) is the verifier's rendering of the section-5 reconciliation identity; the spec's schema

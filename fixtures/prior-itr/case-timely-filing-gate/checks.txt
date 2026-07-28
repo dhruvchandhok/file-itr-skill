@@ -96,3 +96,5 @@ if ([.carry_forward.layers[] | select(.status=="already_expired")] | length) > 0
 (.blocking | index("INVALID_RACE_HORSE_LOSS_CF")) != null
 # the as-filed race-horse total is still carried in by_head (50000), guarded by the blocking flag
 ((.carry_forward.by_head.race_horse) - 50000 | fabs) <= 1.0
+# by_head ties to total_cf_summary for race_horse too (guards the duplicate-key masking)
+(((.carry_forward.by_head.race_horse) - (.carry_forward.total_cf_summary.race_horse)) | fabs) <= 1.0

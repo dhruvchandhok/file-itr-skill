@@ -84,7 +84,7 @@ fa_continuity:
     nature_of_asset: "RSU - Listed equity"
     ownership: "Direct"
     date_of_acquisition: "2021-05-14"
-    total_investment_inr: 250000
+    initial_value_inr: 250000
     income_derived_inr: 0
     still_held: null
 al_baseline:

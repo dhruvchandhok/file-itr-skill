@@ -76,7 +76,7 @@ From `PartA_GEN1.FilingStatus` (`prior-itr-schema.md` section 2):
 
 ```
 regime = OptOutNewTaxRegime == "Y" ? "old" : "new"    # Y = opted OUT of new => OLD
-return_section = ReturnFileSec                          # 11 => 139(1) timely; 12 => 139(4) belated
+return_section = map(ReturnFileSec)                     # emit the section string: 11 -> "139(1)" timely, 12 -> "139(4)" belated
 residential_status = ResidentialStatus                  # RES | NOR | NRI
 ```
 
@@ -216,11 +216,14 @@ the target return without human resolution".
   "regime_continuity": { "prior_regime": null, "target_regime_required_for_bf_loss": null },
   "carry_forward": {
     "layers": [],
+    "_layer_shape": "cfl_layer (section 2): {originating_ay, date_of_filing, head, amount_inr, filed_section, valid_cf, status, expires_after_ay}",
     "by_head": { "hp": null, "stcl": null, "ltcl": null, "race_horse": null },
     "total_cf_summary": { "hp": null, "stcl": null, "ltcl": null, "race_horse": null }
   },
   "already_absorbed": { "reconciles": null, "detail": {} },
+  "_already_absorbed_detail_note": "detail is a per-head map whose sub-key shape is intentionally unpinned in v0; the rollforward identity in section 5 is the contract, not a fixed key set",
   "fa_continuity": [],
+  "_fa_continuity_shape": "fa_prior_lot (section 6): {country, nature_of_asset, ownership, date_of_acquisition, initial_value_inr, income_derived_inr, still_held}",
   "al_baseline": { "immovable": [], "movable": [], "liabilities": [] }
 }
 ```

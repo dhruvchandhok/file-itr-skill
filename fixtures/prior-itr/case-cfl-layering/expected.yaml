@@ -105,7 +105,7 @@ fa_continuity:
     nature_of_asset: "Restricted Stock Units"
     ownership: "Beneficial owner"
     date_of_acquisition: "2023-05-15"
-    total_investment_inr: 850000
+    initial_value_inr: 850000
     income_derived_inr: 0
     still_held: null                     # only the target year knows; never assumed
 

@@ -90,7 +90,6 @@ carry_forward:
     stcl: 120000
     ltcl: 80000
     race_horse: 50000
-    race_horse: null
 
 already_absorbed:
   reconciles: true
@@ -113,7 +112,7 @@ fa_continuity:
     nature_of_asset: "RSU vested equity"
     ownership: "Direct"
     date_of_acquisition: "2023-05-15"
-    total_investment_inr: 550000
+    initial_value_inr: 550000
     income_derived_inr: 0
     still_held: null
 

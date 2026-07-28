@@ -33,7 +33,7 @@ flags:
 
 filing_status:
   regime: "old"
-  return_section: "11"
+  return_section: "139(1)"
   residential_status: "RES"
 
 regime_continuity:
@@ -126,7 +126,7 @@ fa_continuity:
     nature_of_asset: "RSU"
     ownership: "DIRECT"
     date_of_acquisition: "2022-11-15"
-    total_investment_inr: 450000
+    initial_value_inr: 450000
     income_derived_inr: 0
     still_held: null
 

@@ -10,7 +10,7 @@
 .filing_status.regime == "old" or .filing_status.regime == "new"
 
 # (3) ReturnFileSec 11 is carried as the filed section (139(1) timely per the schema mapping)
-.filing_status.return_section == 11
+.filing_status.return_section == "139(1)"
 
 # (4) The prior regime is surfaced as the continuity signal, matching the filed regime
 .regime_continuity.prior_regime == "new" and .regime_continuity.prior_regime == .filing_status.regime
