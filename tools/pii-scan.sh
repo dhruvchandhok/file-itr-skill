@@ -58,7 +58,8 @@ for f in $files; do
   case "$f" in
     fixtures/ais/*/src.txt|fixtures/ais/*/tis.txt|fixtures/ais/*/expected.yaml|\
     fixtures/hp/*/cert.txt|fixtures/hp/*/facts.yaml|fixtures/hp/*/expected.yaml|\
-    fixtures/rent/*/agreement.txt|fixtures/rent/*/facts.yaml|fixtures/rent/*/expected.yaml)
+    fixtures/rent/*/agreement.txt|fixtures/rent/*/facts.yaml|fixtures/rent/*/expected.yaml|\
+    fixtures/prior-itr/*/src.json|fixtures/prior-itr/*/facts.yaml|fixtures/prior-itr/*/expected.yaml)
       grep -q 'SYNTHETIC' "$f" || note "$f: missing SYNTHETIC banner"
       ;;
   esac
