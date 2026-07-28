@@ -140,7 +140,7 @@ default and is excluded from any under-deduction signal.
 ```
 credit_ledger = {
   by_section:  { "192": {secured, at_risk}, "194": {...}, "194K": {...}, ... },
-  by_deductor: [ { tan, name, secured, at_risk } ],
+  by_deductor: [ { tan|pan, name, secured, at_risk } ],   # PART-I/VI carry tan; PART-IV (194-IB/IA/M) carry pan (no TAN)
   claimable_tds_total: number,        # sum of secured across all sections
   at_risk_tds_total:   number,
   tcs_total:           number|null    # PART-VI, null if that part is empty
@@ -230,19 +230,26 @@ array means "do not file without human resolution".
   "flags": [],
   "parts_present": { "I": false, "IV": false, "VI": false, "VIII": false, "X": false },
   "deductors": [],
+  "_deductor_shape": "section 2: {name, tan, total_amount_credited, total_tax_deducted, total_tds_deposited, transactions:[{section, transaction_date, booking_status, date_of_booking, remarks, amount_credited, tax_deducted, tds_deposited}]}",
   "credit_ledger": {
     "by_section": {},
     "by_deductor": [],
+    "_by_deductor_shape": "{tan|pan, name, secured, at_risk}; PART-I/VI credits carry a `tan`, PART-IV credits (194-IB/IA/M) carry a `pan` instead (those deductors have no TAN); the reconciliation join in section 7 keys on whichever identifier is present",
     "claimable_tds_total": null,
     "at_risk_tds_total": null,
     "tcs_total": null
   },
   "payer_compliance": { "part_viii_present": false, "rows": [] },
+  "_payer_compliance_row_shape": "section 5: {section, role, counterparty_name, counterparty_pan, transaction_date, transaction_amount, booking_status, tds_deposited}",
   "defaults": [],
+  "_defaults_shape": "section 6: {tan, short_payment, short_deduction, late_fee_234e, interest_220_2, total_default, claimed_deductor}",
   "reconciliation": {
     "form16": { "present": false, "deltas": [] },
+    "_form16_delta_shape": "{tan, secured_192, form16_tds, delta, below_form16}",
     "ais": { "present": false, "precedence": "26as", "deltas": [] },
-    "zero_withholding_employers": []
+    "_ais_delta_shape": "{deductor_id, as26_tds, ais_tds, delta}",
+    "zero_withholding_employers": [],
+    "_zero_withholding_shape": "{tan, salary_gross, source: \"ais_annexure_ii\", detection: \"no_part1_block\"}"
   }
 }
 ```
@@ -255,7 +262,7 @@ jq -e '.credit_ledger.at_risk_tds_total >= 0 and .credit_ledger.claimable_tds_to
        or (.blocking | index("NO_26AS_INPUT")) != null' out.json
 
 # (2) A U/O/Z transaction never lands in claimable credit (flag raised instead)
-jq -e 'if [.deductors[].transactions[] | select(.booking_status=="U" or .booking_status=="Z")] | length > 0
+jq -e 'if [.deductors[].transactions[] | select(.booking_status=="U" or .booking_status=="O" or .booking_status=="Z" or .booking_status==null)] | length > 0
        then (.flags | index("TDS_CREDIT_AT_RISK")) != null else true end' out.json
 
 # (3) 26AS is authoritative on an AIS delta: precedence names 26as, AIS figure not adopted

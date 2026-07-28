@@ -3,7 +3,8 @@
 # FY 2025-26 / AY 2026-27.
 # Behaviour under test: partiv-vs-partviii. PART-IV (assessee as payee: 194-IB rent credited TO
 # the assessee) FEEDS the credit ledger. PART-VIII (assessee as payer: 194-IA on a property he
-# bought, and 195 on rent he paid to an NRI landlord) is a COMPLIANCE record, never credit.
+# bought) is a COMPLIANCE record, never credit. His s.195 rent TDS to the NRI landlord is NOT
+# here at all: s.195 is filed on Form 27Q and surfaces in the NRI landlord's PART-I.
 # The two roles must never be merged into one figure.
 
                                                                      Data updated till 28-Jun-2026

@@ -72,7 +72,8 @@ credit_ledger:
       name: "NOVEMBRA SOFTWARE INDIA PRIVATE LIMITED"
       secured: 185000
       at_risk: 0
-    - tan: "BBBPY2210R"
+    # PART-IV 194-IB rent credit: the deductor is an individual tenant with a PAN, no TAN.
+    - pan: "BBBPY2210R"
       name: "SUHANI R DEODHAR"
       secured: 7200
       at_risk: 0
