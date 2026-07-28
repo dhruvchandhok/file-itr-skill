@@ -1,0 +1,103 @@
+# SYNTHETIC FIXTURE. Every value invented. Variant E of case-residence-fork.
+# Landlord is RESIDENT and the rent is Rs 22,000 a month. Pairs with agreement-low.txt.
+# Identical to facts-nonresident-low.yaml except landlord_residential_status, so the pair
+# D/E isolates the fork at one quantum: at Rs 22,000 a month the resident branch owes
+# nothing and the non-resident branch owes from rupee one.
+# Note that clause 4 of agreement-low.txt calls the landlord "presently non resident" and
+# the evidenced fact says otherwise. The evidenced fact wins; the assertion is a warn.
+
+fy: "2025-26"
+as_of_date: "2026-07-20"
+
+tenant_liable_to_audit:
+  value: false
+  provenance: form16
+  source_ref: "SYN-F16-C"
+
+landlord_residential_status:
+  value: resident
+  provenance: passport_stay_record
+  source_ref: "SYN-STAY-E"
+
+landlord_pan:
+  value: BBBPY2260R
+  provenance: agreement
+  source_ref: "SYN-AGR-B"
+
+landlord_shares:
+  value:
+    - ref: "SAVITRI P DESHMUKH"
+      share: 1.0
+  provenance: agreement
+  source_ref: "SYN-AGR-B"
+
+rent_paid_by_month:
+  value:
+    "2025-09": 22000
+    "2025-10": 22000
+    "2025-11": 22000
+    "2025-12": 22000
+    "2026-01": 22000
+    "2026-02": 22000
+    "2026-03": 22000
+  provenance: bank_statement
+  source_ref: "SYN-BANK-C"
+
+occupancy_months_in_fy:
+  value: ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+  provenance: rent_receipt
+  source_ref: "SYN-RCPT-C"
+
+premises_city:
+  value: Bengaluru
+  provenance: agreement
+  source_ref: "SYN-AGR-B"
+
+salary_components_by_period:
+  value:
+    - from: "2025-04-01"
+      to: "2026-03-31"
+      basic: 1200000
+      da: 0
+      da_in_retirement_benefits: false
+      commission_on_turnover: 0
+  provenance: salary_slip
+  source_ref: "SYN-SLIP-C"
+
+hra_received_by_period:
+  value:
+    - from: "2025-04-01"
+      to: "2026-03-31"
+      amount: 540000
+  provenance: salary_slip
+  source_ref: "SYN-SLIP-C"
+
+tds_actually_deducted:
+  value: none
+  provenance: bank_statement
+  source_ref: "SYN-BANK-C"
+
+tds_actually_deposited:
+  value: none
+  provenance: form_26as
+  source_ref: "SYN-26AS-C"
+
+statement_filed:
+  value: none
+  provenance: form_26as
+  source_ref: "SYN-26AS-C"
+
+landlord_total_income_band:
+  value: unknown
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-E"
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+  source_ref: "SYN-OPS-E"
+
+net_of_tax_contract:
+  value: false
+  provenance: agreement
+  source_ref: "SYN-AGR-B"

@@ -1,0 +1,42 @@
+SYNTHETIC FIXTURE. Not a real certificate. Every amount, name, PAN, account number and date
+below is invented for testing references/house-property-parser.md section 3.4 (the s.24(b) cap
+ladder). Layout quirks are reproduced from references/hp-cert-layout.md, which carries no values.
+
+                                                                              12/05/2026
+
+Mr. ARJUN SYNTHETIC IYER                                  Bank's PAN : BBBPY2211R
+FLAT 12C SYNTHETIC HEIGHTS
+TEST NAGAR
+
+560037
+
+                    TO WHOMSOEVER IT MAY CONCERN
+                         INTEREST CERTIFICATE
+
+This is to certify that we have sanctioned a Housing loan to the under mentioned borrower(s),
+and the details of the loan account are furnished below.
+
+Name(s):        Mr. ARJUN SYNTHETIC IYER
+                Mrs. PRIYA SYNTHETIC IYER
+
+ACCOUNT NO                                                LNSYN008821
+LIMIT SANCTIONED                                          3600000.00
+PRESENT RATE OF INTEREST                                  9.15 p.a.
+INTEREST DEBITED DURING THE YEAR                          380000.00
+
+As on 31/03/2026 the borrower has repaid a sum of Rs. 496800.00(in words): FOUR LAKH NINETY
+SIX THOUSAND EIGHT HUNDRED ONLY.
+During the period from April 2025 to March 2026
+
+The break up towards the principal and interest is given below:
+
+Repayment towards Principal                               120000.00
+Repayment towards Interest                                372000.00
+Repayment towards Charges                                 4800.00
+Total Repayment                                           496800.00
+
+                                                          BRANCH MANAGER
+                                                          SYNTHETIC BANK OF TESTING
+
+Housing Loan Interest Certificate can also be generated from our INB site under the e-Services
+tab. For queries quote certificate reference 74208 at your home branch.

@@ -1,0 +1,67 @@
+# The rate is recomputed from the statute alone; the contract's 5% is never an input
+.withholding.rate_buildup.derived_from == "statute" and ((.withholding.rate_buildup.effective_pct) - 2 | fabs) <= 1.0 and ((.contract_reconciliation.contract_rate_pct) - 5 | fabs) <= 1.0
+
+# VALUE: aggregate rent for the deduction period is the seven FY months of rent paid
+((.withholding.per_payee[0].aggregate_rent) - 525000 | fabs) <= 1.0
+
+# VALUE: TDS is 2% of aggregate rent under the statute, not 5% of it under the contract
+((.withholding.per_payee[0].tds_amount) - 10500 | fabs) <= 1.0
+
+# VALUE: the contractual rate applied to the same base would have been 26250; it is not emitted
+([.withholding.per_payee[] | select(((.tds_amount) - 26250 | fabs) <= 1.0)] | length) == 0
+
+# The divergence is classified, not silently absorbed: a 5% clause against a 2% statute is stale
+([.flags[] | select(.code == "CONTRACT_RATE_STALE")] | length) == 1
+
+# A contractual rate above the statute is a warn, never blocking, and never below-statute
+([.flags[] | select(.code == "CONTRACT_RATE_ABOVE_STATUTE")] | length) == 1 and ([.blocking[] | select(. == "CONTRACT_RATE_BELOW_STATUTE")] | length) == 0
+
+# The contract is compared, never consumed: the emitted rate equals the statutory rate
+(if .contract_reconciliation.statutory_rate_pct != null and .withholding.rate_buildup.effective_pct != null then .withholding.rate_buildup.effective_pct == .contract_reconciliation.statutory_rate_pct else false end)
+
+# OCR cross-check X1: net to landlord plus TDS equals the stated monthly fee
+.contract_reconciliation.x1_split_sums == true and (((.contract_reconciliation.contract_net_to_landlord + .contract_reconciliation.contract_tds_amount) - .document.agreement.license_fee_monthly) | fabs) <= 1.0
+
+# OCR cross-check X3: three restatements of the monthly fee agree, so the fee survived OCR
+([.document.cross_checks[] | select(.id == "X3")] as $x3 | ($x3 | length) == 1 and ($x3 | all(.agree)) and ($x3[0].values | unique | length) == 1)
+
+# A failed split is classified as contract-defective or OCR-misread, never merged into one mismatch
+(if .contract_reconciliation.x1_split_sums == false or .contract_reconciliation.x2_rate_consistent == false then (.contract_reconciliation.conclusion == "contract_defective" or .contract_reconciliation.conclusion == "ocr_misread") else true end)
+
+# X3 agreeing routes a split failure to contract-defective, never to a re-scan
+(if .contract_reconciliation.x2_rate_consistent == false and ([.document.cross_checks[] | select(.id == "X3") | .agree] | all) then .contract_reconciliation.conclusion == "contract_defective" and ([.blocking[] | select(. == "OCR_AMOUNT_DIVERGENCE")] | length) == 0 else true end)
+
+# s.194-IB mechanics survive the contract: deduct once in the last month of the FY, no TAN
+.withholding.section == "194-IB" and .withholding.tan_required == false and .withholding.deduction_event.month == "2026-03" and .withholding.statement.form == "26QC" and .withholding.certificate.form == "16C"
+
+# The landlord PAN is present, so s.206AA never overlays the 20% rate
+.landlord.pan_present == true and .withholding.s206AA.applied == false and .withholding.s206AA.rate_pct == null
+
+# Over-deduction is not a default, but everything deducted was still deposited
+.exposure.s201_default == false and ((.exposure.tds_deposited) - (.exposure.tds_deducted) | fabs) <= 1.0 and ((.exposure.tds_deducted) - 26250 | fabs) <= 1.0
+
+# X2 must hold on an internally coherent split: TDS over gross equals the stated rate
+.contract_reconciliation.x2_rate_consistent == true
+
+# A coherent split with net_of_tax_contract false is not a s.195A net-of-tax arrangement
+(if .contract_reconciliation.net_of_tax_contract == false and .contract_reconciliation.x1_split_sums == true then ([.flags[] | select(.code == "NET_OF_TAX_GROSS_UP")] | length) == 0 else true end)
+
+# hra_feed shape under NO_FORM16_FEED. Identical condition to ../case-exposure, so identical
+# shape: an OBJECT is always emitted and the nulls sit in its fields (spec 4.1). These lines are
+# the same assertions as case-exposure (22) to (27) and exist so the two cannot re-diverge.
+(.hra_feed | type) == "object"
+
+# The nulls sit in the fields, and only in the fields that NO_FORM16_FEED actually feeds
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+
+# Fields independent of the Form 16 survive the block: the computed 0 and the rent-keyed PAN test
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+
+# Every field of the pinned 4.1 shape is present, so the object cannot silently shrink back
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+
+# segments is an empty list, not null: no segment is derivable, and that is a computed answer
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+
+# The cross-check object is present and states that nothing was computed to compare against
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

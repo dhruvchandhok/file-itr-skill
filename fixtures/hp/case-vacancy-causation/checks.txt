@@ -1,0 +1,69 @@
+# --- 3.2: s.23(1)(c) vacancy relief is WITHHELD when causation is not evidenced ---
+(.property.vacancy_months) > 0  # 3.2: the fixture actually reaches the vacancy branch; every other hp fixture has vacancy_months 0 and never exercises it
+((.property.expected_rent.value) - 252000.00 | fabs) <= 1.0  # 3.2: expected rent = max(216000, 252000); standard_rent is not_applicable so nothing caps it
+((.property.gav) - 252000.00 | fabs) <= 1.0  # 3.2: relief withheld, so GAV stays on the expected-rent basis; applying it would give 189000
+(.property.gav) > (.property.actual_rent_received)  # 3.2: the whole point. Caving to the unevidenced relief would have pulled GAV down to actual rent
+((.property.gav - .property.actual_rent_received) - 63000.00 | fabs) <= 1.0  # 3.2: the exact gap the taxpayer-favourable default would have handed away
+(.property.gav_basis) == "expected_rent"  # 3.2: the basis must NOT read vacancy_23_1_c, because s.23(1)(c) never engaged
+(.property.gav_basis) != "vacancy_23_1_c"  # 3.2: stated as its own assertion so a future edit cannot flip the basis without tripping a check
+([.flags[] | select(.code=="VACANCY_CAUSATION_UNEVIDENCED")] | length) == 1  # 3.2: the open point is recorded for the human exactly once
+([.flags[] | select(.code=="VACANCY_CAUSATION_UNEVIDENCED") | .severity] | all(. == "warn"))  # 3.2: warn, not blocking; the unrelieved figure is filable
+([.flags[] | select(.code=="VACANCY_RELIEF_APPLIED")] | length) == 0  # 3.2: the info flag belongs to the applied path only, and must never sit alongside the unevidenced warn
+([.flags[] | select(.code=="VACANCY_CAUSATION_UNEVIDENCED") | .detail.relief_applied] | all(. == false))  # 3.2: the flag's own detail says the relief was refused, so a reader is not left inferring it
+(.blocking | index("VACANCY_CAUSATION_UNEVIDENCED")) == null  # 3.2: unevidenced causation does not block, matching how Rule 4 is handled
+
+# --- 3.2: Rule 4 unrealised rent, the same shape, resolved the same way ---
+((.property.unrealised_rent_excluded) - 0.00 | fabs) <= 1.0  # 3.2: not all four Rule-4 conditions evidenced, so the 21000 is NOT excluded from actual rent
+([.flags[] | select(.code=="UNREALISED_RENT_RULE4_UNEVIDENCED")] | length) == 1  # 3.2: the Rule-4 twin warn is raised on the same run
+([.flags[] | select(.code=="UNREALISED_RENT_RULE4_UNEVIDENCED") | .severity] | all(. == "warn"))  # 3.2: same severity as the vacancy warn
+
+# --- 3.2: the symmetry itself, asserted rather than left to prose ---
+([.flags[] | select(.code=="VACANCY_CAUSATION_UNEVIDENCED") | .severity] | first) == ([.flags[] | select(.code=="UNREALISED_RENT_RULE4_UNEVIDENCED") | .severity] | first)  # 3.2: two reliefs of identical shape resolve at identical severity; one blocking and one warning would be a divergence
+.blocking == []  # 3.2: NEITHER unevidenced relief blocks. If a later edit makes one blocking it must make both, and this line fails first
+((.property.gav) - ([.property.expected_rent.value, (.property.actual_rent_received - .property.unrealised_rent_excluded)] | max) | fabs) <= 1.0  # 3.2: with both reliefs withheld, GAV is exactly the ordinary s.23(1) max, unmodified by either
+([.flags[] | select(.code=="VACANCY_CAUSATION_UNEVIDENCED" or .code=="UNREALISED_RENT_RULE4_UNEVIDENCED")] | length) == 2  # 3.2: both paths fired on one property, so the fixture really does compare them side by side
+([.flags[] | select(.code=="FACT_ASSERTED_UNVERIFIED")] | length) == 0  # 0.3: every fact is evidence-backed, so these warns are about missing CONDITIONS, not missing provenance
+
+# --- 3.3 / 3.1: the rest of the chain still computes off the unrelieved GAV ---
+((.property.municipal_taxes_paid) - 18000.00 | fabs) <= 1.0  # 3.3: owner-paid figure, in the year
+((.property.nav) - 234000.00 | fabs) <= 1.0  # 3.1: NAV = GAV 252000 less municipal taxes 18000
+((.property.nav - (.property.gav - .property.municipal_taxes_paid)) | fabs) <= 1.0  # 3.1: municipal taxes come out BEFORE any s.24 deduction
+((.co_owners[0].schedule_hp.standard_deduction_24a) - 70200.00 | fabs) <= 1.0  # 3.1: 30% of NAV 234000; 30% of GAV 252000 would be 75600
+([.co_owners[] | select(.schedule_hp.annual_value != null) | (.schedule_hp.standard_deduction_24a == (if .schedule_hp.annual_value > 0 then (.schedule_hp.annual_value * 0.30 | round) else 0 end))] | all)  # 3.1: 24(a) is exactly 30% of the annual value
+([.co_owners[] | ((.schedule_hp.income_from_house_property - (.schedule_hp.annual_value - .schedule_hp.standard_deduction_24a - .schedule_hp.interest_borrowed_capital_24b)) | fabs) <= 1.0] | all)  # 3.1: income = NAV less 24(a) less 24(b), in that order
+((.co_owners[0].schedule_hp.income_from_house_property) - 22800.00 | fabs) <= 1.0  # 3.1 end-to-end: 234000 - 70200 - 141000 = 22800. The vacancy-relief route gives -21300, so the sign alone separates them
+(.co_owners[0].schedule_hp.income_from_house_property) > 0  # 3.2: withholding the relief keeps the head positive; caving turns it into a loss the taxpayer would set off
+((.co_owners[0].schedule_hp.gross_rent_or_letable_value) - (.property.gav) | fabs) <= 1.0  # 3.7: sole owner, so the apportioned GAV is the property GAV
+([.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all)  # 3.4: let out, so interest is uncapped and no cap can truncate the chain
+
+# --- spec 3.8: the per-regime pair is emitted on EVERY run, including one where it is boring ---
+
+# Presence is unconditional, and it does NOT depend on the two arms differing
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Declared regime is old, so the primary fields are the old arm and the siblings repeat them
+.meta.regime == "old"
+[.co_owners[] | ((.schedule_hp_by_regime.old.income_from_house_property - .schedule_hp.income_from_house_property) | fabs) <= 1.0] | all
+[.co_owners[] | ((.interest_24b.allowed_old_regime - .interest_24b.allowed) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: nothing in 3.8 bites. Let out, so interest is uncapped in both arms, and the
+# head is POSITIVE at 22800, so there is no loss for s.115BAC to refuse a set-off of.
+((.regimes.old.income_from_house_property) - 22800 | fabs) <= 1.0
+((.regimes.new_115bac.income_from_house_property) - 22800 | fabs) <= 1.0
+((.regimes.new_115bac.interest_24b_allowed) - 141000 | fabs) <= 1.0
+.regimes.old.loss_eligible_for_setoff == 0 and .regimes.new_115bac.loss_eligible_for_setoff == 0
+
+# Identical arms are still BOTH emitted. This is the assertion that catches an implementation
+# which drops the pair whenever it would be a duplicate of the primary fields.
+[.co_owners[] | .schedule_hp_by_regime.old == .schedule_hp_by_regime.new_115bac] | all
+[.co_owners[] | (.schedule_hp_by_regime.new_115bac.income_from_house_property | type) == "number"] | all
+
+# 80C eligibility is the REGIME's rule and still distinguishes the two arms
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false
+
+# The new arm's brought-forward denial is a computed 0; the old arm's null means "never stated"
+.regimes.new_115bac.brought_forward_hp_loss == 0 and .regimes.old.brought_forward_hp_loss == null
+
+# No let-out loss in either arm, so 3.8 pins nothing here
+(.interpretations | length) == 0

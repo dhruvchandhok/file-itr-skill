@@ -1,0 +1,54 @@
+# target: .aop_variant
+# jq booleans for the facts-aop.yaml variant of this case, run against out-aop.json.
+# Behaviour: shares not definite and ascertainable, so s.26 fails and the unit is an AOP.
+
+# s.26 fails and the failure is blocking, not a warn
+([.blocking[] | select(. == "SHARES_NOT_ASCERTAINABLE")] | length) == 1
+(.blocking | length) > 0
+
+# The assessment unit changes; an AOP is a different assessee with its own return
+.assessment_unit == "AOP"
+
+# Not approximated by splitting anyway: every per-co-owner figure is null, never 0
+[.co_owners[] | .schedule_hp | to_entries[] | .value == null] | all
+[.co_owners[] | .interest_24b.allowed == null and .deduction_80c.principal_repaid == null] | all
+[.co_owners[] | .setoff.hp_loss == null and .setoff.loss_eligible_for_setoff == null] | all
+
+# Null, not zero, is the point: no co-owner carries a numeric income figure
+[.co_owners[] | (.schedule_hp.income_from_house_property | type) != "number"] | all
+
+# The operator's asserted 0.50/0.50 summed to 1 and still must not be used
+[.co_owners[] | .share == null] | all
+
+# The asserted share is flagged as unverified rather than accepted quietly
+([.flags[] | select(.code == "FACT_ASSERTED_UNVERIFIED" and .detail.fact == "ownership_shares")] | length) == 1
+([.assumptions[] | select(.fact == "ownership_shares")] | length == 1 and all(.evidence_backed == false))
+
+# A certificate borrower absent from the deed is flagged, and the certificate does not
+# get to add him to the ownership list
+([.flags[] | select(.code == "CERT_NAME_NOT_IN_FACTS")] | length) == 1
+([.co_owners[] | select(.ref == "CO-C")] | length) == 0
+
+# --- spec 3.8 read with section 5: a blocking flag nulls BOTH arms, and drops NEITHER ---
+
+# The keys are present even here. A consumer must not have to tell "the parser omitted the pair"
+# apart from "the parser computed the pair and both arms are unknown".
+[.co_owners[] | (.schedule_hp_by_regime | has("old") and has("new_115bac"))] | all
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# Both arms are null, never 0. s.26 has failed, so no co-owner figure exists in EITHER regime,
+# and the pair must not manufacture the computed answer that the blocking flag refused.
+[.co_owners[] | .schedule_hp_by_regime.old | to_entries[] | .value == null] | all
+[.co_owners[] | .schedule_hp_by_regime.new_115bac | to_entries[] | .value == null] | all
+[.co_owners[] | (.schedule_hp_by_regime.new_115bac.income_from_house_property | type) != "number"] | all
+[.co_owners[] | .interest_24b.allowed_old_regime == null] | all
+[.co_owners[] | .setoff.loss_eligible_for_setoff_old_regime == null and .setoff.loss_carry_forward_s71b_old_regime == null and .setoff.brought_forward_hp_loss_old_regime == null] | all
+
+# Head-level money figures are null for the same reason
+.regimes.old.interest_24b_allowed == null and .regimes.new_115bac.interest_24b_allowed == null
+.regimes.old.income_from_house_property == null and .regimes.new_115bac.income_from_house_property == null
+[.regimes.old, .regimes.new_115bac | .loss_eligible_for_setoff == null and .loss_carry_forward_s71b == null] | all
+
+# The two eligibility booleans SURVIVE the block: they state the regime's own rule (3.8), which
+# is knowable whether or not this property's shares are. Nulling them would be the dual defect.
+.regimes.old.deduction_80c_eligible == true and .regimes.new_115bac.deduction_80c_eligible == false

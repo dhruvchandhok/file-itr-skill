@@ -24,6 +24,10 @@ references/
   reconciliation-and-filing.md        # Multi-Form-16 consolidation, AIS/26AS tie-out, filing
 ```
 
+## Fixture checks
+
+`fixtures/*/*/checks.txt` holds one jq boolean per line. Run them with `./tools/run-checks.sh <fixture-dir> <actual.json>` against output computed from the fixture inputs, or `./tools/run-checks.sh --all` to sweep every fixture and reproduce the assertion count. Run with no `actual.json` and the target is the fixture's own `expected.yaml`, which is a self-consistency smoke test only and is not evidence that the spec is correct.
+
 ## Data privacy
 
 Real documents and figures go in a local `inputs/` directory that is **gitignored and must never be committed**. See `.gitignore`. A repo pushed with real personal data cannot be reliably un-published.

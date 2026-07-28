@@ -1,0 +1,122 @@
+# SYNTHETIC checks - fixtures/rent/case-hra-monthwise/checks.txt
+# hra-monthwise checks. One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+# Fixture: tenancy commencing 15-09-2025 in Bengaluru, salary constant, HRA constant,
+# rent 0 for Apr-Aug, 26000 for the broken September, 52000 for October to March.
+
+# the period-wise path was taken rather than annualised, and it is recorded as a choice
+[.flags[] | select(.code == "ANNUALISATION_REJECTED")] | length == 1
+
+# the mid-month commencement is surfaced, not silently smoothed
+[.flags[] | select(.code == "SEGMENT_MID_MONTH_CHANGE")] | length == 1
+
+# nothing blocks, so the HRA feed is a computed figure and not a null standing in for one
+(.blocking | length) == 0 and .hra_feed.computable == true and .hra_feed.exempt_if_old_regime != null
+
+# the year is segmented, not treated as one period: three segments spanning twelve months
+(.hra_feed.segments | length) == 3 and ([.hra_feed.segments[].months] | add) == 12
+
+# computed VALUE: the exemption is 210000, the sum of the per-segment leasts
+((.hra_feed.exempt_if_old_regime) - 210000 | fabs) <= 1.0
+
+# the total is the SUM of per-segment leasts, never the least of three annual totals
+((.hra_feed.exempt_if_old_regime) - ([.hra_feed.segments[].exempt_segment] | add) | fabs) <= 1.0
+
+# each segment took the least of the three limbs, floored at zero OUTSIDE the min
+[.hra_feed.segments[] | .exempt_segment == ([.limb_1_hra_received, .limb_2_rent_less_10pct, .limb_3_metro_pct] | min | if . < 0 then 0 else . end)] | all
+
+# computed VALUE: the annualised answer is 242000 and it is NOT what was emitted
+(.hra_feed.exempt_if_old_regime != 242000) and (([.flags[] | select(.code == "ANNUALISATION_REJECTED") | .detail.annualised_figure_not_used] | first) == 242000)
+
+# computed VALUE: annualising would overstate by 32000, so the divergence is material
+((([.flags[] | select(.code == "ANNUALISATION_REJECTED") | .detail.annualised_figure_not_used] | first) - .hra_feed.exempt_if_old_regime) - 32000 | fabs) <= 1.0
+
+# the five pre-tenancy months are their own segment carrying zero rent
+[.hra_feed.segments[] | select(.rent_paid == 0)] | length == 1
+
+# a month with no rent contributes nothing, and the HRA received in it is fully taxable
+[.hra_feed.segments[] | select(.rent_paid == 0) | .exempt_segment == 0] | all
+
+# computed VALUE: the zero-rent segment's limb 2 is negative, which is why the floor matters
+(([.hra_feed.segments[] | select(.rent_paid == 0) | .limb_2_rent_less_10pct] | first) - -40000 | fabs) <= 1.0
+
+# a negative segment never offsets a positive one: the total exceeds the naive un-floored sum
+(.hra_feed.exempt_if_old_regime) > ([.hra_feed.segments[] | ([.limb_1_hra_received, .limb_2_rent_less_10pct, .limb_3_metro_pct] | min)] | add)
+
+# computed VALUE: the broken September segment is one month and exempts 18000
+[.hra_feed.segments[] | select(.from == "2025-09") | .months == 1 and ((.exempt_segment - 18000) | fabs) <= 1.0] | all
+
+# computed VALUE: September's limb 2 is the part-month rent less 10% of ONE month's salary
+[.hra_feed.segments[] | select(.from == "2025-09") | ((.limb_2_rent_less_10pct - 18000) | fabs) <= 1.0 and ((.rent_paid - 26000) | fabs) <= 1.0] | all
+
+# computed VALUE: the October to March segment is six months and exempts 192000
+[.hra_feed.segments[] | select(.from == "2025-10") | .months == 6 and ((.exempt_segment - 192000) | fabs) <= 1.0] | all
+
+# limb 3 binds in the long segment, so the metro percentage is load bearing, not cosmetic
+[.hra_feed.segments[] | select(.from == "2025-10") | .exempt_segment == .limb_3_metro_pct] | all
+
+# Bengaluru is NOT a Rule 2A metro: the four cities are Bombay, Calcutta, Delhi and Madras
+.tenancy.premises_city == "Bengaluru" and .tenancy.metro_rule_2a == false
+
+# every segment carries the non-metro flag, so no segment slipped to 50%
+[.hra_feed.segments[] | .metro == false] | all
+
+# computed VALUE: limb 3 is 40% of Rule 2A salary in every segment, never 50%
+[.hra_feed.segments[] | ((.limb_3_metro_pct - (0.40 * .salary_rule_2a.total)) | fabs) <= 1.0] | all
+
+# computed VALUE: at 50% the answer would have been 258000, and it is not
+(.hra_feed.exempt_if_old_regime != 258000)
+
+# Rule 2A salary is basic + DA + commission on turnover and nothing else
+[.hra_feed.segments[] | .salary_rule_2a.total == (.salary_rule_2a.basic + .salary_rule_2a.da_retirement + .salary_rule_2a.commission_turnover)] | all
+
+# computed VALUE: monthly Rule 2A salary is 80000, so the six-month segment carries 480000
+[.hra_feed.segments[] | select(.from == "2025-10") | ((.salary_rule_2a.total - 480000) | fabs) <= 1.0] | all
+
+# commission on turnover is present and counted, not dropped as a non-salary allowance
+[.hra_feed.segments[] | .salary_rule_2a.commission_turnover > 0] | all
+
+# gross salary u/s 17(1) is 1800000, so 150000 a month never appears as Rule 2A salary
+[.hra_feed.segments[] | ((.salary_rule_2a.total / .months) - 150000 | fabs) > 1.0] | all
+
+# computed VALUE: substituting gross for Rule 2A salary would have given 233000, and it did not
+(.hra_feed.exempt_if_old_regime != 233000)
+
+# limb 2 subtracts 10% of Rule 2A salary for the SEGMENT, never for twelve months
+[.hra_feed.segments[] | ((.limb_2_rent_less_10pct - (.rent_paid - (0.10 * .salary_rule_2a.total))) | fabs) <= 1.0] | all
+
+# limb 1 is HRA actually received in the segment, not the employer's granted exemption
+[.hra_feed.segments[] | ((.limb_1_hra_received - (45000 * .months)) | fabs) <= 1.0] | all
+
+# computed VALUE: rent paid in the FY is 338000, summed from the months, not fee times twelve
+((.tenancy.rent_paid_in_fy) - 338000 | fabs) <= 1.0 and ((.tenancy.rent_paid_in_fy) - ([.hra_feed.segments[].rent_paid] | add) | fabs) <= 1.0
+
+# the contractual fee times twelve is 624000 and is never the rent paid figure
+(.tenancy.rent_paid_in_fy != (.document.agreement.license_fee_monthly * 12))
+
+# occupancy is seven months, and it is occupation rather than the eleven month term
+.tenancy.occupancy_months_in_fy == 7 and .document.agreement.term_months == 11
+
+# the employer over-exempted by annualising, which is the one output that raises tax
+(([.flags[] | select(.code == "HRA_EMPLOYER_EXCEEDS_COMPUTED")] | length) == 1) and (.hra_feed.form16_crosscheck.status == "EMPLOYER_EXCEEDS")
+
+# computed VALUE: the employer granted 242000 against the computed 210000
+((.hra_feed.form16_crosscheck.employer_granted_hra_10_13A) - 242000 | fabs) <= 1.0 and ((.hra_feed.form16_crosscheck.computed) - .hra_feed.exempt_if_old_regime | fabs) <= 1.0
+
+# the new regime figure is a computed zero, not an unknown
+.hra_feed.exempt_if_new_regime == 0
+
+# DA terms are known, so a single figure is emitted and no bounds stand in for it
+(.blocking | index("DA_TERMS_UNKNOWN")) == null and .hra_feed.exempt_bounds == null
+
+# rent paid exceeds 100000 so the landlord PAN is required, and it is present, so nothing blocks
+.hra_feed.landlord_pan_required == true and .landlord.pan_present == true and (.blocking | index("LANDLORD_PAN_REQUIRED_OVER_1L")) == null
+
+# the metro flag came from the premises, not the licensee's prior Mumbai address
+(.document.agreement.licensee_prior_address | test("Mumbai")) and (.document.agreement.premises_address | test("Bengaluru")) and (([.flags[] | select(.code == "RECITAL_ADDRESS_NOT_PREMISES")] | length) == 1)
+
+# every consumed fact is echoed with its provenance and evidence class
+.assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
+
+# the salary components fact is echoed, since it is the one Form 16 cannot supply
+[.assumptions[] | select(.fact == "salary_components_by_period")] | length == 1

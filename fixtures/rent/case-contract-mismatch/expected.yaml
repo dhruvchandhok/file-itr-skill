@@ -1,0 +1,128 @@
+# SYNTHETIC FIXTURE. All values invented for testing.
+# Case: contract-mismatch. Resident landlord, single licensor, Rs 75,000 a month from
+# 01-09-2025 for 11 months. Clause 5 (headed "TDS Payment", numbered 5 not 4) states 5%
+# with an internally coherent split of 71,250 net plus 3,750 tax. The statute gives 2%.
+#
+# DOUBLE ENTRY. Every figure below was computed twice: once by following
+# rent-tds-hra-parser.md literally, once from the bare Act ignoring the spec. Only figures
+# on which the two passes AGREED are recorded here. Three fields where they disagreed are
+# listed under `disputed` and are deliberately NOT asserted as ground truth.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+
+tenancy:
+  fy_overlap_months: 7
+  occupancy_months_in_fy: 7
+  premises_city: Bengaluru
+  metro_rule_2a: false          # Rule 2A names Bombay, Calcutta, Delhi, Madras only
+  rent_paid_in_fy: 525000
+
+landlord:
+  residential_status: resident
+  status_evidence_backed: true
+  pan_present: true
+
+withholding:
+  tds_required: true
+  section: "194-IB"
+  threshold_applies: true
+  threshold_amount_monthly: 50000
+  rate_buildup:
+    derived_from: statute
+    base_pct: 2.0
+    effective_pct: 2.0
+    rate_basis: >-
+      2% for the whole of FY 2025-26: reduced from 5% by Finance (No. 2) Act 2024 w.e.f.
+      01-Oct-2024, which precedes this FY, so no split-rate treatment arises
+  deduction_event:
+    when: last_month_of_fy_or_tenancy
+    month: "2026-03"            # FY ends before the tenancy does
+  tan_required: false           # s.203A does not apply to 194-IB
+  statement:
+    form: "26QC"
+    due: "2026-04-30"           # 30 days from the end of the month of deduction
+  certificate:
+    form: "16C"
+    due: "2026-05-15"           # 15 days from the 26QC due date
+  s206AA:
+    applied: false              # landlord PAN furnished
+  per_payee:
+    - ref: LICENSOR_1
+      share: 1.0
+      aggregate_rent: 525000
+      tds_amount: 10500         # 2% of 525000, not the contract's 5% (26250)
+
+contract_reconciliation:
+  contract_rate_pct: 5.0
+  contract_net_to_landlord: 71250
+  contract_tds_amount: 3750
+  contract_forms_named: ["26QC", "16C"]
+  x1_split_sums: true           # 71250 + 3750 == 75000
+  statutory_rate_pct: 2.0
+  net_of_tax_contract: false
+  flags_expected:
+    - CONTRACT_RATE_STALE       # 5% is the pre-01-Oct-2024 rate
+    - CONTRACT_RATE_ABOVE_STATUTE
+
+cross_checks:
+  X1: pass                      # net + tds == license_fee_monthly
+  X3: pass                      # 75000 restated in summary item 5, clause 2, clause 18(a)
+  X4: pass                      # 450000 restated in summary item 6, clause 3, clause 18(b)+(c)
+  X5: pass                      # consideration 825000 vs 75000 x 11; same order of magnitude
+
+exposure:
+  as_of_date: "2026-05-15"
+  tds_deducted: 26250           # the tenant followed the contract and over-deducted
+  tds_deposited: 26250
+  s201_default: false           # over-deduction is not a default; it was deposited in time
+  total: 0                      # computed, not defaulted
+
+# NO_FORM16_FEED blocks the exemption figure, not the container. Spec 4.1 pins the object
+# shape: the object is always emitted and the nulls sit in its fields. Same condition and same
+# shape as ../case-exposure and ../case-rate-build-up.
+hra_feed:
+  computable: false             # no form16-parser output supplied
+  segments: []                  # no segment derivable without the feed; empty, not null
+  exempt_if_old_regime: null
+  exempt_if_new_regime: 0
+  exempt_bounds: null           # no DA ambiguity to bound; nothing was computed at all
+  landlord_pan_required: true   # rent paid in the FY exceeds Rs 1,00,000
+  form16_crosscheck:
+    employer_granted_hra_10_13A: null
+    computed: null
+    status: "UNCOMPUTED"
+
+blocking:
+  - NO_FORM16_FEED              # blocks the HRA feed only; withholding is still emitted
+
+# Fields where the spec-literal pass and the bare-Act pass DISAGREED. Not ground truth.
+disputed:
+  x2_rate_consistent:
+    spec_literal: false
+    bare_act: true
+    why: >-
+      Spec 0.3 states X2 as tds_amount / (net + tds) == contract_rate_pct with tolerance
+      1 rupee. The left side is a ratio (0.05), the right a percentage (5). Followed
+      literally, X2 fails on an arithmetically perfect split.
+  contract_reconciliation_conclusion:
+    spec_literal: contract_defective
+    bare_act: consistent
+    why: >-
+      Consequence of the X2 defect. Spec 3.5 step 3 routes an X1/X2 failure with X3
+      agreeing to CONTRACT_SPLIT_ARITHMETIC_WRONG, sending the human to the drafter over
+      a document whose arithmetic is exact.
+  net_of_tax_gross_up_flag:
+    resolution: >-
+      RESOLVED in favour of bare_act. Spec 3.5 step 6 now raises the flag only where
+      net_of_tax_contract is true or the tax sits ON TOP of the fee
+      (contract_net_to_landlord == license_fee_monthly). A split satisfying X1 is an
+      ordinary deduction out of the fee and raises nothing.
+    spec_literal: raised
+    bare_act: not_raised
+    why: >-
+      Spec 3.5 step 6 raises NET_OF_TAX_GROSS_UP whenever the clause splits the monthly
+      fee into a net figure plus a tax figure. That split summing to the gross fee is
+      exactly what X1 asserts, and it means the landlord bears the tax out of the agreed
+      fee, which is the opposite of a s.195A net-of-tax arrangement.

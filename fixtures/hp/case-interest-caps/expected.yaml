@@ -1,0 +1,269 @@
+# SYNTHETIC expected output for fixtures/hp/case-interest-caps/cert.txt + facts.yaml
+# Behaviour: interest-caps. FY 2025-26 / AY 2026-27.
+# All PANs, names, account numbers, dates and amounts are INVENTED. Not a real taxpayer document.
+#
+# Written only from figures on which the two independent passes agreed:
+#   (a) references/house-property-parser.md sections 1.6, 3.2, 3.4, 3.7, 3.9, 3.10 read literally;
+#   (b) s.23(2), s.24 with its first, second and third provisos, s.26, s.71(3A), s.71B and
+#       s.80C from first principles, spec ignored.
+#
+# The two passes ONCE DISAGREED on the aggregate s.24(b) ceiling across the two nil-AV
+# self-occupied properties. That dispute is now settled: the flat-Rs-2,00,000 reading won and
+# spec 3.4 was repaired to match (third proviso, flat aggregate ceiling). The figures that
+# depend on the ceiling are therefore frozen above, and the history is kept in the resolved
+# block at the foot of this file rather than deleted.
+#
+# Schema completeness (spec 3.9): schedule_hp is the certificate property (PROP-A) only, so on its
+# own it drops PROP-B and its allocated 10000. Each co-owner therefore also carries
+# schedule_hp_properties[], one line per self-occupied property, whose incomes sum to setoff.hp_loss.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  regime: "old"
+  tolerance: 1.0
+
+blocking: []
+
+assessment_unit: "CO_OWNERS"
+
+certificate:
+  certificate_date: "2026-05-12"
+  lender_pan: "BBBPY2211R"          # the BANK's PAN, never the assessee's
+  borrowers: ["ARJUN SYNTHETIC IYER", "PRIYA SYNTHETIC IYER"]
+  account_no: "LNSYN008821"
+  limit_sanctioned: 3600000.00
+  present_rate_of_interest: 9.15
+  interest_debited: 380000.00       # accrual; this is what s.24(b) uses
+  repayment_principal: 120000.00
+  repayment_interest: 372000.00     # paid; carried, never substituted
+  repayment_charges: 4800.00        # neither 24(b) nor 80C
+  repayment_total: 496800.00
+
+property:
+  property_id: "PROP-A-SYNTH"
+  use: "self_occupied"
+  gav: 0
+  gav_basis: "nil_23_2"
+  municipal_taxes_paid: 0
+  nav: 0
+
+# Agreed ladder determination. Property A: capital borrowed 10-06-2015, so on or after
+# 01-04-1999; the FY of borrowing ends 31-03-2016 and construction completed 20-08-2017, inside
+# five years. Second proviso rung, Rs 2,00,000. Property B: repair-and-renovation loan, so the
+# first proviso rung, Rs 30,000, whatever its date.
+ladder:
+  PROP-A-SYNTH:
+    rung: "standard"
+    own_ceiling: 200000
+  PROP-B-SYNTH:
+    rung: "repair_renovation"
+    own_ceiling: 30000
+
+co_owners:
+  - ref: "ARJUN_S_IYER"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      arrears_unrealised_rent_25a: null
+      interest_borrowed_capital_24b: 190000   # RESOLVED: this property's allowed, min(gross, own_ceiling)
+      income_from_house_property: -190000     # 0 - 0 - 190000, property-level (PROP-A only)
+    # Per-property schedule lines: schedule_hp above is PROP-A only, so a filing step that built
+    # Schedule HP from it would drop PROP-B and under-claim its 10000. Both self-occupied
+    # properties are carried here, and their incomes sum to setoff.hp_loss (-190000 + -10000).
+    schedule_hp_properties:
+      - property_id: "PROP-A-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 190000  # PROP-A's allocation from the aggregate ceiling
+        income_from_house_property: -190000    # 0 - 0 - 190000
+      - property_id: "PROP-B-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 10000   # greedy remainder after PROP-A takes 190000 of 200000
+        income_from_house_property: -10000     # 0 - 0 - 10000
+    # Spec 3.8: both arms on every run. This is the fixture where they genuinely part company.
+    # The declared regime is OLD, so the primary fields above are the old arm; the arm that
+    # would otherwise be lost is the NEW one, and under s.115BAC self-occupied interest is
+    # disallowed OUTRIGHT. Not capped at 30000, not capped at 200000: refused. Against a nil
+    # annual value that leaves the head at nil rather than at a loss.
+    # These lines are property-level (PROP-A only), matching schedule_hp above.
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 190000
+        income_from_house_property: -190000
+      new_115bac:
+        interest_borrowed_capital_24b: 0       # disallowed outright, not capped
+        income_from_house_property: 0          # 0 - 0 - 0, against the nil annual value u/s 23(2)
+    interest_24b:
+      gross: 190000                 # 380000 x 0.5, accrual not paid
+      allowed_old_regime: 190000    # declared arm is old, so this repeats `allowed` (3.9)
+      pre_construction_instalment: 0
+      own_ceiling: 200000           # second-proviso rung for PROP-A
+      cap_rung: "standard"
+      cap_applied: 200000           # RESOLVED: min(own_ceiling, remaining) for the first property
+      allowed: 190000               # RESOLVED: min(claim, remaining) = min(190000, 200000)
+      aggregate_across_self_occupied:
+        ceiling: 200000             # RESOLVED: third proviso, flat, per co-owner (spec 3.4 repaired)
+        combined_allowed: 200000    # min(190000 + 30000, 200000); PROP-B contributes 10000
+    deduction_80c:
+      principal_repaid: 60000       # 120000 x 0.5, no charges folded in
+      stamp_duty_and_registration: 0
+      total_unclamped: 60000        # 1.5L ceiling belongs to the tax step
+      eligible: true
+      clawback_risk: false
+    setoff:
+      hp_loss: -200000              # RESOLVED: HEAD loss across both self-occupied properties
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 200000   # RESOLVED: min(200000, cap 200000), exactly exhausts s.71(3A)
+      loss_carry_forward_s71b: 0    # agreed: the loss is at or under the cap on both readings
+      brought_forward_hp_loss: 0
+      loss_eligible_for_setoff_old_regime: 200000   # repeats the primary; declared arm is old (3.9)
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: 0         # facts.yaml carries no b/f loss, so 0 in both arms
+
+  - ref: "PRIYA_S_IYER"
+    share: 0.5
+    is_owner: true
+    is_borrower: true
+    schedule_hp:
+      gross_rent_or_letable_value: 0
+      taxes_paid_to_local_authority: 0
+      annual_value: 0
+      standard_deduction_24a: 0
+      arrears_unrealised_rent_25a: null
+      interest_borrowed_capital_24b: 190000
+      income_from_house_property: -190000
+    schedule_hp_properties:
+      - property_id: "PROP-A-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 190000
+        income_from_house_property: -190000
+      - property_id: "PROP-B-SYNTH"
+        use: "self_occupied"
+        annual_value: 0
+        standard_deduction_24a: 0
+        interest_borrowed_capital_24b: 10000
+        income_from_house_property: -10000
+    schedule_hp_by_regime:
+      old:
+        interest_borrowed_capital_24b: 190000
+        income_from_house_property: -190000
+      new_115bac:
+        interest_borrowed_capital_24b: 0
+        income_from_house_property: 0
+    interest_24b:
+      gross: 190000
+      allowed_old_regime: 190000
+      pre_construction_instalment: 0
+      own_ceiling: 200000
+      cap_rung: "standard"
+      cap_applied: 200000
+      allowed: 190000
+      aggregate_across_self_occupied:
+        ceiling: 200000
+        combined_allowed: 200000
+    deduction_80c:
+      principal_repaid: 60000
+      stamp_duty_and_registration: 0
+      total_unclamped: 60000
+      eligible: true
+      clawback_risk: false
+    setoff:
+      hp_loss: -200000
+      s71_3a_cap: 200000
+      loss_eligible_for_setoff: 200000
+      loss_carry_forward_s71b: 0
+      brought_forward_hp_loss: 0
+      loss_eligible_for_setoff_old_regime: 200000
+      loss_carry_forward_s71b_old_regime: 0
+      brought_forward_hp_loss_old_regime: 0
+
+# Head-level per-regime summary, summed across co_owners[] (spec 3.8, section 5). The interest
+# and income lines are HEAD figures spanning BOTH self-occupied properties, so the old arm reads
+# 200000 per co-owner (the third-proviso aggregate), not the 190000 that interest_24b.allowed
+# carries for PROP-A alone. This is the fixture that shows what the pair is for: switching regime
+# costs this household its entire Rs 4,00,000 of s.24(b) interest and its Rs 4,00,000 of set-off.
+regimes:
+  old:
+    interest_24b_allowed: 400000             # 200000 + 200000, aggregate across both properties
+    income_from_house_property: -400000      # -200000 + -200000, the head loss per co-owner
+    loss_eligible_for_setoff: 400000         # 200000 each, and each exactly exhausts s.71(3A)
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: 0               # facts.yaml carries none, and 0 is the computed answer
+    deduction_80c_eligible: true             # the regime's rule; 3.10's gate applies on top
+  new_115bac:
+    interest_24b_allowed: 0                  # self-occupied interest disallowed outright
+    income_from_house_property: 0            # nil annual value less nothing, so nil, not a loss
+    loss_eligible_for_setoff: 0              # no loss arises once the interest is refused
+    loss_carry_forward_s71b: 0
+    brought_forward_hp_loss: 0
+    deduction_80c_eligible: false
+
+flags:
+  - code: "CHARGES_UNALLOCATED"
+    severity: "warn"
+  - code: "INTEREST_ACCRUAL_PAID_DIVERGENCE"
+    severity: "warn"
+    detail: { delta: 8000.00 }      # debited minus paid
+  - code: "CAP_LADDER_30K"
+    severity: "warn"
+    count: 2                        # one per co-owner, for PROP-B-SYNTH
+  - code: "CAP_RUNG_CONFLICT"
+    severity: "warn"
+    count: 2
+  - code: "BORROWER_LIST_NOT_OWNERSHIP"
+    severity: "info"
+  - code: "SOP_INTEREST_DISALLOWED_115BAC"
+    severity: "info"
+    count: 2                        # one per co-owner; keyed to the ARM, not to the declaration
+                                    # (spec 3.8), so it fires on this declared-OLD run and tells
+                                    # the taxpayer what switching would cost: 200000 each
+
+interpretations: []                 # no let-out loss in either arm: both properties are self-occupied
+
+# ---------------------------------------------------------------------------------------------
+# RESOLVED. The aggregate s.24(b) ceiling was once disputed; it is now frozen above. History kept.
+#
+# The dispute. Two independent passes read the third proviso differently:
+#
+#   Superseded spec reading (house-property-parser.md 3.4, as it once stood): "Where the ladder
+#   puts the two properties on different rungs, the aggregate ceiling is the LOWER of the
+#   applicable rungs for the combined claim."
+#     aggregate ceiling per co-owner  = 30000
+#     combined s.24(b) allowed        = 30000
+#     hp_loss per co-owner            = -30000
+#     loss_eligible_for_setoff        = 30000
+#
+#   Winning reading (s.24 provisos read directly), now the frozen ground truth above:
+#     first proviso  caps a s.23(2) property at Rs 30,000
+#     second proviso caps a post-01-04-1999 acquisition loan completed in time at Rs 2,00,000
+#     third proviso  caps the AGGREGATE of the first and second proviso deductions at Rs 2,00,000 flat
+#     so:  PROP-B individually limited to 30000; PROP-A individually limited to 200000;
+#          combined = min(190000,200000) + min(45000,30000) = 220000, aggregate-limited to 200000
+#     aggregate ceiling per co-owner  = 200000
+#     combined s.24(b) allowed        = 200000
+#     hp_loss per co-owner            = -200000
+#     loss_eligible_for_setoff        = 200000 (exactly exhausts s.71(3A)), carry forward 0
+#
+# Resolution. The flat-200000 reading won: the lower-of-the-rungs reading understated the
+# deduction by Rs 1,70,000 per co-owner (Rs 3,40,000 across the two). Spec 3.4 was repaired to
+# say the third proviso caps the aggregate at Rs 2,00,000 flat and that a 30,000 rung limits only
+# the property on it, never dragging the other down. Checks 18-20 (the defect witnesses) encode
+# the winning reading and now pass against spec-faithful output.
+#
+# Allocation, once a secondary open question, is now pinned by 3.4: the aggregate ceiling is
+# allocated greedily in a pinned order (this certificate's property first), each property taking
+# min(claim, remaining). PROP-A takes 190000, PROP-B takes the remaining 10000; this property's
+# allowed is min(gross, own_ceiling) = 190000, and its property-level income is -190000 while the
+# HEAD loss aggregating both properties is -200000.

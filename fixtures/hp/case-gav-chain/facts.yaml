@@ -1,0 +1,140 @@
+# SYNTHETIC facts file for fixtures/hp/case-gav-chain. Every value is invented.
+# Behaviour under test: the s.23(1) GAV chain.
+#   expected rent = min(max(municipal_value, fair_rent), standard_rent)
+#   GAV           = max(expected rent, actual rent)          <- NOT "rent received"
+#   NAV           = GAV - municipal taxes ACTUALLY PAID BY THE OWNER
+#   24(a)         = 30% of NAV                               <- never 30% of GAV
+#   24(b)         = interest, last, uncapped for a let-out property
+#
+# The fixture is built so every wrong route lands on a different number:
+#   rent-received-as-GAV        -> 264000 instead of 276000
+#   ignoring the standard rent  -> 300000 instead of 276000
+#   deducting the levied total  -> NAV 240000 instead of 255000
+#   30% of GAV                  -> 82800 instead of 76500
+
+property_id:
+  value: "PROP-SYN-1"
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1#schedule-A"
+
+property_use:
+  value: let_out
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-1#recital-2"
+
+regime:
+  value: old
+  provenance: form16
+  source_ref: "SYNTHETIC-F16-1#part-B"
+
+shares_definite_and_ascertainable:
+  value: true
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1#clause-4"
+
+deemed_owner_s27:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1#clause-4"
+
+co_owners:
+  value:
+    - ref: "CO1"          # Mr. RAVI SYNTHETIC KUMAR
+      share: 0.6
+      is_owner: true
+      is_borrower: true
+    - ref: "CO2"          # Mrs. MEERA SYNTHETIC KUMAR
+      share: 0.4
+      is_owner: true
+      is_borrower: true
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1#clause-4"
+
+# --- annual-value limbs ---
+
+municipal_value:
+  value: 240000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-1#assessment"
+
+fair_rent:
+  value: 300000.00
+  provenance: agreement
+  source_ref: "SYNTHETIC-VALUER-1#p2"
+
+# Rent-control ceiling. Caps expected rent AFTER the municipal-value / fair-rent comparison,
+# so expected rent is 276000 and not the 300000 fair rent.
+standard_rent:
+  value: 276000.00
+  provenance: rent_control_order
+  source_ref: "SYNTHETIC-RENTCTRL-1#order"
+
+actual_rent_received:
+  value: 264000.00
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-1#clause-3"
+
+vacancy_months:
+  value: 0
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-1#clause-3"
+
+unrealised_rent:
+  value: 0.00
+  provenance: agreement
+  source_ref: "SYNTHETIC-LEASE-1#clause-3"
+  rule4_evidence:
+    tenancy_bona_fide: true
+    tenant_vacated_or_steps_taken: true
+    tenant_not_in_other_property: true
+    legal_steps_taken_or_futile: true
+
+# --- municipal taxes: paid, by the owner, in the year ---
+# The levied total is 36000. The tenant paid 15000 of it direct to the corporation.
+# Only the 21000 the OWNER actually paid during FY 2025-26 enters the GAV-to-NAV step.
+municipal_taxes_levied_total:
+  value: 36000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-1#demand"
+
+municipal_taxes_paid_by_tenant:
+  value: 15000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-1#receipt-b"
+
+municipal_taxes_paid_by_owner:
+  value: 21000.00
+  provenance: municipal_receipt
+  source_ref: "SYNTHETIC-MUNI-1#receipt-a"
+
+# --- loan facts ---
+
+completion_date:
+  value: "2019-07-15"
+  provenance: completion_certificate
+  source_ref: "SYNTHETIC-OC-1"
+
+borrow_date:
+  value: "2017-02-10"
+  provenance: loan_sanction_letter
+  source_ref: "SYNTHETIC-SANCTION-1"
+
+loan_purpose:
+  value: acquisition_construction
+  provenance: loan_sanction_letter
+  source_ref: "SYNTHETIC-SANCTION-1"
+
+pre_construction_interest_total:
+  value: 0.00
+  provenance: lender_statement
+  source_ref: "loan-account statement, no pre-completion drawdown"
+
+stamp_duty_and_registration:
+  value: 0.00
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1#stamp"
+
+sold_within_5_years:
+  value: false
+  provenance: sale_deed
+  source_ref: "SYNTHETIC-DEED-1"

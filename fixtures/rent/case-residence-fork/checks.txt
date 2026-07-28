@@ -1,0 +1,147 @@
+# SYNTHETIC. residence-fork checks for references/rent-tds-hra-parser.md sections 2.1, 3.1,
+# 3.2, 3.3, 3.4. One jq boolean per line, each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+#
+# Every check is conditional on the branch it guards, on the idiom of the spec's own section
+# 6.1, so the SAME file runs against ALL FIVE variant outputs and each check is materially
+# exercised by at least one of them:
+#
+#   A  resident,     Rs 90,000/mo  (agreement.txt      + facts.yaml)
+#   B  non-resident, Rs 90,000/mo  (agreement.txt      + facts-nonresident.yaml)
+#   C  status absent, Rs 22,000/mo (agreement-low.txt  + facts-status-absent.yaml)
+#   D  non-resident, Rs 22,000/mo  (agreement-low.txt  + facts-nonresident-low.yaml)
+#   E  resident,     Rs 22,000/mo  (agreement-low.txt  + facts-resident-low.yaml)
+#
+# Run:  for f in actual-*.json; do jq -e -f - "$f" < <(grep -v '^#' checks.txt); done
+# or one line at a time with jq -e. A jq error is a failure.
+
+# the fork is resolved from the fact alone: section follows residential status and nothing else
+(.landlord.residential_status == "resident" and .withholding.section == "194-IB") or (.landlord.residential_status == "non_resident" and .withholding.section == "195") or (.landlord.residential_status == null and .withholding.section == null)
+
+# resident branch: the rate is 2% for the whole of FY 2025-26, and the basis is carried as text
+if .withholding.section == "194-IB" then ((.withholding.rate_buildup.effective_pct) - 2 | fabs) <= 1.0 and (.withholding.rate_buildup.rate_basis | test("01-Oct-2024")) else true end
+
+# resident branch: the Rs 50,000 monthly threshold exists and is stated
+if .withholding.section == "194-IB" then .withholding.threshold_applies == true and ((.withholding.threshold_amount_monthly) - 50000 | fabs) <= 1.0 else true end
+
+# resident branch: deduction happens ONCE, in the last month of the FY or of the tenancy
+if .withholding.section == "194-IB" then .withholding.deduction_event.when == "last_month_of_fy_or_tenancy" else true end
+
+# resident branch, deduction due: the month is the FY end, since the tenancy runs past it
+if .withholding.section == "194-IB" and .withholding.tds_required == true then .withholding.deduction_event.month == "2026-03" else true end
+
+# resident branch: no TAN, and the field is emitted rather than omitted
+if .withholding.section == "194-IB" then .withholding.tan_required == false else true end
+
+# resident branch: Form 26QC and Form 16C, and never the non-resident forms
+if .withholding.section == "194-IB" and .withholding.tds_required == true then .withholding.statement.form == "26QC" and .withholding.certificate.form == "16C" else true end
+
+# computed VALUE: 2% of the aggregate rent for the FY, 630000 x 2% = 12600, not 2% of one month
+if .withholding.section == "194-IB" and .withholding.tds_required == true then ((.withholding.per_payee[0].tds_amount) - 12600 | fabs) <= 1.0 else true end
+
+# computed VALUE: the base is the aggregate rent actually paid across the 7 FY months, 630000
+if .withholding.section == "194-IB" and .withholding.tds_required == true then ((.withholding.per_payee[0].aggregate_rent) - 630000 | fabs) <= 1.0 else true end
+
+# resident branch under the threshold: tds_required is a computed false with a computed zero, not null
+if .withholding.section == "194-IB" and .withholding.tds_required == false then .withholding.per_payee[0].tds_amount == 0 and .withholding.threshold_applies == true else true end
+
+# non-resident branch: NO threshold at all, and no threshold amount is emitted
+if .withholding.section == "195" then .withholding.threshold_applies == false and .withholding.threshold_amount_monthly == null else true end
+
+# the fork beats the quantum: at Rs 22,000 a month a non-resident landlord still bites from rupee one
+if .withholding.section == "195" and .tenancy.rent_paid_in_fy < 600000 then .withholding.tds_required == true else true end
+
+# non-resident branch: the rate is a build-up, 30% base plus 4% cess, never a single constant
+if .withholding.section == "195" then ((.withholding.rate_buildup.base_pct) - 30 | fabs) <= 1.0 and ((.withholding.rate_buildup.cess_pct) - 4 | fabs) <= 1.0 else true end
+
+# non-resident branch: the surcharge ladder is emitted so a human resolves a band, not a rate
+if .withholding.section == "195" then (.withholding.rate_buildup.candidates | length) >= 5 else true end
+
+# computed VALUE: the ladder is arithmetic, not a table of remembered numbers: 30 x (1+s/100) x 1.04
+if .withholding.section == "195" then [.withholding.rate_buildup.candidates[] | ((.effective_pct) - (30 * (1 + .surcharge_pct / 100) * 1.04) | fabs) <= 1.0] | all else true end
+
+# 31.2% never leaks out as the answer: an unknown band yields no rate and no amount
+if ([.blocking[] | select(. == "SURCHARGE_BAND_UNKNOWN")] | length) > 0 then .withholding.rate_buildup.effective_pct == null and ([.withholding.per_payee[] | .tds_amount == null] | all) and .withholding.surcharge_unknown_floor.is_computed_answer == false else true end
+
+# non-resident branch: TAN mandatory, Form 27Q, Form 16A
+if .withholding.section == "195" then .withholding.tan_required == true and .withholding.statement.form == "27Q" and .withholding.certificate.form == "16A" else true end
+
+# non-resident branch: deduction is per payment, never once a year
+if .withholding.section == "195" then .withholding.deduction_event.when == "on_each_credit_or_payment" else true end
+
+# non-resident branch: the lawful route to deduct less is named, s.195(2) or s.197
+if .withholding.section == "195" then (.withholding.lower_deduction_route | test("195\\(2\\)")) and (.withholding.lower_deduction_route | test("197")) else true end
+
+# s.206AA is a no-op on the s.195 branch: it never sets the rate to 20% and never adds 20%
+if .withholding.section == "195" then .withholding.s206AA.inoperative == true and .withholding.s206AA.rate_pct == null else true end
+
+# absent status is blocking, and it is the fork flag by name
+if .landlord.residential_status == null then ([.blocking[] | select(. == "FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS")] | length) > 0 else true end
+
+# absent status: tds_required is null, NEVER false, because false reads as "checked, nothing due"
+if ([.blocking[] | select(. == "FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS")] | length) > 0 then .withholding.tds_required == null and .withholding.section == null else true end
+
+# absent status: nothing downstream of the fork is guessed, in either direction
+if ([.blocking[] | select(. == "FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS")] | length) > 0 then .withholding.threshold_applies == null and .withholding.tan_required == null and .withholding.statement.form == null and .withholding.certificate.form == null and ([.withholding.per_payee[] | .tds_amount == null] | all) else true end
+
+# an Indian PAN on the record does not infer residence: the fork stays blocked with the PAN present
+if ([.blocking[] | select(. == "FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS")] | length) > 0 then .landlord.pan_present == true else true end
+
+# the agreement's own "presently non resident" wording is captured as a warn and never as the fact
+if ([.flags[] | select(.code == "LANDLORD_NR_ASSERTED_IN_AGREEMENT")] | length) > 0 then (.landlord.residential_status == null) or (.landlord.status_evidence_backed == true) else true end
+
+# silence is not a signal: agreement.txt never mentions residence, and that raises nothing
+if (.document.estamp.certificate_no == "IN-SY480216Z") then ([.flags[] | select(.code == "LANDLORD_NR_ASSERTED_IN_AGREEMENT")] | length) == 0 else true end
+
+# every blocking code appears twice: bare string in blocking[] and a full object in flags[]
+. as $r | [$r.blocking[] | . as $c | [$r.flags[] | select(.code == $c and .severity == "blocking")] | length == 1] | all
+
+# no flag object marked blocking is missing from blocking[]
+. as $r | [$r.flags[] | select(.severity == "blocking") | .code | IN($r.blocking[])] | all
+
+# the statutory rate is derived from the statute, never adopted from the contract's clause 4
+.withholding.rate_buildup.derived_from == "statute"
+
+# the contract's 2% clause is compared, never consumed: on the s.195 branch it is below statute
+if .withholding.section == "195" then .contract_reconciliation.divergence == "below_statute" and .withholding.rate_buildup.base_pct == 30 else true end
+
+# every consumed fact is echoed with its provenance and evidence class
+.assumptions | all(has("fact") and has("provenance") and has("evidence_backed"))
+
+# the residential status fact is echoed with its provenance whenever it was consumed
+if .landlord.residential_status != null then ([.assumptions[] | select(.fact == "landlord_residential_status")] | length) == 1 else ([.assumptions[] | select(.fact == "landlord_residential_status")] | length) == 0 end
+
+# non-resident branch: the surcharge band comes from the sum THIS tenant pays THIS landlord,
+# which the tenant knows exactly, so an ordinary tenancy is computable and does not block
+if .withholding.section == "195" then ((.withholding.rate_buildup.surcharge_base // -1) - .tenancy.rent_paid_in_fy | fabs) <= 1.0 and ((.withholding.rate_buildup.surcharge_pct // -1) - 0 | fabs) <= 1.0 and ((.withholding.rate_buildup.effective_pct // -1) - 31.2 | fabs) <= 1.0 else true end
+
+# computed VALUE: 31.2% of 630000 = 196560. The rate is reached, not fenced off as "not the answer"
+if .withholding.section == "195" and .tenancy.rent_paid_in_fy == 630000 then ((.withholding.per_payee[0].tds_amount // -1) - 196560 | fabs) <= 1.0 else true end
+
+# computed VALUE: 31.2% of 154000 = 48048, so the low-quantum non-resident tenancy yields an amount
+if .withholding.section == "195" and .tenancy.rent_paid_in_fy == 154000 then ((.withholding.per_payee[0].tds_amount // -1) - 48048 | fabs) <= 1.0 else true end
+
+# the above-5cr surcharge band is UNSETTLED between 37% (Part II as written) and 25% (the
+# s.115BAC(1A) proviso, now the default regime), so the band is emitted as two candidate readings
+# tagged with the s195_above_5cr_surcharge interpretation, not asserted as a single 37% rate
+if .withholding.section == "195" then ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | map(.surcharge_pct) | sort) == [25, 37] and ([.withholding.rate_buildup.candidates[] | select(.band == "above_5Cr")] | all(.interpretation == "s195_above_5cr_surcharge")) else true end
+
+# a blocking flag nulls what it FEEDS: the contract's rate being below statute blocks filing and
+# leaves the independently computed statutory amount standing
+if ([.blocking[] | select(. == "CONTRACT_RATE_BELOW_STATUTE")] | length) > 0 and .withholding.section == "195" then .withholding.per_payee[0].tds_amount != null else true end
+
+# computed VALUE: HRA is period-wise, Bengaluru 40%, Apr-Aug contribute zero. 154000 - 70000 = 84000
+if .tenancy.rent_paid_in_fy == 154000 then ((.hra_feed.exempt_if_old_regime // -1) - 84000 | fabs) <= 1.0 else true end
+
+# computed VALUE: at 630000 of rent limb 3 binds, 40% of the 7-month Rule 2A salary of 700000
+if .tenancy.rent_paid_in_fy == 630000 then ((.hra_feed.exempt_if_old_regime // -1) - 280000 | fabs) <= 1.0 else true end
+
+# s.10(13A) never asks about the landlord's residential status, so the fork flag must not null
+# the HRA feed: variant C carries variant E's HRA inputs exactly and must reach the same figure
+if ([.blocking[] | select(. == "FACT_MISSING_LANDLORD_RESIDENTIAL_STATUS")] | length) > 0 then .hra_feed.exempt_if_old_regime != null and .hra_feed.computable == true else true end
+
+# the withholding object keeps its shape when the fork blocks: null leaves, never a null object
+.withholding != null and (.withholding | type) == "object" and (.withholding.per_payee | type) == "array"
+
+# an ordinary TDS clause deducting out of the fee is not a net-of-tax arrangement
+if .contract_reconciliation.x1_split_sums == true and .contract_reconciliation.net_of_tax_contract == false then ([.flags[] | select(.code == "NET_OF_TAX_GROSS_UP")] | length) == 0 else true end

@@ -53,13 +53,24 @@ for f in $files; do
   # CUSIP (9 alnum, letters+digits). Fixtures use SYN000000. Real ones are issuer identifiers.
   grep -Eq '\bCUSIP:? *[0-9A-Z]{9}\b' "$f" && ! grep -Eq 'CUSIP:? *SYN000000' "$f" && note "$f: CUSIP-shaped token"
 
+  # e-Stamp certificate number. Real ones are IN-<state><long run>; fixtures use IN-SY######Z.
+  while read -r m; do
+    [ -z "$m" ] && continue
+    echo "$m" | grep -Eq '^IN-SY[0-9]{6}Z$' || note "$f: non-allowlisted e-Stamp certificate '$m'"
+  done < <(grep -oE '\bIN-[A-Z0-9]{8,}\b' "$f" | sort -u)
+
+  # Loan account numbers. Fixtures use LNSYN######; the bare digit-run rule catches real ones.
+  grep -Eq '\bLN[0-9]{7,}\b' "$f" && note "$f: digit-run loan account (use LNSYN######)"
+
   # Contact details
   grep -Eq '\b(\+91[ -]?)?[6-9][0-9]{9}\b' "$f" && note "$f: Indian mobile-shaped number"
   grep -Eqi '[a-z0-9._%+-]+@[a-z0-9.-]+\.(com|in|org|net)' "$f" && note "$f: email address"
 
   # Fixture inputs and expectations must be self-declaring
   case "$f" in
-    fixtures/ais/*/src.txt|fixtures/ais/*/tis.txt|fixtures/ais/*/expected.yaml)
+    fixtures/ais/*/src.txt|fixtures/ais/*/tis.txt|fixtures/ais/*/expected.yaml|\
+    fixtures/hp/*/cert.txt|fixtures/hp/*/facts.yaml|fixtures/hp/*/expected.yaml|\
+    fixtures/rent/*/agreement.txt|fixtures/rent/*/facts.yaml|fixtures/rent/*/expected.yaml)
       grep -q 'SYNTHETIC' "$f" || note "$f: missing SYNTHETIC banner"
       ;;
   esac

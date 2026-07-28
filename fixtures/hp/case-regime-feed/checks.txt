@@ -1,0 +1,46 @@
+# target: .letout
+# regime-feed checks, let-out limb (cert.txt + facts.yaml). One jq boolean per line,
+# each preceded by the behaviour it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# new regime bars inter-head set-off of a let-out loss: nothing is settable against other heads
+[.co_owners[] | select(.setoff.hp_loss < 0) | .setoff.loss_eligible_for_setoff == 0] | all
+
+# the bar is not the s.71(3A) cap in disguise: neither co-owner gets min(loss, 200000)
+[.co_owners[] | select(.setoff.hp_loss < 0) | .setoff.loss_eligible_for_setoff != 200000] | all
+
+# computed VALUE: rajiv's head is NAV 205200 less 24(a) 61560 less interest 456000
+((.co_owners[0].schedule_hp.income_from_house_property) - (-312360) | fabs) <= 1.0
+
+# computed VALUE: 24(a) is 30% of NAV, not of GAV, so rajiv is 61560 and not 64800
+((.co_owners[0].schedule_hp.standard_deduction_24a) - 61560 | fabs) <= 1.0
+
+# the carry-forward question is pinned as an interpretation, not asserted as settled law
+[.interpretations[] | select(.topic == "115bac_letout_loss_carry_forward") | .confidence == "unsettled" and (.action | length) > 0] | any
+
+# the pinned position is emitted every time a new-regime let-out loss arises
+if (.meta.regime == "new_115bac" and .property.use != "self_occupied" and ([.co_owners[] | .setoff.hp_loss < 0] | any)) then ([.interpretations[] | .topic == "115bac_letout_loss_carry_forward"] | any) else true end
+
+# the pinned position never silently becomes a computed zero: the loss is carried forward in full
+[.co_owners[] | select(.setoff.hp_loss < 0) | ((.setoff.loss_carry_forward_s71b - (-1 * .setoff.hp_loss)) | fabs) <= 1.0] | all
+
+# brought-forward HP loss is old regime only, so the new-regime arm claims none of it
+[.co_owners[] | .setoff.brought_forward_hp_loss == 0] | all
+
+# let-out interest stays uncapped under the new regime: the disallowance is self-occupied only
+[.co_owners[] | .interest_24b.cap_applied == null and .interest_24b.cap_rung == "none_letout"] | all
+
+# 80C is still emitted unclamped under the new regime, only eligible flips, so the old arm can use it
+[.co_owners[] | .deduction_80c.eligible == false and .deduction_80c.total_unclamped != null] | all
+
+# per-regime output pair: the output carries a computed arm for each regime, not one scalar regime
+(.regimes | type) == "object" and (.regimes | has("old")) and (.regimes | has("new_115bac"))
+
+# per-regime output pair: each co-owner carries an old-regime head figure alongside the new-regime one
+[.co_owners[] | (.schedule_hp_by_regime.old.income_from_house_property != null) and (.schedule_hp_by_regime.new_115bac.income_from_house_property != null)] | all
+
+# per-regime output pair: the old arm's brought-forward loss survives the new-regime run
+[.co_owners[] | .setoff.brought_forward_hp_loss_old_regime != null] | all
+
+# computed VALUE: the old arm's set-off for rajiv is the s.71(3A) ceiling, 200000, not the new arm's 0
+((.co_owners[0].setoff.loss_eligible_for_setoff_old_regime) - 200000 | fabs) <= 1.0

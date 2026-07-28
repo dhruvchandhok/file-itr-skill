@@ -1,0 +1,147 @@
+### SYNTHETIC Leave and License agreement render. Every name, address, amount, date, e-Stamp
+### number and reference below is invented for fixture use. Not derived from, and not comparable
+### to, any real agreement.
+### Simulates the OCR text layer recovered from a scanned notarised agreement, AFTER
+###   pdftotext -layout agreement.pdf out.txt   exited 0 and wrote ZERO bytes (page 1..6 scanned).
+### Producer string recovered from the scanner: Epson Scan 2
+### Case: NON-RESIDENT licensor, net-of-tax clause 4, landlord PAN absent. FY 2025-26 / AY 2026-27.
+
+=== PAGE 1 (OCR, text_chars_per_page = 0 before OCR) ===
+
+                        INDIA NON JUDICIAL
+                     Government of Sylvana
+                              e-Stamp
+
+[QR BLOCK]  q8vv2mNzLxq0O1lS8B5s0OqxvNzL8Bs5S0lqxv  [/QR BLOCK]
+[BARCODE BLOCK]  ||I|II||I|I||III||I|II|  [/BARCODE BLOCK]
+
+Certificate No.            :  IN-SY482391Z
+Certificate Issued Date    :  22-May-2025 04:17 PM
+Account Reference          :  NONACC (SV)/ sv-hbl/ SARAYU/ SY-BLR
+Unique Doc. Reference      :  SUBIN-SVSVHBL-4821
+Purchased by               :  ADITYA RAGHAV IYER
+Description of Document    :  Article 30 Lease of Immovable Property for
+                              commercial industrial property purposes
+Property Description       :  LEAVE AND LICENSE AGREEMENT
+Consideration Price (Rs.)  :  7,80,000
+                              (Seven Lakh Eighty Thousand only)
+First Party                :  MEERA KRISHNAN NAIR
+Second Party               :  ADITYA RAGHAV IYER
+Stamp Duty Paid By         :  ADITYA RAGHAV IYER
+Stamp Duty Amount(Rs.)     :  3,900
+                              (Three Thousand Nine Hundred only)
+
+                                          Page 1 of 6
+              [e-stamp watermark repeats faintly: SYLVANA e-STAMP SYLVANA e-STAMP]
+
+=== PAGE 2 (OCR) ===
+
+                       LEAVE AND LICENSE AGREEMENT
+
+1. Licensor(s):      MEERA KRISHNAN NAIR
+2. Licensee(s):      ADITYA RAGHAV IYER
+3. Property Address: Flat 402, Sarayu Residency, 14th Cross, Indiranagar,
+                     Bengaluru 560038
+4. Duration:         11 Months commencing from 01/06/2025
+5. License Fees:     65,000
+6. Deposit:          3,90,000
+
+This agreement is made and executed on [handwritten, seal overprint, unrecoverable], at Bengaluru
+
+BETWEEN
+
+Name: MEERA KRISHNAN NAIR Age: 44 Years, Female (presently a non-resident, residing
+outside India) residing at Flat 402, Sarayu Residency, 14th Cross, Indiranagar,
+Bengaluru 560038
+Herein after referred to as the "Licensor(s)" which expression shall unless repugnant to
+the context mean and include her heirs, executors and assigns, of the ONE PART
+
+AND
+
+Name: ADITYA RAGHAV IYER Age: 33 Years, Male, residing at 21 Kanteerava Layout,
+Mysuru 570011
+Hereinafter referred to as the 'Licensee(s)' of the OTHER PART
+
+                                          Page 2 of 6
+
+=== PAGE 3 (OCR) ===
+
+1. Period
+   The License is granted for a period of 11 Months commencing from 01/06/2025.
+
+2. License Fee
+   The Licensee shall pay to the Licensor a monthly license fee of Rs. 65,000
+   (Rupees Sixty Five Thousand only) payable on or before the 5th day of each month.
+
+3. Deposit
+   The Licensee has paid an interest free refundable deposit of Rs. 3,90,000
+   in instalments as itemised in clause 18 below.
+
+4. TDS Payment
+   The parties record that the license fee is agreed NET OF TAX to the Licensor, and
+   that all tax required to be withheld shall be borne and paid by the Licensee over and
+   above the said net amount. Accordingly the Licensee shall pay the Licensor Rs. 61,750
+   per month and shall deduct and deposit tax of Rs. 3,250 per month, being 5% of the
+   monthly license fee of Rs. 65,000, within 30 days from the end of the month of
+   deduction, and shall file Form 26QC under section 194-IB and issue Form 16C.
+
+5. Usage, Damages & Repairs
+   ...
+6. No Tenancy
+   ...
+7. Term
+   The term of this agreement is 11 Months from 01/06/2025.
+
+                                          Page 3 of 6
+
+=== PAGE 4 (OCR) ===
+
+8. Renewal          9. Possession        10. Alteration        11. Inspection
+   ...                 ...                   ...                   ...
+12. Termination
+   Either party may terminate on two months written notice.
+13. Commercial Use and Business Registration
+   The premises shall NOT be used for any commercial purpose or business registration.
+14. Use of the Premises
+   The premises are let for residential use of the Licensee and his family only.
+15. Lock-in Period
+   The lock-in period shall be 6 Months from the date of commencement.
+16. Other Charges   17. Furniture and Appliances
+   ...                 ...
+
+18. Miscellaneous Clauses
+   (a) The monthly rental of Rs. 65,000 shall not be varied during the term.
+   (b) Deposit instalment 1: Rs. 2,00,000 paid 22/05/2025, ref SVTRF-4471.
+   (c) Deposit instalment 2: Rs. 1,90,000 paid 01/06/2025, ref SVTRF-4508.
+
+                                          Page 4 of 6
+
+=== PAGE 5 (OCR) ===
+
+SCHEDULE (A)
+All that piece and parcel of residential premises bearing Flat 402, Sarayu Residency,
+14th Cross, Indiranagar, Bengaluru 560038, admeasuring 1,180 sq ft built-up, together
+with the fittings listed in the inventory table below.
+
+INVENTORY
+Item                          Qty
+Ceiling fan                     4
+Geyser                          2
+Modular wardrobe                3
+
+                                          Page 5 of 6
+
+=== PAGE 6 (OCR, notary seal overprint region) ===
+
+IN WITNESS WHEREOF the parties have set their hands on the day and year first above written.
+
+LICENSOR                                LICENSEE
+[signature, unrecoverable]              [signature, unrecoverable]
+
+Witnesses:
+1. [signature, unrecoverable]
+2. [signature, unrecoverable]
+
+[NOTARY SEAL OVERPRINT: xxxx NOTARY GOVT OF SYLVANA xxxx date illegible xxxx]
+
+                                          Page 6 of 6

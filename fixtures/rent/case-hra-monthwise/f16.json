@@ -1,0 +1,25 @@
+{
+  "_synthetic": "SYNTHETIC form16-parser published output - fixtures/rent/case-hra-monthwise/f16.json. Every value INVENTED. Consumed, never re-parsed, per rent-tds-hra-parser.md section 4.2.",
+  "meta": {
+    "fy": "2025-26",
+    "ay": "2026-27",
+    "regime": "old",
+    "pan": "BBBPY7451R"
+  },
+  "employers": [
+    {
+      "tan": "BLRX45182W",
+      "period_from": "2025-04-01",
+      "period_to": "2026-03-31",
+      "gross_17_1": 1800000
+    }
+  ],
+  "consolidated": {
+    "gross_17_1": 1800000,
+    "section10_exemptions": {
+      "hra_10_13A": 242000
+    }
+  },
+  "_note_gross_17_1": "A single figure for salary u/s 17(1). It folds in the HRA itself and every other allowance, so it is NOT Rule 2A salary and must never be substituted for basic + DA + commission.",
+  "_note_hra_granted": "242000 is the employer's granted exemption, arrived at by annualising the mid-year tenancy over all twelve months. It is not the actual allowance paid and it is not the Rule 2A answer."
+}

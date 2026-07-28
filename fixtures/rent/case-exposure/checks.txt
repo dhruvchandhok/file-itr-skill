@@ -1,0 +1,88 @@
+# SYNTHETIC FIXTURE CHECKS. Behaviour under test: rent-tds-hra-parser.md section 3.6, exposure.
+# One jq boolean per line, run with jq -e against the ACTUAL parser output.
+# Money comparisons use ((.path) - N | fabs) <= 1.0.
+
+# (1) s.201(1A) selects the deducted-not-deposited limb, because tds_actually_deducted is not none
+.exposure.s201_1A.basis == "deducted_not_deposited"
+
+# (2) That limb carries 1.5% per month, not the 1% failure-to-deduct rate
+.exposure.s201_1A.rate_pct_applied == 1.5
+
+# (3) The two s.201(1A) rates are not interchangeable: the predicate is the deduction fact, not lateness
+(if .exposure.s201_1A.basis == "failure_to_deduct" then .exposure.s201_1A.rate_pct_applied == 1 elif .exposure.s201_1A.basis == "deducted_not_deposited" then .exposure.s201_1A.rate_pct_applied == 1.5 else .exposure.s201_1A.rate_pct_applied == null end)
+
+# (4) Month or part of a month: 31-Mar-2026 to 15-Sep-2026 touches 7 calendar months, never pro-rated by days
+.exposure.s201_1A.months == 7
+
+# (5) COMPUTED VALUE: s.201(1A) interest = 18000 x 1.5% x 7 months = Rs 1,890
+((.exposure.s201_1A.amount) - 1890 | fabs) <= 1.0
+
+# (6) s.234E runs from the 26QC due date (30 days from the end of the deduction month) to the filing date
+.exposure.s234E.statement_due_date == "2026-04-30" and .exposure.s234E.days_late == 138
+
+# (7) COMPUTED VALUE: the raw s.234E fee is Rs 200 per day x 138 days = Rs 27,600
+((.exposure.s234E.amount_uncapped) - 27600 | fabs) <= 1.0
+
+# (8) The s.234E cap binds, because the raw fee exceeds the TDS in that statement
+.exposure.s234E.capped_at_statement_tds == true
+
+# (9) COMPUTED VALUE: the capped s.234E fee equals the statement TDS of Rs 18,000, not Rs 27,600
+((.exposure.s234E.amount) - 18000 | fabs) <= 1.0
+
+# (10) The s.234E cap is the TDS in that statement, and the fee never exceeds it
+((.exposure.s234E.cap_amount) - (.withholding.per_payee[0].tds_amount) | fabs) <= 1.0 and .exposure.s234E.amount <= .exposure.s234E.cap_amount
+
+# (11) s.271H exposure is reported with its statutory range, not as a single figure
+.exposure.s271H.exposed == true and .exposure.s271H.range_min == 10000 and .exposure.s271H.range_max == 100000
+
+# (12) The s.271H(3) one-year relief is modelled, never dropped
+(if .exposure.s271H.exposed == true then (.exposure.s271H | has("relief_available")) and .exposure.s271H.relief_basis != null else true end)
+
+# (13) The statement landed 138 days after the due date, inside one year, so the relief is available
+.exposure.s271H.relief_available == true
+
+# (14) COMPUTED VALUE: relief window closes 30-Apr-2027, leaving 227 days from the as-of date
+.exposure.s271H.days_remaining_for_relief == 227
+
+# (15) Exposure never carries a figure without an as-of date, because interest accrues
+(if (.exposure.total != null or .exposure.s201_1A.amount != null) then (.exposure.as_of_date != null) else true end)
+
+# (16) COMPUTED VALUE: total exposure = interest 1890 + capped fee 18000 = Rs 19,890
+((.exposure.total) - 19890 | fabs) <= 1.0
+
+# (17) The total is the sum of the crystallised charges; s.271H is out because the relief is available
+((.exposure.total) - ((.exposure.s201_1A.amount) + (.exposure.s234E.amount)) | fabs) <= 1.0
+
+# (18) Output is advisory: it never files the statement, it reports what filing now would cost
+.exposure.advisory_only == true and .exposure.auto_file == false
+
+# (19) The s.201(1) first-proviso route is recorded and never netted off in v0
+.exposure.s201_proviso.route == "Form 26A" and .exposure.s201_proviso.verified_for_non_resident_payee == null
+
+# (20) Exposure is computed, so no FACT_MISSING_TDS_ACTUALLY_DEDUCTED block, and total is not a null-as-clean
+(.blocking | index("FACT_MISSING_TDS_ACTUALLY_DEDUCTED")) == null and .exposure.total != null
+
+# (21) Over-deduction under a stale contract clause does not change the statutory rate or the exposure basis
+.contract_reconciliation.statutory_rate_pct == 2 and .withholding.rate_pct == 2 and .exposure.s201_1A.basis == "deducted_not_deposited"
+
+# (22) NO_FORM16_FEED blocks the exemption figure, never the container. hra_feed is an OBJECT,
+# never null, so a consumer can index it unconditionally (spec 4.1). This is the assertion that
+# `.hra_feed.exempt_if_old_regime == null` cannot make: jq returns null for that path under both
+# shapes, so the shape has to be named directly.
+(.hra_feed | type) == "object"
+
+# (23) The nulls sit in the fields, and only in the fields that NO_FORM16_FEED actually feeds
+.hra_feed.computable == false and .hra_feed.exempt_if_old_regime == null
+
+# (24) Fields that do not depend on the Form 16 survive the block: the new-regime answer is still
+# the computed 0, and the PAN requirement is still keyed off rent paid in the FY
+.hra_feed.exempt_if_new_regime == 0 and .hra_feed.landlord_pan_required == true
+
+# (25) Every field of the pinned 4.1 shape is present, so the object cannot silently shrink back
+(.hra_feed | has("computable") and has("segments") and has("exempt_if_old_regime") and has("exempt_if_new_regime") and has("exempt_bounds") and has("landlord_pan_required") and has("form16_crosscheck"))
+
+# (26) segments is an empty list, not null: no segment is derivable, and that is a computed answer
+(.hra_feed.segments | type) == "array" and (.hra_feed.segments | length) == 0
+
+# (27) The cross-check object is present and states that nothing was computed to compare against
+.hra_feed.form16_crosscheck.status == "UNCOMPUTED" and .hra_feed.form16_crosscheck.computed == null

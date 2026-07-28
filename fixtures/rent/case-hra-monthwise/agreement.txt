@@ -1,0 +1,172 @@
+# SYNTHETIC Leave and License agreement render - fixtures/rent/case-hra-monthwise/agreement.txt
+# Behaviour under test: hra-monthwise. Tenancy commences mid-September in Bengaluru, so Rule 2A
+# runs period-wise and the annualised answer diverges materially from the month-wise one.
+# Every name, address, date, identifier and amount below is INVENTED. Not a real agreement.
+#
+# Simulates the OCR text of a scanned, notarised Karnataka agreement:
+#   pdftotext -layout agreement.pdf out.txt   ->  0 bytes (no text layer)
+#   tesseract agreement.pdf out               ->  the text below
+# Layout quirks reproduced per references/rent-agreement-layout.md:
+#   - e-Stamp cover with label-colon-value block, Description of Document WRAPPING two lines
+#   - QR/barcode blocks OCRing as dense alphanumeric noise mid-cover
+#   - amount-in-words on the line BELOW the digits, indented under the value column
+#   - First Party / Second Party as a party list, no shares
+#   - licensee recital address is the address BEFORE moving in (Mumbai), not the premises
+#   - numbered summary block restating the key terms, then continuous numbered clauses
+#   - clause 18 Miscellaneous restating the monthly rental and the deposit instalments
+#   - handwritten execution date and signatures not recoverable
+#   - notary seal overprint corrupting the line it covers
+
+                        INDIA NON JUDICIAL
+                     Government of Karnataka
+                              e-Stamp
+
+Certificate No.            :  IN-SY204817Z
+Certificate Issued Date    :  02-Sep-2025 11:42 AM
+Account Reference          :  NONACC (FI)/ kascl08/ JAYANAGAR/ KA-BA
+Unique Doc. Reference      :  SUBIN-KAKASCL0OB4471925O
+Purchased by               :  ANANYA KESHAV RAO
+
+    [][]:.:[]  ##  I|II||I|I  []:[][]  QR BLOCK 1  ||I|I||  []..[]  ##  [][]::[]
+    []:[]::[]  ##  I|I|II|II  [][]:[]  QR BLOCK 2  |II|I||  [].:[]  ##  []::[][]
+
+Description of Document    :  Article 30 Lease of Immovable Property for commercial
+                              industrial property not exceeding eleven months
+Property Description       :  LEAVE AND LICENSE AGREEMENT
+Consideration Price (Rs.)  :  624000
+                              (Six Lakh Twenty Four Thousand only)
+First Party                :  RAMESH VARDHAN PILLAI
+Second Party               :  ANANYA KESHAV RAO
+Stamp Duty Paid By         :  ANANYA KESHAV RAO
+Stamp Duty Amount(Rs.)     :  5720
+                              (Five Thousand Seven Hundred Twenty only)
+
+                                        Page 1 of 9
+
+
+                       LEAVE AND LICENSE AGREEMENT
+
+1. Licensor(s):      RAMESH VARDHAN PILLAI
+2. Licensee(s):      ANANYA KESHAV RAO
+3. Property Address: Flat No. 402, Sarvamangala Residency, 9th Cross, JP Nagar
+                     Phase 4, Bengaluru, Karnataka 560078
+4. Duration:         11 Months commencing from 15/09/2025
+5. License Fees:     52000
+6. Deposit:          312000
+
+This agreement is made and executed on  ___________  , 2025, at Bengaluru
+
+BETWEEN
+
+Name: RAMESH VARDHAN PILLAI Age: 54 Years, Male residing at No. 118, Vasavi Layout,
+Basavanagudi, Bengaluru, Karnataka 560004
+Herein after referred to as the "Licensor(s)" which expression shall unless repugnant to
+the context mean and include his heirs, executors, administrators and assigns of the ONE PART
+
+AND
+
+Name: ANANYA KESHAV RAO Age: 31 Years, Female, residing at B-704, Neelkanth Heights,
+Ghatkopar West, Mumbai, Maharashtra 400086
+Hereinafter referred to as the 'Licensee(s)' which expression shall unless repugnant to the
+context mean and include her heirs, executors, administrators and assigns of the OTHER PART
+
+                                        Page 2 of 9
+
+
+1. Period
+   The Licensor hereby grants unto the Licensee leave and license to occupy the Schedule
+   premises for a period of 11 Months commencing from 15/09/2025 and ending on 14/08/2026.
+
+2. License Fee
+   The Licensee shall pay to the Licensor a monthly license fee of Rs. 52000 (Rupees Fifty
+   Two Thousand only) payable on or before the 5th day of each English calendar month. For
+   the broken period from 15/09/2025 to 30/09/2025 the Licensee shall pay a proportionate
+   license fee.
+
+3. Deposit
+   The Licensee has paid an interest free refundable security deposit of Rs. 312000 (Rupees
+   Three Lakh Twelve Thousand only) to the Licensor.
+
+4. TDS Payment
+   The Licensee shall deduct tax at source at the rate of 5% on the monthly license fee and
+   shall accordingly pay to the Licensor a net amount of Rs. 49400 and shall remit the tax
+   component of Rs. 2600 to the credit of the Central Government within the prescribed time.
+   The Licensee shall file the prescribed challan cum statement and issue the certificate to
+   the Licensor.
+
+5. Usage, Damages & Repairs
+   The Licensee shall use the premises in a careful manner and shall make good any damage.
+
+6. No Tenancy
+   Nothing herein shall be construed as creating any tenancy or any right of occupancy.
+
+7. Term
+   The term of this agreement is 11 Months commencing from 15/09/2025.
+
+8. Renewal
+   Renewal shall be by mutual consent on terms then agreed.
+
+9. Possession
+   Possession of the Schedule premises is handed over on 15/09/2025.
+
+10. Alteration
+    No structural alteration shall be made without prior written consent.
+
+11. Inspection
+    The Licensor may inspect the premises with prior notice.
+
+12. Termination
+    Either party may terminate by giving two months notice in writing.
+
+13. Commercial Use and Business Registration
+    The premises shall not be used for any commercial purpose or business registration.
+
+14. Use of the Premises
+    The premises shall be used for residential purposes of the Licensee only.
+
+15. Lock-in Period
+    The lock-in period shall be 6 Months from the date of commencement.
+
+16. Other Charges
+    Electricity, water and association maintenance charges shall be borne by the Licensee.
+
+17. Furniture and Appliances
+    As per the inventory annexed hereto.
+
+18. Miscellaneous Clauses
+    a) The monthly rental of Rs. 52000 shall stand unrevised for the full term.
+    b) The security deposit of Rs. 312000 has been paid as under:
+       i)  Rs. 200000 on 28/08/2025 by bank transfer, reference TRF-KA-88214
+       ii) Rs. 112000 on 12/09/2025 by bank transfer, reference TRF-KA-90337
+    c) All notices shall be in writing and delivered at the addresses stated above.
+
+                                        Page 7 of 9
+
+
+SCHEDULE (A)
+
+All that portion being Flat No. 402 on the fourth floor of Sarvamangala Residency, 9th Cross,
+JP Nagar Phase 4, Bengaluru, Karnataka 560078, admeasuring 1150 square feet super built up
+area, together with one covered car parking space.
+
+INVENTORY OF FITTINGS
+
+  Item                          Quantity
+  Ceiling fan                   4
+  Tube light                    9
+  Modular wardrobe              3
+  Geyser                        2
+
+IN WITNESS WHEREOF the parties have set their hands on the day and year first above written.
+
+LICENSOR                                  LICENSEE
+[signature not recoverable]               [signature not recoverable]
+RAMESH VARDHAN PILLAI                     ANANYA KESHAV RAO
+
+Witnesses:
+1. [signature not recoverable]
+2. [signature not recoverable]
+
+    NOTARY  ((&)) SEAL OVERPRINT  Reg. No. K##/##  Notarial ###.  d?te ##/##/2025  ((&))
+
+                                        Page 9 of 9

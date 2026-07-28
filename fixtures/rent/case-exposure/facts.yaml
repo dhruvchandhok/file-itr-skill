@@ -1,0 +1,93 @@
+# SYNTHETIC FIXTURE INPUT. All identifiers, amounts and dates invented for this test.
+# Behaviour under test: section 3.6 exposure. s.201(1A) rate selection by failure type,
+# s.234E Rs 200 per day capped at the statement TDS, s.271H one-year relief.
+#
+# Shape: tax WAS deducted, then deposited late, with the 26QC filed late on the same day.
+# That is the deducted-not-deposited limb, so s.201(1A)(ii) at 1.5% must be selected and the
+# 1% failure-to-deduct limb must NOT fire. The delay is long enough that the raw s.234E fee
+# exceeds the statement TDS, so the cap has to bind, and short enough that the statement lands
+# inside one year of its due date, so the s.271H(3) relief has to be modelled.
+
+meta:
+  financial_year: "2025-26"
+  assessment_year: "2026-27"
+  as_of_date: "2026-09-15"
+
+landlord_residential_status:
+  value: resident
+  provenance: tax_residency_certificate
+
+landlord_pan:
+  value: "AAAPZ1234Q"
+  provenance: agreement
+
+landlord_shares:
+  provenance: sale_deed
+  value:
+    - ref: "licensor_1"
+      share: 1.0
+
+premises_city:
+  value: "Synthtown"
+  provenance: agreement
+
+rent_paid_by_month:
+  provenance: bank_statement
+  value:
+    "2025-04": 75000
+    "2025-05": 75000
+    "2025-06": 75000
+    "2025-07": 75000
+    "2025-08": 75000
+    "2025-09": 75000
+    "2025-10": 75000
+    "2025-11": 75000
+    "2025-12": 75000
+    "2026-01": 75000
+    "2026-02": 75000
+    "2026-03": 75000
+
+occupancy_months_in_fy:
+  provenance: rent_receipt
+  value: ["2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09",
+          "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+
+# Deducted correctly at the statutory 2% on aggregate rent in the last month of the FY.
+tds_actually_deducted:
+  value:
+    amount: 18000
+    date: "2026-03-31"
+  provenance: bank_statement
+
+# Deposited five and a half months late. This is the 1.5% limb.
+tds_actually_deposited:
+  value:
+    amount: 18000
+    date: "2026-09-15"
+  provenance: form_26as
+
+statement_filed:
+  value:
+    form: "26QC"
+    date: "2026-09-15"
+  provenance: form_26as
+
+# s.271H(3) relief requires tax, s.234E fee and s.201(1A) interest all paid.
+statement_dues_paid:
+  value:
+    tax: true
+    fee_234E: true
+    interest_201_1A: true
+  provenance: form_26as
+
+landlord_total_income_band:
+  value: unknown
+  provenance: operator_unverified
+
+lower_deduction_certificate:
+  value: none
+  provenance: operator_unverified
+
+net_of_tax_contract:
+  value: false
+  provenance: agreement
