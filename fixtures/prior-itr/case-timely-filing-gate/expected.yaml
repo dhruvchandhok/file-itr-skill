@@ -29,6 +29,7 @@ meta:
 
 blocking:
   - "INVALID_CAPITAL_LOSS_CF"
+  - "INVALID_RACE_HORSE_LOSS_CF"
 
 flags:
   - "CF_VALIDITY_UNVERIFIED"
@@ -71,15 +72,24 @@ carry_forward:
       filed_section: "139(4)"
       valid_cf: false
       status: "live"
+    # Current-year race-horse loss of the same belated return: s.74A(3), also invalid (s.80/139(3)).
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-11-15"
+      head: "race_horse"
+      amount_inr: 50000
+      filed_section: "139(4)"
+      valid_cf: false
+      status: "live"
   by_head:
     hp: 300000
     stcl: 120000
     ltcl: 80000
-    race_horse: null
+    race_horse: 50000
   total_cf_summary:
     hp: 300000
     stcl: 120000
     ltcl: 80000
+    race_horse: 50000
     race_horse: null
 
 already_absorbed:

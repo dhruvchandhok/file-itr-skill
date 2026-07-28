@@ -109,10 +109,13 @@ The target-year brought-forward total per head = `sum(cfl_layer.amount where hea
 
 ## 3. Timely-filing carry-forward validity gate
 
-For each capital-loss layer (`stcl`/`ltcl`): if the originating return's section is 139(4) (belated),
-the carry-forward is **invalid**; mark `valid_cf: false` and raise `INVALID_CAPITAL_LOSS_CF` (blocking):
-a belated-year capital loss cannot be set off in the target year. House-property loss layers are exempt
-(`valid_cf: true` regardless of section). Where the originating section is not derivable from the JSON,
+For each capital-loss layer (`stcl`/`ltcl`) **and each race-horse layer**: if the originating return's
+section is 139(4) (belated), the carry-forward is **invalid**; mark `valid_cf: false` and raise
+`INVALID_CAPITAL_LOSS_CF` for a capital layer or `INVALID_RACE_HORSE_LOSS_CF` for a race-horse layer
+(both blocking): s.80 read with s.139(3) forfeits carry-forward of s.74(1)/74(3) capital losses and the
+s.74A(3) race-horse loss when the return is belated. House-property loss layers are **exempt**
+(`valid_cf: true` regardless of section): s.71B is absent from the s.80 / s.139(3) list, so an HP loss
+carries forward even from a belated return. Where the originating section is not derivable from the JSON,
 leave `valid_cf: null` and raise `CF_VALIDITY_UNVERIFIED` (warn), never assume valid.
 
 ---
@@ -152,16 +155,20 @@ fa_prior_lot = {
   nature_of_asset:    string,
   ownership:          string,
   date_of_acquisition:date,
-  total_investment_inr:number,     # the prior-year acquisition baseline
+  initial_value_inr:  number,      # the prior-year acquisition baseline (Schedule FA "Total Investment")
   income_derived_inr: number|null,
   still_held:         null          # unknown from the prior return alone; the target year resolves it
 }
 ```
 
-- `total_investment_inr` + `date_of_acquisition` are the evidenced **prior-year acquisition baseline**
-  `rsu-equity-parser.md` section 6.2 needs for a prior-year open lot's `fa_initial_value` (a lot with
-  no current-year release confirm). Emit them so the RSU parser sources them rather than back-deriving
-  from peak/closing.
+- `initial_value_inr` + `date_of_acquisition` are the evidenced **prior-year acquisition baseline** a
+  foreign-equity consumer needs for a prior-year **open** lot (a lot held into the target year with no
+  current-year acquisition document). The field is deliberately named `initial_value_inr` to match the
+  consuming vocabulary: `rsu-equity-parser.md` (currently open PR, not yet on `main`) sources its
+  per-lot `fa_initial_value_<lot>` from exactly this "prior ITR's Schedule FA A3" pre-converted
+  `initial_value_inr`, and `foreign-assets-and-ftc.md` calls the same quantity "initial value /
+  acquisition cost". Emit it so the consumer sources it rather than back-deriving from peak/closing.
+  (The source JSON key is `TotalInvestment`; this parser renames it to the consumer's `initial_value_inr`.)
 - Surface the full prior FA set as `fa_continuity[]` so the target-year FA can be checked for a dropped
   asset; `still_held` is `null` here (only the target year knows), never assumed.
 
@@ -180,7 +187,8 @@ baseline object for the target-year Schedule AL. Not a computed figure; a refere
 |---|---|---|
 | `NON_ITR2_ENVELOPE` | blocking | Prior return is not ITR-2; out of scope. |
 | `WRONG_PRIOR_AY` | blocking | Prior return is not the year immediately before the target AY. |
-| `INVALID_CAPITAL_LOSS_CF` | blocking | A capital-loss layer arose in a belated (139(4)) return; cannot carry forward. |
+| `INVALID_CAPITAL_LOSS_CF` | blocking | A capital-loss (stcl/ltcl) layer arose in a belated (139(4)) return; cannot carry forward. |
+| `INVALID_RACE_HORSE_LOSS_CF` | blocking | A race-horse layer arose in a belated (139(4)) return; s.74A(3) forfeited under s.80/139(3). |
 | `LOSS_EXPIRED` | blocking | A layer's 8-AY (or 4-AY) window closed before the target AY. |
 | `LOSS_EXPIRING` | warn | Target AY is the last usable year for a layer. |
 | `CF_VALIDITY_UNVERIFIED` | warn | Originating-return section not derivable; carry-forward validity unknown. |

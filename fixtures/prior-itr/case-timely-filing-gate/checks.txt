@@ -3,7 +3,7 @@
 
 # Exactly three distinct layers, one per (originating AY, head).
 ([.carry_forward.layers[] | {a:.originating_ay,h:.head}] | unique | length) == (.carry_forward.layers | length)
-(.carry_forward.layers | length) == 3
+(.carry_forward.layers | length) == 4
 
 # ARM A: the belated (139(4)) capital-loss layer exists and is marked invalid.
 ([.carry_forward.layers[] | select((.head=="stcl" or .head=="ltcl") and .filed_section=="139(4)" and .valid_cf==false)] | length) == 1
@@ -85,7 +85,14 @@ if ([.carry_forward.layers[] | select(.status=="already_expired")] | length) > 0
 ([.fa_continuity[] | .still_held] | all(. == null))
 
 # blocking is exactly the one expected code: no spurious LOSS_EXPIRED / WRONG_PRIOR_AY / NON_ITR2.
-(.blocking | sort) == ["INVALID_CAPITAL_LOSS_CF"]
+(.blocking | sort) == ["INVALID_CAPITAL_LOSS_CF", "INVALID_RACE_HORSE_LOSS_CF"]
 
 # Prior AY is exactly one year before the target AY (no WRONG_PRIOR_AY).
 .meta.prior_ay == "2025-26" and .meta.target_ay == "2026-27"
+
+# race-horse loss from the belated (139(4)) return is invalid, same bar as capital loss (s.74A(3))
+[.carry_forward.layers[] | select(.head=="race_horse") | .valid_cf] == [false]
+# and it raises its own blocking flag, distinct from the capital-loss one
+(.blocking | index("INVALID_RACE_HORSE_LOSS_CF")) != null
+# the as-filed race-horse total is still carried in by_head (50000), guarded by the blocking flag
+((.carry_forward.by_head.race_horse) - 50000 | fabs) <= 1.0

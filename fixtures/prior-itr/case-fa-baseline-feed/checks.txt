@@ -9,14 +9,14 @@
 ([.fa_continuity[] | .still_held == null] | all)  # section 6: still_held null in the prior feed
 
 # --- each record carries the acquisition baseline the RSU parser needs ---
-([.fa_continuity[] | has("total_investment_inr") and has("date_of_acquisition")] | all)  # baseline present per row
+([.fa_continuity[] | has("initial_value_inr") and has("date_of_acquisition")] | all)  # baseline present per row
 ([.fa_continuity[] | has("income_derived_inr")] | all)  # income_derived_inr carried per row
 
 # --- computed VALUE checks: the acquisition baseline is read as-filed, per row ---
-((.fa_continuity[1].total_investment_inr) - 1250000 | fabs) <= 1.0  # row 2 TotalInvestment -> total_investment_inr
+((.fa_continuity[1].initial_value_inr) - 1250000 | fabs) <= 1.0  # row 2 TotalInvestment -> initial_value_inr
 .fa_continuity[1].date_of_acquisition == "2024-05-20"  # row 2 DateOfAcq -> date_of_acquisition
-((.fa_continuity[0].total_investment_inr) - 850000 | fabs) <= 1.0  # row 1 baseline read as-filed
-((.fa_continuity[2].total_investment_inr) - 600000 | fabs) <= 1.0  # row 3 baseline read as-filed
+((.fa_continuity[0].initial_value_inr) - 850000 | fabs) <= 1.0  # row 1 baseline read as-filed
+((.fa_continuity[2].initial_value_inr) - 600000 | fabs) <= 1.0  # row 3 baseline read as-filed
 ((.fa_continuity[2].income_derived_inr) - 15000 | fabs) <= 1.0  # row 3 income derived carried as-filed
 .fa_continuity[2].country == "Germany"  # row 3 country read as-filed
 

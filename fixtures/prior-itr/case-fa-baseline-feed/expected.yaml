@@ -1,6 +1,6 @@
 # SYNTHETIC expected output for prior-itr-parser over case-fa-baseline-feed/src.json.
 # Behaviour under test: fa-baseline-feed (section 6). Each ScheduleFA.DetailsOthAssets row is emitted
-# as an fa_continuity record carrying total_investment_inr + date_of_acquisition (the prior-year
+# as an fa_continuity record carrying initial_value_inr + date_of_acquisition (the prior-year
 # acquisition baseline rsu-equity-parser section 6.2 needs), income_derived_inr, and still_held: null
 # (only the target year knows). The full prior set is surfaced so a dropped asset is catchable.
 # Keys follow references/prior-itr-parser.md section 9 exactly. All values invented. Not real data.
@@ -54,21 +54,21 @@ fa_continuity:
     nature_of_asset: "Listed foreign equity - RSU"
     ownership: "Direct"
     date_of_acquisition: "2023-11-15"
-    total_investment_inr: 850000
+    initial_value_inr: 850000
     income_derived_inr: 0
     still_held: null
   - country: "United States of America"
     nature_of_asset: "Listed foreign equity - RSU"
     ownership: "Direct"
     date_of_acquisition: "2024-05-20"
-    total_investment_inr: 1250000
+    initial_value_inr: 1250000
     income_derived_inr: 3400
     still_held: null
   - country: "Germany"
     nature_of_asset: "Other capital asset"
     ownership: "Direct"
     date_of_acquisition: "2022-08-01"
-    total_investment_inr: 600000
+    initial_value_inr: 600000
     income_derived_inr: 15000
     still_held: null
 
