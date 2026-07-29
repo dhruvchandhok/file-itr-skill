@@ -1,0 +1,80 @@
+{
+  "_comment": "SYNTHETIC filed ITR-2 (AY 2025-26). All PAN, amounts, dates, countries invented. Exercises ScheduleFA.DetailsOthAssets -> fa_continuity feed. No real taxpayer data.",
+  "ITR": {
+    "ITR2": {
+      "Form_ITR2": {
+        "FormName": "ITR-2",
+        "AssessmentYear": "2025-26",
+        "SchemaVer": "Ver1.0"
+      },
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "AAAPZ1234Q"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "N",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        }
+      },
+      "ScheduleCFL": {
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        }
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "United States of America",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94040",
+            "NatureOfAsset": "Listed foreign equity - RSU",
+            "Ownership": "Direct",
+            "DateOfAcq": "2023-11-15",
+            "TotalInvestment": 850000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "Capital gains",
+            "IncTaxAmt": 0,
+            "IncTaxSch": "",
+            "IncTaxSchNo": ""
+          },
+          {
+            "CountryName": "United States of America",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94040",
+            "NatureOfAsset": "Listed foreign equity - RSU",
+            "Ownership": "Direct",
+            "DateOfAcq": "2024-05-20",
+            "TotalInvestment": 1250000,
+            "IncDrvAsset": 3400,
+            "NatureOfInc": "Dividend",
+            "IncTaxAmt": 510,
+            "IncTaxSch": "OS",
+            "IncTaxSchNo": ""
+          },
+          {
+            "CountryName": "Germany",
+            "CountryCodeExcludingIndia": "9999",
+            "ZipCode": "80331",
+            "NatureOfAsset": "Other capital asset",
+            "Ownership": "Direct",
+            "DateOfAcq": "2022-08-01",
+            "TotalInvestment": 600000,
+            "IncDrvAsset": 15000,
+            "NatureOfInc": "Interest",
+            "IncTaxAmt": 2250,
+            "IncTaxSch": "OS",
+            "IncTaxSchNo": ""
+          }
+        ]
+      }
+    }
+  }
+}

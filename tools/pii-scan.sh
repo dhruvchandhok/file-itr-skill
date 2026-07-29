@@ -72,7 +72,8 @@ for f in $files; do
     fixtures/hp/*/cert.txt|fixtures/hp/*/facts.yaml|fixtures/hp/*/expected.yaml|\
     fixtures/rent/*/agreement.txt|fixtures/rent/*/facts.yaml|fixtures/rent/*/expected.yaml|\
     fixtures/form26as/*/src.txt|fixtures/form26as/*/facts.yaml|fixtures/form26as/*/expected.yaml|\
-    fixtures/form26as/*/ais.json|fixtures/form26as/*/form16.json)
+    fixtures/form26as/*/ais.json|fixtures/form26as/*/form16.json|\
+    fixtures/prior-itr/*/src.json|fixtures/prior-itr/*/facts.yaml|fixtures/prior-itr/*/expected.yaml)
       grep -q 'SYNTHETIC' "$f" || note "$f: missing SYNTHETIC banner"
       ;;
   esac

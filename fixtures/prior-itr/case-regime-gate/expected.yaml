@@ -1,0 +1,101 @@
+# SYNTHETIC FIXTURE EXPECTATION. All identifiers, amounts, dates and countries invented for this test.
+# Behaviour under test: prior-itr-parser.md section 1 (OptOutNewTaxRegime reading) and the
+# regime_continuity.target_regime_required_for_bf_loss marker (sections 1 and 8), on a prior return
+# filed under the NEW regime that still carries a brought-forward house-property loss.
+#
+# DOUBLE ENTRY. Every figure below is one on which two independent derivations AGREE:
+#   (a) following prior-itr-parser.md literally (sections 1, 2, 4, 5, 8, 9), and
+#   (b) from the statutory carry-forward rules and s.115BAC, IGNORING the spec.
+# The two derivations agree on every frozen field. See the trailing note for the reasoning that
+# reconciles a NEW-regime prior return carrying an old-regime-only house-property loss forward.
+#
+# Top-level keys are the EXACT section-9 output schema: meta, blocking, flags, filing_status,
+# regime_continuity, carry_forward, already_absorbed, fa_continuity, al_baseline.
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - rsu-equity-parser
+    - capital-gains
+    - house-property
+    - regime-comparison
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - FA_PRIOR_BASELINE_PRESENT
+  - TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS
+
+filing_status:
+  regime: "new"              # OptOutNewTaxRegime "N" => did NOT opt out => NEW regime
+  return_section: "139(1)"
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "new"                          # continuity signal only, does not bind target year
+  target_regime_required_for_bf_loss: "old"    # forced by the b/f HP loss, NOT by the prior regime
+
+carry_forward:
+  layers:
+    - originating_ay: "2023-24"    # LossCFFromPrev2ndYearFromAY: 2 years before prior AY 2025-26
+      date_of_filing: "2023-07-20"
+      head: "hp"
+      amount_inr: 300000
+      filed_section: null          # HP layer: originating section not derivable from one JSON
+      valid_cf: true               # HP is EXEMPT from the 139(1) timely-filing bar => valid regardless
+      status: "live"               # expires after AY 2031-32, target 2026-27 is inside the window
+      expires_after_ay: "2031-32"  # 2023-24 + 8 AYs
+  by_head:
+    hp: 300000
+    stcl: null
+    ltcl: null
+    race_horse: null
+  total_cf_summary:
+    hp: 300000
+    stcl: null
+    ltcl: null
+    race_horse: null
+
+already_absorbed:
+  reconciles: true
+  detail:
+    hp:
+      bf_earlier: 300000       # TotalOfBFLossesEarlierYrs
+      adj_bfla: 0              # AdjTotBFLossInBFLA (new regime: HP b/f loss cannot be set off)
+      current_ay_loss: 0       # CurrentAYloss
+      cf_summary: 300000       # TotalLossCFSummary; 300000 - 0 + 0 == 300000
+
+fa_continuity:
+  - country: "United States"
+    nature_of_asset: "Listed equity (RSU)"
+    ownership: "Direct"
+    date_of_acquisition: "2021-05-10"
+    initial_value_inr: 450000
+    income_derived_inr: 0
+    still_held: null           # unknown from the prior return alone; the target year resolves it
+
+al_baseline:
+  immovable: []
+  movable: []
+  liabilities: []
+
+# NOT FROZEN, reported instead:
+#    the emitted value, so no "139(1)" string is frozen.
+#  - `already_absorbed.detail` shape (the per-head bf_earlier/adj_bfla/current_ay_loss/cf_summary
+#    object) is the verifier's rendering of the section-5 reconciliation identity; the spec's schema
+#    leaves `detail: {}` generic, so only `reconciles` is a spec-pinned field.
+#  - `carry_forward.layers[].status`, `.expires_after_ay`, `.valid_cf` come from sections 3 and 4;
+#    the section-9 schema shows `layers: []` without an inner shape, so the inner keys are the union
+#    of sections 2 to 4, not an independently pinned schema.
+#
+# DOUBLE-ENTRY coherence note (why a NEW-regime prior return carries an HP loss forward):
+#  The 300000 HP loss originated in an earlier old-regime year (AY 2023-24) and sits parked in
+#  ScheduleCFL. Under s.115BAC the AY 2025-26 (new-regime) return cannot SET OFF that loss, so
+#  AdjTotBFLossInBFLA is 0 and the full layer carries forward, its 8-AY clock still running. The
+#  parser reads this as-filed (section: read-as-filed) and ages it. Because the loss is usable only
+#  against HP income in a year NOT barred by s.115BAC, target_regime_required_for_bf_loss is "old"
+#  even though the prior regime is "new": the requirement is a property of the loss, not the prior
+#  regime. Both derivations reach every frozen figure above.

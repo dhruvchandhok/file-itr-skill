@@ -1,0 +1,5 @@
+# SYNTHETIC facts for the envelope + prior-AY gate case. All values invented.
+# target_ay is the year being prepared; the prior return (src.json) is AY 2025-26,
+# which is exactly one year before, so the WRONG_PRIOR_AY gate must NOT fire.
+_SYNTHETIC: true
+target_ay: "2026-27"

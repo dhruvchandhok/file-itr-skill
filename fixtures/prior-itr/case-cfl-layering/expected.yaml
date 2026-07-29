@@ -1,0 +1,115 @@
+# SYNTHETIC expected output - fixtures/prior-itr/case-cfl-layering/expected.yaml
+# Behaviour: cfl-layering. Prior return AY 2025-26, target AY 2026-27.
+# Every PAN, amount, date, country is INVENTED. Not a real taxpayer document.
+#
+# Keys mirror references/prior-itr-parser.md section 9 output schema EXACTLY:
+#   meta, blocking, flags, filing_status, regime_continuity, carry_forward,
+#   already_absorbed, fa_continuity, al_baseline.
+#
+# Written only from figures on which two independent passes agreed:
+#   (a) references/prior-itr-parser.md sections 0 to 9 read literally;
+#   (b) the statutory carry-forward rules from first principles, spec ignored.
+# Both passes produced identical layers, per-head totals, and flags. Verdict CLEAN.
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - CF_VALIDITY_UNVERIFIED               # warn: originating section of the STCL/LTCL layers not in the prior JSON
+  - FA_PRIOR_BASELINE_PRESENT            # info: one prior FA row emitted as continuity + RSU baseline
+  - TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS # info: HP b/f loss usable only if target year is old regime
+
+filing_status:
+  regime: "old"                          # OptOutNewTaxRegime "Y" => opted OUT of new => OLD
+  return_section: "139(1)"               # ReturnFileSec 11 => timely
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "old"
+  target_regime_required_for_bf_loss: "old"   # HP loss in the ledger forces the constraint
+
+carry_forward:
+  # One entry per (originating AY, head). Each keeps originating_ay + date_of_filing
+  # because the 8-AY expiry clock runs per layer, never on the total.
+  layers:
+    - originating_ay: "2022-23"
+      date_of_filing: "2022-07-25"
+      head: "hp"
+      amount_inr: 150000
+      filed_section: null                # originating-year section absent from the prior JSON
+      valid_cf: true                     # HP loss is exempt from the timely-filing bar
+      status: "live"                     # 2022-23 + 8 = 2030-31, past the target AY
+    - originating_ay: "2023-24"
+      date_of_filing: "2023-07-28"
+      head: "stcl"
+      amount_inr: 60000
+      filed_section: null
+      valid_cf: null                     # capital loss, originating section unverifiable => never assume valid
+      status: "live"                     # 2023-24 + 8 = 2031-32
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-30"
+      head: "hp"
+      amount_inr: 90000
+      filed_section: null
+      valid_cf: true
+      status: "live"                     # 2024-25 + 8 = 2032-33
+    - originating_ay: "2024-25"
+      date_of_filing: "2024-07-30"
+      head: "ltcl"
+      amount_inr: 45000
+      filed_section: null
+      valid_cf: null
+      status: "live"
+  by_head:
+    hp: 240000                           # 150000 + 90000, per-head sum taken from TotalLossCFSummary
+    stcl: 60000
+    ltcl: 45000
+    race_horse: null                     # not found => null, never 0
+  total_cf_summary:
+    hp: 240000                           # raw filed TotalLossCFSummary, cross-check target
+    stcl: 60000
+    ltcl: 45000
+    race_horse: null
+
+already_absorbed:
+  reconciles: true                       # 240000 - 0 + 0 == 240000 per head (BFLA roll-forward identity)
+  detail:
+    hp:
+      brought_forward_earlier_yrs: 240000
+      adj_in_bfla: 0
+      current_ay_loss: 0
+      total_cf_summary: 240000
+    stcl:
+      brought_forward_earlier_yrs: 60000
+      adj_in_bfla: 0
+      current_ay_loss: 0
+      total_cf_summary: 60000
+    ltcl:
+      brought_forward_earlier_yrs: 45000
+      adj_in_bfla: 0
+      current_ay_loss: 0
+      total_cf_summary: 45000
+
+fa_continuity:
+  - country: "United States Of America"
+    nature_of_asset: "Restricted Stock Units"
+    ownership: "Beneficial owner"
+    date_of_acquisition: "2023-05-15"
+    initial_value_inr: 850000
+    income_derived_inr: 0
+    still_held: null                     # only the target year knows; never assumed
+
+al_baseline:
+  immovable: []                          # prior total income under 50L, no Schedule AL filed
+  movable: []
+  liabilities: []

@@ -1,0 +1,130 @@
+# SYNTHETIC ground truth for case-timely-filing-gate. Every amount, PAN, date and country is
+# invented; nothing here derives from any real return.
+#
+# Behaviour under test (timely-filing-gate): a capital-loss layer (stcl/ltcl) arising in a
+# belated 139(4) return does NOT validly carry forward (valid_cf false, INVALID_CAPITAL_LOSS_CF
+# blocking). A house-property loss is exempt from that bar (valid_cf true regardless of section).
+# Where the originating section is not derivable, valid_cf is null and CF_VALIDITY_UNVERIFIED is
+# raised (warn), never assumed valid.
+#
+# Written from the AGREED figures of a double entry: spec prior-itr-parser.md read literally, and
+# s.139(3)/s.71B/s.80 carry-forward rules from first principles with the spec ignored. Both agree
+# on every rupee and every flag. Representation note: ReturnFileSec 12 is stored normalized as
+# "139(4)" per the schema's own 12 => 139(4) mapping; that is the same fact, not a disagreement.
+#
+# Key shape is the section-9 output schema exactly: meta, blocking, flags, filing_status,
+# regime_continuity, carry_forward, already_absorbed, fa_continuity, al_baseline.
+_comment: "SYNTHETIC expected output, invented values only."
+
+meta:
+  prior_ay: "2025-26"
+  target_ay: "2026-27"
+  generated_from: "prior-itr2-json"
+  feeds:
+    - "rsu-equity-parser"
+    - "capital-gains"
+    - "house-property"
+    - "regime-comparison"
+  tolerance: 1.0
+
+blocking:
+  - "INVALID_CAPITAL_LOSS_CF"
+  - "INVALID_RACE_HORSE_LOSS_CF"
+
+flags:
+  - "CF_VALIDITY_UNVERIFIED"
+  - "FA_PRIOR_BASELINE_PRESENT"
+  - "TARGET_REGIME_MUST_BE_OLD_FOR_BF_LOSS"
+
+filing_status:
+  regime: "new"
+  return_section: "139(4)"
+  residential_status: "RES"
+
+regime_continuity:
+  prior_regime: "new"
+  target_regime_required_for_bf_loss: "old"
+
+carry_forward:
+  layers:
+    # Brought-forward HP loss: exempt from the timely-filing bar, valid even though its
+    # originating section is not disclosed by this return.
+    - originating_ay: "2023-24"
+      date_of_filing: "2023-07-20"
+      head: "hp"
+      amount_inr: 300000
+      filed_section: null
+      valid_cf: true
+      status: "live"
+    # Older LTCL: originating section not derivable from this JSON, so validity is unverified.
+    - originating_ay: "2022-23"
+      date_of_filing: "2022-09-10"
+      head: "ltcl"
+      amount_inr: 80000
+      filed_section: null
+      valid_cf: null
+      status: "live"
+    # Current-year STCL of the belated (139(4)) return: capital loss, invalid carry-forward.
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-11-15"
+      head: "stcl"
+      amount_inr: 120000
+      filed_section: "139(4)"
+      valid_cf: false
+      status: "live"
+    # Current-year race-horse loss of the same belated return: s.74A(3), also invalid (s.80/139(3)).
+    - originating_ay: "2025-26"
+      date_of_filing: "2025-11-15"
+      head: "race_horse"
+      amount_inr: 50000
+      filed_section: "139(4)"
+      valid_cf: false
+      status: "live"
+  by_head:
+    hp: 300000
+    stcl: 120000
+    ltcl: 80000
+    race_horse: 50000
+  total_cf_summary:
+    hp: 300000
+    stcl: 120000
+    ltcl: 80000
+    race_horse: 50000
+
+already_absorbed:
+  reconciles: true
+  detail:
+    hp:
+      brought_forward_earlier: 300000
+      adjusted_in_bfla: 0
+      current_ay_loss: 0
+    stcl:
+      brought_forward_earlier: 0
+      adjusted_in_bfla: 0
+      current_ay_loss: 120000
+    ltcl:
+      brought_forward_earlier: 80000
+      adjusted_in_bfla: 0
+      current_ay_loss: 0
+
+fa_continuity:
+  - country: "United States"
+    nature_of_asset: "RSU vested equity"
+    ownership: "Direct"
+    date_of_acquisition: "2023-05-15"
+    initial_value_inr: 550000
+    income_derived_inr: 0
+    still_held: null
+
+al_baseline:
+  immovable:
+    - description: "SYNTHETIC CITY"
+      cost_inr: 4500000
+  movable:
+    - kind: "bank_deposits"
+      amount_inr: 350000
+    - kind: "shares_and_securities"
+      amount_inr: 900000
+  liabilities:
+    - kind: "liability_in_relation_to_assets"
+      amount_inr: 1200000

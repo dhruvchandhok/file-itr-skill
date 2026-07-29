@@ -1,0 +1,102 @@
+{
+  "_SYNTHETIC": "SYNTHETIC filed ITR-2 (AY 2025-26). Every PAN, amount, date and country is invented. Not real taxpayer data. Exercises the bfla-rollforward reconciliation: HP head reconciles, LTCL head breaks the BFLA roll-forward identity.",
+  "ITR": {
+    "ITR2": {
+      "Form_ITR2": {
+        "FormName": "ITR-2",
+        "AssessmentYear": "2025",
+        "SchemaVer": "Ver1.0",
+        "FormVer": "Ver1.0"
+      },
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "AAAPZ1234Q"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "Y",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        }
+      },
+      "ScheduleCFL": {
+        "LossCFFromPrev2ndYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2023-07-20",
+            "TotalHPPTILossCF": 80000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrevYrToAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2024-07-15",
+            "TotalHPPTILossCF": 100000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 150000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "CurrentAYloss": {
+          "LossSummaryDetail": {
+            "DateOfFiling": "2025-07-18",
+            "TotalHPPTILossCF": 50000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalOfBFLossesEarlierYrs": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 300000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 200000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "AdjTotBFLossInBFLA": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 120000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 80000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 230000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 150000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        }
+      },
+      "ScheduleBFLA": {
+        "HP": { "IncBFLA": { "BFlossPrevYrUnderThisHeadSetoff": 120000 } },
+        "LTCG20Per": { "IncBFLA": { "BFlossPrevYrUnderThisHeadSetoff": 80000 } },
+        "TotalBFLossSetOff": { "TotBFLossSetoff": 200000 },
+        "IncomeOfCurrYrAftCYLABFLA": 0
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "United States of America",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94105",
+            "NatureOfAsset": "Foreign equity RSU",
+            "Ownership": "Beneficial owner",
+            "DateOfAcq": "2022-11-15",
+            "TotalInvestment": 850000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "Nil",
+            "IncTaxAmt": 0,
+            "IncTaxSch": "",
+            "IncTaxSchNo": ""
+          }
+        ]
+      }
+    }
+  }
+}

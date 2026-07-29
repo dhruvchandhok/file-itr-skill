@@ -1,0 +1,3 @@
+# SYNTHETIC fixture facts. Invented for this test; no real taxpayer data.
+# Behaviour under test: prior-itr-parser.md section 1 (regime reading) + section 8 marker.
+target_ay: "2026-27"

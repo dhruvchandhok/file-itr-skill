@@ -1,0 +1,108 @@
+{
+  "_SYNTHETIC": "SYNTHETIC filed ITR-2 JSON. Every PAN, amount, date, country is INVENTED. Not a real return. Behaviour under test: cfl-layering (Schedule CFL aged into per (originating AY, head) layers).",
+  "ITR": {
+    "ITR2": {
+      "Form_ITR2": {
+        "FormName": "ITR-2",
+        "AssessmentYear": "2025",
+        "SchemaVer": "Ver1.0"
+      },
+      "PartA_GEN1": {
+        "PersonalInfo": {
+          "PAN": "AAAPZ1234Q"
+        },
+        "FilingStatus": {
+          "ReturnFileSec": 11,
+          "OptOutNewTaxRegime": "Y",
+          "ResidentialStatus": "RES",
+          "HeldUnlistedEqShrPrYrFlg": "N",
+          "ItrFilingDueDate": "2025-07-31"
+        }
+      },
+      "ScheduleCFL": {
+        "LossCFFromPrev3rdYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2022-07-25",
+            "TotalHPPTILossCF": 150000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrev2ndYearFromAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2023-07-28",
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 60000,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "LossCFFromPrevYrToAY": {
+          "CarryFwdLossDetail": {
+            "DateOfFiling": "2024-07-30",
+            "TotalHPPTILossCF": 90000,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 45000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalOfBFLossesEarlierYrs": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 240000,
+            "TotalSTCGPTILossCF": 60000,
+            "TotalLTCGPTILossCF": 45000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "AdjTotBFLossInBFLA": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "CurrentAYloss": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 0,
+            "TotalSTCGPTILossCF": 0,
+            "TotalLTCGPTILossCF": 0,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        },
+        "TotalLossCFSummary": {
+          "LossSummaryDetail": {
+            "TotalHPPTILossCF": 240000,
+            "TotalSTCGPTILossCF": 60000,
+            "TotalLTCGPTILossCF": 45000,
+            "OthSrcLossRaceHorseCF": 0
+          }
+        }
+      },
+      "ScheduleBFLA": {
+        "HP": { "IncBFLA": { "IncOfCurYrUnderThatHead": 0, "BFlossPrevYrUnderSameHeadSetoff": 0, "IncOfCurYrAfterSetOffBFLosses": 0 } },
+        "TotalBFLossSetOff": { "TotalBFLossSetoff": 0 },
+        "IncomeOfCurrYrAftCYLABFLA": 0
+      },
+      "ScheduleFA": {
+        "DetailsOthAssets": [
+          {
+            "CountryName": "United States Of America",
+            "CountryCodeExcludingIndia": "2",
+            "ZipCode": "94043",
+            "NatureOfAsset": "Restricted Stock Units",
+            "Ownership": "Beneficial owner",
+            "DateOfAcq": "2023-05-15",
+            "TotalInvestment": 850000,
+            "IncDrvAsset": 0,
+            "NatureOfInc": "None",
+            "IncTaxAmt": 0,
+            "IncTaxSch": "NA",
+            "IncTaxSchNo": "NA"
+          }
+        ]
+      }
+    }
+  }
+}

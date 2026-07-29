@@ -1,0 +1,3 @@
+# SYNTHETIC fixture facts. Not real taxpayer data.
+# Target year being prepared; prior return (src.json) must be exactly one AY earlier.
+target_ay: "2026-27"

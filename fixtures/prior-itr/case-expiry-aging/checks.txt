@@ -1,0 +1,54 @@
+# Checks for section-4 expiry aging. Each line is one jq boolean vs the parser output.
+# Behaviour: expires_after_ay = originating_ay + 8 (race-horse + 4); relative to target AY 2026-27,
+# target==expires => expiring_this_year (LOSS_EXPIRING warn); target>expires => already_expired
+# (LOSS_EXPIRED blocking); else live. Per-layer status, never one verdict over a mixed stack.
+
+# (1) carry-forward is a layered array, aged per originating AY, not a single lump
+(.carry_forward.layers | type) == "array"
+
+# (2) exactly one layer is already_expired and it drives a blocking LOSS_EXPIRED
+([.carry_forward.layers[] | select(.status=="already_expired")] | length) == 1
+(.blocking | index("LOSS_EXPIRED")) != null
+
+# (3) any already_expired layer is blocking, never silently carried (spec section 9.1 check 6)
+if [.carry_forward.layers[] | select(.status=="already_expired")] | length > 0 then (.blocking | index("LOSS_EXPIRED")) != null else true end
+
+# (4) expiring layers raise LOSS_EXPIRING (warn), and both expiring layers are seen
+if [.carry_forward.layers[] | select(.status=="expiring_this_year")] | length > 0 then (.flags | index("LOSS_EXPIRING")) != null else true end
+([.carry_forward.layers[] | select(.status=="expiring_this_year")] | length) == 2
+
+# (5) two live layers survive aging
+([.carry_forward.layers[] | select(.status=="live")] | length) == 2
+
+# (6) per-layer window arithmetic: expires_after_ay == originating_ay + 8, race-horse + 4
+[.carry_forward.layers[] | (.originating_ay|split("-")[0]|tonumber) as $o | (.expires_after_ay|split("-")[0]|tonumber) as $e | if .head=="race_horse" then $e == ($o+4) else $e == ($o+8) end] | all
+
+# (7) status vs target AY 2026-27: target>expires expired, target==expires expiring, target<expires live
+[.carry_forward.layers[] | (.expires_after_ay|split("-")[0]|tonumber) as $e | if 2026 > $e then .status=="already_expired" elif 2026 == $e then .status=="expiring_this_year" else .status=="live" end] | all
+
+# (8) 4-AY vs 8-AY contrast on the SAME originating AY 2022-23: race-horse expiring, LTCL live
+([.carry_forward.layers[] | select(.head=="race_horse")][0].status) == "expiring_this_year"
+([.carry_forward.layers[] | select(.head=="ltcl" and .originating_ay=="2022-23")][0].status) == "live"
+
+# (9) computed VALUE: HP brought-forward total equals sum of HP layers (spec section 9.1 check 2)
+([.carry_forward.layers[] | select(.head=="hp") | .amount_inr] | add // 0) as $s | ((.carry_forward.by_head.hp // 0) - $s | fabs) <= 1.0
+
+# (10) computed VALUE: race-horse carry-forward total is 80000
+((.carry_forward.total_cf_summary.race_horse) - 80000 | fabs) <= 1.0
+
+# (11) read-as-filed: the expired STCL layer is still REPORTED in by_head (150000), not dropped; the block flag is the guard
+((.carry_forward.by_head.stcl) - 150000 | fabs) <= 1.0
+
+# (12) regime reading: OptOutNewTaxRegime Y => old (spec section 9.1 check 5)
+.filing_status.regime == "old"
+
+# (13) an HP brought-forward loss flags the old-regime requirement (spec section 9.1 check 4)
+if (.carry_forward.by_head.hp // 0) > 0 then .regime_continuity.target_regime_required_for_bf_loss == "old" else true end
+
+# (14) blocking is exactly LOSS_EXPIRED for this stack
+(.blocking | length) == 1
+(.blocking[0]) == "LOSS_EXPIRED"
+
+# (15) every layer carries its own status; the stack is not collapsed to one verdict
+[.carry_forward.layers[] | has("status")] | all
+([.carry_forward.layers[] | .status] | unique | length) >= 2
