@@ -1,0 +1,13 @@
+# SYNTHETIC FIXTURE - case-part1-nesting - taxpayer-supplied facts.
+# SYNTHETIC: invented values only, no real taxpayer data.
+#
+# No Form 16 or AIS is consumed by this case; the behaviour under test is PART-I nested
+# extraction from the 26AS render alone, so reconciliation stays at its defaults.
+assessment_year: "2026-27"
+financial_year: "2025-26"
+pan: "AAAPZ1234Q"
+name: "RAMESH SYNTHETIC TAXPAYER"
+inputs:
+  form26as: "src.txt"
+  form16_output: null
+  ais_output: null

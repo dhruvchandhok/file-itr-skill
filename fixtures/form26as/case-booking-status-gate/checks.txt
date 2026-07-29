@@ -1,0 +1,38 @@
+# VALUE: claimable credit is secured-only (F/M/P). 192(185000+2000) + 194A(6300) = 193300.
+((.credit_ledger.claimable_tds_total) - 193300 | fabs) <= 1.0
+
+# VALUE: at-risk total is the sum of every U/O/Z/null deposit. 4200+750+1500+900 = 7350.
+((.credit_ledger.at_risk_tds_total) - 7350 | fabs) <= 1.0
+
+# Claimable recomputed from the transactions: only F/M/P rows, ties to the ledger total.
+(([.deductors[].transactions[] | select(.booking_status=="F" or .booking_status=="M" or .booking_status=="P") | .tds_deposited] | add) - .credit_ledger.claimable_tds_total | fabs) <= 1.0
+
+# At-risk recomputed from the transactions: only U/O/Z/null rows, ties to the ledger total.
+(([.deductors[].transactions[] | select(.booking_status=="U" or .booking_status=="O" or .booking_status=="Z" or .booking_status==null) | .tds_deposited] | add) - .credit_ledger.at_risk_tds_total | fabs) <= 1.0
+
+# Secured and at-risk are disjoint and exhaustive: their sum equals every deposited rupee.
+(((.credit_ledger.claimable_tds_total + .credit_ledger.at_risk_tds_total)) - ([.deductors[].transactions[].tds_deposited] | add) | fabs) <= 1.0
+
+# A non-empty at-risk set raises TDS_CREDIT_AT_RISK.
+(.flags | index("TDS_CREDIT_AT_RISK")) != null
+
+# P1.3: booking status is read, never defaulted to F. The blank-status 194K row stays null.
+([.deductors[].transactions[] | select(.booking_status==null)] | length) == 1
+
+# VALUE: the inflated total a status-blind parser would emit (all deposited = 200650) is NOT claimable.
+((.credit_ledger.claimable_tds_total) - 200650 | fabs) > 1.0
+
+# VALUE: the U row (4200) is excluded from 194A secured; secured 194A is only the M row (6300).
+((.credit_ledger.by_section["194A"].secured) - 6300 | fabs) <= 1.0
+
+# VALUE: the U(4200) and Z(750) 194A rows land in 194A at_risk = 4950, never in claimable.
+((.credit_ledger.by_section["194A"].at_risk) - 4950 | fabs) <= 1.0
+
+# Remark F (s.197) on a nil deduction is present, carries zero tax, and is NOT a default flag.
+([.deductors[].transactions[] | select(.remarks=="F" and .tax_deducted==0)] | length) == 1
+
+# Remark F is not conflated with a default: no DEDUCTOR_DEFAULT_PRESENT is raised from it.
+(.flags | index("DEDUCTOR_DEFAULT_PRESENT")) == null
+
+# P1.2: the nil s.197 deposit is retained (0, not dropped) and contributes 0 to claimable.
+([.deductors[].transactions[] | select(.remarks=="F") | .tds_deposited]) == [0]

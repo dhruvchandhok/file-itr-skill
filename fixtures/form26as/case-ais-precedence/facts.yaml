@@ -1,0 +1,18 @@
+# SYNTHETIC FIXTURE. Invented inputs for fixtures/form26as/case-ais-precedence.
+# Declares which sources the parser consumes for this case. No real values.
+#
+# The 26AS statement (src.txt) is the authoritative TDS-credit source. The consumed AIS
+# output (ais.json) carries per-deductor AIS TDS that DISAGREES with 26AS on both
+# deductors; reconciliation must record the delta and keep 26AS as the claimed figure.
+
+inputs:
+  as26:
+    present: true
+    file: "src.txt"
+    layout: "pdftotext -layout"
+  ais:
+    present: true
+    file: "ais.json"
+    note: "Consumed ais-tis-parser output. AIS TDS differs from 26AS per deductor."
+  form16:
+    present: false

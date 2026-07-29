@@ -1,0 +1,46 @@
+# SYNTHETIC FIXTURE checks - case-zero-withholding-employer.
+# One jq boolean per line. Comment lines start with '#'. A jq error is a failure, not a pass.
+# Every path is a section-9 output-schema path; money checks use fabs with tol 1.0.
+
+# Zero-withholding is detected ONLY by set difference against the external salary list:
+# exactly the one employer absent from PART-I (DELX54321Y) is flagged.
+(.reconciliation.zero_withholding_employers | length) == 1
+([.reconciliation.zero_withholding_employers[].tan] | sort) == ["DELX54321Y"]
+
+# Computed VALUE: the flagged employer carries its un-withheld Annexure-II gross.
+((.reconciliation.zero_withholding_employers[0].salary_gross) - 1850000 | fabs) <= 1.0
+
+# The blocking-for-advice flag is raised into blocking[] (not flags[]).
+(.blocking | index("EMPLOYER_NO_TDS_IN_26AS")) != null
+(.flags | index("EMPLOYER_NO_TDS_IN_26AS")) == null
+
+# The properly-withholding employer, present in PART-I, is NOT flagged.
+([.reconciliation.zero_withholding_employers[].tan] | index("MUMX12345Z")) == null
+
+# NEVER A ZERO ROW: a deductor present in PART-I with total_tds_deposited == 0 (the
+# below-threshold dividend payer) must NOT be treated as a zero-withholding employer.
+([.deductors[] | select(.total_tds_deposited == 0)] | length) == 1
+([.deductors[] | select(.total_tds_deposited == 0) | .tan][0]) == "BLRX98765W"
+([.reconciliation.zero_withholding_employers[].tan] | index("BLRX98765W")) == null
+
+# P1.2: the zero row is retained and its tax_deducted is 0 (found and zero), never null.
+([.deductors[] | select(.tan == "BLRX98765W") | .transactions[0].tax_deducted]) == [0]
+
+# Computed VALUE: claimable credit excludes the zero-withholding employer entirely
+# (it has no credit), and equals only the secured 192 of the withholding employer.
+((.credit_ledger.claimable_tds_total) - 312000 | fabs) <= 1.0
+([.credit_ledger.by_deductor[].tan] | index("DELX54321Y")) == null
+
+# Computed VALUE: secured 192 credit is the full 312000; the 194 zero row adds nothing.
+((.credit_ledger.by_section["192"].secured) - 312000 | fabs) <= 1.0
+((.credit_ledger.by_section["194"].secured) - 0 | fabs) <= 1.0
+
+# No rupee tax figure is asserted for the zero-withholding employer; only the gross.
+# Length guard makes the `all` non-vacuous.
+(.reconciliation.zero_withholding_employers | length) == 1 and ([.reconciliation.zero_withholding_employers[] | has("salary_gross") and (has("unpaid_tax") | not) and (has("tax_exposure") | not) and (has("tax_payable") | not)] | all)
+
+# 26AS remains authoritative on the AIS reconciliation line.
+.reconciliation.ais.precedence == "26as"
+
+# PART-I is present (the statement carried TDS rows).
+.parts_present.I == true

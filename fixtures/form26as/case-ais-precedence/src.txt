@@ -1,0 +1,73 @@
+### SYNTHETIC FIXTURE. Every value below is invented. Not derived from any real document. ###
+### Simulated `pdftotext -layout` render of a Form 26AS PDF, AY 2026-27 / FY 2025-26.     ###
+### Behaviour under test: where 26AS and consumed AIS disagree on a TDS figure, 26AS is   ###
+### authoritative for the credit claimed; per-deductor delta recorded, AIS never adopted. ###
+
+                                                     Data updated till 12-Jul-2026
+                                Annual Tax Statement
+
+  Permanent Account Number (PAN)  AAAPZ4471Q   Current Status of PAN  Active and Operative
+  Financial Year  2025-26   Assessment Year  2026-27
+  Name of Assessee   A SYNTHETIC TAXPAYER
+  Address of Assessee  12 INVENTED LANE, SYNTHETIC CITY
+
+  (All amount values are in INR)
+
+PART-I     Details of Tax Deducted at Source
+
+Sr. No.   Name of Deductor                       TAN of Deductor   Total Amount Paid/Credited   Total Tax Deducted #   Total TDS Deposited
+1         VERDANT LOGISTICS SOLUTIONS PVT LTD     MUMX24817Z        2760000.00                   214800.00              214800.00
+
+          Sr. No.   Section 1   Transaction Date   Status of Booking*   Date of Booking   Remarks**   Amount Paid/Credited   Tax Deducted ##   TDS Deposited
+          1         192         30/06/2025         F                    14/07/2025        -           690000.00              53700.00          53700.00
+
+  Assessee PAN: AAAPZ4471Q   Assessee Name: A SYNTHETIC TAXPAYER   Assessment Year: 2026-27
+
+          2         192         30/09/2025         F                    12/10/2025        -           690000.00              53700.00          53700.00
+          3         192         31/12/2025         F                    11/01/2026        -           690000.00              53700.00          53700.00
+          4         192         31/03/2026         F                    13/04/2026        -           690000.00              53700.00          53700.00
+
+2         KESTREL CHEMICALS LIMITED               DELX61093Y        80000.00                     8000.00                8000.00
+
+          Sr. No.   Section 1   Transaction Date   Status of Booking*   Date of Booking   Remarks**   Amount Paid/Credited   Tax Deducted ##   TDS Deposited
+          1         194         12/08/2025         F                    18/08/2025        -           50000.00               5000.00           5000.00
+
+  Assessee PAN: AAAPZ4471Q   Assessee Name: A SYNTHETIC TAXPAYER   Assessment Year: 2026-27
+
+          2         194         05/11/2025         F                    11/11/2025        -           30000.00               3000.00           3000.00
+
+PART-II    Details of Tax Deducted at Source for 15G / 15H
+
+No Transactions Present
+
+PART-III   Transactions under proviso to s.194B / first proviso to 194R(1) / proviso to 194S(1) / 194BA(2)
+
+No Transactions Present
+
+PART-IV    TDS u/s 194IA / 194IB / 194M / 194S (For Seller/Landlord/Contractor/Professional/VDA seller)
+
+No Transactions Present
+
+PART-V     Transactions under proviso to 194S(1) as per Form 26QE (For seller of virtual digital asset)
+
+No Transactions Present
+
+PART-VI    Details of Tax Collected at Source
+
+No Transactions Present
+
+PART-VII   Details of Paid Refund
+
+No Transactions Present
+
+PART-VIII  TDS u/s 194IA / 194IB / 194M / 194S (For Buyer/Tenant/Payer/VDA buyer)
+
+No Transactions Present
+
+PART-IX    Transactions/Demand Payments under proviso to 194S(1) as per Form 26QE (For VDA buyer)
+
+No Transactions Present
+
+PART-X     TDS/TCS Defaults (Processing of Statements)
+
+No Transactions Present

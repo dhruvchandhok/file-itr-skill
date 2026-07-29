@@ -1,0 +1,62 @@
+# AIS precedence: 26AS is authoritative on a TDS disagreement; precedence names "26as"
+.reconciliation.ais.precedence == "26as"
+
+# AIS was consumed for this case, so reconciliation.ais.present is true
+.reconciliation.ais.present == true
+
+# A per-deductor delta is recorded for every deductor where 26AS and AIS disagree (both here)
+([.reconciliation.ais.deltas[] | select(.delta != 0)] | length) == 2
+
+# AIS_26AS_TDS_DELTA is raised as a bare string flag code
+(.flags | index("AIS_26AS_TDS_DELTA")) != null
+
+# COMPUTED VALUE: salary delta is 26AS minus AIS = 214800 - 210000 = 4800
+((.reconciliation.ais.deltas[] | select(.tan == "MUMX24817Z") | .delta) - 4800 | fabs) <= 1.0
+
+# COMPUTED VALUE: dividend delta is negative: 26AS 8000 below AIS 8400
+((.reconciliation.ais.deltas[] | select(.tan == "DELX61093Y") | .delta) - (-400) | fabs) <= 1.0
+
+# Every recorded delta equals as26_tds minus ais_tds (delta definition is consistent)
+[.reconciliation.ais.deltas[] | (.delta - (.as26_tds - .ais_tds) | fabs) <= 1.0] | all
+
+# COMPUTED VALUE: AIS figure NEVER adopted: claimable equals the 26AS secured sum 222800
+((.credit_ledger.claimable_tds_total) - 222800 | fabs) <= 1.0
+
+# The naive AIS-side sum (210000 + 8400 = 218400) is different and must NOT be the claim
+((([.reconciliation.ais.deltas[] | .ais_tds] | add)) - 218400 | fabs) <= 1.0
+(.credit_ledger.claimable_tds_total) != ([.reconciliation.ais.deltas[] | .ais_tds] | add)
+
+# Claimable ties out to the 26AS-side figures the deltas carry, not the AIS ones
+((.credit_ledger.claimable_tds_total) - ([.reconciliation.ais.deltas[] | .as26_tds] | add) | fabs) <= 1.0
+
+# Per-section secured totals come from the 26AS booking-status gate, independent of AIS
+((.credit_ledger.by_section["192"].secured) - 214800 | fabs) <= 1.0
+((.credit_ledger.by_section["194"].secured) - 8000 | fabs) <= 1.0
+
+# All 26AS deposits are booking status F, so nothing is at risk
+((.credit_ledger.at_risk_tds_total) - 0 | fabs) <= 1.0
+[.deductors[].transactions[] | .booking_status == "F"] | all
+
+# Absence handling: every AIS delta keys on a real 26AS deductor TAN, not an SFT/securities line
+[.reconciliation.ais.deltas[] | .tan | IN("MUMX24817Z","DELX61093Y")] | all
+
+# Absence handling: reconciliation carries no unexplained-residual channel; deltas are TDS-only
+[.reconciliation.ais.deltas[] | has("as26_tds") and has("ais_tds")] | all
+
+# SFT/securities absence is expected: no zero-withholding employer, the salary deductor is present
+(.reconciliation.zero_withholding_employers | length) == 0
+
+# Form 16 not supplied for this case
+.reconciliation.form16.present == false
+
+# PART-I present; PART-VI (TCS) and PART-X (defaults) rendered "No Transactions Present"
+.parts_present.I == true and .parts_present.VI == false and .parts_present.X == false
+
+# TCS total is null (PART-VI empty), not 0
+.credit_ledger.tcs_total == null
+
+# Statement supplied and every claimed deposit secured: nothing blocking
+(.blocking | length) == 0
+
+# P1.1 deductor total identity holds for the salary block
+((.deductors[] | select(.tan == "MUMX24817Z") | .total_tds_deposited) - ([.deductors[] | select(.tan == "MUMX24817Z") | .transactions[].tds_deposited] | add) | fabs) <= 1.0

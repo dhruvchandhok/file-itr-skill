@@ -1,0 +1,17 @@
+# SYNTHETIC scenario facts for case-booking-status-gate. Invented; no real statement involved.
+# The booking-status gate is intrinsic to the 26AS statement, so no Form 16 or AIS is consumed
+# here. These notes only describe what the src.txt render exercises.
+
+case: booking-status-gate
+consumes:
+  form16: false
+  ais: false
+
+# What each PART-I deductor exercises:
+notes:
+  - "MUMX12345Z salary 192 booking F -> secured, claimable."
+  - "MUMX24680Z 194A: one M row secured, one U row at-risk (same deductor, split)."
+  - "DELX13579Y government pension 192 booking P -> secured, claimable."
+  - "BLRX54321W 194K: one blank-status row (null, not defaulted to F) and one O row, both at-risk."
+  - "MUMX33445Z 194A booking Z -> at-risk."
+  - "DELX99887Y 194A booking F, remark F (s.197), nil deduction: secured but 0, remark F is NOT a default."

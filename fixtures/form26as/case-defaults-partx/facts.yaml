@@ -1,0 +1,19 @@
+# SYNTHETIC fixture facts for case-defaults-partx. Every value is invented.
+# Scenario: two secured (F) deductors in PART-I. A PART-X default row is filed against the
+# first deductor's TAN (MUMX12345Z), which the assessee is also claiming credit from. The
+# join of a PART-X default onto a claimed deductor must raise DEDUCTOR_DEFAULT_PRESENT even
+# though the PART-I summary "looks Final". No Form 16 / AIS consumer is supplied; the whole
+# signal is internal to the 26AS statement.
+
+assessee:
+  pan: "AAAPZ1234Q"
+  name: "NILADRI SENGUPTA"
+
+consumes:
+  form16: false   # not supplied in this fixture
+  ais: false      # not supplied in this fixture
+
+expectation:
+  claimed_deductor_with_default: "MUMX12345Z"
+  default_categories_present: ["SHORT_PAYMENT", "LATE_FEE_234E", "INTEREST_220_2"]
+  empty_parts_no_transactions: ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]

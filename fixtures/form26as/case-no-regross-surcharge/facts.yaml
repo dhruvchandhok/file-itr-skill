@@ -1,0 +1,27 @@
+# SYNTHETIC FIXTURE - case-no-regross-surcharge - input facts.
+# SYNTHETIC: invented taxpayer. No real data. Declares which optional inputs are supplied.
+#
+# This case isolates the "do not re-gross surcharge/cess, do not fold fees/interest" behaviour
+# in the 26AS statement itself. No Form 16 and no AIS are consumed, so reconciliation stays absent.
+
+pan: "AAAPZ1234Q"
+assessment_year: "2026-27"
+financial_year: "2025-26"
+
+inputs:
+  as26_present: true
+  form16_present: false
+  ais_present: false
+
+# Ground-truth reading of the render, for the double-entry check. The ## / # footnotes mean these
+# Tax Deducted figures ALREADY include surcharge and education cess; the *** column excludes the
+# 4000 late-payment interest the second deductor also deposited.
+deductor_truth:
+  - tan: "MUMX45678Z"
+    section: "192"
+    booking_status: "F"
+    tds_deposited_stated: 1500000   # already inclusive of surcharge + cess; do not gross up
+  - tan: "DELX23456Y"
+    section: "194A"
+    booking_status: "F"
+    tds_deposited_stated: 50000     # excludes 4000 interest; do not fold it into credit

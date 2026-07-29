@@ -1,0 +1,45 @@
+# SYNTHETIC. jq assertions for behaviour partiv-vs-partviii. Every path is a section-9
+# output-schema path and resolves against this case's expected.yaml.
+
+# PART-IV feeds the credit ledger: the 194IB rent-received TDS is booked as secured credit.
+((.credit_ledger.by_section."194IB".secured) - 7200 | fabs) <= 1.0
+
+# VALUE CHECK: claimable credit = PART-I 192 (185000) + PART-IV 194IB (7200) = 192200.
+((.credit_ledger.claimable_tds_total) - 192200 | fabs) <= 1.0
+
+# The claimable total recomputes from the sum of by_section secured, so a stray component shows.
+(([.credit_ledger.by_section[].secured] | add) - .credit_ledger.claimable_tds_total | fabs) <= 1.0
+
+# PART-VIII is present and carries only the assessee's 194IA buyer deduction (one row).
+.payer_compliance.part_viii_present == true and (.payer_compliance.rows | length) == 1
+
+# NOT MERGED: PART-VIII TDS (60000 buyer) appears nowhere under credit_ledger.
+[paths(numbers) as $p | select($p[0] == "credit_ledger") | getpath($p)] | map(select(. == 60000)) | length == 0
+
+# The inflated merged total (192200 + 60000 = 252200) is NOT what we emit.
+((.credit_ledger.claimable_tds_total) - 252200 | fabs) > 1.0
+
+# The payer-side section never leaks into the credit ledger's per-section map.
+(.credit_ledger.by_section | has("194IA")) | not
+
+# s.195 (NRI-landlord rent) is NOT in this tenant's PART-VIII: it flows via 27Q to the landlord's
+# PART-I. It must appear in NO part of this statement, on either side.
+[.payer_compliance.rows[] | select(.section == "195")] | length == 0
+(.credit_ledger.by_section | has("195")) | not
+
+# VALUE CHECK: total PART-VIII compliance deposited = 194IA 60000 only.
+(([.payer_compliance.rows[].tds_deposited] | add) - 60000 | fabs) <= 1.0
+
+# Structural separation (mirrors spec 9.1 check 5): payer_compliance is not nested in credit_ledger.
+has("payer_compliance") and (.credit_ledger | has("payer_compliance") | not)
+
+# The PART-IV counterparty (rent-paying tenant) is a credit deductor with secured 7200; the
+# PART-VIII counterparties (seller, NRI landlord) are NOT in the credit by_deductor list.
+[.credit_ledger.by_deductor[] | select(.secured == 7200)] | length == 1
+[.credit_ledger.by_deductor[] | .name] | index("MEHUL K TANWAR") == null and (index("FARIDA N ESPOSITO") == null)
+
+# All secured, nothing at risk; claimable is a real number, not null.
+.credit_ledger.claimable_tds_total != null and (.credit_ledger.at_risk_tds_total == 0)
+
+# Sweep: neither PART-VIII deposit sits in any deductors[] transaction either.
+[.deductors[].transactions[].tds_deposited] | map(select(. == 60000 or . == 45000)) | length == 0

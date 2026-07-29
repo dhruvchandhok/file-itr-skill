@@ -1,0 +1,86 @@
+# SYNTHETIC - every PAN, TAN, name, amount, date, acknowledgement and certificate number below
+# is invented. Simulated `pdftotext -layout` render of a Form 26AS (Annual Tax Statement) for
+# FY 2025-26 / AY 2026-27.
+# Behaviour under test: partiv-vs-partviii. PART-IV (assessee as payee: 194-IB rent credited TO
+# the assessee) FEEDS the credit ledger. PART-VIII (assessee as payer: 194-IA on a property he
+# bought) is a COMPLIANCE record, never credit. His s.195 rent TDS to the NRI landlord is NOT
+# here at all: s.195 is filed on Form 27Q and surfaces in the NRI landlord's PART-I.
+# The two roles must never be merged into one figure.
+
+                                                                     Data updated till 28-Jun-2026
+                                Annual Tax Statement
+
+  Permanent Account Number (PAN)  AAAPZ7391Q   Current Status of PAN  Active and Operative
+  Financial Year  2025-26   Assessment Year  2026-27
+  Name of Assessee   AADITYA V RANGARAJAN
+  Address of Assessee  14 LABURNUM ROW, HILLCREST ENCLAVE, PUNE 411045 MAHARASHTRA
+
+(All amount values are in INR)
+
+PART-I     Details of Tax Deducted at Source
+
+  Assessee PAN: AAAPZ7391Q   Assessee Name: AADITYA V RANGARAJAN   Assessment Year: 2026-27
+
+  Sr. No.   Name of Deductor              TAN of Deductor   Total Amount Paid/Credited   Total Tax Deducted #   Total TDS Deposited
+  1         NOVEMBRA SOFTWARE INDIA       MUMX44821Z                       2450000.00              185000.00            185000.00
+            PRIVATE LIMITED
+
+      Sr. No.   Section 1   Transaction Date   Status of Booking*   Date of Booking   Remarks**   Amount Paid/Credited   Tax Deducted ##   TDS Deposited
+      1         192         30-Sep-2025        F                    12-Oct-2025                            1225000.00          92500.00        92500.00
+      2         192         31-Mar-2026        F                    10-Apr-2026                            1225000.00          92500.00        92500.00
+
+PART-II    Details of Tax Deducted at Source for 15G / 15H
+
+                                                    No Transactions Present
+
+PART-III   Transactions under proviso to s.194B / first proviso to 194R(1) / proviso to 194S(1) / 194BA(2)
+
+                                                    No Transactions Present
+
+PART-IV    Details of Tax Deducted at Source u/s 194IA / 194IB / 194M / 194S (For Seller/Landlord of Property/Contractor/Professional/Seller of VDA)
+
+  Assessee PAN: AAAPZ7391Q   Assessee Name: AADITYA V RANGARAJAN   Assessment Year: 2026-27
+
+  Sr. No.   Acknowledgement Number   Name of Deductor      PAN of Deductor   Transaction Date   Total Transaction Amount   Total TDS Deposited***
+  1         ACKQW740231              SUHANI R DEODHAR      BBBPY2210R        05-Mar-2026                    360000.00                  7200.00
+
+      Sr. No.   TDS Certificate Number   Section   Date of Deposit   Status of Booking*   Date of Booking   Demand Payment   TDS Deposited
+      1         CRTLZ883104              194IB     05-Mar-2026       F                    18-Mar-2026        0.00                 7200.00
+
+PART-V     Transactions under proviso to 194S(1) as per Form 26QE (For seller of virtual digital asset)
+
+                                                    No Transactions Present
+
+PART-VI    Details of Tax Collected at Source
+
+                                                    No Transactions Present
+
+PART-VII   Details of Paid Refund (source CPC TDS)
+
+                                                    No Transactions Present
+
+PART-VIII  Details of Tax Deducted at Source u/s 194IA / 194IB / 194M / 194S (For Buyer/Tenant of Property/Payer of resident contractor and professional/Buyer of VDA)
+
+  Assessee PAN: AAAPZ7391Q   Assessee Name: AADITYA V RANGARAJAN   Assessment Year: 2026-27
+
+  Sr. No.   Acknowledgement Number   Name of Deductee      PAN of Deductee   Transaction Date   Total Transaction Amount   Total TDS Deposited***
+  1         ACKRT905517              MEHUL K TANWAR        CCCPX5567S        22-Nov-2025                   6000000.00                 60000.00
+
+      Sr. No.   TDS Certificate Number   Section   Date of Deposit   Status of Booking*   Date of Booking   Demand Payment   TDS Deposited
+      1         CRTPX221900              194IA     22-Nov-2025       F                    30-Nov-2025        0.00                60000.00
+
+# NOTE (SYNTHETIC): the assessee also pays rent to an NRI landlord and deducts s.195, but that
+# deduction is reported on Form 27Q and appears in the LANDLORD's PART-I, never here. It is
+# correctly ABSENT from this tenant's PART-VIII, which carries only 194IA/194IB/194M/194S.
+
+PART-IX    Transactions/Demand Payments under proviso to 194S(1) as per Form 26QE (For buyer of virtual digital asset)
+
+                                                    No Transactions Present
+
+PART-X     TDS/TCS Defaults (Processing of Statements)
+
+                                                    No Transactions Present
+
+  Legend / Status of Booking:  U Unmatched   M Matched   P Provisional   F Final   O Overbooked   Z Mismatch
+  Notes:  # Total Tax Deducted includes TDS, Surcharge and Education Cess
+          *** Total TDS Deposited will NOT include amounts deposited as Fees and Interest
