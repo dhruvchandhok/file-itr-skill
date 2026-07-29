@@ -1,0 +1,59 @@
+# period-split: the three feeds each carry their own period key (FA is CY, salary/cg are FY)
+.salary_feed.period == "fy_2025_26" and .cg_feed.period == "fy_2025_26" and .schedule_fa_feed.period == "cy_2025"
+
+# period-split: salary_feed holds exactly the two FY-2025-26 vests (Dec-2025, Jan-2026)
+(.salary_feed.per_vest | length) == 2
+
+# period-split: salary_feed routes by release_date FY membership -> Dec-2025 and Jan-2026 present
+([.salary_feed.per_vest[].release_date] | sort) == ["2025-12-10", "2026-01-20"]
+
+# contamination: the Feb-2025 vest (FY 2024-25) must NOT appear in this year's salary_feed
+([.salary_feed.per_vest[].release_date] | any(. == "2025-02-14")) | not
+
+# computed value: salary perquisite_inr_total = 845000 + 765000 = 1610000
+((.salary_feed.perquisite_inr_total) - 1610000 | fabs) <= 1.0
+
+# computed value: Dec-2025 per-vest perquisite_usd = fmv(50) x released(200) = 10000
+((.salary_feed.per_vest[] | select(.release_date == "2025-12-10") | .perquisite_usd) - 10000 | fabs) <= 1.0
+
+# period-split: Schedule FA A3 holds exactly the two lots held anytime in CY 2025 (exact COUNT)
+(.schedule_fa_feed.a3 | length) == 2
+
+# period-split: A3 row count equals the emitted a3_rows and the ledger expectation (exact COUNT)
+.schedule_fa_feed.a3_rows == 2 and .schedule_fa_feed.a3_rows == .schedule_fa_feed.expected_lots_held_anytime_in_cy
+
+# period-split: A3 routes by CY membership -> Feb-2025 and Dec-2025 lots present
+([.schedule_fa_feed.a3[].lot_id] | sort) == ["ZPHY-2025-02-14", "ZPHY-2025-12-10"]
+
+# contamination: the Jan-2026 vest (CY 2026) must NOT appear in the filed A3 schedule
+([.schedule_fa_feed.a3[].lot_id] | any(. == "ZPHY-2026-01-20")) | not
+
+# period-split: A2 custodial account row count is exact and matches the ledger expectation
+.schedule_fa_feed.a2_rows == 1 and .schedule_fa_feed.a2_rows == .schedule_fa_feed.expected_accounts
+
+# period-split: the Jan-2026 vest is quarantined to future_fa_seed (exactly one lot)
+(.future_fa_seed.lots | length) == 1 and .future_fa_seed.lots[0].lot_id == "ZPHY-2026-01-20"
+
+# period-split: future_fa_seed carries the hard not-fileable marker for AY 2026-27
+.future_fa_seed.not_fileable_for_ay_2026_27 == true
+
+# contamination: no future_fa_seed lot may also sit in the filed A3 schedule
+([.schedule_fa_feed.a3[].lot_id]) as $a3 | (.future_fa_seed.lots | any(.lot_id as $l | $a3 | index($l))) | not
+
+# period-split: a Jan-Mar 2026 quarantine raises the FUTURE_FA_SEED_PRESENT info flag
+(.flags | index("FUTURE_FA_SEED_PRESENT")) != null
+
+# no cross-feed fields: salary per_vest entries carry no Schedule-FA fields
+[.salary_feed.per_vest[] | (has("peak_value_inr") or has("held_at_year_end") or has("gross_proceeds_inr")) | not] | all
+
+# no cross-feed fields: A3 rows carry no salary-perquisite fields
+[.schedule_fa_feed.a3[] | (has("perquisite_usd") or has("perquisite_inr")) | not] | all
+
+# no cross-feed fields: future_fa_seed lots carry no salary or CG fields
+[.future_fa_seed.lots[] | (has("perquisite_usd") or has("gain_inr")) | not] | all
+
+# period-split: cg_feed disposals are the two FY-2025-26 trades (Dec-2025, Jan-2026); Feb-2025 excluded
+(.cg_feed.stcg_foreign_slab.lots | length) == 2 and ([.cg_feed.stcg_foreign_slab.lots[].lot_id] | sort) == ["ZPHY-2025-12-10", "ZPHY-2026-01-20"]
+
+# routing invariant: every vest with cy=="2025" appears in A3; the cy=="2026" vest does not
+([.vests[] | select(.cy == "2025") | .lot_id] | sort) == ([.schedule_fa_feed.a3[].lot_id] | sort)

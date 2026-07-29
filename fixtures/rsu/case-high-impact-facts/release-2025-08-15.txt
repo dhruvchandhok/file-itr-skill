@@ -1,0 +1,48 @@
+SYNTHETIC FIXTURE. Every value invented. Not from any real document. Issuer/ticker are invented.
+
+                                                            Release Confirmation
+
+                                                            Zephyr Dynamics, Inc.
+                                                            Shareworks by Morgan Stanley
+                                                            1 Synthetic Plaza, Nowhere
+                                                            Corporation Tax ID: 00-SYN0000
+                                                            Customer Service: 000-000-0000
+
+Alex Synthetic
+42 Placeholder Road
+Bengaluru
+
+You sold 47.0000 shares at $43.200000 per share on Trade Date 15-Aug-2025
+
+Transaction Detail
+
+Security Name:            Zephyr Dynamics, Inc.          Total Gain (FMV x Quantity Released):   $4,250.00
+Trading Symbol:           ZDYN                           Aggregate Award Price:                  $0.00
+Plan Name:                Zephyr RSU Plan (R01)          Taxable Compensation:                   $4,250.00
+Award Date:               15-Feb-2023
+Award Type:               RSU                            Tax Information
+Award ID:                 USYN01                         ***Total Tax Amount Due:                $1,912.50
+Award Price:              $0.0000
+Release Date:             15-Aug-2025
+Settlement Date:          17-Aug-2025
+**FMV @ Vest:             $42.5000
+Quantity Released:        100.0000
+Quantity Sold:            (47.0000)
+Net Quantity:             53.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $43.20/15-Aug-2025
+Sale PricexQuantity Sold:                     ($2,030.40)
+Less Total Release Cost:                       ($1,912.50)
+Net Proceeds:                                  $117.90
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $1,912.50
+Total Release Cost:                            ($1,912.50)
+Primary Payment Method: STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000001
+Morgan Stanley Smith Barney acted as agent.

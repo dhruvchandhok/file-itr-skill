@@ -1,0 +1,32 @@
+SYNTHETIC FIXTURE - every value invented. No real taxpayer data. Not the real issuer.
+Layout reproduced from references/rsu-shareworks-layout.md section 3 (pdftotext -layout render).
+
+STATEMENT   For the Period October 1 - December 31, 2025
+
+Plan Details
+Plan Number:              OD-EIP-2021
+Company Name:             Orbital Dynamics, Inc.
+Issuer Description:       Common Stock
+Account Number:           MSSYN123456
+
+Morgan Stanley
+1 Synthetic Way, Nowhere ST 00000
+
+Priya Synthetic
+221B Invented Lane
+Bengaluru, KA 000000
+
+Share Purchase and Holdings Summary
+                                         Opening Value        Closing Value
+                                        (as of 10/1/25)      (as of 12/31/25)
+   Number of Shares                          60.000              60.000
+   Share Price                             $49.0000           $47.0000
+   Share Value                             $2,940.00          $2,820.00
+   Cash Value                               $0.00              $0.00
+   Net Unsettled Cash                       $0.00              $0.00
+   Total Account Value                      $2,940.00          $2,820.00
+The quarter-end market closing price is utilized to calculate the Share Value.
+
+Total Income (This Year/This Period):        $0.00
+
+Gain/(Loss) Information is informational only and is NOT a substitute for IRS Form 1099.

@@ -1,0 +1,44 @@
+SYNTHETIC FIXTURE - INVENTED VALUES, NO REAL PII. Issuer/ticker are invented (not the real plan issuer).
+pdftotext -layout render of a synthetic Shareworks-style Release Confirmation for one vest event.
+
+Release Confirmation
+
+                                                            Aurelia Compute, Inc.
+                                                            Shareworks by Example Broker
+                                                            120 Placeholder Way, Somewhere, CA
+                                                            Corporation Tax ID: 00-SYN0000
+
+You sold 47.0000 shares at $44.000000 per share on Trade Date 02-Sep-2025
+
+Transaction Detail
+
+Security Name:            Aurelia Compute, Inc.          Total Gain (FMV x Quantity Released):   $4,250.00
+Trading Symbol:           ARLC                           Aggregate Award Price:                  $0.00
+Plan Name:                Aurelia RSU Plan (R01)         Taxable Compensation:                   $4,250.00
+Award Date:               15-Aug-2022
+Award Type:               RSU                            Tax Information
+Award ID:                 U000042                        ***Total Tax Amount Due:                $2,068.00
+Award Price:              $0.0000
+Release Date:             29-Aug-2025
+Settlement Date:          02-Sep-2025
+**FMV @ Vest:             $42.5000
+Quantity Released:        100.0000
+Quantity Sold:            (47.0000)
+Net Quantity:             53.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $44.00/02-Sep-2025
+Sale PricexQuantity Sold:                     ($2,068.00)
+Less Total Release Cost:                       ($2,068.00)
+Net Proceeds:                                  $0.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                    $0.00
+Total Tax Amount Due:                           $2,068.00
+Total Release Cost:                            ($2,068.00)
+Primary Payment Method:                         STC
+Additional Tax Withholding:                     $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000191
+Morgan Stanley Smith Barney acted as agent.

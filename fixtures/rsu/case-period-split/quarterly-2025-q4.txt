@@ -1,0 +1,30 @@
+SYNTHETIC FIXTURE - all values invented. Not a real Shareworks statement. FY 2025-26 / AY 2026-27.
+SYNTHETIC: issuer, amounts, share counts, account surrogate are fabricated.
+
+STATEMENT   For the Period October 1 - December 31, 2025
+
+Plan Details
+   Plan Number:          SYN-RSU-01
+   Company Name:         Zephyr Dynamics, Inc.
+   Issuer Description:   Common Stock
+   Account Number:       MSSYN004521
+
+Synthetic Custody Partners
+   One Fabricated Way, Testville
+
+Recipient: Test Employee A
+
+Share Purchase and Holdings Summary
+                                         Opening Value        Closing Value
+                                        (as of 10/1/25)      (as of 12/31/25)
+   Number of Shares                          60.000              180.000
+   Share Price                             $48.0000           $53.5000
+   Share Value                             $2,880.00          $9,630.00
+   Cash Value                               $0.00              $0.00
+   Net Unsettled Cash                       $0.00              $0.00
+   Total Account Value                      $2,880.00          $9,630.00
+The quarter-end market closing price is utilized to calculate the Share Value.
+
+Total Income (This Year/This Period):        $0.00
+
+Gain/(Loss) Information is informational only and is NOT a substitute for IRS Form 1099.

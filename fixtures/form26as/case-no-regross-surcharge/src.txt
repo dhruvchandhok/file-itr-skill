@@ -1,0 +1,89 @@
+SYNTHETIC FIXTURE - case-no-regross-surcharge - Form 26AS layout render (pdftotext -layout).
+SYNTHETIC: every name, PAN, TAN, date and amount below is invented for testing.
+Not derived from any real Annual Tax Statement. Focus: the # / ## footnotes already fold
+surcharge and education cess into the TDS figures, and the *** Total TDS Deposited column
+excludes Fees and Interest. A parser must NOT re-gross and must NOT fold fees/interest.
+
+                                                       Data updated till 15-Jul-2026
+                                  Annual Tax Statement
+
+  Permanent Account Number (PAN)  AAAPZ1234Q   Current Status of PAN  Active and Operative
+  Financial Year  2025-26   Assessment Year  2026-27
+  Name of Assessee   RAMESH SYNTHETIC TAXPAYER
+  Address of Assessee   14 SYNTHETIC GARDENS, TEST NAGAR, MUMBAI 400001
+
+(All amount values are in INR)
+
+PART-I     Details of Tax Deducted at Source
+
+Assessee PAN: AAAPZ1234Q   Assessee Name: RAMESH SYNTHETIC TAXPAYER   Assessment Year: 2026-27
+
+Sr. No.  Name of Deductor              TAN of Deductor  Total Amount Paid/Credited  Total Tax Deducted #  Total TDS Deposited
+1        NORTHWIND SYNTHETIC           MUMX45678Z                    6000000.00           1500000.00           1500000.00
+         ANALYTICS LIMITED
+
+         Sr. No.  Section 1  Transaction Date  Status of Booking*  Date of Booking  Remarks**  Amount Paid/Credited  Tax Deducted ##  TDS Deposited
+         1        192        30-Jun-2025       F                   07-Jul-2025                        1500000.00        375000.00       375000.00
+         2        192        30-Sep-2025       F                   07-Oct-2025                        1500000.00        375000.00       375000.00
+
+Assessee PAN: AAAPZ1234Q   Assessee Name: RAMESH SYNTHETIC TAXPAYER   Assessment Year: 2026-27
+
+         3        192        31-Dec-2025       F                   07-Jan-2026                        1500000.00        375000.00       375000.00
+         4        192        31-Mar-2026       F                   07-Apr-2026                        1500000.00        375000.00       375000.00
+
+2        MERIDIAN SYNTHETIC            DELX23456Y                     500000.00             50000.00             50000.00
+         FINANCE LIMITED
+
+         Sr. No.  Section 1  Transaction Date  Status of Booking*  Date of Booking  Remarks**  Amount Paid/Credited  Tax Deducted ##  TDS Deposited
+         1        194A       28-Feb-2026       F                   07-Mar-2026                         500000.00         50000.00        50000.00
+
+Note: the deductor MERIDIAN SYNTHETIC FINANCE LIMITED also deposited late-payment interest of
+4000.00 against this TAN. Per the *** footnote that amount is Fee/Interest and is NOT part of the
+Total TDS Deposited figure of 50000.00 above; it is not available as TDS credit.
+
+PART-II    Details of Tax Deducted at Source for 15G / 15H
+
+                                          No Transactions Present
+
+PART-III   Transactions under proviso to s.194B / first proviso to 194R(1) / proviso to 194S(1) / 194BA(2)
+
+                                          No Transactions Present
+
+PART-IV    TDS u/s 194IA / 194IB / 194M / 194S (For Seller/Landlord/Contractor/Professional/VDA seller)
+
+                                          No Transactions Present
+
+PART-V     Transactions under proviso to 194S(1) as per Form 26QE (For seller of virtual digital asset)
+
+                                          No Transactions Present
+
+PART-VI    Details of Tax Collected at Source
+
+                                          No Transactions Present
+
+PART-VII   Details of Paid Refund (source CPC TDS)
+
+                                          No Transactions Present
+
+PART-VIII  TDS u/s 194IA / 194IB / 194M / 194S (For Buyer/Tenant/Payer/VDA buyer)
+
+                                          No Transactions Present
+
+PART-IX    Transactions/Demand Payments under proviso to 194S(1) as per Form 26QE (For VDA buyer)
+
+                                          No Transactions Present
+
+PART-X     TDS/TCS Defaults (Processing of Statements)
+
+                                          No Transactions Present
+
+Legend / Notes
+
+Status of Booking
+U  Unmatched     M  Matched     P  Provisional     F  Final     O  Overbooked     Z  Mismatch
+
+#   Total Tax Deducted includes TDS, Surcharge and Education Cess
+##  Tax Deducted includes TDS, Surcharge and Education Cess
++   Total Tax Collected includes TCS, Surcharge and Education Cess
+*** Total TDS Deposited will NOT include amounts deposited as Fees and Interest
+### "Total Amount Deposited other than TDS" includes Fees, Interest and Other

@@ -1,0 +1,118 @@
+# SYNTHETIC FIXTURE - case-no-regross-surcharge - expected parser output.
+# SYNTHETIC: every name, PAN, TAN, date and amount is invented. No real taxpayer data.
+#
+# Double-entry AGREES. Spec-literal (form26as-parser.md sec 2/3/4) and first-principles both read
+# the stated ## / *** columns verbatim: Tax Deducted already folds surcharge + cess (no re-gross),
+# Total TDS Deposited excludes the 4000 late-payment interest (no fold). Shape = section-9 schema.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes:
+    - "form16-parser output"
+    - "ais-tis-parser output"
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking: []
+
+flags: []
+
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: false
+
+deductors:
+  - name: "NORTHWIND SYNTHETIC ANALYTICS LIMITED"
+    tan: "MUMX45678Z"
+    total_amount_credited: 6000000
+    total_tax_deducted: 1500000        # # footnote: already includes surcharge + cess
+    total_tds_deposited: 1500000       # equals total_tax_deducted; parser must NOT gross up
+    transactions:
+      - section: "192"
+        transaction_date: "2025-06-30"
+        booking_status: "F"
+        date_of_booking: "2025-07-07"
+        remarks: null
+        amount_credited: 1500000
+        tax_deducted: 375000           # ## footnote: surcharge + cess already folded in
+        tds_deposited: 375000
+      - section: "192"
+        transaction_date: "2025-09-30"
+        booking_status: "F"
+        date_of_booking: "2025-10-07"
+        remarks: null
+        amount_credited: 1500000
+        tax_deducted: 375000
+        tds_deposited: 375000
+      - section: "192"
+        transaction_date: "2025-12-31"
+        booking_status: "F"
+        date_of_booking: "2026-01-07"
+        remarks: null
+        amount_credited: 1500000
+        tax_deducted: 375000
+        tds_deposited: 375000
+      - section: "192"
+        transaction_date: "2026-03-31"
+        booking_status: "F"
+        date_of_booking: "2026-04-07"
+        remarks: null
+        amount_credited: 1500000
+        tax_deducted: 375000
+        tds_deposited: 375000
+  - name: "MERIDIAN SYNTHETIC FINANCE LIMITED"
+    tan: "DELX23456Y"
+    total_amount_credited: 500000
+    total_tax_deducted: 50000
+    total_tds_deposited: 50000         # *** column: excludes the 4000 late-payment interest
+    transactions:
+      - section: "194A"
+        transaction_date: "2026-02-28"
+        booking_status: "F"
+        date_of_booking: "2026-03-07"
+        remarks: null
+        amount_credited: 500000
+        tax_deducted: 50000
+        tds_deposited: 50000
+
+credit_ledger:
+  by_section:
+    "192":
+      secured: 1500000
+      at_risk: 0
+    "194A":
+      secured: 50000
+      at_risk: 0
+  by_deductor:
+    - tan: "MUMX45678Z"
+      name: "NORTHWIND SYNTHETIC ANALYTICS LIMITED"
+      secured: 1500000
+      at_risk: 0
+    - tan: "DELX23456Y"
+      name: "MERIDIAN SYNTHETIC FINANCE LIMITED"
+      secured: 50000
+      at_risk: 0
+  claimable_tds_total: 1550000         # 1500000 + 50000; not re-grossed, no interest folded
+  at_risk_tds_total: 0
+  tcs_total: null
+
+payer_compliance:
+  part_viii_present: false
+  rows: []
+
+defaults: []
+
+reconciliation:
+  form16:
+    present: false
+    deltas: []
+  ais:
+    present: false
+    precedence: "26as"
+    deltas: []
+  zero_withholding_employers: []

@@ -1,0 +1,31 @@
+SYNTHETIC FIXTURE. Every value invented. Not from any real document. Issuer/ticker are invented.
+
+STATEMENT   For the Period July 1 - September 30, 2025
+
+Plan Details
+Plan Number:        R01
+Company Name:       Zephyr Dynamics, Inc.
+Issuer Description:  Common Stock
+Account Number: MSSYN000001
+
+Morgan Stanley
+Contact: 000-000-0000
+
+Alex Synthetic
+42 Placeholder Road
+Bengaluru
+
+Share Purchase and Holdings Summary
+                                         Opening Value        Closing Value
+                                        (as of 7/1/25)       (as of 9/30/25)
+   Number of Shares                          0.000              53.000
+   Share Price                             $0.0000            $44.1000
+   Share Value                             $0.00              $2337.30
+   Cash Value                               $0.00              $0.00
+   Net Unsettled Cash                       $0.00              $0.00
+   Total Account Value                      $0.00             $2337.30
+The quarter-end market closing price is utilized to calculate the Share Value.
+
+Total Income (This Year/This Period): $0.00
+
+Gain/(Loss) Information is informational only and is NOT a substitute for IRS Form 1099.

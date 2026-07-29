@@ -1,0 +1,12 @@
+{
+  "_synthetic": "SYNTHETIC - invented values only, no real taxpayer data",
+  "employer_count": 1,
+  "employers": [
+    {
+      "tan": "MUMX12345Z",
+      "employer_name": "MERIDIAN SOFTWORKS PRIVATE LIMITED",
+      "gross_total": 2400000,
+      "tds_total": 312000
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# DEDUCTOR_DEFAULT_PRESENT warn is raised: a PART-X default lands on a claimed deductor
+.flags | index("DEDUCTOR_DEFAULT_PRESENT") != null
+# a default is a warning, never a filing blocker
+.blocking | length == 0
+# PART-X default surfaced as exactly one row in defaults[]
+.defaults | length == 1
+# the default row is keyed to the defaulting deductor's TAN (the reconciliation join key)
+.defaults[0].tan == "MUMX12345Z"
+# the row is marked as belonging to a deductor whose credit the assessee claims
+.defaults[0].claimed_deductor == true
+# computed VALUE: total default = short_payment(12000) + late_fee_234e(2000) + interest_220_2(1500)
+((.defaults[0].total_default) - 15500 | fabs) <= 1.0
+# computed VALUE: short_payment component captured from PART-X
+((.defaults[0].short_payment) - 12000 | fabs) <= 1.0
+# the defaulting deductor is present in the credit ledger; that join is what raises the flag
+[.credit_ledger.by_deductor[] | select(.tan == "MUMX12345Z")] | length == 1
+# F-looking summary stays claimable: the booking-status gate is unchanged, warn only
+((.credit_ledger.claimable_tds_total) - 70000 | fabs) <= 1.0
+# the default does NOT silently reclassify secured credit as at-risk
+((.credit_ledger.at_risk_tds_total) - 0 | fabs) <= 1.0
+# PART-X is present because it carries a default row
+.parts_present.X == true
+# empty PART-VIII renders "No Transactions Present" => present:false, not malformed
+.parts_present.VIII == false
+# the empty PART-VIII is present:false on the payer-compliance side too
+.payer_compliance.part_viii_present == false

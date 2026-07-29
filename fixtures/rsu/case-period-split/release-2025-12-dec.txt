@@ -1,0 +1,48 @@
+SYNTHETIC FIXTURE - all values invented. Not a real Shareworks document. FY 2025-26 / AY 2026-27.
+SYNTHETIC: issuer name, ticker, amounts, share counts, dates, account/order/CUSIP surrogates are fabricated.
+
+                                                              Release Confirmation
+
+                                                                     Zephyr Dynamics, Inc.
+                                                                     Shareworks by Synthetic Custody Partners
+                                                                     One Fabricated Way, Testville
+                                                                     Corporation Tax ID: 00-SYN0000
+                                                                     Customer Service: 000-SYN-0000
+
+Recipient: Test Employee A
+Address:   Flat SYN, Example Road, Bengaluru
+
+You sold 80.0000 shares at $52.000000 per share on Trade Date 10-Dec-2025
+
+Transaction Detail
+
+Security Name:            Zephyr Dynamics, Inc.        Total Gain (FMV x Quantity Released):   $10,000.00
+Trading Symbol:           ZPHY                         Aggregate Award Price:                  $0.00
+Plan Name:                Zephyr RSU Plan (R25)        Taxable Compensation:                   $10,000.00
+Award Date:               10-Dec-2023
+Award Type:               RSU                          Tax Information
+Award ID:                 USYN02                       ***Total Tax Amount Due:                $3,200.00
+Award Price:              $0.0000
+Release Date:             10-Dec-2025
+Settlement Date:          12-Dec-2025
+**FMV @ Vest:             $50.0000
+Quantity Released:        200.0000
+Quantity Sold:            (80.0000)
+Net Quantity:             120.0000
+*WA Sale Price for Quantity Sold /Sale Date:  $52.00/10-Dec-2025
+Sale PricexQuantity Sold:                     ($4,160.00)
+Less Total Release Cost:                       ($3,200.00)
+Net Proceeds:                                  $960.00
+
+Total Release Cost Calculation
+Total Aggregate Award Price:                   $0.00
+Total Tax Amount Due:                          $3,200.00
+Total Release Cost:                            ($3,200.00)
+Primary Payment Method: STC
+Additional Tax Withholding:                    $0.00
+
+**Fair Market Value (FMV) is calculated according to the Company's Plan.
+***Taxes due have been marked as paid pursuant to company rule.
+CUSIP: SYN000000
+Order Reference #: ORSYN000212
+Synthetic Custody Partners acted as agent.

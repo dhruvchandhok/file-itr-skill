@@ -1,0 +1,106 @@
+# SYNTHETIC expected output for fixtures/rsu/case-fa-peak-perlot. Every figure below is INVENTED and
+# derived only from this directory's inputs (release-l3/l4, quarterly-q1..q4, cy-ledger, facts.yaml,
+# form16.json). Issuer/ticker fabricated (ZPHY). Not comparable to any real document.
+#
+# Behaviour under test: Schedule FA A3 is PER LOT, each lot carrying its own required peak fact
+# (spec 6.2, design #3/#6). An absent per-lot peak blocks that lot only (FA_PEAK_MISSING). A2 is one
+# row per custodial account. Cardinality is an EXACT row count from the CY ledger, not all(has()).
+# The CY peak is a fact and is never max(quarter-end closings) (wrong-value control). The two
+# prior-year-open lots (L1, L2) carry their A3 initial value from an evidence-backed fa_initial_value
+# fact (spec 6.2), so those figures are legitimately SOURCED, never back-derived from peak/closing;
+# L3/L4 take their initial value from the CY release confirm.
+#
+# DOUBLE ENTRY: computed once spec-literal (spec section 6) and once from the bare Schedule FA / s.6
+# statute ignoring the spec. The two agreed on every figure below; agreement notes are at the foot.
+# Only agreed figures are frozen here.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  calendar_year_for_fa: "2025"
+  tolerance: 1
+
+blocking:
+  - FA_PEAK_MISSING          # L3 per-lot peak absent; blocks L3 FA fields only
+
+schedule_fa_feed:
+  period: cy_2025
+  required: true             # residential_status ROR is evidence-backed -> gate resolved
+  residential_status_used: ROR
+  expected_accounts: 1
+  expected_lots_held_anytime_in_cy: 4
+  a2_rows: 1
+  a3_rows: 4
+
+  a2:
+    - account_ref: MSSYN000071
+      peak_value_inr: 1827000        # 21000 USD x 87 (14-Aug-2025); NOT max quarter-end (1634000)
+      peak_date: "2025-08-14"
+      closing_value_inr: 1436400     # 190 sh x 84 x 90 (31-Dec-2025)
+
+  # One row per lot held at ANY time in CY2025, from the ledger (not the release confirms alone).
+  a3:
+    - lot_id: L1                     # prior-year open lot, no CY release confirm; held all year
+      initial_value_inr: 600000      # SOURCED fact fa_initial_value_L1 (prior ITR A3, pre-converted); NOT peak/closing
+      peak_value_inr: 850000         # 10000 USD x 85 (22-Jul-2025); > closing 756000
+      peak_date: "2025-07-22"
+      closing_value_inr: 756000      # 100 sh x 84 x 90
+      gross_proceeds_inr: null
+      held_at_year_end: true
+    - lot_id: L2                     # prior-FY vest (20-Feb-2025), no CY release confirm; fully sold 10-Sep-2025 in-year
+      initial_value_inr: 229600      # SOURCED fact fa_initial_value_L2 (broker record USD 2800 x 82); NOT peak/closing
+      peak_value_inr: 365400         # 4200 USD x 87
+      peak_date: "2025-08-14"
+      closing_value_inr: null        # not held at year end
+      gross_proceeds_inr: 268320     # 78 x 40 x 86 (transfer-month rate)
+      held_at_year_end: false
+    - lot_id: L3                     # vested 15-May-2025; PEAK FACT ABSENT -> nulled, FA_PEAK_MISSING
+      initial_value_inr: 398400      # 80 x 60 x 83
+      peak_value_inr: null
+      peak_date: null
+      closing_value_inr: 453600      # 60 sh x 84 x 90; survives (non-peak field not nulled)
+      gross_proceeds_inr: null
+      held_at_year_end: true
+    - lot_id: L4                     # vested 10-Nov-2025; held at year end
+      initial_value_inr: 226800      # 90 x 30 x 84
+      peak_value_inr: 234600         # 2760 USD x 85 (05-Dec-2025); > closing 226800
+      peak_date: "2025-12-05"
+      closing_value_inr: 226800      # 30 sh x 84 x 90
+      gross_proceeds_inr: null
+      held_at_year_end: true
+
+# Quarter-end closings the statements supply (section 4). Present ONLY to prove the peak is not
+# taken from them. Max quarter-end closing = 1634000 (Q2), well below the true CY peaks.
+quarter_end_closings_inr:
+  q1: 975800
+  q2: 1634000     # highest quarter-end; the wrong-value trap
+  q3: 1182720
+  q4: 1436400     # = A2 closing (31-Dec)
+
+# Supporting FY feeds (present so the ONLY blocking flag is the per-lot FA_PEAK_MISSING).
+salary_feed:
+  period: fy_2025_26
+  perquisite_usd_total: 12500
+  perquisite_inr_total: 1042000    # L3 664000 (8000 x 83) + L4 378000 (4500 x 84)
+  perquisite_included: true
+  necessary_condition_ok: true     # 1042000 <= perquisites_17_2 2500000
+
+cg_feed:
+  period: fy_2025_26
+  # L2's in-year sale is a prior-FY-vest disposal -> deferred (spec section 10 item 3); FA only.
+  stcg_foreign_slab_gain_inr: 8320   # L3 6640 + L4 1680
+  ltcg_112_foreign_gain_inr: null
+
+# ---- Double-entry agreement notes (not encoded as figures) ----
+# spec-literal and bare-statute agree on:
+#  - A3 is per-holding; count = every foreign asset held at any time in CY2025 = 4 (L1..L4).
+#  - A holding sold in-year (L2) is still reported, with proceeds and held_at_year_end false.
+#  - Peak is the highest value DURING the period, a required per-holding column, never the
+#    quarter-end / closing snapshot; account peak 1827000 != max quarter-end 1634000.
+#  - A missing peak on one lot (L3) leaves that row incomplete but does not excuse omitting the
+#    other assets; the other peaks and L3's non-peak fields stand.
+#  - Schedule FA is ROR-only and runs on the calendar year while the salary/CG feeds run on the FY.
+# Interpretive point (no figure disagreement): the FA INR conversion date. Both readings applied
+# the SBI TT buying rate on each figure's own valuation date (peak date, 31-Dec, sale date), so the
+# frozen INR figures coincide; the spec does not pin a single FA reference date and neither reading
+# needed one here.

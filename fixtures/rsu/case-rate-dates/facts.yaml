@@ -1,0 +1,46 @@
+# SYNTHETIC FIXTURE - INVENTED VALUES, NO REAL PII.
+# facts.yaml for the rate-dates case. Three-state facts with provenance (spec section 0.3).
+# High-impact facts are evidence-backed so the Rule 115 INR figures are computed, not nulled.
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TTBR sheet, month-end rows"
+  # Keyed map: Rule 115 keys different figures to different dates (spec 0.5).
+  rates:
+    # last day of month BEFORE the Aug-2025 vest -> perquisite AND vest-month CG cost leg
+    "2025-07-31": 83.20
+    # last day of month BEFORE the Sep-2025 transfer -> CG consideration leg
+    "2025-08-31": 84.50
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "passport day-count worksheet FY2025-26"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence
+  evidence_ref: "employer payroll TDS statement"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA row 17(2)(vi)"
+  override_reason: null
+
+# Per-lot CY peak (spec 6.2). Not exercised by rate-dates checks, present to avoid unrelated blocking.
+fa_peak:
+  - lot_id: "ARLC-2025-08-29"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker CY peak note"
+    peak_value_inr: 250000
+    peak_date: "2025-11-14"
+
+w8ben_on_file: true

@@ -1,0 +1,44 @@
+# SYNTHETIC FIXTURE - every value invented. No real taxpayer data.
+# facts.yaml for case-sell-to-cover-loss. Three-state facts with provenance (spec section 0.3/0.4).
+# All high-impact facts are evidence-backed so the loss actually FLOWS (blocking stays empty).
+
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying card 30-Apr-2025"
+  # Rule 115: vest 15-May-2025 and trade 15-May-2025 both key to last day of the prior month.
+  rates:
+    "2025-04-30": 83.50
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "Form 12BA line perquisite 17(2)(vi)"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: "india"
+  state: present
+  provenance: evidence
+  evidence_ref: "employer payroll TDS statement / Form 12BA"
+  override_reason: null
+
+residential_status:
+  value: "ROR"
+  state: present
+  provenance: evidence
+  evidence_ref: "passport day-count worksheet FY 2025-26"
+  override_reason: null
+
+# Per-lot CY peak (spec section 6.2). One lot: LOT-2025-05-15.
+fa_peak:
+  - lot_id: "LOT-2025-05-15"
+    peak_value_inr:
+      value: 267200        # 60 retained + 40 sold intraday peak, invented; = 3200 USD * 83.50
+      state: present
+      provenance: evidence
+      evidence_ref: "broker intraday high 12-Aug-2025"
+    peak_date: "2025-08-12"
+
+w8ben_on_file: true

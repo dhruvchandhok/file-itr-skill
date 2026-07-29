@@ -1,0 +1,42 @@
+# SYNTHETIC FIXTURE - case-zero-withholding-employer - scenario facts.
+# SYNTHETIC: every PAN, TAN, name and amount is invented. No real taxpayer data.
+#
+# Behaviour under test: EMPLOYER_NO_TDS_IN_26AS (blocking-for-advice). A salary employer
+# present in the external salary list (Form 16 / AIS Annexure-II) with NO PART-I block in
+# 26AS withheld nothing. Detected ONLY by set difference against that external list, never
+# from a zero row. The parser carries the un-withheld gross and does NOT compute the tax.
+
+pan: "AAAPZ1234Q"
+assessment_year: "2026-27"
+financial_year: "2025-26"
+
+# Three parties matter:
+salary_employers_external_list:
+  # Employer A: withheld properly. Appears in 26AS PART-I with a 192 block (F, secured).
+  - tan: "MUMX12345Z"
+    name: "MERIDIAN SOFTWORKS PRIVATE LIMITED"
+    source: "form16+ais_annexure_ii"
+    gross: 2400000
+    in_26as_part1: true
+  # Employer B: withheld NOTHING. Present in AIS Annexure-II salary list, absent from 26AS
+  # PART-I entirely (no block, not a zero row). This is the zero-withholding employer.
+  - tan: "DELX54321Y"
+    name: "CEDARFALL RETAIL VENTURES LIMITED"
+    source: "ais_annexure_ii"
+    gross: 1850000
+    in_26as_part1: false
+
+# Distractor, NOT a salary employer: a dividend payer that appears in 26AS PART-I with a
+# zero row (Tax Deducted = 0.00, below-threshold dividend). A zero row is NOT a
+# zero-withholding employer; it must never be flagged as one, and must be retained (P1.2).
+dividend_zero_row:
+  tan: "BLRX98765W"
+  name: "HARBOURLINE MUTUAL FUND TRUSTEE COMPANY"
+  section: "194"
+  amount_credited: 45000
+  tax_deducted: 0
+
+notes:
+  - "Set difference: external_salary_list.keys - part1_192.keys = {DELX54321Y}."
+  - "The zero-withholding gross for B is its Annexure-II gross, 1850000."
+  - "Parser surfaces the gap and gross only; the tax/234B figure is the tax step (deferred)."

@@ -1,0 +1,47 @@
+# SYNTHETIC FIXTURE checks. One jq boolean per line, run with jq -e against the ACTUAL parser output
+# (/tmp/rsu-cost-basis-actual.json), never against expected.yaml. A jq error is a failure. Money
+# comparisons use ((.path) - N | fabs) <= 1.0. Behaviour: s.49(2AA) FMV cost basis AND the UNSETTLED
+# Rule 115 CG reading presented as two equal-standing figures, neither filed (spec 3.3).
+
+# cost-basis: sale cost basis per share equals FMV-at-vest s.49(2AA), a computed non-zero value
+((.vests[0].cost_basis_per_share_usd) - 50.0 | fabs) <= 1.0
+# cost-basis: per-share basis equals fmv_at_vest_usd and is never the $0 award price
+.vests[0].cost_basis_per_share_usd == .vests[0].fmv_at_vest_usd and .vests[0].cost_basis_per_share_usd != .vests[0].award_price_usd
+# cost-basis: per-share gain = WA sale price minus FMV-at-vest (basis=0 would give 55 not 5)
+((.vests[0].gain_per_share_usd) - 5.0 | fabs) <= 1.0
+# cost-basis: gain_usd = (WA sale - FMV) * qty sold (basis=0 would give 2200 not 200)
+((.vests[0].gain_usd) - 200.0 | fabs) <= 1.0
+# cost-basis: component-wise INR cost leg from FMV basis at vest-month rate (basis=0 would give 0)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr) - 169000 | fabs) <= 1.0
+# cost-basis: single-rate INR cost leg converts the SAME FMV basis at the transfer-month rate (170000, not 0)
+((.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr_single_rate) - 170000 | fabs) <= 1.0
+# cost-basis: BOTH readings present as equal named fields - component-wise gain = 187000 - 169000 = 18000
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr) - 18000 | fabs) <= 1.0
+# cost-basis: single-rate gain = 200 USD * 85 transfer rate = 187000 - 170000 = 17000
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr) - 17000 | fabs) <= 1.0
+# cost-basis: delta = single_rate - component_wise = 17000 - 18000 = -1000 (the spread the human sees)
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.delta) - (-1000) | fabs) <= 1.0
+# cost-basis: component-wise gain is exactly consideration_inr minus cost_of_acquisition_inr
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr) - ((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr)) | fabs) <= 1.0
+# cost-basis: single-rate gain is exactly consideration_inr minus the single-rate cost leg
+((.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr) - ((.cg_feed.stcg_foreign_slab.full_value_consideration_inr) - (.cg_feed.stcg_foreign_slab.cost_of_acquisition_inr_single_rate)) | fabs) <= 1.0
+# cost-basis: NEITHER reading is THE filed figure - the pin withholds it
+.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null and .cg_feed.stcg_foreign_slab.gain_inr == null
+# cost-basis: the reading is pinned UNSETTLED, human confirmation required before filing
+.cg_feed.stcg_foreign_slab.rule115_interpretation.status == "PINNED_INTERPRETATION" and .cg_feed.stcg_foreign_slab.rule115_interpretation.confidence == "unsettled" and (.cg_feed.stcg_foreign_slab.rule115_interpretation.action | test("human confirmation required before filing"))
+# cost-basis: the competing statutory bases are both cited (s.49(2AA) INR cost vs Rule 115 Explanation 2)
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.component_wise_basis | test("49\\(2AA\\)")) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.single_rate_basis | test("Explanation 2"))
+# cost-basis: RULE115_INTERPRETATION is raised because the two readings differ beyond tolerance (flags[] is a STRING-code array parallel to blocking[])
+(.flags | index("RULE115_INTERPRETATION")) != null
+# cost-basis companion: the interpretation DETAIL lives in the dedicated rule115_interpretation field, both gain readings present and filed_figure withheld
+(.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_component_wise_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.gain_single_rate_inr != null) and (.cg_feed.stcg_foreign_slab.rule115_interpretation.filed_figure == null)
+# cost-basis: spec check 10 - every vest with a sold leg carries fmv>0 as the basis
+[.vests[] | select(.quantity_sold > 0) | .fmv_at_vest_usd > 0] | all
+# cost-basis: lot-level component cost = fmv * qty_sold * vest-month rate (basis=0 would give 0)
+((.cg_feed.stcg_foreign_slab.lots[0].cost_of_acquisition_inr) - 169000 | fabs) <= 1.0
+# cost-basis: lot-level both readings present - component 18000 and single-rate 17000
+((.cg_feed.stcg_foreign_slab.lots[0].gain_component_wise_inr) - 18000 | fabs) <= 1.0 and ((.cg_feed.stcg_foreign_slab.lots[0].gain_single_rate_inr) - 17000 | fabs) <= 1.0
+# cost-basis: foreign gains never land in an Indian listed-equity bucket (design #1)
+(.cg_feed | has("stcg_111a") or has("ltcg_112a") or has("slab_50aa")) | not
+# cost-basis: perquisite uses RELEASED quantity, fmv * released (not net_quantity)
+((.salary_feed.per_vest[0].perquisite_usd) - (.vests[0].fmv_at_vest_usd * .vests[0].quantity_released) | fabs) <= 1.0

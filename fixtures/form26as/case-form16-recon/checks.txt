@@ -1,0 +1,55 @@
+# SYNTHETIC checks for fixtures/form26as/case-form16-recon - behaviour "form16-recon".
+# One jq boolean per line, each preceded by a comment naming the behaviour it guards.
+# Every path is a form26as-parser.md section-9 output path. Money uses ((.path) - N | fabs) <= 1.0.
+# spec-literal (section 7) and first-principles agree on every asserted figure.
+
+# form16-recon: the Form 16 reconciliation ran and is present
+.reconciliation.form16.present == true
+
+# form16-recon: exactly the two employer TANs are reconciled (length guard against vacuous all)
+(.reconciliation.form16.deltas | length) == 2
+
+# form16-recon: a 26AS secured 192 below the Form 16 certificate raises the flag
+(.flags | index("TDS_26AS_BELOW_FORM16")) != null
+
+# form16-recon: the below-flag is directional - it fires exactly where secured_192 < form16_tds
+([.reconciliation.form16.deltas[] | .below_form16 == (.secured_192 < .form16_tds)] | all)
+
+# form16-recon: ACME (unmatched Q4 leg) is the below-Form16 employer, exactly one such delta row
+([.reconciliation.form16.deltas[] | select(.tan == "MUMX12345Z")] | length) == 1 and ([.reconciliation.form16.deltas[] | select(.tan == "MUMX12345Z") | .below_form16] | all)
+
+# form16-recon, COMPUTED VALUE: ACME secured 192 is 180000, not the 200000 Form 16 certificate
+(([.reconciliation.form16.deltas[] | select(.tan == "MUMX12345Z") | .secured_192][0]) - 180000 | fabs) <= 1.0
+
+# form16-recon, COMPUTED VALUE: ACME delta is -20000 (26AS is 20000 below the certificate)
+(([.reconciliation.form16.deltas[] | select(.tan == "MUMX12345Z") | .delta][0]) - (-20000) | fabs) <= 1.0
+
+# form16-recon: an equal figure (BRIGHT) does NOT raise below-Form16, exactly one such delta row
+([.reconciliation.form16.deltas[] | select(.tan == "DELX54321Y")] | length) == 1 and ([.reconciliation.form16.deltas[] | select(.tan == "DELX54321Y") | .below_form16 == false] | all)
+
+# form16-recon: the at-risk Q4 leg is why secured falls below Form 16, so at-risk flag also fires
+(.flags | index("TDS_CREDIT_AT_RISK")) != null
+
+# separation: 192 salary and 194A non-salary are distinct section buckets, never merged
+(.credit_ledger.by_section | has("192") and has("194A"))
+
+# separation, COMPUTED VALUE: 192 secured is 330000 and excludes the 3000 of 194A interest
+((.credit_ledger.by_section["192"].secured) - 330000 | fabs) <= 1.0
+
+# separation, COMPUTED VALUE: 194A secured stands alone at 3000
+((.credit_ledger.by_section["194A"].secured) - 3000 | fabs) <= 1.0
+
+# separation: the Form 16 comparison keys on 192 only; summed secured_192 (330000) excludes 194A
+(([.reconciliation.form16.deltas[] | .secured_192] | add) - 330000 | fabs) <= 1.0
+
+# double entry, COMPUTED VALUE: claimable total (333000) = 192 secured + 194A secured
+((.credit_ledger.claimable_tds_total) - ((.credit_ledger.by_section["192"].secured) + (.credit_ledger.by_section["194A"].secured)) | fabs) <= 1.0
+
+# double entry, COMPUTED VALUE: claimable total is 333000
+((.credit_ledger.claimable_tds_total) - 333000 | fabs) <= 1.0
+
+# double entry, COMPUTED VALUE: at-risk total is the single unmatched 20000
+((.credit_ledger.at_risk_tds_total) - 20000 | fabs) <= 1.0
+
+# nothing blocks: below-Form16 and at-risk are warnings, not blockers
+.blocking == []

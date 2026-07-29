@@ -1,0 +1,111 @@
+# SYNTHETIC facts.yaml. All rates, dates, values INVENTED for fixture use. Issuer/ticker fabricated.
+# Behaviour under test: Schedule FA A3 peak is PER LOT and a required high-impact fact (spec 6.2).
+# L1/L2/L4 peaks are evidence-backed -> populate. L3 peak is ABSENT -> FA_PEAK_MISSING blocks L3
+# ONLY (design #6). Account (A2) peak is its own fact and must NOT be max(quarter-end closings).
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence        # ROR gate resolved -> Schedule FA required (spec 6.1)
+  evidence_ref: "form_itr_residency_worksheet_2026-27"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india
+  state: present
+  provenance: evidence        # resolves FTC gate so it is not blocking (spec 7.2)
+  evidence_ref: "payroll_tds_certificate_fy2025_26"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence        # Form 12BA inclusion (spec 2.4)
+  evidence_ref: "form_12ba_2025_26"
+  override_reason: null
+
+w8ben_on_file: true           # context only, NOT proof of no US wage tax (spec 0.2)
+
+# SBI TT buying rate is a keyed map (spec 0.5). Evidence-backed. INR per USD.
+sbi_ttbr:
+  provenance: evidence
+  evidence_ref: "sbi_ttbr_card_fy2025_26"
+  rates:
+    "2024-07-31": 80.00       # L1 acquisition-month-before (prior year, initial value)
+    "2025-01-31": 82.00       # L2 acquisition-month-before / vest-month CG cost
+    "2025-04-30": 83.00       # L3 salary + CG (vest 15-May, trade 17-May)
+    "2025-07-31": 82.00       # Q2 quarter-end conversion helper
+    "2025-08-31": 86.00       # L2 transfer-month-before (sold 10-Sep) proceeds
+    "2025-10-31": 84.00       # L4 salary + CG (vest 10-Nov, trade 12-Nov)
+    "2025-07-22": 85.00       # L1 lot peak date
+    "2025-08-14": 87.00       # L2 lot peak date AND account peak date
+    "2025-12-05": 85.00       # L4 lot peak date
+    "2025-12-31": 90.00       # all 31-Dec-2025 closings
+    "2025-03-31": 82.00       # Q1 quarter-end
+    "2025-06-30": 86.00       # Q2 quarter-end (the wrong-value max)
+    "2025-09-30": 84.00       # Q3 quarter-end
+
+# Per-lot Schedule FA A3 peaks. Each lot carries its OWN peak value and peak date (spec 6.2).
+# peak_value_usd is the highest holding value during CY2025 (NOT a quarter-end snapshot).
+fa_peak:
+  - lot_id: L1
+    peak_value_usd: 10000.00   # 100 sh x $100.00 highest intra-year (year-end was only $84)
+    peak_date: "2025-07-22"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker_year_end_supplement_2025:L1"
+    override_reason: null
+  - lot_id: L2
+    peak_value_usd: 4200.00    # 40 sh x $105.00; lot sold 10-Sep, still an FA lot for CY2025
+    peak_date: "2025-08-14"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker_year_end_supplement_2025:L2"
+    override_reason: null
+  - lot_id: L3
+    peak_value_usd: null       # ABSENT: taxpayer never supplied L3 peak
+    peak_date: null
+    state: absent
+    provenance: null
+    evidence_ref: null
+    override_reason: null
+  - lot_id: L4
+    peak_value_usd: 2760.00    # 30 sh x $92.00
+    peak_date: "2025-12-05"
+    state: present
+    provenance: evidence
+    evidence_ref: "broker_year_end_supplement_2025:L4"
+    override_reason: null
+
+# Per-lot A3 INITIAL VALUE facts, required for PRIOR-YEAR OPEN lots only (spec 6.2, high-impact 0.4).
+# L1 (acq 2024-08-15, prior_itr_schedule_fa) and L2 (acq 2025-02-20, prior-FY vest, no CY release
+# confirm) have no CY release confirm to supply fmv-at-vest, so each needs an evidence-backed
+# fa_initial_value fact; asserted/absent would null initial_value_inr and raise the blocking
+# FACT_MISSING_FA_INITIAL_VALUE for that lot. L3/L4 are CY release-confirm lots (release-l3/l4.txt)
+# and take their initial value from the confirm, so they carry NO fact here.
+# The initial value is a sourced acquisition cost, NEVER back-derived from the lot's peak or closing.
+fa_initial_value:
+  - lot_id: L1
+    initial_value_inr: 600000      # pre-converted from prior ITR A3: 75 fmv x 100 sh x 80 (2024-07-31)
+    initial_value_usd: null
+    state: present
+    provenance: evidence
+    evidence_ref: "prior_itr_schedule_fa_2024_25:A3:L1"
+    override_reason: null
+  - lot_id: L2
+    initial_value_inr: null        # derived from USD at acquisition-month-before rate 82.00 (2025-01-31)
+    initial_value_usd: 2800.00     # broker acquisition record: 70 fmv x 40 sh
+    state: present
+    provenance: evidence
+    evidence_ref: "broker_acquisition_record_2025:L2"
+    override_reason: null
+
+# Account-level (A2) CY peak is its OWN fact, evidence-backed, and is NOT any quarter-end closing.
+fa_peak_account:
+  account_ref: MSSYN000071
+  peak_value_usd: 21000.00     # 200 sh x $105.00 on 14-Aug-2025 (> every quarter-end closing)
+  peak_date: "2025-08-14"
+  state: present
+  provenance: evidence
+  evidence_ref: "broker_year_end_supplement_2025:account"
+  override_reason: null

@@ -1,0 +1,10 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Invented values. Consumed form16-parser output shape.",
+  "_note": "perquisites_17_2 (720000 INR) holds the RSU perquisite (647600) plus an unrelated 72400 perquisite (e.g. car), so the necessary-condition inequality passes with a positive margin yet the aggregate cannot prove the RSU line is inside it.",
+  "consolidated": {
+    "employer_tan": "BLRX00000W",
+    "gross_salary_17_1": 4800000,
+    "perquisites_17_2": 720000,
+    "tds_total": 1800000
+  }
+}

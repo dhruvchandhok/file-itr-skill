@@ -1,0 +1,53 @@
+# SYNTHETIC FIXTURE. All values invented.
+# Required CY acquisition ledger (spec section 0.1, design #3).
+# Lists every lot open at ANY time in Jan-Dec 2025: all CY release confirms PLUS
+# prior-year open lots carried from last ITR / broker ledger. This is the authority
+# for expected_lots_held_anytime_in_cy, NOT the release confirms alone.
+
+period: cy_2025
+
+lots:
+  # Prior-year open lot: vested Nov 2024, still held all of 2025. NO CY release confirm.
+  # Counted for Schedule FA A3; its A3 initial value is the fa_initial_value fact in facts.yaml.
+  - lot_id: L1
+    issuer: Aether Systems, Inc.
+    trading_symbol: AETH
+    acquisition_date: 2024-11-15
+    shares: 100
+    source: prior_year_open           # from last ITR (AY 2025-26) / broker ledger
+    release_confirm: null
+    held_at_year_end: true
+    disposed_in_cy: false
+    disposal_date: null
+
+  # Jan-Mar 2025 lot SOLD in-year. Retained 60 shares from the 20-Feb-2025 vest,
+  # fully sold 10-Jun-2025. Held at year end = false. THE behaviour under test:
+  # it must NOT vanish from Schedule FA A3.
+  - lot_id: L2
+    issuer: Aether Systems, Inc.
+    trading_symbol: AETH
+    acquisition_date: 2025-02-20
+    shares: 60
+    source: release_confirm
+    release_confirm: release-L2.txt
+    held_at_year_end: false
+    disposed_in_cy: true
+    disposal_date: 2025-06-10
+    disposal_shares: 60
+    disposal_price_usd: 46.00
+
+  # CY 2025 + FY 2025-26 vest. Retained 80 shares, held at year end.
+  - lot_id: L3
+    issuer: Aether Systems, Inc.
+    trading_symbol: AETH
+    acquisition_date: 2025-08-15
+    shares: 80
+    source: release_confirm
+    release_confirm: release-L3.txt
+    held_at_year_end: true
+    disposed_in_cy: false
+    disposal_date: null
+
+accounts:
+  - account_ref: MSSYN004417
+    institution: Morgan Stanley Smith Barney LLC

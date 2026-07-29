@@ -1,0 +1,10 @@
+{
+  "SYNTHETIC": true,
+  "_banner": "SYNTHETIC FIXTURE - all values invented. Consumed form16-parser output. FY 2025-26.",
+  "meta": { "fy": "2025-26", "ay": "2026-27" },
+  "consolidated": {
+    "employer_tan": "BLRX12345W",
+    "perquisites_17_2": 2000000,
+    "tds_total": 900000
+  }
+}

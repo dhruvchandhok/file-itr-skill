@@ -1,0 +1,48 @@
+# SYNTHETIC FIXTURE - INVENTED VALUES, NO REAL PII.
+# Behaviour: Rule 115 date SELECTION (settled) plus the Rule 115 INR CG READING (unsettled).
+#
+# Inputs: FMV@vest $42.5000, released 100, sold 47, WA sale $44.00.
+# Vest (Release Date) 29-Aug-2025 -> perquisite Rule 115 date = last day of month before vest = 2025-07-31.
+# Transfer (Trade Date) 02-Sep-2025 -> CG consideration Rule 115 date = last day of month before transfer = 2025-08-31.
+# sbi_ttbr: 2025-07-31 = 83.20 ; 2025-08-31 = 84.50.
+#
+# SETTLED axis (date selection): perquisite converts at the vest-month rate (83.20), the CG
+# consideration leg at the transfer-month rate (84.50), the CG cost leg at the vest-month rate. Both a
+# spec-literal read and a bare-statute read agree on WHICH date each leg keys to. Those dates are frozen.
+#
+# UNSETTLED axis (spec 3.3, contested law): whether the whole CG is read component-wise or single-rate.
+#   Component-wise (s.49(2AA), practitioner-dominant): cost 42.5*47*83.20 = 166192 ;
+#     consideration 44.0*47*84.50 = 174746 ; gain_component_wise_inr = 8554.
+#   Single-rate (Rule 115 Explanation 2, plainer text): BOTH legs at the transfer rate 84.50 ;
+#     cost 42.5*47*84.50 = 168789 ; consideration 174746 ; gain_single_rate_inr = 5957.
+#   delta = 5957 - 8554 = -2597. The readings DIFFER beyond tol, so BOTH appear as equal-standing
+#   named fields, NEITHER is the filed figure (filed_figure null, bucket gain_inr null), the reading is
+#   pinned PINNED_INTERPRETATION / confidence unsettled / human confirmation required before filing, and
+#   RULE115_INTERPRETATION (warn, blocking-for-filing) is raised.
+
+expected:
+  meta:
+    rule_115a_excluded: true
+    rule_115a_exclusion_reason: "resident RSU path; Rule 115A is non-residents only"
+  salary_feed:
+    per_vest:
+      - perquisite_inr: 353600
+        fx: { rate: 83.20, rate_date: "2025-07-31", rule: "115" }
+  cg_feed:
+    stcg_foreign_slab:
+      full_value_consideration_inr: 174746             # 44.0*47*84.50 (transfer rate, same under both)
+      cost_of_acquisition_inr: 166192                  # component-wise cost leg, 42.5*47*83.20
+      cost_of_acquisition_inr_single_rate: 168789      # single-rate cost leg, 42.5*47*84.50
+      gain_inr: null                                   # filed gain withheld: readings differ
+      fx_cost: { rate: 83.20, rate_date: "2025-07-31", rule: "115" }
+      fx_consideration: { rate: 84.50, rate_date: "2025-08-31", rule: "115" }
+      rule115_interpretation:
+        status: PINNED_INTERPRETATION
+        confidence: unsettled
+        action: "human confirmation required before filing"
+        filed_figure: null              # neither reading is THE filed figure
+        gain_component_wise_inr: 8554    # 174746 - 166192
+        gain_single_rate_inr: 5957       # 174746 - 168789
+        delta: -2597                     # single - component
+  flags:
+    - RULE115_INTERPRETATION            # warn, blocking-for-filing (readings differ by 2597 > tol)

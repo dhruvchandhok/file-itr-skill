@@ -1,0 +1,13 @@
+{
+  "_synthetic": "SYNTHETIC FIXTURE. Every value invented. Consumed form16-parser output, not a re-parsed Form 16.",
+  "consolidated": {
+    "gross_salary_17_1": 2500000,
+    "perquisites_17_2": 1000000,
+    "profits_in_lieu_17_3": 0,
+    "tds_total": 350000
+  },
+  "employer": {
+    "tan": "MUMX12345Z",
+    "pan": "AAAPZ1234Q"
+  }
+}

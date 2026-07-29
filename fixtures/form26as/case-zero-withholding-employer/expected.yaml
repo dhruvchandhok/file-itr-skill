@@ -1,0 +1,129 @@
+# SYNTHETIC FIXTURE - case-zero-withholding-employer - expected parser output (section-9 shape).
+# SYNTHETIC: every PAN, TAN, name, amount and date is invented. No real taxpayer data.
+#
+# Double entry agreed. (a) Spec-literal (form26as-parser.md section 7 zero-withholding rule)
+# and (b) first-principles (set difference of external salary list against PART-I 192 TANs,
+# blocking-for-advice, carry gross, no tax) produce the SAME output. Figures below are that
+# agreed output, in the exact top-level schema of section 9.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "form26as"
+  consumes:
+    - "form16-parser output"
+    - "ais-tis-parser output"
+  authoritative_for: "tds_tcs_credit"
+  tolerance: 1.0
+
+blocking:
+  - EMPLOYER_NO_TDS_IN_26AS
+
+flags: []
+
+parts_present:
+  I: true
+  IV: false
+  VI: false
+  VIII: false
+  X: false
+
+deductors:
+  # Employer A: proper withholding, four secured (F) salary quarters.
+  - name: "MERIDIAN SOFTWORKS PRIVATE LIMITED"
+    tan: "MUMX12345Z"
+    total_amount_credited: 2400000
+    total_tax_deducted: 312000
+    total_tds_deposited: 312000
+    transactions:
+      - section: "192"
+        transaction_date: "2025-06-30"
+        booking_status: "F"
+        date_of_booking: "2025-07-14"
+        remarks: null
+        amount_credited: 600000
+        tax_deducted: 78000
+        tds_deposited: 78000
+      - section: "192"
+        transaction_date: "2025-09-30"
+        booking_status: "F"
+        date_of_booking: "2025-10-12"
+        remarks: null
+        amount_credited: 600000
+        tax_deducted: 78000
+        tds_deposited: 78000
+      - section: "192"
+        transaction_date: "2025-12-31"
+        booking_status: "F"
+        date_of_booking: "2026-01-10"
+        remarks: null
+        amount_credited: 600000
+        tax_deducted: 78000
+        tds_deposited: 78000
+      - section: "192"
+        transaction_date: "2026-03-31"
+        booking_status: "F"
+        date_of_booking: "2026-04-09"
+        remarks: null
+        amount_credited: 600000
+        tax_deducted: 78000
+        tds_deposited: 78000
+  # Dividend payer: a zero row (below-threshold). Present and retained; tax_deducted is 0,
+  # not null. A zero row is NOT a zero-withholding employer.
+  - name: "HARBOURLINE MUTUAL FUND TRUSTEE COMPANY"
+    tan: "BLRX98765W"
+    total_amount_credited: 45000
+    total_tax_deducted: 0
+    total_tds_deposited: 0
+    transactions:
+      - section: "194"
+        transaction_date: "2025-08-18"
+        booking_status: "F"
+        date_of_booking: "2025-09-05"
+        remarks: null
+        amount_credited: 45000
+        tax_deducted: 0
+        tds_deposited: 0
+
+credit_ledger:
+  by_section:
+    "192":
+      secured: 312000
+      at_risk: 0
+    "194":
+      secured: 0
+      at_risk: 0
+  by_deductor:
+    - tan: "MUMX12345Z"
+      name: "MERIDIAN SOFTWORKS PRIVATE LIMITED"
+      secured: 312000
+      at_risk: 0
+    - tan: "BLRX98765W"
+      name: "HARBOURLINE MUTUAL FUND TRUSTEE COMPANY"
+      secured: 0
+      at_risk: 0
+  claimable_tds_total: 312000
+  at_risk_tds_total: 0
+  tcs_total: null
+
+payer_compliance:
+  part_viii_present: false
+  rows: []
+
+defaults: []
+
+reconciliation:
+  form16:
+    present: true
+    deltas: []
+  ais:
+    present: true
+    precedence: "26as"
+    deltas: []
+  # The single zero-withholding employer, carrying the un-withheld gross. No tax figure.
+  zero_withholding_employers:
+    - tan: "DELX54321Y"
+      name: "CEDARFALL RETAIL VENTURES LIMITED"
+      salary_gross: 1850000
+      source: "ais_annexure_ii"
+      detection: "no_part1_block"

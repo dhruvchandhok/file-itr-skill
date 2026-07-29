@@ -1,0 +1,16 @@
+# SYNTHETIC fixture facts for case-form16-recon. All values invented; no real statement was read.
+# Scenario: reconcile secured section-192 TDS by employer TAN against the consumed Form 16 TDS total,
+# and keep salary (192) separate from non-salary (194A).
+#
+# ACME (MUMX12345Z): employer certificate (Form 16) shows 200000 deducted, but the Q4 challan of
+#   20000 is Unmatched (U) in 26AS, so only 180000 is SECURED. Secured 26AS (180000) is BELOW the
+#   Form 16 certificate (200000) -> TDS_26AS_BELOW_FORM16, and the U leg -> TDS_CREDIT_AT_RISK.
+# BRIGHT (DELX54321Y): Form 16 150000, 26AS secured 192 = 150000 -> exact match, no below-flag.
+# TRUST BANK (BLRX98765W): 194A interest 3000 (secured). Non-salary, must stay out of the 192 vs
+#   Form 16 comparison.
+
+fy: "2025-26"
+ay: "2026-27"
+assessee_pan: AAAPZ1234Q
+consumed:
+  form16: form16.json

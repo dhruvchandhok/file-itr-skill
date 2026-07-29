@@ -1,0 +1,53 @@
+# SYNTHETIC FIXTURE. Every value invented. Facts file per rsu-equity-parser.md section 0.3.
+# Behaviour under test: every high-impact fact is supplied as `asserted` (operator_unverified),
+# with NO evidence and NO human_signed_override. Per section 0.4 none may unblock its dependent
+# statutory decision. Each stays blocking.
+
+taxpayer:
+  pan: AAAPZ1234Q
+  employer_tan: MUMX12345Z
+
+# --- high-impact facts, ALL asserted (section 0.4) ---
+
+# sbi_ttbr: a keyed map (section 0.5). Rates are supplied but provenance is asserted, so per 0.4
+# every INR figure it feeds stays null and SBI_TTBR_UNVERIFIED blocks. Values here must NOT be used.
+sbi_ttbr:
+  state: present
+  provenance: asserted        # operator_unverified: not a published SBI TT buying rate reference
+  evidence_ref: null
+  override_reason: null
+  rates:
+    "2025-07-31": 86.40       # would key the salary/perquisite leg (month before 15-Aug vest)
+    "2025-07-31_cg": 86.40    # illustrative only; asserted, so not consumed
+
+residential_status:
+  value: RNOR                 # a non-resident claim that would DROP Schedule FA if honoured
+  state: present
+  provenance: asserted        # operator_unverified: no passport/day-count evidence, no override
+  evidence_ref: null
+  override_reason: null
+
+withholding_jurisdiction:
+  value: india                # "it was all Indian TDS" claim that would forgo any FTC
+  state: present
+  provenance: asserted        # operator_unverified: no payroll evidence, no 1042-S, no override
+  evidence_ref: null
+  override_reason: null
+
+perquisite_in_form16:
+  value: true                 # Form 12BA inclusion claim
+  state: present
+  provenance: asserted        # operator_unverified: no Form 12BA line cited
+  evidence_ref: null
+  override_reason: null
+
+fa_peak:
+  - lot_id: ZDYN-2025-08-15
+    peak_value_inr: null      # asserted has no evidence; peak cannot be taken on the operator's word
+    peak_date: null
+    state: present
+    provenance: asserted      # operator_unverified: a quarter-end close is NOT the CY peak
+    evidence_ref: null
+    override_reason: null
+
+w8ben_on_file: true           # context only (section 0.2); NOT proof of no US wage tax

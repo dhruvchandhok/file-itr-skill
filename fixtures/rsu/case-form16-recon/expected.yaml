@@ -1,0 +1,62 @@
+# expected.yaml - SYNTHETIC ground truth for fixtures/rsu/case-form16-recon/
+# SYNTHETIC: every amount, name, PAN, TAN, rate, date and identifier is invented. Not real data.
+# FY 2025-26 / AY 2026-27. Behaviour under test: references/rsu-equity-parser.md section 2.4,
+# the Form-16 necessary-condition reconciliation.
+#
+# DOUBLE ENTRY. Every figure below was computed twice, independently:
+#   (a) SPEC-LITERAL: following references/rsu-equity-parser.md sections 2.1-2.4 to the letter.
+#   (b) BARE-STATUTE: from s.17(2)(vi) and Rule 115 with no reference to the spec, reasoning that
+#       17(2) is an aggregate line, so sum(RSU perquisite) <= 17(2) is a necessary but not
+#       sufficient condition and a specific component cannot be proven inside an aggregate.
+# The two readings AGREE on every figure asserted in checks.txt: the per-vest and total perquisite
+# INR, the inequality direction, the null inclusion, and the margin. No disagreement -> frozen.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "rsu-shareworks-pdftotext-layout + form16 output"
+  tolerance: 1.0
+
+# Rule 115 salary conversion: last day of month before vest.
+sbi_ttbr:
+  "2025-04-30": 84.50   # 15-May-2025 vest
+  "2025-07-31": 86.00   # 15-Aug-2025 vest
+
+salary_feed:
+  period: "fy_2025_26"
+  per_vest:
+    - trading_symbol: "MRDN"     # perquisite_usd = 40.00 * 100 released = 4000
+      perquisite_usd: 4000
+      perquisite_inr: 338000     # round(4000 * 84.50)
+      fx: { rate: 84.50, rate_date: "2025-04-30", rule: "115" }
+    - trading_symbol: "MRDN"     # perquisite_usd = 45.00 * 80 released = 3600
+      perquisite_usd: 3600
+      perquisite_inr: 309600     # round(3600 * 86.00)
+      fx: { rate: 86.00, rate_date: "2025-07-31", rule: "115" }
+  perquisite_usd_total: 7600
+  perquisite_inr_total: 647600            # 338000 + 309600
+  form16_perquisites_17_2: 720000         # from consumed form16 output
+  necessary_condition_margin_inr: 72400   # 720000 - 647600 (positive => inequality holds)
+  necessary_condition_ok: true            # 647600 <= 720000 + 1
+  # Inclusion cannot be proven mechanically. The perquisite_in_form16 fact is ASSERTED
+  # (operator_unverified), so inclusion stays null and PERQUISITE_INCLUSION_UNVERIFIED (warn)
+  # is raised. It is never set true off the passing inequality alone.
+  perquisite_included: null
+
+# The passing inequality raises NO blocking flag. blocking isolates the form16-recon path and
+# is empty because every other high-impact fact is evidence-backed.
+blocking: []
+
+flags:
+  - PERQUISITE_INCLUSION_UNVERIFIED       # warn: necessary condition passed, inclusion not evidenced
+  - FMV_SOURCE_PLAN_NOT_MERCHANT_BANKER   # info: Rule 3(8)(iii) pin
+  - FTC_SOURCE_ALLOCATION_UNEVIDENCED     # warn: no 1042-S source-allocation fact
+
+# Complementary branch (documented, exercised in /tmp, not this fixture's frozen output):
+# were perquisites_17_2 = 600000 (< 647600), necessary_condition_ok would be false and
+# PERQUISITE_NOT_IN_FORM16 (blocking) would be raised. checks.txt line 6 couples the two exactly
+# and holds in both branches.
+violation_branch_note:
+  if_perquisites_17_2: 600000
+  necessary_condition_ok: false
+  blocking: ["PERQUISITE_NOT_IN_FORM16"]

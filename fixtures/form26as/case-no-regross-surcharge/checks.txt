@@ -1,0 +1,33 @@
+# SYNTHETIC FIXTURE checks - case-no-regross-surcharge.
+# One jq boolean per line, run with jq -e. Comment lines start with '#'. A jq error is a failure.
+# Every path is a section-9 output-schema path and resolves against this dir's expected.yaml.
+
+# no-regross-surcharge: claimable credit is the stated secured TDS Deposited; surcharge/cess NOT
+# added on top and the 4000 interest NOT folded in. Naive re-gross+fold would exceed this.
+((.credit_ledger.claimable_tds_total) - 1550000 | fabs) <= 1.0
+
+# no-regross-surcharge: salary (192) secured credit is the stated ## figure. A 4% cess re-gross
+# would report 1560000; the correct un-re-grossed value is 1500000.
+((.credit_ledger.by_section["192"].secured) - 1500000 | fabs) <= 1.0
+
+# no-regross-surcharge: the deductor summary Total Tax Deducted equals Total TDS Deposited for the
+# salary employer; the parser did not inflate the deposit by adding surcharge or cess.
+[.deductors[] | select(.tan=="MUMX45678Z") | (.total_tax_deducted == .total_tds_deposited)] | all
+
+# no-fee-fold: the interest deductor's secured credit is the *** Total TDS Deposited only, excluding
+# the 4000 late-payment interest. Folding it would report 54000; correct is 50000.
+((.credit_ledger.by_deductor[] | select(.tan=="DELX23456Y") | .secured) - 50000 | fabs) <= 1.0
+
+# no-regross-surcharge: per-transaction tax_deducted already carries surcharge+cess, so summing the
+# transaction TDS Deposited reproduces the deductor total with no gross-up (invariant P1.1).
+[.deductors[] | (([.transactions[].tds_deposited] | add) == .total_tds_deposited)] | all
+
+# all transactions are Final (secured), so nothing is at risk and no inflation hides in at_risk.
+((.credit_ledger.at_risk_tds_total) - 0 | fabs) <= 1.0
+
+# claimable never exceeds the sum of stated Total TDS Deposited across deductors: an upper bound
+# that a re-gross or a fee-fold would breach.
+((.credit_ledger.claimable_tds_total) - ([.deductors[].total_tds_deposited] | add) | fabs) <= 1.0
+
+# the surcharge/cess footnotes do not spawn a blocking condition or flag on their own.
+(.blocking | length) == 0 and (.flags | length) == 0

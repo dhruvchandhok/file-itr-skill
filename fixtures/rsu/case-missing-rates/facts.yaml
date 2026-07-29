@@ -1,0 +1,51 @@
+# SYNTHETIC facts file. Every rate, date and identifier is invented for testing the RSU parser.
+# Behaviour under test: an ABSENT December (2025-12-31) SBI TT buying rate nulls ONLY the figures
+# it feeds (the transfer-month CG consideration leg of the Dec-vested / Jan-sold lot), while every
+# other month computes. Null never zero; per-dependency nulling. See references/rsu-equity-parser.md
+# sections 0.5, 2.3, 3.3 and design #6.
+
+# sbi_ttbr is a MAP from date to rate, never a single number (spec 0.5). Rule 115 keys the perquisite
+# to the last day of the month before vest, and the CG consideration to the last day of the month
+# before transfer. 2025-12-31 is DELIBERATELY OMITTED below.
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "sbi-ttbr-fy2025-26-worksheet"
+  rates:
+    "2025-05-31": 85.20      # feeds Vest A salary + Vest A CG cost + Vest A CG consideration
+    "2025-08-31": 86.10      # present but unused by this fixture; proves other months are intact
+    "2025-11-30": 87.40      # feeds Vest C salary + Vest C CG cost
+    # "2025-12-31": OMITTED  # would feed Vest C CG consideration; its absence must null ONLY that leg
+  missing_required_dates:
+    - "2025-12-31"
+
+residential_status:
+  value: "RNOR"
+  state: present
+  provenance: evidence
+  evidence_ref: "passport-stay-days-worksheet-2025"
+  override_reason: null
+
+withholding_jurisdiction:
+  value: "india"
+  state: present
+  provenance: evidence
+  evidence_ref: "payroll-tds-challan-192-jun2025"
+  override_reason: null
+
+perquisite_in_form16:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "form12ba-part-b-perquisite-line"
+  override_reason: null
+
+w8ben_on_file:
+  value: true
+  state: present
+  provenance: evidence
+  evidence_ref: "w8ben-context-only"
+  override_reason: null
+
+# RNOR -> Schedule FA is not required (spec 6.1), so no per-lot fa_peak facts are needed here.
+fa_peak: []

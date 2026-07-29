@@ -1,0 +1,29 @@
+### SYNTHETIC Shareworks quarterly Statement render. All values INVENTED. Issuer, broker and
+### account are fabricated. Simulates: pdftotext -layout statement.pdf out.txt (AY 2026-27).
+### Q2 CY2025 (Apr-Jun). Quarter-END snapshot only; NOT the CY peak. 200 shares (L1+L2+L3).
+### This quarter carries the HIGHEST quarter-end closing; it is a wrong-value trap for the peak.
+
+STATEMENT   For the Period April 1 - June 30, 2025
+
+Plan Details
+Plan Number:          R01
+Company Name:         Zephyr Dynamics, Inc.
+Issuer Description:    Zephyr RSU Plan
+Account Number:       MSSYN000071
+
+Sharesuite by Meridian Stanley  -  Custody Services
+
+Share Purchase and Holdings Summary
+                                         Opening Value        Closing Value
+                                        (as of 4/1/25)       (as of 6/30/25)
+   Number of Shares                          140.000            200.000
+   Share Price                             $85.0000           $95.0000
+   Share Value                             $11,900.00         $19,000.00
+   Cash Value                               $0.00              $0.00
+   Net Unsettled Cash                       $0.00              $0.00
+   Total Account Value                      $11,900.00         $19,000.00
+The quarter-end market closing price is utilized to calculate the Share Value.
+
+Total Income (This Year/This Period): $0.00
+
+Gain/(Loss) Information is informational only and NOT a substitute for IRS Form 1099.
