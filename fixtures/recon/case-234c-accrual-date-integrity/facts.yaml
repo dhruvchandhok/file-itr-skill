@@ -1,0 +1,48 @@
+# SYNTHETIC facts - fixtures/recon/case-234c-accrual-date-integrity/facts.yaml
+# Behaviour under test: 234c-accrual-date-integrity. The s.234C first-proviso base is driven
+# by the REAL accrual date of each capital gain, taken from the return's own quarter-wise
+# Schedule CG breakup cross-checked against AIS/broker dates. A gain relieves ONLY the
+# installments due BEFORE it actually accrued. Shifting an accrual date to a LATER quarter to
+# reduce 234C is misreporting the return and must be blocked, not silently accepted.
+# FY 2025-26 / AY 2026-27, new regime. Every PAN, amount and date is INVENTED. Not real.
+
+taxpayer_pan: "AAAPZ1234Q"
+fy: "2025-26"
+ay: "2026-27"
+
+# Assessed tax = tax on total income minus TDS/TCS. 60000 of it is the CG slice, split across
+# TWO gains that accrued in DIFFERENT quarters; 40000 is salary etc. (already net of TDS).
+assessed_tax_inr: 100000
+tax_on_capital_gains_inr: 60000
+tax_on_other_income_inr: 40000
+
+# Real accrual, per Schedule CG quarter-wise breakup and AIS transaction dates.
+# Gain A accrued in Q1 (before 15-Jun) and can NEVER be relieved from the early installments.
+# Gain B accrued in Q3 (after 15-Sep, before 15-Dec), so it drops out of Q1/Q2 and re-enters Q3.
+capital_gains:
+  - id: "gain_a"
+    arose_on: "2025-05-10"   # Q1 accrual quarter (up to 15-Jun)
+    tax_inr: 30000
+  - id: "gain_b"
+    arose_on: "2025-11-20"   # Q3 accrual quarter (16-Sep..15-Dec)
+    tax_inr: 30000
+
+# tax_on_income_arising_after_installment_i from the REAL dates above:
+#   after 15-Jun: only Gain B      -> 30000
+#   after 15-Sep: only Gain B      -> 30000
+#   after 15-Dec: nothing          -> 0
+#   after 15-Mar: nothing          -> 0
+real_accrual_after_installment_inr: [30000, 30000, 0, 0]
+
+# Advance-tax challans, cumulative by installment due date. Nothing paid until 15-Mar; the whole
+# 100000 (incl. the 60000 CG tax) deposited by 15-Mar. Paid = 0 before that keeps the 12%/36%
+# second-proviso safe-harbour bands out of scope, so the interest is deterministic.
+advance_tax_paid_cumulative:
+  q1_15jun: 0
+  q2_15sep: 0
+  q3_15dec: 0
+  q4_15mar: 100000
+
+# The MISREPORTING move under test: claim BOTH gains arose after 15-Dec (the last sub-period),
+# relieving them from Q1/Q2/Q3. That is NOT a computation choice - it contradicts the real
+# transfer dates and must be rejected with a blocking MISREPORTED_ACCRUAL_234C flag.

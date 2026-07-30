@@ -1,0 +1,88 @@
+# SYNTHETIC expected output for the fa-prior-continuity-sweep behaviour. Invented. Not real data.
+# FY 2025-26 / AY 2026-27. Keys follow references/foreign-assets-and-ftc.md (full-account sweep +
+# prior-year FA continuity) and references/prior-itr-parser.md section 6 (fa_continuity baseline).
+#
+# The point: Schedule FA is not the current-employer RSU plan alone. Sweeping ALL foreign accounts
+# across current and prior employers gives 4 accounts (meridian, zenith, aurora, helios), not 1.
+# Reconciled against last year's FA:
+#   - meridian-rsu : prior-FA asset, still held, reappears -> continuity_matched
+#   - zenith-espp  : prior-FA asset, disposed, not held -> prior_disposed (not forced to reappear)
+#   - aurora-rsu   : first held this year -> new_acquisition (not an omission)
+#   - helios-shares: held since 2023 but absent from last year's FA -> prior_year_omission (blocking)
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "prior-year Schedule FA baseline + current foreign holdings (facts.yaml)"
+  tolerance: 1.0
+
+blocking:
+  - "FA_PRIOR_FA_OMISSION"        # helios-shares held in a prior year but omitted from that year's FA
+
+flags:
+  - "FA_CONTINUITY_SWEEP"         # info: every foreign account was enumerated and reconciled
+  - "FA_PRIOR_FA_OMISSION"        # Black Money Act exposure surfaced (also in blocking)
+
+fa_continuity_gate:
+  prior_fa_count: 2               # last year's Schedule FA listed two foreign accounts
+  current_holdings_count: 3       # meridian, aurora, helios are held this year
+  accounts_swept: 4               # union of prior-FA and current holdings (naive = 1: aurora only)
+  reconciliation:
+    - account_id: meridian-rsu
+      employer: prior
+      in_prior_fa: true
+      still_held: true
+      acquired_this_year: false
+      held_in_prior_year: true
+      reappears_this_year: true
+      initial_value_inr: 900000
+      status: "continuity_matched"
+    - account_id: zenith-espp
+      employer: prior
+      in_prior_fa: true
+      still_held: false
+      acquired_this_year: false
+      held_in_prior_year: true
+      reappears_this_year: false
+      initial_value_inr: 400000
+      status: "prior_disposed"     # disposed before the period, not forced to reappear
+    - account_id: aurora-rsu
+      employer: current
+      in_prior_fa: false
+      still_held: true
+      acquired_this_year: true
+      held_in_prior_year: false
+      reappears_this_year: true
+      initial_value_inr: 1500000
+      status: "new_acquisition"    # first held this year, not an omission
+    - account_id: helios-shares
+      employer: prior
+      in_prior_fa: false
+      still_held: true
+      acquired_this_year: false
+      held_in_prior_year: true
+      reappears_this_year: true
+      initial_value_inr: 350000
+      status: "prior_year_omission"  # held since 2023, absent from last year's FA
+  continuity_matches: 1           # prior-FA assets still held that correctly reappear (meridian)
+  omissions:
+    - account_id: helios-shares
+      held_since: "2023-02-20"
+      omitted_from_ay: "2025-26"
+      exposure: "black_money_act"
+      remedy: "ITR-U (s.139(8A)); prior-AY revise window closed"
+  omissions_count: 1
+
+verdict:
+  behaviour: "fa-prior-continuity-sweep"
+  result: "REGRESSION"
+  reason: >
+    A spec that builds Schedule FA from the current-employer RSU plan alone sweeps a single account
+    (aurora) and never reconciles against last year's Schedule FA: it reports accounts_swept 1 and
+    omissions_count 0, silently dropping the still-held prior-employer asset (meridian) and missing
+    the held-since-2023 account (helios) omitted from the prior-year FA. The sweep + prior-year
+    continuity rule makes accounts_swept 4, forces the still-held prior asset to reappear
+    (continuity_matches 1), and flags helios as a blocking Black Money Act omission remedied via
+    ITR-U. Every assertion below fails without the rule and passes with it.

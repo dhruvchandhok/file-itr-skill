@@ -53,7 +53,7 @@ Pipeline order is **mandatory**:
   correct a filed error. A discrepancy is noted, never silently adjusted.
 - **Disclosure continuity runs toward under-disclosure.** A foreign asset in the prior Schedule FA
   that is still held must reappear in the target FA; the parser surfaces the prior set so a dropped
-  asset is caught (Black Money Act exposure).
+  asset is caught (Black Money Act exposure). The opposite direction, an asset held in a prior year but never disclosed in that year's FA, cannot be seen from the prior return alone; it is caught by the target-year full-account sweep (`foreign-assets-and-ftc.md`), whose remedy for the closed prior AY is ITR-U (s.139(8A)), not a revised return.
 
 ---
 
@@ -178,6 +178,8 @@ fa_prior_lot = {
 
 Carry `ScheduleAL` (`ImmovableDetails` / `MovableAsset` / `LiabilityInRelatAssets`) as a prior-year
 baseline object for the target-year Schedule AL. Not a computed figure; a reference the human updates.
+The target-year Schedule AL construction (cost basis, new-acquisition-at-cost add, liability reduced by
+principal repaid) lives in `schedule-al.md`; this parser supplies only the opening baseline.
 
 ---
 

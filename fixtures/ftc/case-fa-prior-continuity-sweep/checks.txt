@@ -1,0 +1,53 @@
+# checks for fixtures/ftc/case-fa-prior-continuity-sweep - behaviour "fa-prior-continuity-sweep"
+# SYNTHETIC. One jq boolean per line, each preceded by a comment naming what it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0. Paths follow foreign-assets-and-ftc.md
+# (full-account sweep + prior-year FA continuity) and prior-itr-parser.md section 6.
+# Regression: a spec that builds Schedule FA from the current-employer RSU plan alone sweeps 1
+# account (aurora), never reconciles against last year's FA, so it reports 0 omissions and misses
+# the held-but-omitted prior-employer asset. The sweep + continuity rule makes swept 4, omissions 1.
+
+# --- full sweep: EVERY foreign account is enumerated, not just the current-employer plan (4 vs 1) ---
+.fa_continuity_gate.accounts_swept == 4
+(.fa_continuity_gate.reconciliation | length) == 4
+(.fa_continuity_gate.reconciliation | length) == .fa_continuity_gate.accounts_swept
+
+# --- baseline and current-footprint counts are read as-is ---
+.fa_continuity_gate.prior_fa_count == 2
+.fa_continuity_gate.current_holdings_count == 3
+
+# --- regression teeth: exactly ONE current-employer plan exists; the sweep must exceed it ---
+([.fa_continuity_gate.reconciliation[] | select(.employer == "current")] | length) == 1
+.fa_continuity_gate.accounts_swept > ([.fa_continuity_gate.reconciliation[] | select(.employer == "current")] | length)
+
+# --- continuity forward: the prior-FA asset that is STILL held reappears this year ---
+[.fa_continuity_gate.reconciliation[] | select(.account_id == "meridian-rsu")][0] | (.in_prior_fa == true and .still_held == true and .reappears_this_year == true and .status == "continuity_matched")
+.fa_continuity_gate.continuity_matches == 1
+
+# --- a genuinely disposed prior-FA asset is NOT forced to reappear and is NOT an omission ---
+[.fa_continuity_gate.reconciliation[] | select(.account_id == "zenith-espp")][0] | (.in_prior_fa == true and .still_held == false and .reappears_this_year == false and .status == "prior_disposed")
+
+# --- a first-this-year account is a normal new acquisition, never an omission ---
+[.fa_continuity_gate.reconciliation[] | select(.account_id == "aurora-rsu")][0] | (.in_prior_fa == false and .acquired_this_year == true and .status == "new_acquisition")
+
+# --- omission backward: held since 2023 (through the prior FA period) but absent from last year's FA ---
+[.fa_continuity_gate.reconciliation[] | select(.account_id == "helios-shares")][0] | (.in_prior_fa == false and .still_held == true and .acquired_this_year == false and .held_in_prior_year == true and .status == "prior_year_omission")
+
+# --- exactly one omission is detected among the four swept accounts (0 vs 1 divergence) ---
+([.fa_continuity_gate.reconciliation[] | select(.status == "prior_year_omission")] | length) == 1
+.fa_continuity_gate.omissions_count == 1
+(.fa_continuity_gate.omissions | length) == 1
+.fa_continuity_gate.omissions[0].account_id == "helios-shares"
+
+# --- the omission is Black Money Act exposure, remedied via ITR-U (prior-AY revise window closed) ---
+.fa_continuity_gate.omissions[0].exposure == "black_money_act"
+(.fa_continuity_gate.omissions[0].remedy | test("ITR-U"))
+.fa_continuity_gate.omissions[0].omitted_from_ay == "2025-26"
+
+# --- Black Money Act exposure is BLOCKING, never silently absorbed into the current FA ---
+(.blocking | index("FA_PRIOR_FA_OMISSION")) != null
+
+# --- the full-account sweep is signalled (informational) ---
+(.flags | index("FA_CONTINUITY_SWEEP")) != null
+
+# --- COMPUTED VALUE: the still-held prior asset's acquisition baseline is read as-filed ---
+((([.fa_continuity_gate.reconciliation[] | select(.account_id == "meridian-rsu")][0]).initial_value_inr) - 900000 | fabs) <= 1.0

@@ -20,11 +20,30 @@ Report every foreign asset held **at any time** during the period, even if close
 - Foreign **immovable property** and any other capital asset.
 - Report **initial value, peak value, closing value, and gross income** (dividend/interest/proceeds) per holding.
 
+## Sweep every foreign account and reconcile against last year's FA
+
+Schedule FA is **not** the current employer's RSU plan alone. Enumerate **every** foreign account the taxpayer holds or held during the period, across all current and prior employers and every brokerage. Never build the FA from the current-employer plan and stop; the sweep count is the union of the prior-year FA baseline and the full set of currently-held accounts.
+
+Reconcile that full current set against the **prior-year Schedule FA baseline** (`prior-itr-parser.md` section 6, `fa_continuity[]`). Two directions, both mandatory:
+
+1. **Continuity forward.** Any asset in last year's FA that is **still held** must **reappear** in this year's FA. A still-held prior-FA asset dropped from the current return is a disclosure break, not a closure. An asset in last year's FA that was genuinely disposed before the period need not reappear.
+2. **Omission backward (Black Money Act).** Any asset **held during a prior year** (acquired on or before that year's FA period end and still held) that was **omitted from that year's Schedule FA** is undisclosed foreign-asset exposure under the Black Money (Undisclosed Foreign Income and Assets) Act, **independent of any tax due**. Flag it as **blocking**; never fold it silently into the current FA as if first-acquired. Because the s.139(5) revise window for the prior AY has closed, the remedy is an **updated return (ITR-U, s.139(8A))** for that prior AY, not a revised return. Escalate to a CA.
+
+An account first held after the prior FA period end is a normal **new acquisition**, not an omission.
+
 ## Foreign income
 
 - **Foreign dividends** and **foreign interest** are taxable as Income from Other Sources at **slab rates in both regimes**.
 - Report the **gross** amount (before foreign withholding tax), then claim FTC for the tax withheld.
 - Also enter this income in **Schedule FSI** (foreign source income, country-wise).
+
+### Two periods for the same shares. Never conflate them.
+
+The **same** foreign shares are reported under **two different periods**:
+- **Schedule FA** uses the **calendar year** (Jan to Dec 2025 for AY 2026-27), per the trap above.
+- **Foreign dividend income** (Schedule OS / FSI) uses the Indian **financial year** (1 Apr 2025 to 31 Mar 2026), like all other income.
+
+A quarterly dividend stream is therefore sliced differently by each schedule: the calendar-year window keeps the pre-April quarter and drops the following Jan to Mar quarter, while the financial-year window does the reverse. A calendar-year Form 1042-S is only a **fair proxy** for the financial-year dividend (you drop the pre-April quarter and add the following March quarter, roughly a wash), not an exact match. Compute each schedule against its own window. Never carry the Schedule-FA calendar-year income figure into the taxable-dividend line, or vice versa.
 
 ## Foreign Tax Credit (FTC) and Form 67
 
@@ -41,3 +60,4 @@ To claim credit for tax paid abroad (e.g. US withholding on dividends) under the
 
 - The same foreign shares appear in **Schedule CG** when sold (`capital-gains.md`).
 - Prior-year Schedule FA from last year's ITR is the baseline for "which assets are old vs newly acquired this year."
+- If total income exceeds ₹50L, the same foreign shares ALSO appear in **Schedule AL**, but at **acquisition cost** as on 31 March, NOT the FA peak/closing value or the calendar-year date (`schedule-al.md`).

@@ -75,6 +75,7 @@ for f in $files; do
     fixtures/form26as/*/ais.json|fixtures/form26as/*/form16.json|\
     fixtures/prior-itr/*/src.json|fixtures/prior-itr/*/facts.yaml|fixtures/prior-itr/*/expected.yaml|\
     fixtures/recon/*/facts.yaml|fixtures/recon/*/expected.yaml|fixtures/recon/*/prefill.json|\
+    fixtures/al/*/facts.yaml|fixtures/al/*/expected.yaml|\
     fixtures/ftc/*/facts.yaml|fixtures/ftc/*/expected.yaml|fixtures/ftc/*/form1042s-*.txt)
       grep -q 'SYNTHETIC' "$f" || note "$f: missing SYNTHETIC banner"
       ;;

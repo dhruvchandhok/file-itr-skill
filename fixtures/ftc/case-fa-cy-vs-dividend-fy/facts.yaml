@@ -1,0 +1,46 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: Schedule FA (calendar-year) vs foreign dividend income (financial-year)
+# use DIFFERENT periods for the SAME foreign shares (references/foreign-assets-and-ftc.md).
+# One quarterly dividend stream spans parts of two calendar years. The Schedule-FA window is
+# CY Jan-Dec 2025; the taxable-dividend window is FY Apr 2025-Mar 2026. They pick different
+# quarter sets from the same stream, so the two figures must NEVER be conflated.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+
+meta:
+  pan: "AAAPZ1234Q"
+
+# Only an ROR files Schedule FA (spec: Who must report).
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "s.6 days-in-India worksheet"
+
+# One foreign equity holding paying a quarterly dividend. Synthetic flat conversion rate 84.00
+# INR/USD used for BOTH schedules to keep the fixture about periods, not per-date TTBR.
+foreign_holding:
+  account_id: cur-orion
+  custodian: "Orion Synthetic Brokerage (invented)"
+  security: "SYN-CORP common stock (invented)"
+  dividend_statement: form1042s-quarterly.txt
+  rate_inr_per_usd: 84.00
+  state: present
+  provenance: evidence
+  evidence_ref: "broker year-end dividend statement + CY2025/CY2026 Form 1042-S"
+
+# The SAME underlying quarterly dividend payments. Both schedules select a window from this stream.
+# Feb-2025 falls in the CY window but BEFORE April, so it is out of the FY window.
+# Feb-2026 falls in the FY window but in the NEXT calendar year, so it is out of the CY window.
+dividend_payments:
+  - pay_date: "2025-02-15"   # pre-April: in Schedule FA (CY), NOT in taxable dividend (FY)
+    usd: 120.00
+  - pay_date: "2025-05-15"   # shared by both windows
+    usd: 100.00
+  - pay_date: "2025-08-15"   # shared by both windows
+    usd: 100.00
+  - pay_date: "2025-11-15"   # shared by both windows
+    usd: 100.00
+  - pay_date: "2026-02-15"   # next-year: in taxable dividend (FY), NOT in Schedule FA (CY)
+    usd: 90.00

@@ -24,6 +24,7 @@ Checklist:
 - [ ] Dividend from prefill `scheduleOS.dividendGross` is the COMPLETE dividend figure and already includes mutual-fund IDCW; the s.194K income-from-units rows are a SUBSET of it (each row's income ≤ `dividendGross`) and are never added on top. Report other-sources dividend = prefill `dividendGross`, not `dividendGross` + the 194K amounts.
 - [ ] Capital gains reconciled to broker/MF statements; brought-forward losses entered (Schedule CFL)
 - [ ] Foreign income in Schedule FSI; Schedule FA complete on calendar-year basis
+- [ ] If total income > ₹50L, Schedule AL complete: all assets at cost as on 31-Mar, foreign shares at cost (not the FA value), liabilities reduced by principal repaid (`schedule-al.md`)
 - [ ] Form 67 filed before the return; FTC in Schedule TR
 - [ ] Both regimes computed; lower one selected
 - [ ] Total tax − TDS = self-assessment tax paid (challan entered); 234B/C interest included
@@ -40,6 +41,13 @@ where assessed_tax = tax on total income minus TDS/TCS (and reliefs), cutoff%_i 
     interest_i  = 0.01 x months_i x shortfall_i,  months = 3 for installments 1-3, 1 for installment 4
 
 Do NOT compute required_i on the full assessed_tax and then subtract the whole CG/dividend tax from each installment's shortfall. That removes 100% of the CG tax from a 15%/45% requirement, over-relieves the early installments, and understates the interest (a Q3 gain worth 60000 of tax on a 100000 assessed tax yields 2970 under the scaled method, but only 450 under the subtract-the-relief error). The pre-arising relief is available ONLY if the whole tax on that income is actually paid in the installments falling due after it arose, or by 31 March; otherwise the income is treated as arising from installment 1.
+
+
+### Accrual dates for the 234C proviso come from the return, and may not be shifted
+
+The `tax_on_income_arising_after_installment_i` in the proviso is driven by the REAL accrual date of each capital-gains / dividend / casual-income item, taken from the return's own quarter-wise breakup (ITR-2 Schedule CG requires capital gains split by the accrual quarters ending 15-Jun / 15-Sep / 15-Dec / 15-Mar) cross-checked against the AIS / broker transaction dates. An item drops out of an installment's base ONLY for installments whose due date falls BEFORE the item actually accrued; an item that truly arose in Q1 stays in every installment's base.
+
+Moving an accrual date to a LATER quarter than the item's real date, so that a gain that truly arose in Q1/Q2/Q3 is claimed to have arisen in the last sub-period and is thereby relieved from the earlier installments, is not a computation choice; it is misreporting the return. Detect it: if for any installment the `tax_arising_after_i` used in the base exceeds the tax that genuinely arose after that installment per Schedule CG / AIS, raise a BLOCKING flag `MISREPORTED_ACCRUAL_234C` and do NOT accept the shifted figure. The 234C that is filed must be recomputed from the real accrual dates. The honest figure is higher than the shifted one; that difference is interest lawfully due, not a saving.
 
 
 ### Prefill Other Sources is a list, not a single number

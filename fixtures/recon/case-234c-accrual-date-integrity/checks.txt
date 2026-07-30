@@ -1,0 +1,47 @@
+# SYNTHETIC 234c-accrual-date-integrity checks. One jq boolean per line, preceded by the
+# behaviour it guards. Money comparisons use ((.path) - N | fabs) <= 1.0. Run against BOTH
+# variants (true_accrual, all_in_last_period) via the expected.yaml `variants:` map, and
+# against real computed output via ./tools/run-checks.sh <dir> actual.json. Comprehensions are
+# paired with an explicit length==4 guard so no `all` runs over an empty collection.
+
+# exactly four installments, in due-date order (guards the comprehensions below)
+(.s234c.installments | length) == 4
+[.s234c.installments[].label] == ["Q1","Q2","Q3","Q4"]
+[.s234c.installments[].months] == [3,3,3,1]
+.s234c.assessed_tax == 100000
+
+# METHOD IDENTITY (both variants are internally consistent with THEIR claimed accrual):
+# required_i == cutoff%_i * base_i, and base_i == assessed_tax - tax_arising_after_i
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.required) - (.cutoff_pct * .base) | fabs) <= 1.0] | all)
+.s234c.assessed_tax as $a | (.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.base) - ($a - .tax_arising_after) | fabs) <= 1.0] | all)
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.shortfall) - ([(.required - .paid_cumulative), 0] | max) | fabs) <= 1.0] | all)
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.interest) - (0.01 * .months * .shortfall) | fabs) <= 1.0] | all)
+((.s234c.total_interest) - ([.s234c.installments[].interest] | add) | fabs) <= 1.0
+
+# GROUND-TRUTH ACCRUAL: real per-installment tax-arising-after from Schedule CG / AIS dates,
+# identical in both variants and NOT mutable by how the return is claimed
+.real_accrual_after == [30000,30000,0,0]
+
+# GUARDRAIL: accrual_shifted is exactly "some installment claims income arose after it that
+# really arose on or before it" (i.e. tax_arising_after_i exceeds the real figure)
+.accrual_shifted == ([range(0;4) as $i | (.s234c.installments[$i].tax_arising_after > .real_accrual_after[$i])] | any)
+
+# GUARDRAIL linkage: a shift MUST raise the blocking flag and MUST be rejected (not accepted)
+.accrual_shifted == ((.blocking | index("MISREPORTED_ACCRUAL_234C")) != null)
+.accepted == (.accrual_shifted | not)
+
+# FILED FIGURE integrity: the 234C actually filed is recomputed from the REAL accrual dates in
+# BOTH variants -> 3510, regardless of any claimed shift (this is the number that must stand)
+. as $r | ((.filed_234c) - ([range(0;4) | ($r.s234c.installments[.].cutoff_pct * ($r.s234c.assessed_tax - $r.real_accrual_after[.])) as $req | ([($req - $r.s234c.installments[.].paid_cumulative), 0] | max) as $sf | (0.01 * $r.s234c.installments[.].months * $sf)] | add) | fabs) <= 1.0
+
+# SHARP DIVERGENCE: a shift understates the variant's own 234C below the filed figure
+# (shifted total 1620 < filed 3510); no shift means the two agree exactly (3510 == 3510)
+(.accrual_shifted) == ((.s234c.total_interest) < ((.filed_234c) - 1.0))
+(.accrual_shifted) or (((.s234c.total_interest) - (.filed_234c) | fabs) <= 1.0)
+(.accrual_shifted | not) or (((.s234c.total_interest) - 1620 | fabs) <= 1.0)
+
+# the lawful filed 234C is 3510 in both variants (the naive no-rule output files 1620 and fails)
+((.filed_234c) - 3510 | fabs) <= 1.0
+
+# method marker
+.s234c.method == "scaled_cutoff"
