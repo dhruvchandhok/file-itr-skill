@@ -1,0 +1,55 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: ftc-per-account (references/foreign-assets-and-ftc.md, FTC section).
+# Two foreign brokerage accounts. The CURRENT-employer RSU account paid no US dividend and had
+# no US withholding this year. A PRIOR-employer account paid a US dividend with treaty
+# withholding evidenced on Form 1042-S. FTC must sweep BOTH accounts, never stop at the first.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+
+meta:
+  pan: "AAAPZ1234Q"
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "s.6 days-in-India worksheet"
+
+# Rule 128 conversion basis: SBI TT buying rate, last day of month before the dividend pay date.
+sbi_ttbr:
+  state: present
+  provenance: evidence
+  evidence_ref: "SBI TT buying rate card (RBI reference), keyed by date"
+  rates:
+    "2025-08-31": 83.50   # month-end before the 15-Sep-2025 dividend pay date
+
+foreign_accounts:
+  - account_id: cur-shareworks
+    employer: current
+    custodian: "Zephyr Shareworks (invented)"
+    form_1042s: form1042s-current.txt
+    dividend_gross_usd: 0.00
+    us_withholding_usd: 0.00
+    state: present
+    provenance: evidence
+    evidence_ref: "Current-employer RSU brokerage 1042-S: retained shares, no distribution"
+  - account_id: prior-fidelity
+    employer: prior
+    custodian: "Meridian Prior-Employer Brokerage (invented)"
+    form_1042s: form1042s-prior.txt
+    dividend_gross_usd: 200.00
+    us_withholding_usd: 50.00
+    us_treaty_rate: 0.25            # India-US Art.10 individual dividend cap
+    pay_date: "2025-09-15"
+    state: present
+    provenance: evidence
+    evidence_ref: "Prior-employer 1042-S 2025, income code 06 (dividends), chapter 3 treaty rate"
+
+# Indian tax on the prior-account dividend, from the ITR average-rate computation (Rule 128(1)).
+# 30% slab x 16700 INR = 5010; this is the ceiling limb and does NOT bind (credit is 4175).
+indian_tax_on_prior_dividend:
+  value: 5010
+  state: present
+  provenance: evidence
+  evidence_ref: "ITR computation worksheet: average-rate Indian tax on the doubly-taxed dividend"

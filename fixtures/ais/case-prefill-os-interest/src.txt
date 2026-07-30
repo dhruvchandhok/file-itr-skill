@@ -1,0 +1,47 @@
+SYNTHETIC AIS RENDER - fixtures/ais/case-prefill-os-interest/src.txt
+SYNTHETIC: every amount, name, PAN, TAN and date below is invented for this fixture.
+Simulates `pdftotext -layout` output of an Annual Information Statement, AY 2026-27 / FY 2025-26.
+Exercises: the prefill Other Sources block carries THREE lines (dividend, savings-bank interest,
+term-deposit interest). All three must be summed; pulling only the dividend line drops taxable
+interest, which is fully taxable under the new regime (80TTA/80TTB unavailable).
+
+
+                                 Annual Information Statement
+                                        (AIS)
+
+PAN                       Name                                    Financial Year
+AAAPZ1234Q                SYNTHETIC TAXPAYER                      2025-26
+Aadhaar                   XXXX XXXX 1234
+Regime for AY 2026-27     New (default u/s 115BAC)
+
+
+PART A - Salary (Section 192)
+
+SR. NO.   TAN            EMPLOYER                                 GROSS SALARY   TDS
+1         MUMX12345Z     HALLOWFIELD SYSTEMS INDIA PRIVATE        1400000        145000
+                         LIMITED
+
+
+PART B - Information relating to income
+
+Dividend
+
+SR. NO.   INFORMATION CODE   INFORMATION SOURCE                  AMOUNT
+1         TDS-194            MERIDIAN GRID UTILITIES LIMITED      27000
+                             (BBBPY4417R)
+
+     SR. NO.   QUARTER        DATE OF PAYMENT   AMOUNT PAID   TDS DEDUCTED   STATUS
+     1         Q2(Jul-Sep)    16/08/2025        15000         1500           Active
+     2         Q4(Jan-Mar)    05/02/2026        12000         1200           Active
+
+
+Interest from savings bank
+
+SR. NO.   INFORMATION CODE   INFORMATION SOURCE                  AMOUNT
+1         SFT-016(SB)        NORTHWELL COOPERATIVE BANK           8400
+
+
+Interest from deposit
+
+SR. NO.   INFORMATION CODE   INFORMATION SOURCE                  AMOUNT
+1         SFT-016(TD)        NORTHWELL COOPERATIVE BANK           64600

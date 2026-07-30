@@ -1,0 +1,62 @@
+# SYNTHETIC 234c-method checks. One jq boolean per line, preceded by the behaviour it
+# guards. Money comparisons use ((.path) - N | fabs) <= 1.0. Every path is an s234c
+# output path. Comprehensions are paired with an explicit length==4 guard so no `all`
+# runs over an empty collection.
+
+# exactly four installments, in due-date order (guards the comprehensions below)
+(.s234c.installments | length) == 4
+[.s234c.installments[].label] == ["Q1","Q2","Q3","Q4"]
+
+# METHOD IDENTITY: required_i == cutoff%_i * base_i for every installment (scaled cutoff)
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.required) - (.cutoff_pct * .base) | fabs) <= 1.0] | all)
+
+# BASE IDENTITY: base_i == assessed_tax - tax_arising_after_i (relief lives INSIDE the base)
+.s234c.assessed_tax as $a | (.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.base) - ($a - .tax_arising_after) | fabs) <= 1.0] | all)
+
+# the Q3 gain is "arising after" Q1 and Q2 only; it re-enters the base from Q3
+((.s234c.installments[0].tax_arising_after) - 60000 | fabs) <= 1.0
+((.s234c.installments[1].tax_arising_after) - 60000 | fabs) <= 1.0
+(.s234c.installments[2].tax_arising_after) == 0
+(.s234c.installments[3].tax_arising_after) == 0
+
+# per-installment REQUIRED: 15%/45% on the REDUCED base 40000, 75%/100% on the full 100000
+((.s234c.installments[0].required) - 6000  | fabs) <= 1.0
+((.s234c.installments[1].required) - 18000 | fabs) <= 1.0
+((.s234c.installments[2].required) - 75000 | fabs) <= 1.0
+((.s234c.installments[3].required) - 100000 | fabs) <= 1.0
+
+# reduced base for the pre-arising installments is 40000, not the full 100000
+((.s234c.installments[0].base) - 40000 | fabs) <= 1.0
+((.s234c.installments[1].base) - 40000 | fabs) <= 1.0
+
+# ANTI-DEFECT: the wrong "subtract full CG relief" method cannot make Q1 required 6000
+# (it produces max(15000 - 60000, 0) = 0, or an unrelieved 15000); this pins the scaled value
+(.s234c.installments[0].required) > 5999 and (.s234c.installments[0].required) < 6001
+
+# shortfall_i == max(required_i - paid_cumulative_i, 0)
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.shortfall) - ([(.required - .paid_cumulative), 0] | max) | fabs) <= 1.0] | all)
+
+# per-installment interest = months% * shortfall (3 months for Q1-Q3, 1 month for Q4)
+((.s234c.installments[0].interest) - 180  | fabs) <= 1.0
+((.s234c.installments[1].interest) - 540  | fabs) <= 1.0
+((.s234c.installments[2].interest) - 2250 | fabs) <= 1.0
+(.s234c.installments[3].interest) == 0
+(.s234c.installments | length) == 4 and ([.s234c.installments[] | ((.interest) - (0.01 * .months * .shortfall) | fabs) <= 1.0] | all)
+
+# month counts: 3 for the first three installments, 1 for the last
+[.s234c.installments[].months] == [3,3,3,1]
+
+# TOTAL 234C ties to the sum of the installments and equals 2970 (the wrong method gives 450)
+(([.s234c.installments[].interest] | add) - 2970 | fabs) <= 1.0
+((.s234c.total_interest) - 2970 | fabs) <= 1.0
+((.s234c.total_interest) - ([.s234c.installments[].interest] | add) | fabs) <= 1.0
+
+# relief legitimately available: whole CG tax paid within the installments due after it arose
+.s234c.cg_relief.condition_met == true
+(.s234c.cg_relief.whole_cg_tax_paid_after_arising) >= (.s234c.cg_relief.cg_tax)
+
+# pre-arising installments were NOT rescued by the 12%/36% safe-harbour bands (paid 0)
+.s234c.installments[0].safe_harbour_met == false and .s234c.installments[1].safe_harbour_met == false
+
+# method marker
+.s234c.method == "scaled_cutoff"

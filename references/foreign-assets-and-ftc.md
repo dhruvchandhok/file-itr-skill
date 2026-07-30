@@ -33,6 +33,7 @@ To claim credit for tax paid abroad (e.g. US withholding on dividends) under the
 2. Enter foreign income and tax in **Schedule FSI** and the relief in **Schedule TR**.
 3. FTC is the lower of the foreign tax paid and the Indian tax on that same income. It is further **capped at the DTAA treaty rate**: e.g. the India-US treaty caps dividend withholding at 25% for an individual, so tax withheld above the treaty rate is not creditable and must be recovered from the foreign jurisdiction, not India.
 4. Keep the foreign tax statement (e.g. Form 1042-S for US dividends) as proof.
+5. **FTC is per foreign account.** A taxpayer may hold foreign shares across several brokerage accounts (a current employer's RSU plan plus prior employers' accounts). Evaluate the Form 1042-S of *every* foreign account before concluding FTC is nil: one account carrying no US withholding does not mean another does not. The claimable FTC is the **sum of the per-account creditable amounts**, each account's credit computed as the three-way min in point 3. Never conclude nil from the current-employer account alone.
 
 **No Form 67 → FTC disallowed**, so Form 67 stays mandatory for the credit, even though it may now be furnished up to the end of the assessment year rather than by the return due date.
 

@@ -1,0 +1,10 @@
+SYNTHETIC TIS RENDER - fixtures/ais/case-prefill-os-interest/tis.txt
+SYNTHETIC: every figure below is invented. Taxpayer Information Summary, AY 2026-27 / FY 2025-26.
+
+PAN  AAAPZ1234Q   Name SYNTHETIC TAXPAYER   FY 2025-26
+
+CATEGORY                              PROCESSED VALUE   ACCEPTED VALUE
+Salary                               1400000           1400000
+Dividend                             27000             27000
+Interest from savings bank           8400              8400
+Interest from deposit                64600             64600

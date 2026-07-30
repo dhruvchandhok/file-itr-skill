@@ -1,0 +1,11 @@
+# SYNTHETIC fixture facts for case-mf-idcw-double-count. All values invented; no real prefill was read.
+# Scenario (reconciliation-and-filing.md other-sources reconciliation):
+#   Prefill scheduleOS.dividendGross = 50000 (D) ALREADY includes mutual-fund IDCW.
+#   A single s.194K income-from-units TDS row reports income_paid = 12000 (M), and M < D.
+#   The 194K income is a SUBSET already sitting inside the 50000, not a separate addition.
+#   Naive double-count would report 50000 + 12000 = 62000. Correct reported dividend = 50000.
+fy: "2025-26"
+ay: "2026-27"
+assessee_pan: AAAPZ1234Q
+inputs:
+  prefill: prefill.json

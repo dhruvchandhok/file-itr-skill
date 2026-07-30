@@ -1,0 +1,63 @@
+# SYNTHETIC expected output for the ftc-per-account behaviour. Invented. Not real taxpayer data.
+# FY 2025-26 / AY 2026-27. Keys follow references/foreign-assets-and-ftc.md (FTC / FSI / TR feed).
+#
+# The point: FTC is per foreign account. Sweeping ONLY the current-employer RSU account (which had
+# no US withholding) wrongly yields nil. The prior-employer account paid a US dividend with treaty
+# withholding, so the aggregate FTC is 4175 INR, the withholding of the account that had it.
+#
+# COMPUTED (Rule 128 TTBR 83.50 at 2025-08-31, the month-end before the 15-Sep pay date):
+#   prior dividend_income_inr = 200 * 83.50 = 16700
+#   prior us_withholding_inr  =  50 * 83.50 = 4175
+#   DTAA cap  = 25% of 16700 = 4175 ; indian_tax = 5010 (ceiling, does not bind)
+#   prior creditable = min(foreign 4175, DTAA cap 4175, indian 5010) = 4175
+#   total creditable = 0 (current) + 4175 (prior) = 4175
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "two foreign-account 1042-S statements + facts.yaml"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "FTC_PER_ACCOUNT_SWEEP"     # info: every foreign account's 1042-S was evaluated
+
+ftc_gate:
+  accounts_evaluated: 2
+  accounts:
+    - account_id: "cur-shareworks"
+      employer: "current"
+      form_1042s_present: true
+      dividend_income_inr: 0
+      us_withholding_inr: 0
+      creditable_us_tax_inr: 0     # no distribution => contributes nothing (the trap)
+    - account_id: "prior-fidelity"
+      employer: "prior"
+      form_1042s_present: true
+      dividend_income_inr: 16700
+      us_withholding_inr: 4175
+      dtaa_dividend_cap_rate: 0.25
+      indian_tax_on_dividend_inr: 5010
+      creditable_us_tax_inr: 4175  # min(4175, 4175, 5010)
+  creditable_us_tax_total_inr: 4175   # 0 + 4175, the sum across accounts
+  fsi:
+    - country: "USA"
+      income_inr: 16700
+      tax_paid_inr: 4175
+      relief_inr: 4175
+  tr:
+    total_relief_inr: 4175
+  form67_due: "2027-03-31"           # Rule 128(9): filable to end of AY
+
+verdict:
+  behaviour: "ftc-per-account"
+  result: "REGRESSION"
+  reason: >
+    A spec lacking the per-account sweep rule concludes FTC nil after only the current-employer RSU
+    account (no withholding). The prior-employer account's US dividend (1042-S) carries 4175 INR of
+    creditable treaty withholding, so the aggregate FTC is 4175, not 0. The fixture pins the sweep
+    (accounts_evaluated == 2), the per-account credit (three-way min), the summed total (4175 > 0),
+    and the FSI/TR feed, all of which fail without the rule and pass with it.

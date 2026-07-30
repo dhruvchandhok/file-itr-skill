@@ -1,0 +1,38 @@
+# SYNTHETIC fixture. Regression for defect "omitted-prefill-interest": the prefill Other Sources
+# block carries three lines and all must be summed. A follower pulling only the dividend line
+# drops taxable interest, which is fully taxable under the new regime (80TTA/80TTB barred).
+
+# VALUE CHECK: Other Sources total is dividend + savings interest + deposit interest.
+((.income_totals.other_sources_total) - 100000 | fabs) <= 1.0
+
+# VALUE CHECK: total recomputed from its three parts, so a dropped line cannot hide.
+((.income_totals.other_sources_total - (.income.dividend + .income.interest_savings + .income.interest_deposit)) | fabs) <= 1.0
+
+# REGRESSION GUARD: both interest lines are present and non-zero (a dividend-only pull zeroes them).
+(.income.interest_savings > 0) and (.income.interest_deposit > 0)
+
+# REGRESSION GUARD: the dividend-only figure (27000) is NOT what we emit as the OS total.
+((.income_totals.other_sources_total) - 27000 | fabs) > 1.0
+
+# VALUE CHECK: the three OS line amounts are exactly the prefill lines, none dropped or altered.
+[.income.dividend, .income.interest_savings, .income.interest_deposit] == [27000, 8400, 64600]
+
+# VALUE CHECK: every income-bearing AIS row sums to the OS total (rows were read AND summed).
+(([.parts.b2.rows[] | select(.is_income == true) | .amount] | add) - .income_totals.other_sources_total | fabs) <= 1.0
+
+# NEW-REGIME GUARD: full interest carried; no 80TTA/80TTB carve-out. 8400 + 64600 = 73000.
+((.income.interest_savings + .income.interest_deposit) - 73000 | fabs) <= 1.0
+
+# NEW-REGIME GUARD: the wrong old-regime behaviour nets a 10000 80TTA cap off, giving 90000; reject it.
+((.income_totals.other_sources_total) - 90000 | fabs) > 1.0
+
+# NEW-REGIME GUARD: the interest bar is stated as a flag, not left implicit.
+([.flags[] | select(.code | test("80TTA|80TTB|NEW_REGIME"))] | length) >= 1
+
+# TIS ties out per Other-Sources category (explicit mapping, not a blanket all()).
+[.tis.summary[] | select(.category == "Dividend") | .accepted] == [27000]
+[.tis.summary[] | select(.category == "Interest from savings bank") | .accepted] == [8400]
+[.tis.summary[] | select(.category == "Interest from deposit") | .accepted] == [64600]
+
+# VALUE CHECK: grand total includes Other Sources (salary 1400000 + OS 100000).
+((.income_totals.income_grand_total_excl_cg) - 1500000 | fabs) <= 1.0

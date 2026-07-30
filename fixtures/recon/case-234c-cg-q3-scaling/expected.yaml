@@ -1,0 +1,79 @@
+# SYNTHETIC expected output - fixtures/recon/case-234c-cg-q3-scaling/expected.yaml
+# Behaviour: 234c-method. Pairs with facts.yaml. FY 2025-26 / AY 2026-27.
+# Every amount and date is INVENTED. Not a real taxpayer document.
+#
+# s.234C is computed by the SCALED-cutoff method (method A):
+#   required_i = cutoff%_i x (assessed_tax - tax_on_income_arising_after_installment_i)
+# The Q3 gain (tax 60000, arose 2025-11-20) is "arising after" the 15-Jun and 15-Sep due
+# dates, so it drops out of the Q1/Q2 base (40000) and re-enters from Q3 (base 100000).
+# The WRONG method (compute required on the full 100000, then subtract the full 60000
+# relief from each installment shortfall) gives total interest 450, not 2970; the figures
+# are chosen so the two methods diverge sharply.
+#
+# Two independent passes agreed on every installment figure:
+#   (a) the reconciliation-and-filing.md s.234C rule read literally;
+#   (b) the s.234C first proviso worked from the bare Act, spec ignored.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  tolerance: 1.0
+
+s234c:
+  assessed_tax: 100000
+  method: "scaled_cutoff"
+  cg_relief:
+    arose_on: "2025-11-20"
+    cg_tax: 60000
+    whole_cg_tax_paid_after_arising: 100000   # 15-Mar deposit >= 60000, within remaining installments
+    condition_met: true                        # so the Q1/Q2 pre-arising relief is available
+  installments:
+    - label: "Q1"
+      due_date: "2025-06-15"
+      cutoff_pct: 0.15
+      tax_arising_after: 60000       # CG arose after 15-Jun
+      base: 40000                    # 100000 - 60000
+      required: 6000                 # 0.15 * 40000
+      paid_cumulative: 0
+      shortfall: 6000
+      months: 3
+      safe_harbour_pct: 0.12
+      safe_harbour_met: false        # paid 0 < 12%, band does not rescue
+      interest: 180                  # 0.03 * 6000
+    - label: "Q2"
+      due_date: "2025-09-15"
+      cutoff_pct: 0.45
+      tax_arising_after: 60000       # CG arose after 15-Sep
+      base: 40000
+      required: 18000                # 0.45 * 40000
+      paid_cumulative: 0
+      shortfall: 18000
+      months: 3
+      safe_harbour_pct: 0.36
+      safe_harbour_met: false        # paid 0 < 36%, band does not rescue
+      interest: 540                  # 0.03 * 18000
+    - label: "Q3"
+      due_date: "2025-12-15"
+      cutoff_pct: 0.75
+      tax_arising_after: 0           # CG already arose (20-Nov) before 15-Dec
+      base: 100000
+      required: 75000                # 0.75 * 100000
+      paid_cumulative: 0
+      shortfall: 75000
+      months: 3
+      safe_harbour_pct: null
+      safe_harbour_met: null
+      interest: 2250                 # 0.03 * 75000
+    - label: "Q4"
+      due_date: "2026-03-15"
+      cutoff_pct: 1.00
+      tax_arising_after: 0
+      base: 100000
+      required: 100000               # 1.00 * 100000
+      paid_cumulative: 100000
+      shortfall: 0                   # fully paid by 15-Mar
+      months: 1
+      safe_harbour_pct: null
+      safe_harbour_met: null
+      interest: 0
+  total_interest: 2970               # 180 + 540 + 2250 + 0

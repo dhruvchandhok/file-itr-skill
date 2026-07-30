@@ -1,0 +1,15 @@
+{
+  "_synthetic": "SYNTHETIC e-filing prefill excerpt. All PAN/TAN/amounts invented; no real prefill was read.",
+  "fy": "2025-26",
+  "ay": "2026-27",
+  "assessee_pan": "AAAPZ1234Q",
+  "scheduleOS": {
+    "dividendGross": 50000
+  },
+  "incomeDeductionsOthersInc": [
+    { "line": "dividend", "amount": 50000, "note": "complete dividend figure; already includes mutual-fund IDCW distributions" }
+  ],
+  "tdsOtherThanSalary": [
+    { "payer_tan": "MUMX12345Z", "section": "194K", "income_paid": 12000, "tax_deducted": 1200, "kind": "income-from-units (MF IDCW)" }
+  ]
+}
