@@ -1,0 +1,32 @@
+# SYNTHETIC facts - fixtures/recon/case-old-to-new-regime-no-10iea/facts.yaml
+# Behaviour under test: old-to-new-regime-no-10iea (fixture #20).
+# A non-business (salaried) individual filed AY 2025-26 under the OLD regime and now wants
+# the NEW regime for AY 2026-27. Since AY 2024-25 the NEW regime (s.115BAC(1A)) is the
+# DEFAULT. Form 10-IEA is an opt-OUT instrument required ONLY for a taxpayer WITH business
+# or professional income. A salaried filer simply picks the regime in the ITR itself, so
+# moving old -> new needs NO Form 10-IEA. Every PAN, name and amount is INVENTED, synthetic.
+_SYNTHETIC: true
+
+assessee:
+  name: "Assessee A"
+  pan: "AAAPZ1234Q"
+  has_business_or_professional_income: false   # salaried only -> 10-IEA machinery does not apply
+
+fy: "2025-26"
+target_ay: "2026-27"
+
+regime_history:
+  prior_ay: "2025-26"
+  prior_ay_regime: "old"                        # last year filed under OLD regime
+  prior_ay_form_10iea_filed: false             # non-business filer never needed one
+
+intended:
+  target_ay: "2026-27"
+  target_regime: "new"                          # wants to move INTO the default (new) regime
+
+# Context figures only (not the rule under test): the switch is rational because new-regime
+# tax is lower. Amounts INVENTED, round, synthetic.
+tax_context:
+  total_income_inr: 2000000
+  old_regime_tax_inr: 412500            # old regime, no deductions: 12500 + 100000 + 300000
+  new_regime_tax_inr: 200000            # new regime AY26-27: 20000 + 40000 + 60000 + 80000 (income > 12L, no 87A)

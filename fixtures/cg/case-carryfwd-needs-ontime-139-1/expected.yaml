@@ -1,0 +1,32 @@
+# SYNTHETIC ground truth - fixtures/cg/case-carryfwd-needs-ontime-139-1/expected.yaml
+# Behaviour: carryfwd-needs-ontime-139-1. Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# RULE: capital-loss carry-forward is permitted ONLY when the return is filed on or before the
+# 139(1) due date (section 80 / 139(3)). Here date_of_filing 2026-09-15 > due_date 2026-07-31,
+# so the return is BELATED and the Rs 2,00,000 unabsorbed STCL is FORFEITED:
+#   stcl_carried_forward = 0, forfeited_loss = 200000, eligible = false.
+#
+# A WRONG build that skips the filing-date gate carries the full 200000 forward (and/or marks
+# eligible = true). The checks on eligibility, carried-forward = 0, forfeited = full loss, and
+# the rule identity carried = (eligible ? loss : 0) all FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) section 139(3)/80 read literally: belated return -> no carry-forward of CG loss.
+#   (b) first principles: the loss must either be carried (eligible) or forfeited; it cannot
+#       vanish and reappear next year without an on-time filing.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+filing:
+  due_date_139_1: "2026-07-31"
+  date_of_filing: "2026-09-15"
+  filed_on_or_before_due_date: false   # 2026-09-15 > 2026-07-31 -> belated
+
+carry_forward:
+  unabsorbed_stcl: 200000              # the loss remaining after current-year set-off
+  eligible: false                      # tracks filed_on_or_before_due_date
+  stcl_carried_forward: 0              # belated -> forfeited, nothing carried to AY 2027-28
+  forfeited_loss: 200000              # the whole unabsorbed loss is lost

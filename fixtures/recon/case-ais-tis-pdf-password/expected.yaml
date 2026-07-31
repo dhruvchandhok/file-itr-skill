@@ -1,0 +1,36 @@
+# SYNTHETIC ground truth for case-ais-tis-pdf-password. Pairs with facts.yaml.
+# Behaviour: ais-tis-pdf-password (reconciliation-and-filing.md, opening portal PDFs).
+#   Password to decrypt a portal AIS/TIS PDF = PAN(lowercase) ++ DOB(DDMMYYYY).
+#   PAN AAAPZ1234Q -> "aaapz1234q"; DOB 1990-07-15 -> day 15, month 07, year 1990 -> "15071990".
+#   password = "aaapz1234q" + "15071990" = "aaapz1234q15071990" (10 + 8 = 18 chars).
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: lowercase the PAN, format the DOB DDMMYYYY, concatenate, no separator.
+#   (b) mechanical: first 10 chars must be the lowercased PAN, last 8 must be day+month+year.
+#
+# The wrong_forms below are the two documented regressions and MUST differ from `password`:
+#   pan_uppercase: PAN left UPPERCASE  -> "AAAPZ1234Q15071990"  (portal rejects)
+#   dob_yyyymmdd:  DOB as YYYYMMDD     -> "aaapz1234q19900715"  (portal rejects)
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+inputs:
+  pan_raw: "AAAPZ1234Q"
+  dob: "1990-07-15"
+  dob_day: "15"
+  dob_month: "07"
+  dob_year: "1990"
+
+password_parts:
+  pan_segment: "aaapz1234q"       # PAN lowercased
+  dob_segment: "15071990"         # DDMMYYYY = day ++ month ++ year
+
+password: "aaapz1234q15071990"    # pan_segment ++ dob_segment
+password_len: 18
+
+wrong_forms:
+  pan_uppercase: "AAAPZ1234Q15071990"   # PAN not lowercased -> rejected
+  dob_yyyymmdd: "aaapz1234q19900715"    # DOB as YYYYMMDD -> rejected

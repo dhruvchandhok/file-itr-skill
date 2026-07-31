@@ -25,7 +25,7 @@ Checklist:
 - [ ] Capital gains reconciled to broker/MF statements; brought-forward losses entered (Schedule CFL)
 - [ ] Foreign income in Schedule FSI; Schedule FA complete on calendar-year basis
 - [ ] If total income > ₹50L, Schedule AL complete: all assets at cost as on 31-Mar, foreign shares at cost (not the FA value), liabilities reduced by principal repaid (`schedule-al.md`)
-- [ ] Form 67 filed before the return; FTC in Schedule TR
+- [ ] Form 67 filed by the end of the AY (Rule 128(9), for 139(1) or belated 139(4) returns), before the FTC is processed; FTC in Schedule TR
 - [ ] Both regimes computed; lower one selected
 - [ ] Total tax − TDS = self-assessment tax paid (challan entered); 234B/C interest included
 
@@ -53,6 +53,50 @@ Moving an accrual date to a LATER quarter than the item's real date, so that a g
 ### Prefill Other Sources is a list, not a single number
 
 The e-filing prefill Other Sources block (`incomeDeductionsOthersInc`) carries several lines, typically: dividend, savings-bank interest, and term-deposit (and other) interest. Sum EVERY line into the Other Sources total. The dividend line alone is not the total; pulling only the dividend line silently drops taxable interest. Under the new regime 80TTA/80TTB is unavailable, so all interest is fully taxable and no interest line may be dropped, capped, or netted down.
+
+## Interest on an income-tax refund (s.244A) is taxable
+
+A refund itself is not income; the **interest on it u/s 244A is** Other Sources income, taxable in
+the **year of receipt**. AIS Part B4 reports only the **combined** figure (`REFUND AMOUNT` = principal
++ 244A interest) and never splits it (`ais-tis-parser.md` section 3.6, `REFUND_244A_UNSPLIT`).
+
+The **authoritative** 244A figure is the interest line itemised on the **s.143(1) intimation** for the
+year the refund was issued; take it from there when available. Only where no intimation is on hand,
+fall back to the estimate:
+
+    interest_244a ~= refund_received (AIS Part B4) - refund_claimed (prior-year ITR)
+
+This fallback is exact **only when the refund principal was not adjusted** at processing. If s.143(1)
+changed the refund principal (disallowance, extra credit), `received - claimed` mixes the principal
+delta with the interest and is wrong; use the intimation's interest line instead. Book the interest
+into `ScheduleOS.IntrstFrmIncmTaxRefund`, inside the `InterestGross` sub-total
+(`json-output-and-utility.md` B7). Omitting it under-states OS income and total income. Fixture:
+`fixtures/os/case-refund-interest-244a-taxable`.
+
+## When a return must still be filed
+
+The basic-exemption test is a **floor that only adds filing obligations, never removes one**:
+
+- **Foreign asset held by a resident (ROR) forces filing**, even when total income is below the
+  basic exemption. The trigger is the foreign-asset holding, not the income threshold. Fixture:
+  `fixtures/ftc/case-foreign-asset-forces-filing`.
+- **Nil-tax / refund / loss return.** When total income is **below the basic exemption**, slab tax
+  accrues only on the slice **above** the exemption, which is `0`, so tax on total income is nil and
+  the whole TDS is refundable. Still file: to claim the TDS refund **and** to carry losses forward
+  (an on-time return is required for the CG-loss carry-forward, `capital-gains.md`). A nil-tax
+  outcome does **not** extinguish the carry-forward. Fixture: `fixtures/recon/case-nil-tax-below-exemption`.
+
+## Old regime to new regime needs no Form 10-IEA (non-business filer)
+
+The **new regime u/s 115BAC(1A) is the DEFAULT** from AY 2024-25. **Form 10-IEA** is the mechanism to
+**opt OUT** of the default (choose old), and for a **business/profession filer only** to switch back.
+A salaried / non-business individual moving **into** the default new regime just selects it in the
+ITR and files **no Form 10-IEA**. Identity:
+
+    form_10iea_required = has_business_or_professional_income AND target_regime == "old"
+
+Demanding Form 10-IEA to move a salaried filer old to new is wrong and must not block the switch.
+Fixture: `fixtures/recon/case-old-to-new-regime-no-10iea`.
 
 ## Filing and verification
 

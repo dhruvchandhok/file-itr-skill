@@ -1,0 +1,32 @@
+# SYNTHETIC facts - fixtures/cg/case-lossremainsetoff-ties-to-cfl/facts.yaml
+# Behaviour under test: lossremainsetoff-ties-to-cfl (fixture #9).
+# Schedule CG CurrYrLosses.LossRemainSetOff (StclSetoff20Per / LtclSetOff12_5Per) is the current
+# year's capital loss that survives all intra-head and inter-head set-off and therefore MUST be
+# carried forward. Those exact per-category amounts MUST equal the current-AY carry-forward rows in
+# Schedule CFL. A build that leaves LossRemainSetOff = 0 while CFL still claims a non-zero carry
+# forward strands the loss: the CFL carry-forward has no matching source row in Schedule CG, an
+# inconsistency CPC disallows. AY 2026-27, ITR-2, post-Budget-2024 CG rates (STCG 20% / LTCG 12.5%).
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+assessee: "Assessee A"
+
+# Current-year capital gains by taxed category (post-23-Jul-2024 rates).
+short_term_20pct:
+  stcg_gain_inr: 100000       # STCG taxed at 20% realised this year
+  stcl_loss_inr: 300000       # STCL realised this year in the same 20% category
+  # net = 100000 - 300000 = -200000 -> a net STCL of 200000 remains, nothing to set it against.
+
+long_term_12_5pct:
+  ltcg_gain_inr: 50000        # LTCG taxed at 12.5% realised this year
+  ltcl_loss_inr: 200000       # LTCL realised this year in the same 12.5% category
+  # net = 50000 - 200000 = -150000 -> a net LTCL of 150000 remains (LTCL may NOT touch STCG).
+
+# No brought-forward losses and no other head income to absorb these, so both net losses are
+# carried forward in full to AY 2027-28 via Schedule CFL, and Schedule CG LossRemainSetOff must
+# report the same 200000 (STCL, 20%) and 150000 (LTCL, 12.5%).
+brought_forward_losses_inr: 0
+other_head_income_available_for_setoff_inr: 0

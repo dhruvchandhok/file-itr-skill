@@ -1,0 +1,47 @@
+# SYNTHETIC checks for case-dividend-accrual-excludes-reit - behaviour of the same name.
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a spec that folds the REIT/InvIT distributions INTO the DividendIncUs115BBDA
+# quarterly accrual makes the accrual sum to 150000 (== dividend_gross + business_trust_income)
+# instead of 90000 (== dividend_gross). Under that wrong spec the accrual-sum check, the
+# accrual-equals-remainder-outside-trust check, the accrual-strictly-below-(dividend+trust)
+# tooth, and the os_total-minus-accrual check all FAIL.
+
+# DividendGross is the ordinary equity dividend ONLY (a fold-in spec still keeps this 90000)
+((.schedule_os.dividend_gross) - (.schedule_os.ordinary_dividend) | fabs) <= 1.0
+((.schedule_os.dividend_gross) - 90000 | fabs) <= 1.0
+
+# business-trust income is exactly REIT + InvIT, and is NOT a dividend
+((.schedule_os.business_trust_income) - (.schedule_os.reit_distribution + .schedule_os.invit_distribution) | fabs) <= 1.0
+((.schedule_os.business_trust_income) - 60000 | fabs) <= 1.0
+
+# the accrual has four quarters, each a non-negative amount (length guard precedes the all)
+(([.schedule_os.dividend_accrual_quarters[]] | length) == 4) and ([.schedule_os.dividend_accrual_quarters[]] | all(. >= 0))
+
+# TOOTH: the quarterly accrual sums to the ordinary DividendGross (90000), NOT the over-summed
+# 150000 a REIT-inclusive accrual would produce
+(([.schedule_os.dividend_accrual_quarters[]] | add) - (.schedule_os.dividend_gross) | fabs) <= 1.0
+(([.schedule_os.dividend_accrual_quarters[]] | add) - 90000 | fabs) <= 1.0
+
+# TOOTH: the accrual is strictly BELOW dividend_gross + business_trust_income, i.e. it excludes
+# the REIT/InvIT slice (a fold-in spec makes accrual == dividend_gross + business_trust = 150000,
+# so the strict inequality becomes false)
+([.schedule_os.dividend_accrual_quarters[]] | add) < (.schedule_os.dividend_gross + .schedule_os.business_trust_income)
+
+# TOOTH: the accrual equals exactly the ordinary slice of the broker list, so the remainder of
+# the list (list_total - accrual) is the business-trust income (a fold-in spec makes the
+# remainder 0, not 60000)
+((.schedule_os.broker_dividend_list_total - ([.schedule_os.dividend_accrual_quarters[]] | add)) - (.schedule_os.business_trust_income) | fabs) <= 1.0
+
+# TOOTH: what sits in OS beyond the dividend accrual is business_trust + interest (70000); a
+# REIT-inclusive accrual would swallow the 60000 and leave only interest (10000)
+((.schedule_os.os_total - ([.schedule_os.dividend_accrual_quarters[]] | add)) - (.schedule_os.business_trust_income + .schedule_os.interest_gross) | fabs) <= 1.0
+
+# OS total sums the three distinct buckets once each
+((.schedule_os.os_total) - (.schedule_os.dividend_gross + .schedule_os.business_trust_income + .schedule_os.interest_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 160000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total, and gross total ties to salary + OS
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - 860000 | fabs) <= 1.0
+((.partb_ti.total_income) - 860000 | fabs) <= 1.0

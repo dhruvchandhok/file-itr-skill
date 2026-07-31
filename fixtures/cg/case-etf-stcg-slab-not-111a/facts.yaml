@@ -1,0 +1,31 @@
+# SYNTHETIC facts - fixtures/cg/case-etf-stcg-slab-not-111a/facts.yaml
+# Behaviour under test: etf-stcg-slab-not-111a.
+# Short-term capital gain on a SILVER / GOLD ETF is a NON-EQUITY unit (no STT on a
+# recognised-exchange equity delivery basis for s.111A), so its STCG is taxed at the
+# assessee's SLAB rate under Schedule CG "SaleOnOtherAssets" (STCG applicable rate),
+# NOT under s.111A (special rate, ITR code "1A", 20% for AY 2026-27).
+# A build that files the ETF STCG under 111A code 1A parks 80000 in the special-rate
+# 111A bucket and taxes it at 20% (16000) instead of the 30% slab (24000), understating
+# tax and mis-classifying the head. Assessee A, PAN AAAPZ1234Q. AY 2026-27, new regime.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+assessee: "Assessee A"
+pan: "AAAPZ1234Q"
+target_ay: "2026-27"
+fy: "2025-26"
+regime: "new"
+
+salary_income_inr: 2600000            # top slice above 24L, so the ETF gain is genuinely in the 30% band
+
+capital_gains:
+  # Genuine STT-paid equity STCG: correctly s.111A special rate (code 1A), 20%.
+  equity_stcg_111a_inr: 60000
+  # SILVER ETF (SAMPLE): non-equity fund unit, STCG taxed at SLAB, head SaleOnOtherAssets.
+  silver_etf_stcg_inr: 80000
+  silver_etf_name: "SILVER ETF (SAMPLE)"
+
+# Assessee's marginal slab rate on the top rupee (new regime, income > 24L).
+marginal_slab_rate_pct: 30
+# Statutory s.111A rate for AY 2026-27.
+section_111a_rate_pct: 20

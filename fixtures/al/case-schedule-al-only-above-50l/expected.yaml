@@ -1,0 +1,58 @@
+# SYNTHETIC expected output for the schedule-al-only-above-50l behaviour. Invented. Not real data.
+# FY 2025-26 / AY 2026-27. Keys follow references/schedule-al.md. Pairs with facts.yaml.
+#
+# The single point under test:
+#   Total income 4800000 < 5000000 (Rs 50L) => Schedule AL is NOT required and is OMITTED ENTIRELY.
+#   The income threshold is the ONLY trigger. Holding foreign assets (Schedule FA filed) and owning
+#   an 80L movable portfolio / 1.2Cr flat do NOT trigger AL. trigger_reasons is therefore empty and
+#   the movable / immovable / liabilities schedules are absent (empty).
+#
+# The figures are chosen so the correct rule (required=false, omitted, no schedules) and the two
+# naive errors diverge sharply:
+#   (a) a spec that demands AL for a sub-50L return would set required=true / triggered=true.
+#   (b) a spec that adds a second, non-income trigger (foreign assets, or asset value > 50L) would
+#       populate trigger_reasons and set required=true even though total income is below 50L.
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "total income vs Rs 50L AL gate (facts.yaml)"
+  tolerance: 1.0
+
+blocking: []
+
+flags: []                                   # no SCHEDULE_AL_TRIGGERED flag: income is below the gate
+
+# Echo of the red-herring profile, so checks can assert AL stays off DESPITE these being present.
+assessee:
+  foreign_assets_held: true
+  movable_assets_market_value_inr: 8000000
+  immovable_assets_cost_inr: 12000000
+
+schedule_al:
+  required: false                           # total income 4800000 < 5000000, so AL is not required
+  triggered: false
+  omitted: true                             # Schedule AL is left out of the return entirely
+  total_income_inr: 4800000
+  threshold_inr: 5000000
+  trigger_reasons: []                       # the ONLY possible trigger (income > 50L) did not fire
+  reporting_basis: null                     # no AL filed => no reporting basis
+  as_on: null
+  immovable: []                             # no AL schedule => empty
+  movable: []
+  liabilities: []
+
+verdict:
+  behaviour: "schedule-al-only-above-50l"
+  result: "REGRESSION"
+  reason: >
+    Schedule AL is required only when total income exceeds Rs 50 lakh, and income is the sole
+    trigger. Here total income is 4800000, below the 5000000 threshold, so the correct return omits
+    Schedule AL entirely: required=false, triggered=false, trigger_reasons empty, and the movable /
+    immovable / liabilities lists absent. Two wrong specs fail the checks: (a) one that demands AL
+    for a sub-50L return sets required/triggered true; (b) one that adds a second non-income trigger
+    (foreign_assets_held, or the 80L movable value exceeding the threshold) populates trigger_reasons
+    and sets required true. The fixture pins the income-only biconditional and the empty schedules,
+    so each error trips a check.

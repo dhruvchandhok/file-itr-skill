@@ -1,0 +1,40 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: a RESIDENT (ROR) who holds ANY foreign asset must file a return
+# EVEN IF total income is below the basic exemption limit (references/foreign-assets-and-ftc.md,
+# mandatory-filing condition of the fourth proviso to s.139(1), which requires a resident holding
+# foreign assets to file regardless of income; the seventh proviso is the separate high-value-transaction trigger).
+# Here total income (200000) sits BELOW the basic exemption (400000, AY 2026-27 new regime), so an
+# income test alone would say "no filing needed" -- but the resident holds a foreign equity holding, which by
+# itself forces the return. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+meta:
+  pan: "AAAPZ1234Q"
+  assessee: "Assessee A"
+
+# Only a Resident (ROR here) is caught by the foreign-asset filing trigger. NR/RNOR differ.
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "s.6 days-in-India worksheet"
+
+# Total income is deliberately BELOW the basic exemption limit for the new regime slab.
+income:
+  basic_exemption_limit_inr: 400000
+  total_income_inr: 200000            # 200000 below exemption -> zero tax, income test says "skip"
+
+# The resident holds a foreign asset. Presence of ANY foreign asset is the filing trigger,
+# independent of income level and independent of whether it produced income this year.
+foreign_assets:
+  - account_id: fa-sample-co
+    kind: foreign_equity
+    entity: "SAMPLE FOREIGN CO INC"
+    peak_value_inr: 800000
+    income_this_year_inr: 0           # produced NO income this year; asset alone still triggers
+    state: present
+    provenance: evidence
+    evidence_ref: "broker year-end statement (CY2025)"

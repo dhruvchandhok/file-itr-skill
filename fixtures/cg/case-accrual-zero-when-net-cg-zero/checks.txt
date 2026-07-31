@@ -1,0 +1,43 @@
+# SYNTHETIC checks for case-accrual-zero-when-net-cg-zero - behaviour "accrual-zero-when-net-cg-zero".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a spec that accrues the GROSS gain quarter-wise (sums 400000 / 100000) while
+# net taxable CG is 0 fails the "quarters sum == net bucket (0)", the "every quarter is 0", and the
+# "quarters sum strictly != gross" checks below.
+
+# exactly two rate categories, in order (guards every comprehension below against empty-collection vacuity)
+(.cg_categories | length) == 2
+[.cg_categories[].code] == ["STCG20","LTCG112A"]
+
+# NET BUCKET IDENTITY: net_bfla_bucket == gross - intra_head_setoff - exemption for every category
+(.cg_categories | length) == 2 and ([.cg_categories[] | ((.net_bfla_bucket) - (.gross_gain - .intra_head_setoff - .exemption) | fabs) <= 1.0] | all)
+
+# PRECONDITION of the rule: every net special-rate CG bucket is 0 after set-off / exemption
+(.cg_categories | length) == 2 and ([.cg_categories[] | ((.net_bfla_bucket) | fabs) <= 1.0] | all)
+
+# each category has exactly the 5 ITR-2 date-range buckets
+(.cg_categories | length) == 2 and ([.cg_categories[] | (.accrual_quarters | length) == 5] | all)
+
+# THE POINT: each category's accrual quarters SUM to its NET BFLA bucket, which is 0
+(.cg_categories | length) == 2 and ([.cg_categories[] | (([.accrual_quarters[]] | add) - .net_bfla_bucket | fabs) <= 1.0] | all)
+(.cg_categories | length) == 2 and ([.cg_categories[] | (([.accrual_quarters[]] | add | fabs) <= 1.0)] | all)
+
+# THE POINT (tighter): every individual quarter across both categories is 0 (10 buckets, all zero)
+(.cg_categories | length) == 2 and ([.cg_categories[] | .accrual_quarters[] | (fabs <= 1.0)] | all)
+
+# REGRESSION TEETH: each category's accrual sum is strictly NOT the gross gain (a gross-fill spec ties here)
+(.cg_categories | length) == 2 and ([.cg_categories[] | (([.accrual_quarters[]] | add) - .gross_gain | fabs) > 1.0] | all)
+
+# STCG-20% concrete: gross 400000 fully set off, net 0, quarters sum 0
+((.cg_categories[0].gross_gain) - 400000 | fabs) <= 1.0
+((.cg_categories[0].net_bfla_bucket) | fabs) <= 1.0
+(([.cg_categories[0].accrual_quarters[]] | add | fabs)) <= 1.0
+
+# LTCG-112A concrete: gross 100000 fully exempt, net 0, quarters sum 0
+((.cg_categories[1].gross_gain) - 100000 | fabs) <= 1.0
+((.cg_categories[1].exemption) - 100000 | fabs) <= 1.0
+((.cg_categories[1].net_bfla_bucket) | fabs) <= 1.0
+(([.cg_categories[1].accrual_quarters[]] | add | fabs)) <= 1.0
+
+# no 234C anywhere: total net special-rate CG and the 234C interest are both 0
+((.summary.total_net_special_cg) | fabs) <= 1.0
+((.summary.interest_234c) | fabs) <= 1.0

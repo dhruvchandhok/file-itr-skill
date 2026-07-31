@@ -1,0 +1,41 @@
+# SYNTHETIC ground truth - fixtures/os/case-business-trust-in-intrstfrmothers/expected.yaml
+# Models the ScheduleOS + TDS + PartB-TI slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: business-trust-in-intrstfrmothers. Amounts INVENTED. AY 2026-27.
+#
+# The 194LBA business-trust interest 80000 is placed in the utility-read IntrstFrmOthers field
+# (intrst_frm_others = 80000) and the bare AnyOtherIncome scalar is left 0. Interest reaching
+# taxable OS = 80000 (business trust) + 20000 (savings) = 100000, OS total 100000, and PartB-TI
+# total income includes it. The 194LBA TDS 8000 sits against the same 80000 now inside OS.
+#
+# A WRONG spec that parks the 80000 in a bare AnyOtherIncome scalar: the utility ignores it, so
+# intrst_frm_others stays 0, any_other_income = 80000, OS total = 20000, total income drops by
+# 80000, yet the 194LBA TDS 8000 still claims credit on income no longer in the total -> the
+# credit-without-income inconsistency CPC disallows.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: 194LBA interest into IntrstFrmOthers; AnyOtherIncome stays 0.
+#   (b) first principles: every rupee on which TDS credit is claimed must survive into total
+#       income, else the return is internally inconsistent.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_os:
+  intrst_frm_others: 80000            # 194LBA business-trust interest, utility-read OS field
+  savings_interest: 20000
+  any_other_income: 0                 # bare scalar left empty; business-trust income NOT parked here
+  interest_gross: 100000              # intrst_frm_others + savings_interest, the OS income actually read
+  os_total: 100000                    # interest_gross (only OS heads here)
+
+tds:
+  section: "194LBA"
+  business_trust_tds: 8000
+  tds_income_base: 80000              # income against which 194LBA TDS is claimed; equals the OS slice
+
+partb_ti:
+  salary: 1200000
+  income_from_os: 100000
+  gross_total_income: 1300000         # salary + os
+  total_income: 1300000

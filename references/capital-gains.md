@@ -27,10 +27,43 @@ Foreign-listed shares are treated as **unlisted** for Indian tax (no STT), so 11
 - Foreign-currency cost and sale must be converted per the prescribed SBI TT buying rate on the relevant dates (telegraphic transfer buying rate on the last day of the month preceding the transaction, per Rule 115 / CG rules — verify current-year rule).
 - The same foreign shares are **also** reported in Schedule FA (holding) — see `foreign-assets-and-ftc.md`.
 
+## Classification traps (rate follows the asset, not the wrapper)
+
+- **ETF STCG is slab-rate, not s.111A.** s.111A/112A apply only to **STT-paid equity shares and
+  equity-oriented fund units**. A silver / gold / commodity / debt **ETF is not equity-oriented**,
+  so its STCG is filed under Schedule CG `SaleOnOtherAssets` at the **normal slab rate**, never in
+  the 111A special-rate bucket (code 1A). Mis-filing an ETF STCG as 111A taxes it at 20% instead of
+  slab and mis-declares the head. Fixture: `fixtures/cg/case-etf-stcg-slab-not-111a`.
+- **A listed REIT / InvIT unit LTCG is s.112A.** A unit of a business trust that is STT-paid and
+  long-term is a qualifying **112A** asset: its LTCG lands in the 112A bucket, shares the single
+  ₹1.25L annual exemption, and is taxed at 12.5%. Do not route it to the s.112 other-assets bucket
+  (which has no ₹1.25L exemption). Fixture: `fixtures/cg/case-reit-unit-ltcg-in-112a`.
+
 ## Set-off and carry-forward
 
-- **STCL** sets off against STCG or LTCG. **LTCL** sets off against LTCG only.
-- Unabsorbed capital losses carry forward **8 assessment years** (return must be filed by the due date to carry forward).
+Set-off is intra-head under s.70/74 and keys on the **holding period, never on the tax rate**:
+
+- **STCL** sets off against **both STCG and LTCG**. A leftover STCL after absorbing STCG spills into
+  LTCG. Because set-off is by holding period not rate, a 20% equity STCL validly offsets a
+  slab-rate (non-equity ETF) STCG; the differing rates are irrelevant. Fixtures:
+  `fixtures/cg/case-stcl-against-stcg-and-ltcg`, `fixtures/cg/case-stcl-sets-off-slab-stcg-first`.
+- **LTCL** sets off against **LTCG only**. It never reaches STCG, salary, or other sources. STCG and
+  salary must read identically to a world where the LTCL did not exist. Fixture:
+  `fixtures/cg/case-ltcl-only-against-ltcg`.
+- **Residual after set-off carries forward** by category (STCL and LTCL kept apart). Conservation:
+  `gross_loss = loss_used_this_year + loss_carried_forward` per loss type; no rupee vanishes.
+  Fixture: `fixtures/cg/case-residual-stcl-ltcl-carry-forward`.
+- **A consolidated Schedule112A row with a net negative Balance is a valid 112A LTCL** and is the
+  source of the CFL carry forward; never clamp it to `0`. The `LossRemainSetOff` fields in Schedule
+  CG must equal the Schedule CFL current-AY carry forward per category (`json-output-and-utility.md`
+  B9). Fixtures: `fixtures/cg/case-consolidated-112a-row-loss-ok`,
+  `fixtures/cg/case-lossremainsetoff-ties-to-cfl`.
+- Unabsorbed capital losses carry forward **8 assessment years**: keep a loss when
+  `assessment_year_age <= 8`, drop it when the age exceeds 8 (the 8th year is still allowed). Fixture:
+  `fixtures/cg/case-capital-loss-8yr-aging`.
+- **Carry-forward requires an on-time return.** The return must be filed **on or before the s.139(1)
+  due date** (s.80 / s.139(3)). A **belated** return **forfeits** the unabsorbed capital loss
+  entirely: carried-forward = 0. Fixture: `fixtures/cg/case-carryfwd-needs-ontime-139-1`.
 - Pull brought-forward losses from **last year's ITR** and enter in Schedule CFL. This is the "use old ITR to get old assets" step.
 
 ## Reconciliation

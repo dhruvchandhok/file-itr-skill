@@ -1,0 +1,39 @@
+# SYNTHETIC facts - fixtures/os/case-26as-authoritative-over-ais-rounding/facts.yaml
+# Behaviour under test: 26as-authoritative-over-ais-rounding.
+# A resident holds units of a business trust (SAMPLE REIT TRUST). The trust distributes
+# interest income taxable in the unitholder's hands under Head "Income from Other Sources",
+# with tax deducted under s.194LBA (TDS section code 4BA1).
+# AIS reports the distribution PER ROW (each payout rounded to the nearest rupee); the six
+# rounded rows sum to 250004. Form 26AS carries the deductor's authoritative aggregate 250000.
+# The two disagree ONLY by accumulated per-row rounding.
+# RULE: for the 194LBA taxable amount, Form 26AS is AUTHORITATIVE over the AIS per-row sum.
+# The return MUST offer 250000 (the 26AS figure), NOT the AIS rounded sum 250004. Likewise the
+# TDS credit follows 26AS (25000), NOT the AIS per-row TDS sum (25004).
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+deductor:
+  name: "SAMPLE REIT TRUST"
+  tan: "MUMX12345Z"
+
+assessee_pan: "BBBPY5678R"
+
+# s.194LBA business-trust distribution as it appears in AIS (per-row, each rounded)
+ais_194lba:
+  tds_section_code: "4BA1"                 # s.194LBA maps to TDS section code 4BA1
+  # Six payout rows; each is the AIS-rounded rupee figure for that distribution.
+  distribution_rows_inr: [41667, 41667, 41667, 41667, 41667, 41669]  # sum = 250004
+  reported_total_inr: 250004               # AIS aggregate = sum of its own rounded rows
+  tds_total_inr: 25004                     # AIS per-row TDS aggregate
+
+# Same s.194LBA distribution as it appears in Form 26AS (deductor's authoritative aggregate)
+form_26as_194lba:
+  tds_section_code: "4BA1"
+  income_inr: 250000                       # AUTHORITATIVE gross on which tax was deducted
+  tds_inr: 25000                           # 10% of 250000
+
+other_sources:
+  interest_inr: 20000                      # savings + FD interest (fully taxable, new regime)

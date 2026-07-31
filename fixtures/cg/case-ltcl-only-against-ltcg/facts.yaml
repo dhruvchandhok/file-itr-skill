@@ -1,0 +1,26 @@
+# SYNTHETIC facts - fixtures/cg/case-ltcl-only-against-ltcg/facts.yaml
+# Behaviour under test: ltcl-only-against-ltcg.
+# A long-term capital LOSS can be set off ONLY against long-term capital GAIN. It can never be
+# set off against short-term capital gain (STCG), salary, or any other head. Any LTCL left after
+# it exhausts the available LTCG is CARRIED FORWARD as an LTCL; it does not touch STCG or salary.
+#
+# Scenario: resident individual, AY 2026-27, has salary, a fresh STCG (111A), a smaller LTCG
+# (112A), and a large long-term capital loss from another long-term asset. The LTCL (400000)
+# absorbs the LTCG (150000) to zero, and the remaining 250000 must carry forward, NOT reduce
+# the 200000 STCG or the 1200000 salary.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+salary_income_inr: 1200000
+
+capital_gains:
+  # Short-term equity gain (111A), fully taxable at 20%; LTCL must NOT touch it.
+  stcg_111a_gain_inr: 200000
+  # Long-term equity gain (112A) available to absorb the long-term loss.
+  ltcg_112a_gain_inr: 150000
+  # Long-term capital loss from a separate long-term asset (e.g. long-held land/debt-MF).
+  # Available only for set-off against LTCG; any excess carries forward.
+  ltcl_long_term_loss_inr: 400000

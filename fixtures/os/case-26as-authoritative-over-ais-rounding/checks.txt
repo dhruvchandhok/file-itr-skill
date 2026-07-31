@@ -1,0 +1,43 @@
+# SYNTHETIC checks for case-26as-authoritative-over-ais-rounding - behaviour
+# "26as-authoritative-over-ais-rounding". One jq boolean per line, each preceded by what it guards.
+# Money uses ((.path) - N | fabs) <= 1.0.
+#
+# Regression tooth: a spec that uses the AIS per-row sum (250004 income, 25004 TDS) over the Form
+# 26AS figure (250000 / 25000) when they differ. Under that spec taxable_194lba = 250004 and
+# tds_credit = 25004, so the "taxable == 26AS", "tds_credit == 26AS", "taxable tracks 26AS not AIS",
+# "credit tracks 26AS not AIS", the OS-income and os_total, and the TDS2 gross checks all FAIL.
+
+# NON-VACUITY GUARD: AIS and 26AS genuinely disagree by more than the money tolerance, so a check
+# that follows one and not the other is actually discriminating (rounding gap is real, not 0).
+((.ais_194lba.total_194lba) - (.form_26as_194lba.income_194lba) | fabs) > 1.0
+((.ais_194lba.tds_194lba) - (.form_26as_194lba.tds_194lba) | fabs) > 1.0
+
+# RULE: the 194LBA taxable amount is the Form 26AS figure.
+((.taxable_194lba) - (.form_26as_194lba.income_194lba) | fabs) <= 1.0
+((.taxable_194lba) - 250000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: taxable does NOT track the AIS per-row sum (an AIS-driven spec gives 250004).
+((.taxable_194lba) - (.ais_194lba.total_194lba) | fabs) > 1.0
+
+# RULE: the TDS credit is the Form 26AS figure, not the AIS per-row TDS sum.
+((.tds_credit) - (.form_26as_194lba.tds_194lba) | fabs) <= 1.0
+((.tds_credit) - 25000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: the credit does NOT track the AIS per-row TDS sum (an AIS-driven spec gives 25004).
+((.tds_credit) - (.ais_194lba.tds_194lba) | fabs) > 1.0
+
+# AIS aggregate is self-consistent: its reported total ties to the sum of its own rounded rows
+# (so 250004 is a legitimate AIS figure, not a typo the tooth could exploit).
+(.ais_194lba.distribution_rows | length) == 6
+(([.ais_194lba.distribution_rows[]] | add) - (.ais_194lba.total_194lba) | fabs) <= 1.0
+
+# Schedule OS offers the 26AS taxable amount, not the AIS sum.
+((.schedule_os.income_194lba) - (.taxable_194lba) | fabs) <= 1.0
+((.schedule_os.income_194lba) - (.form_26as_194lba.income_194lba) | fabs) <= 1.0
+((.schedule_os.os_total) - (.schedule_os.income_194lba + .schedule_os.other_interest) | fabs) <= 1.0
+((.schedule_os.os_total) - 270000 | fabs) <= 1.0
+
+# Schedule-TDS2 gross ("Amount on which tax deducted") ties to the OS income offered (26AS figure),
+# and the TDS claimed equals the resolved credit.
+((.schedule_tds2.gross_amount) - (.schedule_os.income_194lba) | fabs) <= 1.0
+((.schedule_tds2.tds_claimed) - (.tds_credit) | fabs) <= 1.0

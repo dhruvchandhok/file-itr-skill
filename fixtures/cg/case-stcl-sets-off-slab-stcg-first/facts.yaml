@@ -1,0 +1,33 @@
+# SYNTHETIC facts - fixtures/cg/case-stcl-sets-off-slab-stcg-first/facts.yaml
+# Behaviour under test: stcl-sets-off-slab-stcg-first.
+# A short-term capital LOSS on listed equity (s.111A, 20% rate) can be set off against a
+# short-term capital GAIN on a NON-equity asset (a Silver ETF, taxed at SLAB rate). Inter-head
+# / intra-head set-off is governed by s.70/74 by HOLDING-PERIOD NATURE (both are short-term),
+# NOT by the tax rate. A build that refuses the set-off because 20% != slab is WRONG: it leaves
+# the slab STCG un-reduced and carries the equity STCL forward that should have been absorbed now.
+# FY 2025-26 / AY 2026-27. Assessee PAN AAAPZ1234Q. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+assessee_pan: "AAAPZ1234Q"
+
+capital_gains:
+  # Short-term LOSS on listed equity shares -> s.111A bucket (20% rate on gains).
+  stcg_111a_equity:
+    security: "SAMPLE EQUITY LTD"
+    holding: "short_term"
+    buy_value_inr: 300000
+    sell_value_inr: 200000
+    realized_inr: -100000        # a 100000 short-term loss
+
+  # Short-term GAIN on a Silver ETF -> NON-equity, taxed at SLAB rate (not 111A).
+  stcg_slab_silveretf:
+    security: "SILVER ETF (SAMPLE)"
+    holding: "short_term"
+    buy_value_inr: 250000
+    sell_value_inr: 400000
+    realized_inr: 150000         # a 150000 short-term gain, slab-taxed
+
+# Rule: the 100000 equity STCL sets off against the 150000 slab STCG (both short-term),
+# leaving 50000 slab STCG taxable and NOTHING carried forward.

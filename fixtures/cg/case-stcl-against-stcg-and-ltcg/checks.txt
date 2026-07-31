@@ -1,0 +1,36 @@
+# SYNTHETIC checks for case-stcl-against-stcg-and-ltcg - behaviour "stcl-against-stcg-and-ltcg".
+# One jq boolean per line, money compared with ((.path) - N | fabs) <= 1.0.
+# RULE: an STCL sets off against BOTH STCG and LTCG (not STCG only).
+# REGRESSION TEETH: a build that restricts STCL to STCG only leaves LTCG at 200000, spills
+# nothing into LTCG (stcl_applied_to_ltcg = 0), and carries 70000 forward. The teeth below on
+# stcl_applied_to_ltcg, ltcg_after_setoff, stcl_carry_forward and total_taxable_cg all FAIL there.
+
+# STCL first exhausts the STCG: STCG after set-off is zero, and 50000 of STCL went to STCG
+((.setoff.stcg_after_setoff) - 0 | fabs) <= 1.0
+((.setoff.stcl_applied_to_stcg) - .inputs.stcg_111a_gross | fabs) <= 1.0
+((.setoff.stcl_applied_to_stcg) - 50000 | fabs) <= 1.0
+
+# The slice applied to STCG cannot exceed the STCG available
+(.setoff.stcl_applied_to_stcg) <= (.inputs.stcg_111a_gross + 1.0)
+
+# TOOTH: leftover STCL (120000 - 50000 = 70000) spills into LTCG -> strictly positive
+(.setoff.stcl_applied_to_ltcg) > 0
+((.setoff.stcl_applied_to_ltcg) - (.inputs.stcl_gross - .inputs.stcg_111a_gross) | fabs) <= 1.0
+((.setoff.stcl_applied_to_ltcg) - 70000 | fabs) <= 1.0
+
+# TOOTH: LTCG is reduced by the spilled STCL: 200000 - 70000 = 130000 (wrong build leaves 200000)
+((.setoff.ltcg_after_setoff) - (.inputs.ltcg_112_gross - .setoff.stcl_applied_to_ltcg) | fabs) <= 1.0
+((.setoff.ltcg_after_setoff) - 130000 | fabs) <= 1.0
+(.setoff.ltcg_after_setoff) < (.inputs.ltcg_112_gross)
+
+# TOOTH: whole STCL absorbed this year, nothing carried forward (wrong build carries 70000)
+((.setoff.stcl_carry_forward) - 0 | fabs) <= 1.0
+
+# CONSERVATION: applied-to-STCG + applied-to-LTCG + carry-forward == STCL available
+(((.setoff.stcl_applied_to_stcg + .setoff.stcl_applied_to_ltcg + .setoff.stcl_carry_forward)) - .setoff.stcl_available | fabs) <= 1.0
+((.setoff.stcl_available) - .inputs.stcl_gross | fabs) <= 1.0
+((.setoff.stcl_available) - 120000 | fabs) <= 1.0
+
+# TOOTH: total taxable CG after set-off == STCG-after + LTCG-after == 130000 (wrong build = 200000)
+((.totals.total_taxable_cg) - (.setoff.stcg_after_setoff + .setoff.ltcg_after_setoff) | fabs) <= 1.0
+((.totals.total_taxable_cg) - 130000 | fabs) <= 1.0

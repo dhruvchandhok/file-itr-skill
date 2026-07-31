@@ -16,6 +16,12 @@ triggers it; at or below, the schedule is omitted. See `itr-form-selection.md`.
 
 The gate is independent of regime and of whether ITR-2 is otherwise required.
 
+**The ₹50L total-income test is the SOLE trigger.** Nothing else pulls Schedule AL in: holding
+foreign assets (Schedule FA filed), or owning assets worth more than ₹50L, does **not** trigger AL
+on its own. At or below ₹50L total income the schedule is **omitted entirely** and its movable /
+immovable / liability blocks are absent, however large the asset base. Adding a second, non-income
+trigger is a filing error. Fixture: `fixtures/al/case-schedule-al-only-above-50l`.
+
 ## What is reported, and on what basis
 
 Report **all** assets, Indian and foreign, plus the liabilities related to them:

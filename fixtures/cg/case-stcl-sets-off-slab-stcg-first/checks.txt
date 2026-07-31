@@ -1,0 +1,37 @@
+# SYNTHETIC checks for case-stcl-sets-off-slab-stcg-first - behaviour "stcl-sets-off-slab-stcg-first".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# THE RULE: a short-term equity loss (s.111A, 20%) sets off a short-term Silver-ETF gain (slab rate);
+# set-off is by holding-period nature, not by rate. THE WRONG BUILD refuses the cross-rate set-off,
+# leaving stcl_applied_to_stcg_slab = 0, slab STCG = 150000, and STCL 100000 carried forward. The
+# tooth checks (applied amount, slab-after, taxable slab, carry-forward, total base) FAIL there.
+
+# THE RULE / TOOTH: the 20% equity STCL is actually applied against the slab STCG (a refusal leaves 0)
+((.setoff.stcl_applied_to_stcg_slab) - 100000.00 | fabs) <= 1.0
+# TOOTH: the applied amount is strictly positive - a rate-based refusal leaves it exactly 0
+(.setoff.stcl_applied_to_stcg_slab) > 0
+
+# the applied set-off equals the full equity STCL magnitude (loss <= slab gain, so fully used)
+((.setoff.stcl_applied_to_stcg_slab) - (.buckets.stcg_111a_gross_loss) | fabs) <= 1.0
+
+# TOOTH: slab STCG after set-off == gross slab gain minus the applied loss (== 50000, not 150000)
+((.setoff.stcg_slab_after_setoff) - (.buckets.stcg_slab_gross_gain - .setoff.stcl_applied_to_stcg_slab) | fabs) <= 1.0
+((.setoff.stcg_slab_after_setoff) - 50000.00 | fabs) <= 1.0
+
+# TOOTH: Schedule-CG taxable slab STCG is the reduced 50000 (a refusal keeps 150000)
+((.schedule_cg.stcg_slab.gain_taxable) - 50000.00 | fabs) <= 1.0
+
+# TOOTH: no STCL carried forward - the loss was absorbed in-year (a refusal carries 100000)
+((.schedule_cfl.stcl_carry_forward) - 0.00 | fabs) <= 1.0
+
+# the loss is fully consumed this year, nothing left over
+((.setoff.stcl_remaining) - 0.00 | fabs) <= 1.0
+
+# set-off crosses differing rates: 111A is 0.20 while the slab bucket is "slab", yet the net still happened
+(.schedule_cg.stcg_111a.rate == 0.20 and .schedule_cg.stcg_slab.rate == "slab")
+
+# TOOTH: total short-term taxable base after set-off == 0 (111A) + 50000 (slab) == 50000
+((.setoff.stcg_111a_after_setoff + .setoff.stcg_slab_after_setoff) - 50000.00 | fabs) <= 1.0
+((.total_st_taxable_after_setoff) - (.setoff.stcg_111a_after_setoff + .setoff.stcg_slab_after_setoff) | fabs) <= 1.0
+
+# CONSERVATION: gross slab gain minus gross equity loss == net short-term taxable base (150000-100000=50000)
+((.buckets.stcg_slab_gross_gain - .buckets.stcg_111a_gross_loss) - (.setoff.stcg_111a_after_setoff + .setoff.stcg_slab_after_setoff) | fabs) <= 1.0

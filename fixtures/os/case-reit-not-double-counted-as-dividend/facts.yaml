@@ -1,0 +1,30 @@
+# SYNTHETIC facts - fixtures/os/case-reit-not-double-counted-as-dividend/facts.yaml
+# Behaviour under test: reit-not-double-counted-as-dividend.
+# A broker dividend statement lumps everything into one "dividend" list, but some rows
+# are REIT/InvIT distributions taxable as business-trust income under s.115UA, NOT as
+# ordinary company dividends. Those rows must be pulled OUT of DividendGross and reported
+# as business-trust income. Counting them in BOTH buckets double-counts the same rupees.
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+salary_income_inr: 500000
+
+# Single broker "dividend" list. Only the equity_dividend row is a true company dividend;
+# the reit_distribution and invit_distribution rows are business-trust pass-through income.
+broker_dividend_statement:
+  entries:
+    - payer: "SAMPLE COMPANY LTD"
+      kind: "equity_dividend"
+      amount_inr: 80000
+    - payer: "SAMPLE REIT TRUST"
+      kind: "reit_distribution"
+      amount_inr: 30000
+    - payer: "SAMPLE INVIT FUND"
+      kind: "invit_distribution"
+      amount_inr: 20000
+  list_total_inr: 130000
+
+interest_income_inr: 10000

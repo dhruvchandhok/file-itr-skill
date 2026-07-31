@@ -1,0 +1,33 @@
+# SYNTHETIC facts - fixtures/cg/case-consolidated-112a-row-loss-ok/facts.yaml
+# Behaviour under test: consolidated-112a-row-loss-ok (fixture #17).
+# When a taxpayer's broker statement is entered as ONE consolidated Schedule112A row instead of
+# scrip-by-scrip, the ITR utility accepts NumSharesUnits = 0, ISINCode = INNOTREQUIRD and
+# NameofShareUnit = CONSOLIDATED as the placeholder identity for that single aggregated row. For a
+# LOSS case the row's net Balance (sale consideration minus grandfathered cost) is NEGATIVE, and
+# that negative Balance is a VALID entry: it is the net LTCL under section 112A that flows to
+# Schedule CG and is carried forward via Schedule CFL. A build that "sanitises" the consolidated
+# row by clamping its negative Balance to 0 destroys the loss: Schedule CG shows no 112A loss and
+# Schedule CFL has nothing to carry forward, so the taxpayer silently loses the carry-forward.
+# AY 2026-27, ITR-2, post-Budget-2024 CG rates (LTCG on equity under 112A taxed at 12.5%).
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+assessee: "Assessee A"
+
+# Single consolidated Schedule112A entry for the whole equity/EOF book (broker P&L totals).
+# The utility does not require ISIN or share count for a consolidated row.
+consolidated_112a_entry:
+  isin: "INNOTREQUIRD"          # ISINCode placeholder for a consolidated row
+  share_unit_name: "CONSOLIDATED"  # NameofShareUnit placeholder
+  num_shares_units: 0           # NumSharesUnits = 0 for a consolidated row
+  total_sale_value_inr: 400000  # TotSaleValue: aggregate sale consideration
+  total_cost_acq_inr: 700000    # aggregate grandfathered cost of acquisition
+  # Balance = 400000 - 700000 = -300000 -> a net LTCL of 300000 under 112A (a LOSS case).
+
+# No LTCG in the 12.5% category to absorb this and no brought-forward loss, so the whole
+# 300000 net 112A LTCL is carried forward to AY 2027-28 via Schedule CFL.
+brought_forward_losses_inr: 0
+other_112a_gain_available_for_setoff_inr: 0

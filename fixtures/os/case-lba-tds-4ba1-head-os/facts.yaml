@@ -1,0 +1,31 @@
+# SYNTHETIC facts - fixtures/os/case-lba-tds-4ba1-head-os/facts.yaml
+# Behaviour under test: lba-tds-4ba1-head-os.
+# A resident holds units of a business trust (SAMPLE REIT TRUST). The trust distributes
+# interest income taxable in the unitholder's hands under Head "Income from Other Sources".
+# Tax is deducted under s.194LBA and appears in AIS / Form 26AS under TDS section code 4BA1.
+# The return MUST (a) claim that TDS row with TDS-section code 4BA1 and HeadOfIncome = OS, and
+# (b) OFFER the corresponding business-trust distribution income under Schedule OS, with the
+# TDS row's gross ("Amount on which tax deducted") tying to the income offered. Claiming the
+# 4BA1 credit while offering no matching OS income is the CPC-disallowed inconsistency.
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+deductor:
+  name: "SAMPLE REIT TRUST"
+  tan: "MUMX12345Z"
+
+salary_income_inr: 800000
+
+# s.194LBA business-trust distribution reported in AIS / 26AS
+business_trust:
+  distribution_income_inr: 200000       # taxable under Head OS in the unitholder's hands
+  tds_section_code: "4BA1"              # s.194LBA maps to TDS section code 4BA1
+  tds_rate_pct: 10                      # resident rate under s.194LBA
+  tds_deducted_inr: 20000               # 10% of 200000
+  quarterly_distribution_inr: [50000, 50000, 50000, 50000]   # sums to 200000
+
+other_sources:
+  interest_inr: 30000                   # savings + FD interest (fully taxable, new regime)

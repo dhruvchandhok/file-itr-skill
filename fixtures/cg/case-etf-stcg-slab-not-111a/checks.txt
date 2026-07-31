@@ -1,0 +1,45 @@
+# SYNTHETIC checks for case-etf-stcg-slab-not-111a - behaviour "etf-stcg-slab-not-111a".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a build that files the ETF STCG under s.111A code 1A puts 80000 in the
+# 111A / special-rate bucket, taxes it at 20% (16000) not the 30% slab (24000), and stamps
+# the head "1A" instead of "SaleOnOtherAssets". The classification, bucket-split, SI-exclusion
+# and tax-rate checks below all FAIL under that spec.
+
+# HEAD: the ETF STCG is filed under SaleOnOtherAssets, never the 111A code "1A"
+(.schedule_cg.etf_stcg_code) == "SaleOnOtherAssets"
+(.schedule_cg.etf_stcg_code) != "1A"
+(.schedule_cg.etf_stcg_special_section) == null
+
+# BUCKET SPLIT: 111A special-rate total is the equity gain only (a 111A-misfile makes it 140000)
+((.schedule_cg.stcg_111a_total) - (.schedule_cg.equity_stcg_111a) | fabs) <= 1.0
+((.schedule_cg.stcg_111a_total) - 60000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: the ETF gain is NOT absorbed into the 111A bucket (misfile leaves +80000)
+((.schedule_cg.stcg_111a_total) - (.schedule_cg.equity_stcg_111a)) == 0
+
+# BUCKET SPLIT: the slab-rate STCG bucket holds exactly the ETF gain (misfile leaves it 0)
+((.schedule_cg.stcg_applicable_rate_total) - (.schedule_cg.silver_etf_stcg) | fabs) <= 1.0
+((.schedule_cg.stcg_applicable_rate_total) - 80000 | fabs) <= 1.0
+(.schedule_cg.stcg_applicable_rate_total) > 0
+
+# SCHEDULE SI: only the equity STCG is special-rate; ETF stays out (misfile makes this 140000)
+((.schedule_si.stcg_111a_amount) - (.schedule_cg.equity_stcg_111a) | fabs) <= 1.0
+((.schedule_si.stcg_111a_amount) - .schedule_cg.silver_etf_stcg | fabs) > 1.0
+
+# TAX RATE: the ETF STCG is taxed at the slab rate, not the s.111A special rate
+(.tax_detail.etf_stcg_rate_pct) == 30
+(.tax_detail.etf_stcg_rate_pct) != 20
+# REGRESSION TOOTH: ETF tax = slab 30% of 80000 = 24000 (a 111A misfile gives 20% = 16000)
+((.tax_detail.etf_stcg_tax) - 24000 | fabs) <= 1.0
+((.tax_detail.etf_stcg_tax) - ((.tax_detail.etf_stcg_rate_pct / 100) * .schedule_cg.silver_etf_stcg) | fabs) <= 1.0
+((.tax_detail.etf_stcg_tax) - ((.section_111a_rate_pct // 20) / 100 * .schedule_cg.silver_etf_stcg) | fabs) > 1.0
+
+# CONTROL: the genuine equity 111A tax is 20% of 60000 = 12000 (same either way)
+((.schedule_si.stcg_111a_tax) - ((.schedule_si.stcg_111a_rate_pct / 100) * .schedule_si.stcg_111a_amount) | fabs) <= 1.0
+((.schedule_si.stcg_111a_tax) - 12000 | fabs) <= 1.0
+
+# PARTB-TI: ETF gain rides in the normal-rate (slab) component, equity gain in the 111A component
+((.partb_ti.stcg_slab) - (.schedule_cg.silver_etf_stcg) | fabs) <= 1.0
+((.partb_ti.stcg_111a) - (.schedule_cg.equity_stcg_111a) | fabs) <= 1.0
+((.partb_ti.total_income) - (.partb_ti.salary + .partb_ti.stcg_111a + .partb_ti.stcg_slab) | fabs) <= 1.0
+((.partb_ti.total_income) - 2740000 | fabs) <= 1.0

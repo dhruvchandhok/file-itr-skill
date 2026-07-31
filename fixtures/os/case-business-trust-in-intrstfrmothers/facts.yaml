@@ -1,0 +1,25 @@
+# SYNTHETIC facts - fixtures/os/case-business-trust-in-intrstfrmothers/facts.yaml
+# Behaviour under test: business-trust-in-intrstfrmothers.
+# A resident unitholder of a business trust (REIT/InvIT) receives a 194LBA distribution whose
+# interest component is slab-taxed OS income. It MUST be placed in the utility-read OS field
+# IntrstFrmOthers (the "Interest from others / Any other interest" array the ITR utility totals),
+# NOT in a bare IncOthThanOwnRaceHorse.AnyOtherIncome scalar. The utility ignores that scalar, so
+# the 194LBA interest silently drops out of taxable OS and PartB-TI, yet the 194LBA TDS is still
+# claimed -> income on which credit is taken is missing from total income (CPC disallows).
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+salary_income_inr: 1200000
+
+business_trust:
+  name: "SAMPLE REIT TRUST"
+  distribution_interest_194lba_inr: 80000   # 194LBA interest component -> IntrstFrmOthers field
+  tds_section: "194LBA"
+  tds_rate_pct: 10
+  tds_deducted_inr: 8000                     # 10% of 80000, claimed in Schedule TDS
+
+other_sources:
+  savings_interest_inr: 20000                # ordinary savings interest, also OS

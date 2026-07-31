@@ -1,0 +1,41 @@
+# SYNTHETIC checks for case-ltcl-only-against-ltcg - behaviour "ltcl-only-against-ltcg".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Rule: a long-term capital loss sets off ONLY against long-term capital gain; any excess carries
+# forward and must never reduce STCG, salary, or other-sources income.
+# Regression teeth: a spec that spills the LTCL onto STCG or salary reduces stcg_after_setoff below
+# 200000, shrinks ltcl_carry_forward below 250000, drops total_income below 1400000, and breaks
+# loss conservation. Every tooth line below fails under that wrong spec.
+
+# LTCL applied to LTCG == min(available, LTCG) == 150000, and LTCG is driven to zero.
+((.setoff.ltcl_applied_to_ltcg) - 150000 | fabs) <= 1.0
+((.setoff.ltcl_applied_to_ltcg) - ([.setoff.ltcl_available, .buckets.ltcg_112a_gain] | min) | fabs) <= 1.0
+((.setoff.ltcg_after_setoff) - 0 | fabs) <= 1.0
+((.setoff.ltcg_after_setoff) - ([.buckets.ltcg_112a_gain - .setoff.ltcl_applied_to_ltcg, 0] | max) | fabs) <= 1.0
+
+# REGRESSION TOOTH: the LTCL is NEVER set off against STCG or against salary/other-sources.
+(.setoff.ltcl_applied_to_stcg == 0)
+(.setoff.ltcl_applied_to_salary == 0)
+(.setoff.ltcl_applied_to_os == 0)
+
+# REGRESSION TOOTH: STCG is untouched by the LTCL -> stays equal to the gross STCG (200000).
+((.setoff.stcg_after_setoff) - 200000 | fabs) <= 1.0
+((.setoff.stcg_after_setoff) - .buckets.stcg_111a_net | fabs) <= 1.0
+
+# REGRESSION TOOTH: the unabsorbed LTCL (available - applied) is carried forward, not spilled.
+((.schedule_cfl.ltcl_carry_forward) - 250000 | fabs) <= 1.0
+((.schedule_cfl.ltcl_carry_forward) - (.setoff.ltcl_available - .setoff.ltcl_applied_to_ltcg) | fabs) <= 1.0
+
+# REGRESSION TOOTH: loss conservation - every rupee of LTCL either hits LTCG or carries forward,
+# nothing leaks to STCG/salary. (Under a spill spec this sum drops below available.)
+(((.setoff.ltcl_applied_to_ltcg + .schedule_cfl.ltcl_carry_forward)) - .setoff.ltcl_available | fabs) <= 1.0
+
+# INVARIANT: no LTCL leaks to any non-LTCG head at all (sum of the three forbidden legs is 0).
+((.setoff.ltcl_applied_to_stcg + .setoff.ltcl_applied_to_salary + .setoff.ltcl_applied_to_os) - 0 | fabs) <= 1.0
+
+# PartB-TI carries the post-set-off STCG and LTCG through unchanged.
+((.partb_ti.stcg) - .setoff.stcg_after_setoff | fabs) <= 1.0
+((.partb_ti.ltcg) - .setoff.ltcg_after_setoff | fabs) <= 1.0
+
+# REGRESSION TOOTH: total income = salary + full STCG + post-set-off LTCG == 1400000.
+((.partb_ti.total_income) - (.partb_ti.salary + .partb_ti.stcg + .partb_ti.ltcg) | fabs) <= 1.0
+((.partb_ti.total_income) - 1400000 | fabs) <= 1.0

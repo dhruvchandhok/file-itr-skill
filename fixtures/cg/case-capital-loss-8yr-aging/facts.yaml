@@ -1,0 +1,29 @@
+# SYNTHETIC facts - fixtures/cg/case-capital-loss-8yr-aging/facts.yaml
+# Behaviour under test: capital-loss-8yr-aging (fixture #13).
+# RULE: a capital loss carries forward for at most 8 assessment years after the AY of loss.
+# A loss whose AY is more than 8 AYs before the target AY has EXPIRED and must be DROPPED.
+# Age (in AYs) = target_ay_start_year - loss_ay_start_year. Keep if age <= 8, drop if age > 8.
+# Target AY 2026-27 (start year 2026). Oldest still-live loss AY = 2018-19 (age 8).
+# The AY 2017-18 loss (age 9) is the 9th year out and MUST be dropped.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+target_ay_start_year: 2026
+fy: "2025-26"
+
+# Brought-forward capital losses (short-term capital loss, STCL) from prior returns.
+# ay_start_year is the first calendar year of the loss AY (AY "2017-18" -> 2017).
+brought_forward_losses:
+  - ay: "2017-18"          # age 9 -> EXPIRED, must be dropped
+    ay_start_year: 2017
+    loss_amount: 100000
+  - ay: "2018-19"          # age 8 -> boundary, last eligible year, survives
+    ay_start_year: 2018
+    loss_amount: 200000
+  - ay: "2023-24"          # age 3 -> survives
+    ay_start_year: 2023
+    loss_amount: 300000
+  - ay: "2024-25"          # age 2 -> survives
+    ay_start_year: 2024
+    loss_amount: 400000

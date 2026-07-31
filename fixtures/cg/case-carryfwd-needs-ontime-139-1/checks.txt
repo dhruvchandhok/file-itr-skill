@@ -1,0 +1,31 @@
+# SYNTHETIC checks for case-carryfwd-needs-ontime-139-1 - behaviour "carryfwd-needs-ontime-139-1".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# RULE: capital-loss carry-forward is allowed ONLY if the return is filed on/before the 139(1)
+# due date. This fixture files LATE (2026-09-15 > 2026-07-31), so the loss is forfeited.
+# Regression tooth: a build that carries the loss forward on a belated return sets
+# stcl_carried_forward = 200000 (and/or eligible = true); the assertions below FAIL for it.
+
+# The loss is real and positive (guards against a vacuous "nothing to carry" fixture).
+(.carry_forward.unabsorbed_stcl) > 0
+((.carry_forward.unabsorbed_stcl) - 200000 | fabs) <= 1.0
+
+# Date gate: filing date is strictly AFTER the due date -> belated. ISO dates compare lexically.
+(.filing.date_of_filing > .filing.due_date_139_1) == true
+.filing.filed_on_or_before_due_date == false
+# Consistency: the recorded flag must equal the actual date comparison, not a hardcoded value.
+.filing.filed_on_or_before_due_date == (.filing.date_of_filing <= .filing.due_date_139_1)
+
+# Eligibility to carry forward tracks the on-time flag (belated -> not eligible).
+.carry_forward.eligible == .filing.filed_on_or_before_due_date
+
+# REGRESSION TOOTH: belated return forfeits the loss, so nothing is carried forward.
+((.carry_forward.stcl_carried_forward) - 0 | fabs) <= 1.0
+
+# RULE IDENTITY (strongest tooth): carried = (eligible ? unabsorbed_loss : 0).
+# A build that carries 200000 forward while eligible is false fails this exactly.
+((.carry_forward.stcl_carried_forward) - (if .carry_forward.eligible then .carry_forward.unabsorbed_stcl else 0 end) | fabs) <= 1.0
+
+# Conservation: every rupee of the unabsorbed loss is either carried or forfeited, once.
+((.carry_forward.forfeited_loss + .carry_forward.stcl_carried_forward) - .carry_forward.unabsorbed_stcl | fabs) <= 1.0
+# Belated -> the whole loss is forfeited.
+((.carry_forward.forfeited_loss) - 200000 | fabs) <= 1.0

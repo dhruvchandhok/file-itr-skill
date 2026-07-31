@@ -127,6 +127,98 @@ round-tripping through the offline utility. Methodology only; no taxpayer data. 
     agreement, not prior-year prefill. macOS: `xattr -cr` the Gatekeeper-flagged utility `.app`.
     - Target: `json-output-and-utility.md` C/D.
 
+## BUSINESS-TRUST / REIT-InvIT OTHER SOURCES (live-filing)
+
+New reference: `references/other-sources-business-trust.md`. New fixtures: `fixtures/os/`.
+
+16. **194LBA business-trust interest belongs in `IntrstFrmOthers`, not a bare scalar.** Same
+    silent-drop as the foreign-dividend case: the utility ignores `AnyOtherIncome`, so the income
+    leaves OS/PartB-TI while the 4BA1 TDS still claims credit -> CPC disallows. The 4BA1 TDS row
+    (HeadOfIncome OS) gross must tie to the OS income offered.
+    - Target: `json-output-and-utility.md` B8, `other-sources-business-trust.md`.
+    - Fixtures: `case-business-trust-in-intrstfrmothers`, `case-lba-tds-4ba1-head-os`.
+
+17. **`ScheduleOS.InterestGross` must foot to ALL four interest sub-lines.** Savings + term deposit
+    + refund-interest (244A) + `IntrstFrmOthers`. The dropped line is usually `IntrstFrmOthers`; the
+    sub-total then no longer ties and the utility rejects it.
+    - Target: `json-output-and-utility.md` B7. Fixture: `case-interestgross-includes-others`.
+
+18. **REIT/InvIT is not a company dividend, and not in the dividend accrual.** Pull s.115UA
+    pass-through rows out of `DividendGross`; the broker "dividend" list partitions into
+    dividend + business-trust, never duplicates. The `DividendIncUs115BBDA` quarterly accrual sums
+    to the ordinary `DividendGross` only.
+    - Fixtures: `case-reit-not-double-counted-as-dividend`, `case-dividend-accrual-excludes-reit`.
+
+19. **194LBA distribution: only the 26AS taxable slice is income.** Taxable = the Form 26AS figure.
+    The excess (broker gross - 26AS taxable) is not income now; its repayment-of-debt slice reduces
+    the unit cost basis (capped at issue price, s.56(2)(xii)), while an exempt-dividend slice is
+    non-taxable but does not touch basis. Offering the full broker gross over-taxes it.
+    - Fixture: `case-reit-taxable-vs-return-of-capital`.
+
+20. **Form 26AS is authoritative over the AIS per-row sum for 194LBA.** When AIS per-row rounding
+    sums a few rupees off 26AS, both the taxable amount and the TDS credit follow 26AS.
+    - Fixture: `case-26as-authoritative-over-ais-rounding`.
+
+21. **s.244A refund interest is taxable OS in the year of receipt.** The authoritative figure is the
+    interest line on the s.143(1) intimation. AIS Part B4 gives only the combined refund; where the
+    principal was not adjusted at processing, 244A interest = refund received - refund claimed is a
+    valid fallback, else take the intimation's interest line. Book it as `IntrstFrmIncmTaxRefund`.
+    - Target: `reconciliation-and-filing.md`. Fixture: `os/case-refund-interest-244a-taxable`.
+
+## CAPITAL-LOSS SET-OFF & CARRY-FORWARD (live-filing)
+
+New fixtures: `fixtures/cg/`.
+
+22. **Set-off keys on holding period, not rate.** STCL sets off both STCG and LTCG (leftover spills
+    STCG->LTCG); a 20% equity STCL validly offsets a slab-rate ETF STCG. LTCL sets off LTCG only and
+    never touches STCG/salary. Residual carries forward by category; loss is conserved.
+    - Target: `capital-gains.md`. Fixtures: `case-stcl-against-stcg-and-ltcg`,
+      `case-stcl-sets-off-slab-stcg-first`, `case-ltcl-only-against-ltcg`,
+      `case-residual-stcl-ltcl-carry-forward`.
+
+23. **`LossRemainSetOff` ties to Schedule CFL per category, and a consolidated 112A negative Balance
+    is a valid loss.** The surviving STCL/LTCL in Schedule CG must equal the CFL current-AY carry
+    forward; never clamp a negative consolidated-112A-row Balance to 0.
+    - Target: `json-output-and-utility.md` B9. Fixtures: `case-lossremainsetoff-ties-to-cfl`,
+      `case-consolidated-112a-row-loss-ok`.
+
+24. **Carry-forward needs an on-time 139(1) return, and losses age out at 8 AYs.** A belated return
+    forfeits the CG loss (s.80/139(3)); a loss older than 8 assessment years is dropped.
+    - Fixtures: `case-carryfwd-needs-ontime-139-1`, `case-capital-loss-8yr-aging`.
+
+25. **Zero net CG -> all-zero accrual grid.** When a category nets to 0 (set-off or the 112A ₹1.25L
+    exemption), `AccruOrRecOfCG` is all zeros; accruing the gross gain fabricates 234C.
+    - Target: `json-output-and-utility.md` B1. Fixture: `case-accrual-zero-when-net-cg-zero`.
+
+26. **Rate follows the asset, not the wrapper.** A non-equity ETF STCG is slab-rate under
+    `SaleOnOtherAssets`, not s.111A. A listed STT-paid REIT/InvIT unit LTCG is s.112A (shares the
+    ₹1.25L exemption), not the s.112 other-assets bucket.
+    - Fixtures: `case-etf-stcg-slab-not-111a`, `case-reit-unit-ltcg-in-112a`.
+
+## FILING TRIGGERS, REGIME, FA-ONLY, PDF PASSWORD (live-filing)
+
+27. **A foreign asset forces filing; a nil-tax return is still filed.** A resident holding any
+    foreign asset must file below the exemption. Below-exemption income is nil-tax but still filed to
+    claim the TDS refund and carry losses forward (the exemption is a floor that only adds
+    obligations). Schedule AL's ₹50L total-income test is its SOLE trigger; foreign assets or a large
+    asset base do not pull it in.
+    - Targets: `reconciliation-and-filing.md`, `schedule-al.md`. Fixtures:
+      `ftc/case-foreign-asset-forces-filing`, `recon/case-nil-tax-below-exemption`,
+      `al/case-schedule-al-only-above-50l`.
+
+28. **A hold-only foreign asset is Schedule FA alone.** Held all year, no sale, no dividend: FA
+    required; FSI/TR/Form 67 NOT filed (they relieve foreign income, of which there is none).
+    - Target: `foreign-assets-and-ftc.md`. Fixture: `ftc/case-held-foreign-asset-no-sale-fa-only`.
+
+29. **Old -> new regime needs no Form 10-IEA for a non-business filer.** New regime is the default;
+    Form 10-IEA opts OUT (old), and only a business filer uses it to switch back. A salaried filer
+    just selects the regime.
+    - Target: `reconciliation-and-filing.md`. Fixture: `recon/case-old-to-new-regime-no-10iea`.
+
+30. **AIS/TIS PDF password = lowercased PAN + DOB `DDMMYYYY`, no separator.** Rejected forms:
+    UPPERCASE PAN, or DOB as `YYYYMMDD`.
+    - Target: `ais-tis-parser.md` 0.1. Fixture: `recon/case-ais-tis-pdf-password`.
+
 ## Cross-cutting
 
 - These map onto the existing harness invariants (`tools/harness-invariants.md`): each new

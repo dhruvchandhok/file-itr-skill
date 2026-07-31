@@ -1,0 +1,73 @@
+# SYNTHETIC expected output. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Keys follow references/foreign-assets-and-ftc.md. Behaviour: a foreign equity held all year with
+# NO sale and NO dividend is a DISCLOSURE-ONLY event.
+#   Schedule FA      -> REQUIRED (ROR holding a foreign asset): cost / peak / closing reported.
+#   Foreign income   -> ZERO (no dividend, no capital gain from a sale that never happened).
+#   Schedule FSI     -> NOT required, NOT filed (FSI reports foreign income; there is none).
+#   Schedule TR      -> NOT required, NOT filed (TR summarises tax-relief on foreign income).
+#   Form 67          -> NOT required, NOT filed (Form 67 substantiates an FTC claim; no claim).
+#
+# The defect this fixture guards: a build that files FSI/TR/Form 67 for a holding whose foreign
+# income is zero. That fabricates a foreign-income line and an FTC claim with no underlying income,
+# which CPC disallows. The rule ties FSI/TR/Form-67 requirement to (foreign income > 0), so with
+# income 0 all three must be false while Schedule FA stays required.
+#
+# DOUBLE ENTRY:
+#   (a) spec read literally: hold-only foreign asset -> Schedule FA disclosure alone.
+#   (b) first principles: FSI/TR/Form 67 exist to relieve DOUBLE taxation of foreign INCOME; with
+#       no foreign income there is nothing to relieve, so none of them may be filed.
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "one foreign equity held all year, no sale, no dividend + facts.yaml"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "FA_ONLY_NO_FOREIGN_INCOME"    # info: disclosure-only foreign asset, no FSI/TR/Form 67
+
+# Schedule FA is REQUIRED and carries the disclosure figures for the held asset.
+schedule_fa:
+  required: true
+  entity: "SAMPLE FOREIGN CO INC"
+  asset_type: "equity"
+  initial_cost_inr: 800000         # total investment at cost
+  peak_value_inr: 950000           # highest value during the period
+  closing_value_inr: 900000        # value on the last day of the period
+  income_from_asset_inr: 0         # no dividend paid on the holding
+  proceeds_on_sale_inr: 0          # not sold during the year
+
+# Foreign income actually earned on the holding this year: nothing.
+foreign_income:
+  dividend_inr: 0
+  capital_gain_inr: 0              # no sale -> no gain
+  total_inr: 0                     # dividend + capital_gain
+
+# FSI/TR/Form 67 are all gated on foreign income being present. It is not.
+schedule_fsi:
+  required: false
+  filed: false
+schedule_tr:
+  required: false
+  filed: false
+form67:
+  required: false
+  filed: false
+
+verdict:
+  behaviour: "held-foreign-asset-no-sale-fa-only"
+  result: "DISCLOSURE_ONLY"
+  reason: >
+    An ROR held one foreign equity (SAMPLE FOREIGN CO INC) for the whole year with no dividend and
+    no sale. Schedule FA is required and reports cost 800000, peak 950000, and closing 900000, with
+    income-from-asset and sale-proceeds both zero. Because the holding earned no foreign income,
+    there is nothing to declare in Schedule FSI, no double-tax relief to summarise in Schedule TR,
+    and no foreign tax credit to substantiate on Form 67, so all three are not required and not
+    filed. A build that files FSI/TR/Form 67 here invents a foreign-income line and an FTC claim
+    without any underlying income; the checks pin FSI/TR/Form 67 to (foreign income > 0) and pin
+    Schedule FA as required regardless, so they fail on that wrong build and pass only on the
+    disclosure-only result.

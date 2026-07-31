@@ -1,0 +1,44 @@
+# SYNTHETIC ground truth - fixtures/cg/case-accrual-zero-when-net-cg-zero/expected.yaml
+# Models the relevant slice of an ITR-2 return JSON. Pairs with facts.yaml. AY 2026-27.
+# Behaviour: accrual-zero-when-net-cg-zero (fixture #14). Every amount is INVENTED.
+#
+# Both special-rate CG categories net to ZERO after set-off / exemption:
+#   STCG-20% net BFLA = 400000 gross - 400000 STCL set off      = 0.
+#   LTCG-12.5% taxable = 100000 gross - 100000 (1.25L exemption) = 0.
+# Because every net bucket is 0, the AccruOrRecOfCG quarter grid is all zeros for every
+# category, and there is no quarter-wise accrual to drive the 234C proviso.
+#
+# A WRONG spec that accrues the GROSS gain quarter-wise even though net taxable CG is 0 fills
+# the quarters so they sum to 400000 / 100000, over-stating accrual and fabricating 234C on a
+# category whose taxable figure is 0. The checks tie the quarter sum to the NET bucket (0) and
+# assert it is strictly NOT the gross gain, so that wrong spec fails.
+#
+# DOUBLE ENTRY (both agreed before this file was written):
+#   (a) rule read literally: every net bucket 0 -> AccruOrRecOfCG all zeros, no 234C.
+#   (b) first principles: the accrual grid carries the taxable (post-set-off, post-exemption)
+#       gain; when that taxable gain is 0 there is nothing to accrue and nothing for 234C to bite.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+# Slice of ScheduleCGFor23 + ScheduleBFLA, one entry per rate category.
+cg_categories:
+  - code: "STCG20"                 # 111A, 20%
+    gross_gain: 400000
+    intra_head_setoff: 400000
+    exemption: 0
+    net_bfla_bucket: 0             # ScheduleBFLA net STCG-20% bucket, fully set off
+    accrual_quarters: [0, 0, 0, 0, 0]   # AccruOrRecOfCG, 5 date ranges, all zero
+  - code: "LTCG112A"              # 112A, 12.5%
+    gross_gain: 100000
+    intra_head_setoff: 0
+    exemption: 100000             # 1.25L exemption capped at the gain
+    net_bfla_bucket: 0            # taxable-112A figure, fully exempt
+    accrual_quarters: [0, 0, 0, 0, 0]
+
+# No quarter-wise accrual anywhere -> no 234C on special-rate CG.
+summary:
+  total_net_special_cg: 0
+  interest_234c: 0

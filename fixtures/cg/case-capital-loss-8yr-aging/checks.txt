@@ -1,0 +1,57 @@
+# SYNTHETIC checks for case-capital-loss-8yr-aging - behaviour "capital-loss-8yr-aging".
+# One jq boolean per line; each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# RULE: a capital loss carries forward at most 8 AYs; a loss with age_ay > 8 is dropped.
+# REGRESSION TEETH: a build that keeps the 9-year-old AY 2017-18 loss alive gives
+# eligible_carry_forward 1000000, dropped_expired 0, dropped_count 0, eligible_count 4, and breaks
+# the per-row rule eligible == (age_ay <= 8). Every tooth below FAILS under that wrong build.
+# Every select|all carries a companion length guard so no assertion passes vacuously on [].
+
+# structural guard: exactly the four brought-forward loss rows are present
+(.brought_forward_losses | length) == 4
+
+# age_ay is computed as target_ay_start_year - loss ay_start_year, for every row (guarded by length==4 above)
+([.brought_forward_losses[] | (.age_ay == 2026 - .ay_start_year)] | all)
+((.meta.target_ay_start_year) - 2026 | fabs) <= 0.001
+
+# RULE (per row): eligible iff age_ay <= 8. The wrong build has the age-9 row eligible=true while
+# (age_ay <= 8) is false, so (true == false) = false -> all FAILS. Guarded by length==4.
+([.brought_forward_losses[] | (.eligible == (.age_ay <= 8))] | all)
+
+# RULE (per row): carried_amount is the full loss when eligible, else 0. Guarded by length==4.
+([.brought_forward_losses[] | (.carried_amount == (if .eligible then .loss_amount else 0 end))] | all)
+
+# TOOTH: exactly one expired (age_ay > 8) row exists, and it is dropped (eligible false, carried 0).
+# Length guard makes the following all non-vacuous. Wrong build: this row is eligible -> all FAILS.
+([.brought_forward_losses[] | select(.age_ay > 8)] | length) == 1
+([.brought_forward_losses[] | select(.age_ay > 8) | (.eligible == false and .carried_amount == 0)] | all)
+
+# TOOTH: the specific 9-year-old AY 2017-18 loss is dropped. Wrong build keeps it -> FAILS.
+([.brought_forward_losses[] | select(.ay == "2017-18")] | length) == 1
+([.brought_forward_losses[] | select(.ay == "2017-18") | (.age_ay == 9 and .eligible == false and .carried_amount == 0)] | all)
+
+# BOUNDARY: the age-8 AY 2018-19 loss survives in full (proves 8 is allowed, 9 is not).
+([.brought_forward_losses[] | select(.ay == "2018-19")] | length) == 1
+([.brought_forward_losses[] | select(.ay == "2018-19") | (.age_ay == 8 and .eligible == true and (.carried_amount - .loss_amount | fabs) <= 1.0)] | all)
+
+# eligible rows: exactly three, each carried in full.
+([.brought_forward_losses[] | select(.age_ay <= 8)] | length) == 3
+([.brought_forward_losses[] | select(.age_ay <= 8) | (.eligible == true and (.carried_amount - .loss_amount | fabs) <= 1.0)] | all)
+
+# TOOTH (aggregate): eligible carry forward == 900000, and ties to the sum of carried_amount rows.
+# Wrong build carries 1000000 -> both FAIL.
+((.summary.eligible_carry_forward) - 900000 | fabs) <= 1.0
+((.summary.eligible_carry_forward) - ([.brought_forward_losses[] | .carried_amount] | add) | fabs) <= 1.0
+
+# TOOTH (aggregate): dropped_expired == 100000, and ties to the sum of expired loss rows.
+# Wrong build drops nothing -> both FAIL.
+((.summary.dropped_expired) - 100000 | fabs) <= 1.0
+((.summary.dropped_expired) - ([.brought_forward_losses[] | select(.age_ay > 8) | .loss_amount] | add) | fabs) <= 1.0
+
+# TOOTH (counts): three eligible, one dropped. Wrong build gives 4 and 0 -> both FAIL.
+(.summary.eligible_count) == 3
+(.summary.dropped_count) == 1
+
+# CONSERVATION: total on the books == eligible carried forward + dropped expired.
+((.summary.total_brought_forward) - 1000000 | fabs) <= 1.0
+((.summary.total_brought_forward) - (.summary.eligible_carry_forward + .summary.dropped_expired) | fabs) <= 1.0
+((.summary.total_brought_forward) - ([.brought_forward_losses[] | .loss_amount] | add) | fabs) <= 1.0

@@ -1,0 +1,38 @@
+# SYNTHETIC checks for case-reit-not-double-counted-as-dividend - behaviour of the same name.
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a spec that ALSO folds the REIT/InvIT distributions into ordinary
+# DividendGross leaves dividend_gross = 130000 (== the whole broker list), the list total no
+# longer partitions into dividend + business trust (80000 + 50000 != 130000 becomes
+# 130000 + 50000 = 180000), dividend_gross is no longer strictly below the list total, and
+# os_total climbs to 190000. Every check below flagged TOOTH fails under that wrong spec.
+
+# DividendGross is the ordinary equity dividend ONLY (a double-count spec leaves 130000)
+((.schedule_os.dividend_gross) - (.schedule_os.ordinary_dividend) | fabs) <= 1.0
+((.schedule_os.dividend_gross) - 80000 | fabs) <= 1.0
+
+# business-trust income is exactly REIT + InvIT
+((.schedule_os.business_trust_income) - (.schedule_os.reit_distribution + .schedule_os.invit_distribution) | fabs) <= 1.0
+((.schedule_os.business_trust_income) - 50000 | fabs) <= 1.0
+
+# TOOTH: the broker list PARTITIONS into dividend + business trust, each rupee counted once
+# (a double-count spec makes dividend_gross(130000) + business_trust(50000) = 180000, not 130000)
+((.schedule_os.broker_dividend_list_total) - (.schedule_os.dividend_gross + .schedule_os.business_trust_income) | fabs) <= 1.0
+
+# TOOTH: the REIT/InvIT slice is NOT in DividendGross, so dividend_gross is strictly below the
+# whole broker list (a double-count spec makes them equal: 130000 == 130000, so this is false)
+(.schedule_os.dividend_gross) < (.schedule_os.broker_dividend_list_total)
+
+# TOOTH: the part of the broker list outside DividendGross equals the business-trust income
+((.schedule_os.broker_dividend_list_total - .schedule_os.dividend_gross) - (.schedule_os.business_trust_income) | fabs) <= 1.0
+
+# OS total sums the three distinct buckets once each (a double-count spec gives 190000)
+((.schedule_os.os_total) - (.schedule_os.dividend_gross + .schedule_os.business_trust_income + .schedule_os.interest_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 140000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# gross total income ties to salary + OS, and the OS carried in excludes the double count
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - 640000 | fabs) <= 1.0
+((.partb_ti.total_income) - 640000 | fabs) <= 1.0

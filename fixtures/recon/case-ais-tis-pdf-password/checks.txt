@@ -1,0 +1,47 @@
+# SYNTHETIC checks for fixtures/recon/case-ais-tis-pdf-password - behaviour "ais-tis-pdf-password".
+# One jq boolean per line, each preceded by the rule it guards. Strings compared with ==.
+# Non-vacuous: no has|not, no delta|length, no bare empty|select|all; every check names a value.
+# Regression teeth: a PAN-uppercase or DOB-YYYYMMDD spec makes password / segments differ and FAIL.
+
+# DOB components are grounded against the ISO date so the DDMMYYYY ordering is meaningful
+(.inputs.dob | split("-")) == ["1990", "07", "15"]
+(.inputs.dob_year) == (.inputs.dob | split("-")[0])
+(.inputs.dob_month) == (.inputs.dob | split("-")[1])
+(.inputs.dob_day) == (.inputs.dob | split("-")[2])
+
+# PAN segment is the PAN lowercased (all lowercase, and upcases back to the raw PAN)
+(.password_parts.pan_segment) == (.inputs.pan_raw | ascii_downcase)
+(.password_parts.pan_segment | test("^[a-z0-9]+$"))
+(.password_parts.pan_segment | ascii_upcase) == (.inputs.pan_raw)
+
+# TOOTH: PAN segment must NOT be the UPPERCASE PAN (a PAN-uppercase spec sets it to AAAPZ1234Q)
+(.password_parts.pan_segment) != (.inputs.pan_raw)
+
+# DOB segment is DDMMYYYY = day ++ month ++ year
+(.password_parts.dob_segment) == (.inputs.dob_day + .inputs.dob_month + .inputs.dob_year)
+(.password_parts.dob_segment) == "15071990"
+
+# TOOTH: DOB segment must NOT be YYYYMMDD = year ++ month ++ day (a YYYYMMDD spec = 19900715)
+(.password_parts.dob_segment) != (.inputs.dob_year + .inputs.dob_month + .inputs.dob_day)
+
+# password is pan_segment ++ dob_segment, 18 chars, split 10 + 8
+(.password) == (.password_parts.pan_segment + .password_parts.dob_segment)
+(.password | length) == 18
+(.password_len) == 18
+(.password[0:10]) == (.password_parts.pan_segment)
+(.password[10:18]) == (.password_parts.dob_segment)
+
+# END-TO-END: password == PAN(lowercase) ++ DOB(DDMMYYYY) straight from the inputs
+(.password) == ((.inputs.pan_raw | ascii_downcase) + (.inputs.dob_day + .inputs.dob_month + .inputs.dob_year))
+
+# TOOTH: password must NOT equal the PAN-uppercase build (PAN left uppercase)
+(.password) != ((.inputs.pan_raw) + (.inputs.dob_day + .inputs.dob_month + .inputs.dob_year))
+(.password) != (.wrong_forms.pan_uppercase)
+
+# TOOTH: password must NOT equal the DOB-YYYYMMDD build (year ++ month ++ day)
+(.password) != ((.inputs.pan_raw | ascii_downcase) + (.inputs.dob_year + .inputs.dob_month + .inputs.dob_day))
+(.password) != (.wrong_forms.dob_yyyymmdd)
+
+# the two documented wrong builds are exactly what the teeth reject (grounds wrong_forms)
+(.wrong_forms.pan_uppercase) == ((.inputs.pan_raw) + .password_parts.dob_segment)
+(.wrong_forms.dob_yyyymmdd) == (.password_parts.pan_segment + (.inputs.dob_year + .inputs.dob_month + .inputs.dob_day))

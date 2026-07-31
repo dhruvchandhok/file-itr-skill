@@ -1,0 +1,42 @@
+# SYNTHETIC ground truth - fixtures/os/case-refund-interest-244a-taxable/expected.yaml
+# Models the ScheduleOS interest slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: refund-interest-244a-taxable. Amounts INVENTED. AY 2026-27.
+#
+# s.244A interest = refund_received(46000) - refund_claimed(40000) = 6000, taxable OS in the
+# year of receipt, booked into IntrstFrmIncmTaxRefund.
+# ASSUMPTION: the s.143(1) intimation did NOT adjust the refund principal, so received - claimed is
+# exactly the 244A interest. Where the principal was adjusted, take the 244A figure from the
+# intimation's interest line (the authoritative source); see reconciliation-and-filing.md s.244A.
+# InterestGross = IntrstFrmIncmTaxRefund(6000) + IntrstFrmSavingBank(10000) = 16000.
+# OS total = InterestGross(16000) + DividendGross(20000) = 36000, which reaches PartB-TI.
+#
+# A WRONG build that omits the s.244A interest (treats the whole refund as non-income) leaves
+# interest_income_tax_refund = 0, InterestGross = 10000, OS total = 30000, and total income
+# drops by 6000. The refund-reconciliation check (received - claimed == 244A interest) and the
+# footing / OS-total / total-income checks all FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: (refund received - refund claimed) from AIS Part B4 is the s.244A
+#       interest and must appear as IntrstFrmIncmTaxRefund inside InterestGross.
+#   (b) first principles: s.244A refund interest is income of the year of receipt; every rupee of
+#       it must reach OS and total income, else the return under-reports taxable income.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+refund:
+  refund_claimed_prior_ay: 40000
+  refund_received: 46000
+
+schedule_os:
+  interest_income_tax_refund: 6000      # IntrstFrmIncmTaxRefund = refund_received - refund_claimed
+  interest_savings_bank: 10000          # IntrstFrmSavingBank
+  interest_gross: 16000                 # InterestGross = 244A interest + savings-bank interest
+  dividend_gross: 20000                 # DividendGross
+  os_total: 36000                       # interest_gross + dividend_gross
+
+partb_ti:
+  income_from_os: 36000                 # equals schedule_os.os_total
+  gross_total_income: 36000

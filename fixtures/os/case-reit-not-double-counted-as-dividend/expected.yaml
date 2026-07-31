@@ -1,0 +1,44 @@
+# SYNTHETIC ground truth - fixtures/os/case-reit-not-double-counted-as-dividend/expected.yaml
+# Models the ScheduleOS + PartB-TI slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: reit-not-double-counted-as-dividend. Amounts INVENTED. AY 2026-27.
+#
+# The broker "dividend" list totals 130000, but only the 80000 equity_dividend row is an
+# ordinary company dividend. The REIT (30000) + InvIT (20000) rows are business-trust
+# pass-through income (s.115UA). So:
+#   DividendGross        = 80000            (equity dividend ONLY)
+#   business_trust_income = 50000           (REIT 30000 + InvIT 20000)
+#   os_total             = 80000 + 50000 + 10000 interest = 140000
+# Each rupee in the broker list is counted exactly once: list_total 130000 = 80000 + 50000.
+#
+# A WRONG spec that ALSO adds the REIT/InvIT distributions into ordinary DividendGross:
+#   DividendGross        = 130000  (double-counts the 50000 already in business trust)
+#   business_trust_income = 50000
+#   os_total             = 190000  (the 50000 hits the OS total twice)
+# The checks on dividend_gross, the list-total reconciliation, dividend_gross < list_total,
+# and os_total all FAIL under that spec.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: REIT/InvIT rows leave DividendGross, land in business trust.
+#   (b) first principles: the same distribution cannot be taxed as both a dividend and a
+#       business-trust pass-through; the broker list total must partition, not duplicate.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_os:
+  broker_dividend_list_total: 130000
+  ordinary_dividend: 80000            # the sole true equity dividend row
+  reit_distribution: 30000
+  invit_distribution: 20000
+  business_trust_income: 50000        # REIT + InvIT, s.115UA pass-through
+  dividend_gross: 80000               # DividendGross = ordinary dividend ONLY, no REIT/InvIT
+  interest_gross: 10000
+  os_total: 140000                    # dividend_gross + business_trust_income + interest_gross
+
+partb_ti:
+  salary: 500000
+  income_from_os: 140000
+  gross_total_income: 640000          # salary + os
+  total_income: 640000

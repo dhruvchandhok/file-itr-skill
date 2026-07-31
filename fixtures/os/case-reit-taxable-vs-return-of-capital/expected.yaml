@@ -1,0 +1,56 @@
+# SYNTHETIC ground truth - fixtures/os/case-reit-taxable-vs-return-of-capital/expected.yaml
+# Models the ScheduleOS + PartB-TI slice plus the per-holding return-of-capital split. Pairs with facts.yaml.
+# Behaviour: reit-taxable-vs-return-of-capital. Amounts INVENTED. AY 2026-27, new regime.
+#
+# Per holding: taxable_26as is income now; return_of_capital = broker_gross - taxable_26as is NOT
+# taxed now and instead reduces the unit cost basis (cost_basis_after = cost_basis_before - return_of_capital).
+#   REIT : gross 100000 = taxable 60000 + RoC 40000; basis 500000 -> 460000
+#   InvIT: gross  50000 = taxable 30000 + RoC 20000; basis 300000 -> 280000
+# Only the 26AS taxable portions reach OS: 60000 + 30000 = 90000. The 60000 return-of-capital never
+# enters income this year. OS total = 90000, PartB-TI income_from_os = 90000.
+#
+# A WRONG build that offers the full broker gross (150000) as income: os_total = 150000,
+# income_from_os = 150000, gross_total_income = 1350000, and the return-of-capital slice is taxed
+# now instead of reducing cost basis. The checks on taxable_total, os_total, the strict
+# os_total < broker_gross_total tooth, and income_from_os all FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: 26AS taxable = income; broker-gross excess = return of capital, cost-basis reducer.
+#   (b) first principles: return of capital is not accretion to wealth this year; taxing it now double-counts
+#       it against the future capital gain on sale, so it must be excluded from current income.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+distributions:
+  - entity: "SAMPLE REIT TRUST"
+    section: "194LBA"
+    broker_gross: 100000
+    taxable_26as: 60000
+    return_of_capital: 40000
+    cost_basis_before: 500000
+    cost_basis_after: 460000
+  - entity: "SAMPLE INVIT FUND"
+    section: "194LBA"
+    broker_gross: 50000
+    taxable_26as: 30000
+    return_of_capital: 20000
+    cost_basis_before: 300000
+    cost_basis_after: 280000
+
+totals:
+  broker_gross_total: 150000          # sum of broker distribution statements
+  taxable_total: 90000                # only the 26AS taxable portion enters income now
+  return_of_capital_total: 60000      # NOT taxed now; reduces unit cost basis
+
+schedule_os:
+  reit_194lba_taxable: 90000          # 194LBA income in Schedule OS
+  os_total: 90000
+
+partb_ti:
+  salary: 1200000
+  income_from_os: 90000               # taxable OS, not the broker gross
+  gross_total_income: 1290000         # salary + os_total
+  total_income: 1290000

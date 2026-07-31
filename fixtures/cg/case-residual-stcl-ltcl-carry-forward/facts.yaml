@@ -1,0 +1,24 @@
+# SYNTHETIC facts - fixtures/cg/case-residual-stcl-ltcl-carry-forward/facts.yaml
+# Behaviour under test: residual-stcl-ltcl-carry-forward (fixture #8).
+# Capital-gains intra-head set-off rules (s.70/74):
+#   - STCL sets off against STCG first, then against any LTCG.
+#   - LTCL sets off ONLY against LTCG (never against STCG).
+#   - After intra-head set-off, residual STCL and unabsorbed LTCL CARRY FORWARD
+#     (up to 8 AYs) and taxable capital gains for the year is 0.
+# A WRONG build that nets a positive taxable CG, or that silently drops the residual
+# losses instead of carrying them forward, is what this fixture guards against.
+# Assessee A, PAN AAAPZ1234Q. AY 2026-27. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+meta:
+  assessee: "Assessee A"
+  pan: "AAAPZ1234Q"
+  target_ay: "2026-27"
+  fy: "2025-26"
+
+# Four raw capital-gains components for the year (gross, before any set-off).
+capital_gains_raw:
+  stcg_gross: 100000        # short-term gain
+  stcl_gross: 300000        # short-term loss (exceeds STCG -> residual will remain)
+  ltcg_gross: 200000        # long-term gain
+  ltcl_gross: 250000        # long-term loss (exceeds LTCG -> unabsorbed will remain)

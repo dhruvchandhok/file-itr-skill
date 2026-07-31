@@ -1,0 +1,44 @@
+# SYNTHETIC ground truth - fixtures/cg/case-lossremainsetoff-ties-to-cfl/expected.yaml
+# Models the Schedule CG CurrYrLosses + Schedule CFL slice of an ITR-2 return JSON. Pairs with
+# facts.yaml. Behaviour: lossremainsetoff-ties-to-cfl (fixture #9). Amounts INVENTED. AY 2026-27.
+#
+# RULE: ScheduleCGFor23.CurrYrLosses.LossRemainSetOff.StclSetoff20Per and .LtclSetOff12_5Per are the
+# current-year capital losses that survive set-off and MUST be carried forward. Each MUST equal the
+# matching current-AY (2026-27) carry-forward amount in Schedule CFL:
+#   StclSetoff20Per (200000) == CFL current-AY STCL carry forward (200000)
+#   LtclSetOff12_5Per (150000) == CFL current-AY LTCL carry forward (150000)
+#
+# Net STCL = 300000 loss - 100000 gain = 200000 remains (20% category).
+# Net LTCL = 200000 loss - 50000 gain = 150000 remains (12.5% category); LTCL never offsets STCG.
+#
+# A WRONG build zeroes LossRemainSetOff (treats the loss as fully absorbed) yet still writes the
+# 200000 / 150000 carry-forward into Schedule CFL. Then LossRemainSetOff (0) != CFL (200000 / 150000):
+# the carry-forward has no source row in Schedule CG. The equality and the strictly-positive checks
+# below FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: LossRemainSetOff per category == CFL current-AY carry forward per category.
+#   (b) first principles: a loss carried forward in CFL must originate from a current-year loss that
+#       remained after set-off; the two ledgers cannot disagree or the return is self-contradictory.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_cg:
+  curr_yr_losses:
+    stcg_20pct_gain: 100000
+    stcg_20pct_loss: 300000
+    ltcg_12_5pct_gain: 50000
+    ltcg_12_5pct_loss: 200000
+    loss_remain_set_off:
+      stcl_setoff_20per: 200000       # StclSetoff20Per: net STCL surviving set-off (20% category)
+      ltcl_setoff_12_5per: 150000     # LtclSetOff12_5Per: net LTCL surviving set-off (12.5% category)
+
+schedule_cfl:
+  current_ay: "2026-27"
+  carry_forward:
+    stcl_20per: 200000                # current-AY STCL carried forward; must equal StclSetoff20Per
+    ltcl_12_5per: 150000              # current-AY LTCL carried forward; must equal LtclSetOff12_5Per
+  total_loss_carried_forward: 350000  # stcl_20per + ltcl_12_5per

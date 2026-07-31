@@ -1,0 +1,49 @@
+# SYNTHETIC ground truth - fixtures/os/case-26as-authoritative-over-ais-rounding/expected.yaml
+# Models the AIS-vs-26AS reconciliation + Schedule-OS + Schedule-TDS2 slice of an ITR-2 return
+# JSON. Pairs with facts.yaml. Behaviour: 26as-authoritative-over-ais-rounding. AY 2026-27.
+#
+# AIS reports the s.194LBA distribution per row; the six rounded rows sum to 250004. Form 26AS
+# carries the deductor's authoritative aggregate 250000. They disagree by 4 rupees of accumulated
+# per-row rounding. The RULE resolves this in favour of 26AS: the return offers 250000 in Schedule
+# OS, and the TDS credit claimed is 25000 (the 26AS figure), NOT the AIS 25004.
+#
+# A WRONG spec that takes the AIS per-row sum when it differs from 26AS offers 250004 and claims
+# 25004: the taxable amount and the credit both drift 4 rupees above the authoritative 26AS figure,
+# so taxable_194lba != form_26as.income and tds_credit != form_26as.tds. CPC reconciles the credit
+# against 26AS, so the AIS-driven figure is the disallowed one.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: 194LBA taxable amount and its TDS credit both come from Form 26AS,
+#       and the AIS per-row sum is treated as a rounding artefact, not the source of truth.
+#   (b) first principles: Form 26AS is the deductor's filed aggregate that CPC reconciles against;
+#       an AIS per-row sum that differs only by rounding cannot override it.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+ais_194lba:
+  distribution_rows: [41667, 41667, 41667, 41667, 41667, 41669]   # AIS rounded rows
+  total_194lba: 250004                    # AIS aggregate; equals the sum of its own rows
+  tds_194lba: 25004                       # AIS per-row TDS aggregate
+
+form_26as_194lba:
+  income_194lba: 250000                   # AUTHORITATIVE gross on which tax was deducted
+  tds_194lba: 25000                       # 10% of 250000
+
+# Resolution under the rule: both figures follow Form 26AS, not the AIS per-row sum.
+taxable_194lba: 250000                    # == form_26as_194lba.income_194lba (NOT AIS 250004)
+tds_credit: 25000                         # == form_26as_194lba.tds_194lba   (NOT AIS 25004)
+
+schedule_os:
+  income_194lba: 250000                   # s.194LBA distribution OFFERED under Head OS = 26AS figure
+  other_interest: 20000
+  os_total: 270000                        # income_194lba + other_interest
+
+schedule_tds2:
+  deductor_tan: "MUMX12345Z"
+  tds_section_code: "4BA1"                # s.194LBA
+  head_of_income: "OS"
+  gross_amount: 250000                    # ties to the OS income offered (26AS figure)
+  tds_claimed: 25000                      # == tds_credit

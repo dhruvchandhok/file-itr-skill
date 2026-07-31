@@ -1,0 +1,29 @@
+# SYNTHETIC checks for case-interestgross-includes-others - behaviour "interestgross-includes-others".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Rule: ScheduleOS InterestGross sub-total == IntrstFrmSavingBank + IntrstFrmTermDeposit
+#       + IntrstFrmIncmTaxRefund + IntrstFrmOthers.
+# Regression tooth: a build that omits IntrstFrmOthers leaves interest_gross = 60000, so the
+# footing check, the residual-equals-others check, and the OS-total / total-income checks FAIL.
+
+# InterestGross foots to the sum of ALL FOUR interest lines (a dropped-Others build gives 60000)
+((.schedule_os.interest_gross) - (.schedule_os.interest_savings_bank + .schedule_os.interest_term_deposit + .schedule_os.interest_income_tax_refund + .schedule_os.interest_others) | fabs) <= 1.0
+((.schedule_os.interest_gross) - 68000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: the residual of InterestGross over the other three lines must equal Others.
+# A dropped-Others build makes interest_gross = 60000, so this residual is 0, not 8000.
+((.schedule_os.interest_gross - (.schedule_os.interest_savings_bank + .schedule_os.interest_term_deposit + .schedule_os.interest_income_tax_refund)) - (.schedule_os.interest_others) | fabs) <= 1.0
+
+# REGRESSION TOOTH: that residual (the IntrstFrmOthers slice actually inside the sub-total) is strictly positive
+(.schedule_os.interest_gross - (.schedule_os.interest_savings_bank + .schedule_os.interest_term_deposit + .schedule_os.interest_income_tax_refund)) > 0
+
+# OS total == InterestGross + DividendGross (a dropped-Others build gives 80000, not 88000)
+((.schedule_os.os_total) - (.schedule_os.interest_gross + .schedule_os.dividend_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 88000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total (the interest actually reaches total income)
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# total income carries the full Others slice: income_from_os minus the other-three interest
+# and the dividend equals IntrstFrmOthers (a dropped-Others build makes this 0, not 8000)
+((.partb_ti.income_from_os - (.schedule_os.interest_savings_bank + .schedule_os.interest_term_deposit + .schedule_os.interest_income_tax_refund + .schedule_os.dividend_gross)) - (.schedule_os.interest_others) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - 88000 | fabs) <= 1.0

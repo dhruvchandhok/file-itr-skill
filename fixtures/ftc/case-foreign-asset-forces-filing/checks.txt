@@ -1,0 +1,35 @@
+# SYNTHETIC checks for case-foreign-asset-forces-filing - behaviour "foreign-asset-forces-filing".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a build that treats filing as OPTIONAL for a sub-exemption resident who holds
+# foreign assets sets filing_required=false / trigger!="foreign_asset" / overrides_income_exemption
+# =false. The teeth on filing_required, the trigger identity, and the override all FAIL under it.
+
+# SETUP: resident, and income genuinely BELOW the basic exemption (income test would say "skip")
+.residential_status == "ROR"
+((.income.basic_exemption_limit) - 400000 | fabs) <= 1.0
+((.income.total_income) - 200000 | fabs) <= 1.0
+(.income.total_income) < (.income.basic_exemption_limit)
+.income.income_below_exemption == true
+.income.income_test_requires_filing == false
+
+# the resident actually holds a foreign asset (the precondition for the override)
+(.foreign_assets_held_count) >= 1
+((.foreign_assets_held_count) - 1 | fabs) <= 1.0
+
+# REGRESSION TOOTH: filing is REQUIRED despite sub-exemption income (a lax spec sets this false)
+.filing_decision.filing_required == true
+
+# REGRESSION TOOTH: the thing that forces the return is the FOREIGN ASSET, not income
+.filing_decision.trigger == "foreign_asset"
+(.filing_decision.triggers | length) >= 1
+((.filing_decision.triggers | map(select(. == "foreign_asset")) | length) >= 1)
+
+# REGRESSION TOOTH: the foreign-asset rule explicitly OVERRIDES the income-exemption test
+.filing_decision.overrides_income_exemption == true
+
+# OVERRIDE LOGIC: income test alone did NOT require filing, yet filing IS required -> the delta is
+# created by holding a foreign asset (income_test false while filing_required true, with an asset held)
+((.income.income_test_requires_filing == false) and (.filing_decision.filing_required == true) and (.foreign_assets_held_count >= 1))
+
+# CONSISTENCY: whenever a resident holds a foreign asset, sub-exemption income cannot clear filing
+(if (.residential_status == "ROR" and .foreign_assets_held_count >= 1) then (.filing_decision.filing_required == true) else true end)

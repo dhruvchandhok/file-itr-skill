@@ -1,0 +1,60 @@
+# SYNTHETIC checks for fixtures/ftc/case-held-foreign-asset-no-sale-fa-only - behaviour
+# "held-foreign-asset-no-sale-fa-only". One jq boolean per line, each preceded by a comment naming
+# what it guards. Money comparisons use ((.path) - N | fabs) <= 1.0. Paths follow
+# references/foreign-assets-and-ftc.md.
+# RULE: a foreign equity held all year with no sale and no dividend needs Schedule FA disclosure
+# ONLY - no Schedule FSI, no Schedule TR, no Form 67. The FSI/TR/Form-67 requirement is gated on
+# (foreign income > 0), which here is 0.
+# REGRESSION TEETH: a build that files FSI/TR/Form 67 for this zero-foreign-income holding sets the
+# .required/.filed flags true; the flag checks and the (income > 0) gate checks below FAIL then.
+
+# Schedule FA is REQUIRED (ROR holding a foreign asset) even though foreign income is zero.
+.schedule_fa.required == true
+
+# The FA disclosure figures are the held asset's cost / peak / closing, all strictly positive.
+((.schedule_fa.initial_cost_inr) - 800000 | fabs) <= 1.0
+((.schedule_fa.peak_value_inr) - 950000 | fabs) <= 1.0
+((.schedule_fa.closing_value_inr) - 900000 | fabs) <= 1.0
+(.schedule_fa.peak_value_inr) > 0
+(.schedule_fa.closing_value_inr) > 0
+
+# No dividend on the holding and no sale: both FA income and FA sale-proceeds are zero.
+(.schedule_fa.income_from_asset_inr) == 0
+(.schedule_fa.proceeds_on_sale_inr) == 0
+
+# Foreign income earned this year is zero: total ties to its two components, each zero.
+(.foreign_income.dividend_inr) == 0
+(.foreign_income.capital_gain_inr) == 0
+((.foreign_income.total_inr) - (.foreign_income.dividend_inr + .foreign_income.capital_gain_inr) | fabs) <= 1.0
+(.foreign_income.total_inr) == 0
+
+# Consistency: the FA income-from-asset equals the foreign dividend actually earned (both zero).
+((.schedule_fa.income_from_asset_inr) - (.foreign_income.dividend_inr) | fabs) <= 1.0
+
+# RULE + TOOTH: FSI/TR/Form 67 requirement is gated on foreign income being present (> 0). With
+# income 0 the right side is false, so each required flag must be false. A build that files any of
+# them for this holding sets the flag true and fails these.
+.schedule_fsi.required == (.foreign_income.total_inr > 0)
+.schedule_tr.required == (.foreign_income.total_inr > 0)
+.form67.required == (.foreign_income.total_inr > 0)
+
+# TOOTH: none of Schedule FSI, Schedule TR, or Form 67 is required for a zero-income holding.
+.schedule_fsi.required == false
+.schedule_tr.required == false
+.form67.required == false
+
+# TOOTH: and none of them is actually filed. A wrong build that files them flips these to fail.
+.schedule_fsi.filed == false
+.schedule_tr.filed == false
+.form67.filed == false
+
+# CONSISTENCY: a schedule is filed only if it was required (no filing without a requirement).
+.schedule_fsi.filed == .schedule_fsi.required
+.schedule_tr.filed == .schedule_tr.required
+.form67.filed == .form67.required
+
+# The disclosure-only flag is raised.
+(.flags | index("FA_ONLY_NO_FOREIGN_INCOME")) != null
+
+# nothing blocks; clean
+.blocking == []

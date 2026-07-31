@@ -1,0 +1,39 @@
+# SYNTHETIC facts - fixtures/os/case-dividend-accrual-excludes-reit/facts.yaml
+# Behaviour under test: dividend-accrual-excludes-reit.
+# The dividend quarterly accrual (DividendIncUs115BBDA date-range breakup) must sum to the
+# ordinary company DividendGross ONLY. REIT/InvIT distributions are business-trust s.115UA
+# pass-through income and are NEVER dividends, so they must be kept OUT of the quarterly
+# accrual. Folding them into the accrual over-sums DividendGross and mis-states the
+# quarter-wise dividend used for interest u/s 234C.
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+salary_income_inr: 700000
+
+# Single broker "dividend" list. Only the equity_dividend row is a true company dividend
+# (it accrues quarter-wise into DividendIncUs115BBDA). The REIT/InvIT rows are business-trust
+# pass-through and must NOT appear in the dividend accrual.
+broker_dividend_statement:
+  entries:
+    - payer: "SAMPLE COMPANY LTD"
+      kind: "equity_dividend"
+      amount_inr: 90000
+    - payer: "SAMPLE REIT TRUST"
+      kind: "reit_distribution"
+      amount_inr: 40000
+    - payer: "SAMPLE INVIT FUND"
+      kind: "invit_distribution"
+      amount_inr: 20000
+  list_total_inr: 150000
+
+# Quarter-wise dates on which the ordinary equity dividend was credited (for 234C accrual).
+equity_dividend_quarter_credits_inr:
+  upto_jun15: 30000
+  upto_sep15: 25000
+  upto_dec15: 20000
+  upto_mar15: 15000
+
+interest_income_inr: 10000

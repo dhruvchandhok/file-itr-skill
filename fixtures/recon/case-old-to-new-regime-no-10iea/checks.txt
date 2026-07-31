@@ -1,0 +1,47 @@
+# SYNTHETIC checks for case-old-to-new-regime-no-10iea - behaviour "old-to-new-regime-no-10iea".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a build that REQUIRES Form 10-IEA to move a salaried/non-business filer into
+# the new regime sets form_10iea_required = true (and typically regime_switch_allowed = false).
+# The teeth on form_10iea_required, the target==default guard, the general identity, the
+# regime_forms_count, and regime_switch_allowed all FAIL under that wrong build.
+
+# scenario shape: salaried (non-business) filer, prior OLD regime, target NEW regime
+.regime.has_business_or_professional_income == false
+.regime.prior_regime == "old"
+.regime.target_regime == "new"
+
+# the new regime is the statutory DEFAULT (s.115BAC(1A))
+.regime.default_regime == "new"
+
+# REGRESSION TOOTH: no Form 10-IEA is required for a salaried filer moving old -> new
+.regime.form_10iea_required == false
+
+# GENERAL IDENTITY: 10-IEA is required ONLY for a business/professional filer choosing OLD.
+# For this salaried-into-new case both operands are false, so the form is not required.
+.regime.form_10iea_required == (.regime.has_business_or_professional_income and (.regime.target_regime == "old"))
+
+# TOOTH via the default guard: moving INTO the default regime can never require a form.
+# (target == default) implies form_10iea_required == false. A 10-IEA-requiring build fails here.
+(.regime.target_regime != .regime.default_regime) or (.regime.form_10iea_required == false)
+
+# TOOTH: the salaried filer may switch regime freely in the ITR (a blocking build sets false)
+.regime.regime_switch_allowed == true
+
+# COUNT linkage: exactly one regime form per required form, zero when none is required.
+# regime_forms_count == (1 if form_10iea_required else 0) -> 0 here; a wrong build files 1.
+.regime.regime_forms_count == (if .regime.form_10iea_required then 1 else 0 end)
+
+# forms_to_file agrees with the count (length-guarded so no comprehension runs vacuously)
+(.regime.forms_to_file | length) == .regime.regime_forms_count
+(.regime.forms_to_file | length) == 0
+
+# no regime form appears among the forms to file: guarded by an explicit length check so the
+# `all` is never evaluated over an empty list without that guard being asserted first.
+((.regime.forms_to_file | length) == 0) or ([.regime.forms_to_file[] | . != "10-IEA"] | all)
+
+# CONSISTENCY: the elected regime's tax is the new-regime figure (new regime was chosen)
+((.tax_context.chosen_regime_tax) - (.tax_context.new_regime_tax) | fabs) <= 1.0
+((.tax_context.chosen_regime_tax) - 200000 | fabs) <= 1.0
+
+# the switch is rational: new-regime tax is strictly below old-regime tax
+(.tax_context.new_regime_tax) < (.tax_context.old_regime_tax)

@@ -1,0 +1,47 @@
+# SYNTHETIC checks for case-lba-tds-4ba1-head-os - behaviour "lba-tds-4ba1-head-os".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Rule: s.194LBA TDS is claimed under TDS section code 4BA1, HeadOfIncome OS, and its gross must
+# tie to the business-trust income offered in Schedule OS.
+# Regression teeth: a spec that claims the 4BA1 credit with NO matching income offered leaves
+# business_trust_income = 0, so gross (200000) != income offered (0) and the offered income is not
+# strictly positive. The consistency + strictly-positive checks below FAIL under that spec.
+
+# TDS row carries the s.194LBA section code 4BA1
+(.schedule_tds2.tds_section_code == "4BA1")
+
+# TDS credit is claimed under Head "Income from Other Sources"
+(.schedule_tds2.head_of_income == "OS")
+
+# TDS deducted is 10% of the gross on which tax was deducted (resident s.194LBA rate)
+((.schedule_tds2.tds_claimed) - (.schedule_tds2.gross_amount * 0.10) | fabs) <= 1.0
+((.schedule_tds2.tds_claimed) - 20000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: the TDS gross TIES to the business-trust income actually offered in Schedule OS
+# (a claim-with-no-income spec offers 0, so gross 200000 != 0 -> this FAILS)
+((.schedule_tds2.gross_amount) - (.schedule_os.business_trust_income) | fabs) <= 1.0
+
+# REGRESSION TOOTH: the business-trust income offered in OS is strictly positive
+# (a claim-with-no-income spec leaves it 0 -> this FAILS)
+(.schedule_os.business_trust_income) > 0
+
+# gross on which the 4BA1 credit is claimed is itself strictly positive (a claimed credit must have a base)
+(.schedule_tds2.gross_amount) > 0
+
+# OS total == business-trust income offered + interest (a dropped-income spec gives 30000, not 230000)
+((.schedule_os.os_total) - (.schedule_os.business_trust_income + .schedule_os.interest_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 230000 | fabs) <= 1.0
+
+# distribution quarterly accrual re-summed to the offered business-trust income 200000
+(.schedule_os.distribution_accrual_quarters | length) == 4
+(([.schedule_os.distribution_accrual_quarters[]] | add) - .schedule_os.business_trust_income | fabs) <= 1.0
+(([.schedule_os.distribution_accrual_quarters[]] | add) - 200000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total (the offered income actually reaches the total)
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# total income includes the 200000 business-trust income: gross - salary - interest == business_trust_income
+((.partb_ti.gross_total_income - .partb_ti.salary - .schedule_os.interest_gross) - .schedule_os.business_trust_income | fabs) <= 1.0
+
+# gross total income ties to salary + OS
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.total_income) - 1030000 | fabs) <= 1.0

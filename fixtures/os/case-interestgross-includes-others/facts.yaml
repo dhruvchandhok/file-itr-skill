@@ -1,0 +1,18 @@
+# SYNTHETIC facts - fixtures/os/case-interestgross-includes-others/facts.yaml
+# Behaviour under test: interestgross-includes-others.
+# ScheduleOS InterestGross sub-total MUST equal the sum of ALL four interest lines:
+# IntrstFrmSavingBank + IntrstFrmTermDeposit + IntrstFrmIncmTaxRefund + IntrstFrmOthers.
+# A build that omits IntrstFrmOthers under-states the sub-total and the utility rejects it
+# (the OthSrcExemptIncDtls / InterestGross cross-total no longer ties). AY 2026-27, new regime.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+other_sources:
+  interest_savings_bank_inr: 12000      # IntrstFrmSavingBank
+  interest_term_deposit_inr: 45000      # IntrstFrmTermDeposit (bank + company FDs)
+  interest_income_tax_refund_inr: 3000  # IntrstFrmIncmTaxRefund
+  interest_others_inr: 8000             # IntrstFrmOthers (P2P / bond / other interest) - MUST be summed in
+  dividend_gross_inr: 20000             # DividendGross, already in prefill

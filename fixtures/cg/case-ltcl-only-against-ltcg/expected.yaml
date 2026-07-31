@@ -1,0 +1,55 @@
+# SYNTHETIC ground truth - fixtures/cg/case-ltcl-only-against-ltcg/expected.yaml
+# Behaviour: ltcl-only-against-ltcg. Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# Rule: a long-term capital loss sets off ONLY against long-term capital gain.
+#   LTCL available            = 400000
+#   LTCG available (112A)      = 150000
+#   LTCL applied to LTCG       = min(400000, 150000) = 150000  -> LTCG after set-off = 0
+#   LTCL applied to STCG       = 0   (never permitted)
+#   LTCL applied to salary/OS  = 0   (never permitted)
+#   LTCL carried forward       = 400000 - 150000 = 250000
+#   STCG after set-off         = 200000 (UNCHANGED by the LTCL)
+#   Total income               = salary 1200000 + STCG 200000 + LTCG 0 = 1400000
+#
+# A WRONG spec that lets the LTCL spill onto STCG (or salary) would reduce STCG below 200000,
+# shrink the carry-forward below 250000, and drop total income below 1400000. Loss conservation
+# (applied_to_ltcg + carry_forward == available) also breaks, because the spilled loss leaks out
+# of the long-term bucket.
+#
+# DOUBLE ENTRY:
+#   (a) statute read literally (s.74(1)): LTCL set off only against income under "capital gains"
+#       that is long-term; balance carried forward up to 8 AYs.
+#   (b) first principles: the STCG and salary figures must be identical to a world where the LTCL
+#       did not exist at all, since the loss is not allowed to reach those heads.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+buckets:
+  stcg_111a_net: 200000        # short-term gain, taxed at 20%
+  ltcg_112a_gain: 150000       # long-term gain available to absorb the loss
+  ltcl_available: 400000       # long-term loss available for set-off
+
+# Step: set-off. LTCL absorbs LTCG only; nothing spills to STCG or salary.
+setoff:
+  ltcl_available: 400000
+  ltcl_applied_to_ltcg: 150000     # min(available, LTCG)
+  ltcl_applied_to_stcg: 0          # never permitted
+  ltcl_applied_to_salary: 0        # never permitted
+  ltcl_applied_to_os: 0            # never permitted
+  ltcg_after_setoff: 0             # 150000 - 150000
+  stcg_after_setoff: 200000        # unchanged by the LTCL
+
+# Step: carry-forward of the unabsorbed long-term loss.
+schedule_cfl:
+  ltcl_carry_forward: 250000       # 400000 - 150000
+  stcl_carry_forward: 0
+
+partb_ti:
+  salary: 1200000
+  stcg: 200000                     # equals stcg_after_setoff
+  ltcg: 0                          # equals ltcg_after_setoff
+  total_income: 1400000            # salary + stcg + ltcg

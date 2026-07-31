@@ -1,0 +1,40 @@
+# SYNTHETIC checks for case-business-trust-in-intrstfrmothers - behaviour "business-trust-in-intrstfrmothers".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a bare-AnyOtherIncome spec leaves intrst_frm_others = 0, any_other_income = 80000,
+# OS total 20000, total income 1220000, and TDS 8000 claimed on income missing from the total. The
+# checks below on intrst_frm_others, any_other_income, os_total, the TDS-base-in-OS consistency, and
+# total income all FAIL under that spec.
+
+# The 194LBA interest lands in the utility-read IntrstFrmOthers field == 80000 (a dropped spec = 0)
+((.schedule_os.intrst_frm_others) - 80000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: that utility-read field is strictly positive (a bare-scalar drop leaves it 0)
+(.schedule_os.intrst_frm_others) > 0
+
+# REGRESSION TOOTH: the bare AnyOtherIncome scalar is empty (a wrong spec parks 80000 here)
+((.schedule_os.any_other_income) - 0 | fabs) <= 1.0
+
+# taxable OS interest == the utility-read field + savings (a dropped spec gives 20000, not 100000)
+((.schedule_os.interest_gross) - (.schedule_os.intrst_frm_others + .schedule_os.savings_interest) | fabs) <= 1.0
+((.schedule_os.interest_gross) - 100000 | fabs) <= 1.0
+
+# OS total == the interest that actually reaches OS (a dropped spec gives 20000)
+((.schedule_os.os_total) - (.schedule_os.interest_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 100000 | fabs) <= 1.0
+
+# CONSISTENCY: 194LBA TDS base equals the business-trust slice actually in OS (IntrstFrmOthers)
+((.tds.tds_income_base) - (.schedule_os.intrst_frm_others) | fabs) <= 1.0
+
+# TDS is 10% of the base that survives into OS (ties the claimed credit to income in the total)
+((.tds.business_trust_tds) - (.tds.tds_income_base * 0.10) | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total (income actually reaches the total)
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# total income includes the 80000 business-trust interest:
+# gross_total_income - salary - savings == the utility-read business-trust field
+((.partb_ti.gross_total_income - .partb_ti.salary - .schedule_os.savings_interest) - .schedule_os.intrst_frm_others | fabs) <= 1.0
+
+# gross total income ties to salary + OS
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.total_income) - 1300000 | fabs) <= 1.0

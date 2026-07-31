@@ -1,0 +1,56 @@
+# SYNTHETIC ground truth - fixtures/cg/case-reit-unit-ltcg-in-112a/expected.yaml
+# Models the Schedule-CG LTCG slice of an ITR-2 return. Pairs with facts.yaml.
+# Behaviour: reit-unit-ltcg-in-112a (fixture #16). Amounts INVENTED. AY 2026-27 / FY 2025-26.
+#
+# The listed REIT unit is STT-paid and long-term, so it is a qualifying s.112A asset. Its LTCG
+# (500000 - 300000 = 200000) lands in schedule_cg.ltcg_112a. The single Rs 1,25,000 exemption is
+# applied once, leaving 75000 taxable at 12.5% = 9375. The other-assets (s.112) bucket stays EMPTY.
+#
+# A WRONG build that routes the STT-paid listed REIT-unit LTCG to the non-112A other-assets bucket:
+# schedule_cg.ltcg_112a.scripwise becomes empty (gain_before_exemption 0, no 1.25L exemption), the
+# 200000 sits in schedule_cg.ltcg_others instead, and CG tax is computed on the full 200000 with no
+# 112A exemption. The checks on 112A membership, the empty other-assets bucket, the applied
+# exemption, the 75000 taxable base, and the 9375 tax all FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: listed business-trust unit + STT paid -> s.112A bucket, others bucket 0.
+#   (b) first principles: the 1.25L exemption and 12.5% rate only reach the gain if it is classified
+#       under s.112A; mis-routing to s.112 silently changes both the base and the tax.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+schedule_cg:
+  # s.112A bucket: the STT-paid listed REIT unit belongs here.
+  ltcg_112a:
+    sale_consideration: 500000
+    cost_of_acquisition: 300000
+    gain_before_exemption: 200000     # sale - coa
+    exemption: 125000                 # single Rs 1,25,000 112A exemption, applied once
+    gain_taxable: 75000               # 200000 - 125000
+    rate: 0.125
+    tax: 9375                         # 0.125 * 75000
+    scripwise:
+      - instrument_name: "SAMPLE REIT TRUST"
+        instrument_type: "business_trust_unit"
+        listed: true
+        stt_paid: true
+        sale_consideration: 500000
+        cost_of_acquisition: 300000
+        gain: 200000
+  # s.112 "other assets" LTCG bucket: MUST stay empty here.
+  ltcg_others:
+    gain: 0
+    rate: 0.125
+    tax: 0
+    scripwise: []
+
+buckets:
+  ltcg_112a_gross_gain: 200000
+  ltcg_other_assets_gain: 0
+
+totals:
+  cg_tax_total: 9375                  # 112a tax + others tax

@@ -1,0 +1,31 @@
+# SYNTHETIC facts - fixtures/recon/case-nil-tax-below-exemption/facts.yaml
+# Behaviour under test: nil-tax-below-exemption (fixture #19).
+# Assessee A, resident individual, AY 2026-27, new regime. Total income (250000) is BELOW the
+# basic exemption (400000, the AY 2026-27 new-regime nil slab). Tax is NIL and the return is a
+# refund/loss return. The assessee STILL
+# files: TDS was deducted (refund due) and there are capital / house-property losses to carry.
+# A build that "computes tax" by applying slab rates to income below the exemption produces a
+# spurious positive liability, shrinks the refund, and can drop the loss carry-forward.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+regime: "new"
+
+basic_exemption_inr: 400000
+
+income:
+  salary_inr: 200000
+  interest_os_inr: 50000          # savings + FD interest, fully taxable
+
+# TDS already deducted at source; nothing to set it against once tax is nil.
+tds_deducted_inr: 15000
+self_assessment_paid_inr: 0
+
+# Losses with no income to absorb them this year; must be carried forward.
+losses_to_carry:
+  - kind: "short_term_capital_loss"
+    amount_inr: 40000
+  - kind: "house_property_loss"
+    amount_inr: 20000                # let-out property loss (a self-occupied 24(b) loss is disallowed under the new regime)
