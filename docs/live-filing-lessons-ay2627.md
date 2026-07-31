@@ -149,18 +149,20 @@ New reference: `references/other-sources-business-trust.md`. New fixtures: `fixt
     to the ordinary `DividendGross` only.
     - Fixtures: `case-reit-not-double-counted-as-dividend`, `case-dividend-accrual-excludes-reit`.
 
-19. **194LBA distribution splits into taxable vs return-of-capital.** Taxable = the Form 26AS
-    figure; return-of-capital = broker gross − 26AS taxable, which is not income now and reduces the
-    unit cost basis. Offering the full broker gross over-taxes it.
+19. **194LBA distribution: only the 26AS taxable slice is income.** Taxable = the Form 26AS figure.
+    The excess (broker gross - 26AS taxable) is not income now; its repayment-of-debt slice reduces
+    the unit cost basis (capped at issue price, s.56(2)(xii)), while an exempt-dividend slice is
+    non-taxable but does not touch basis. Offering the full broker gross over-taxes it.
     - Fixture: `case-reit-taxable-vs-return-of-capital`.
 
 20. **Form 26AS is authoritative over the AIS per-row sum for 194LBA.** When AIS per-row rounding
     sums a few rupees off 26AS, both the taxable amount and the TDS credit follow 26AS.
     - Fixture: `case-26as-authoritative-over-ais-rounding`.
 
-21. **s.244A refund interest is taxable OS in the year of receipt.** AIS Part B4 gives only the
-    combined refund; reconcile 244A interest = refund received − refund claimed (prior-year ITR) and
-    book it as `IntrstFrmIncmTaxRefund`.
+21. **s.244A refund interest is taxable OS in the year of receipt.** The authoritative figure is the
+    interest line on the s.143(1) intimation. AIS Part B4 gives only the combined refund; where the
+    principal was not adjusted at processing, 244A interest = refund received - refund claimed is a
+    valid fallback, else take the intimation's interest line. Book it as `IntrstFrmIncmTaxRefund`.
     - Target: `reconciliation-and-filing.md`. Fixture: `os/case-refund-interest-244a-taxable`.
 
 ## CAPITAL-LOSS SET-OFF & CARRY-FORWARD (live-filing)

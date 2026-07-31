@@ -41,7 +41,7 @@ tax_detail:
   etf_stcg_tax: 24000                   # 30% of 80000 (a 111A misfiling gives 16000)
 
 partb_ti:
-  salary: 2000000
+  salary: 2600000
   stcg_111a: 60000                      # special-rate CG component
   stcg_slab: 80000                      # ETF folded into normal-rate income
-  total_income: 2140000                 # salary + equity STCG + ETF STCG
+  total_income: 2740000                 # salary + equity STCG + ETF STCG; normal income above 24L, so ETF slice at 30%

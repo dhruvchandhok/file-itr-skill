@@ -4,6 +4,9 @@
 #
 # s.244A interest = refund_received(46000) - refund_claimed(40000) = 6000, taxable OS in the
 # year of receipt, booked into IntrstFrmIncmTaxRefund.
+# ASSUMPTION: the s.143(1) intimation did NOT adjust the refund principal, so received - claimed is
+# exactly the 244A interest. Where the principal was adjusted, take the 244A figure from the
+# intimation's interest line (the authoritative source); see reconciliation-and-filing.md s.244A.
 # InterestGross = IntrstFrmIncmTaxRefund(6000) + IntrstFrmSavingBank(10000) = 16000.
 # OS total = InterestGross(16000) + DividendGross(20000) = 36000, which reaches PartB-TI.
 #

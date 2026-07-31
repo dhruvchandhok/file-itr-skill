@@ -9,6 +9,12 @@
 #      so nothing more is absorbed and the full 200000 STCL carries forward.
 # LTCL is NEVER set off against STCG (it may only offset LTCG), so no field records that.
 #
+# CONVENTION: when STCL and LTCL both compete for the same LTCG, s.70/74 fix no ordering. This
+# fixture applies LTCL-to-LTCG first (a chosen convention). The lawful alternative (STCL-to-LTCG
+# first) yields the SAME total carry-forward (250000) and the SAME nil taxable CG, only a different
+# STCL/LTCL split (LTCL 250000 carried vs STCL 200000 + LTCL 50000 here). Total and taxable-CG are
+# the invariants; the per-type split is convention-dependent.
+#
 # RESULT: taxable STCG 0, taxable LTCG 0, taxable capital gains 0; STCL 200000 and
 # LTCL 50000 both carry forward. Total loss carried forward = 250000.
 #

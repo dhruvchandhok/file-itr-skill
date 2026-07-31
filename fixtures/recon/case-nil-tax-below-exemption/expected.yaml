@@ -1,8 +1,8 @@
 # SYNTHETIC ground truth - fixtures/recon/case-nil-tax-below-exemption/expected.yaml
 # Behaviour: nil-tax-below-exemption (fixture #19). Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
 #
-# Total income 250000 < basic exemption 300000, so the slab-taxable slice above the exemption is
-# max(250000 - 300000, 0) = 0 and tax_on_total_income is NIL. total_tax_liability is 0, so the whole
+# Total income 250000 < basic exemption 400000, so the slab-taxable slice above the exemption is
+# max(250000 - 400000, 0) = 0 and tax_on_total_income is NIL. total_tax_liability is 0, so the whole
 # 15000 TDS is refundable. The return is still filed (refund + loss return): it claims the TDS refund
 # and carries the 60000 of losses forward. The nil-tax outcome does NOT extinguish the carryforward.
 #
@@ -28,7 +28,7 @@ income:
   total_income: 250000
 
 computation:
-  basic_exemption: 300000
+  basic_exemption: 400000
   below_exemption: true               # total_income < basic_exemption
   taxable_above_exemption: 0          # max(total_income - basic_exemption, 0)
   tax_on_total_income: 0              # NIL: nothing above the exemption to tax

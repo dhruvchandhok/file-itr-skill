@@ -12,11 +12,16 @@ and a **return-of-capital** component (not income now). The broker distribution 
 **full cash** paid out; Form 26AS reports only the **taxable** component.
 
 - **Taxable component = the Form 26AS figure.** Only this enters income this year.
-- **Return of capital = broker gross − 26AS taxable.** It is **not** taxed now; it **reduces the
-  unit cost basis** (`cost_after = cost_before − return_of_capital`) and is taxed later as capital
-  gain on sale. Offering the full broker gross as income over-taxes the return-of-capital slice and
-  double-counts it against the future capital gain. Identity:
-  `taxable_total + return_of_capital_total = broker_gross_total`. Fixture:
+- **Non-taxable excess = broker gross - 26AS taxable.** This excess is **not** income this year, so
+  do not offer it; offering the full broker gross over-taxes it. But the excess is not automatically
+  all "return of capital": it can mix a **repayment-of-debt / amortisation** slice (which reduces the
+  unit cost basis, `cost_after = cost_before - repayment_slice`, taxed later as capital gain) with an
+  **exempt dividend / other exempt pass-through** slice (non-taxable but which does **not** reduce
+  basis). Only the repayment slice touches cost, and s.56(2)(xii) caps that basis reduction at the
+  issue price (any repayment beyond issue price is itself taxable OS). For the common single-component
+  case the whole excess is repayment-of-debt and the identity
+  `taxable_total + return_of_capital_total = broker_gross_total` holds; where components differ, split
+  by the trust's s.115UA distribution statement. Fixture:
   `fixtures/os/case-reit-taxable-vs-return-of-capital`.
 
 ## A REIT / InvIT distribution is NOT an ordinary dividend

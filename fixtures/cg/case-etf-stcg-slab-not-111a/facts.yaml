@@ -16,7 +16,7 @@ target_ay: "2026-27"
 fy: "2025-26"
 regime: "new"
 
-salary_income_inr: 2000000            # puts the assessee in the 30% marginal slab
+salary_income_inr: 2600000            # top slice above 24L, so the ETF gain is genuinely in the 30% band
 
 capital_gains:
   # Genuine STT-paid equity STCG: correctly s.111A special rate (code 1A), 20%.

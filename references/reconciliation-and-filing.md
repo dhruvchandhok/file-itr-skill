@@ -59,12 +59,17 @@ The e-filing prefill Other Sources block (`incomeDeductionsOthersInc`) carries s
 A refund itself is not income; the **interest on it u/s 244A is** Other Sources income, taxable in
 the **year of receipt**. AIS Part B4 reports only the **combined** figure (`REFUND AMOUNT` = principal
 + 244A interest) and never splits it (`ais-tis-parser.md` section 3.6, `REFUND_244A_UNSPLIT`).
-Reconcile the split as:
 
-    interest_244a = refund_received (AIS Part B4) - refund_claimed (prior-year ITR)
+The **authoritative** 244A figure is the interest line itemised on the **s.143(1) intimation** for the
+year the refund was issued; take it from there when available. Only where no intimation is on hand,
+fall back to the estimate:
 
-The excess of the credited refund over the refund the assessee had claimed is the 244A interest.
-Book it into `ScheduleOS.IntrstFrmIncmTaxRefund`, inside the `InterestGross` sub-total
+    interest_244a ~= refund_received (AIS Part B4) - refund_claimed (prior-year ITR)
+
+This fallback is exact **only when the refund principal was not adjusted** at processing. If s.143(1)
+changed the refund principal (disallowance, extra credit), `received - claimed` mixes the principal
+delta with the interest and is wrong; use the intimation's interest line instead. Book the interest
+into `ScheduleOS.IntrstFrmIncmTaxRefund`, inside the `InterestGross` sub-total
 (`json-output-and-utility.md` B7). Omitting it under-states OS income and total income. Fixture:
 `fixtures/os/case-refund-interest-244a-taxable`.
 

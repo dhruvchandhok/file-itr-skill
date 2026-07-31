@@ -6,7 +6,7 @@
 
 # SETUP: resident, and income genuinely BELOW the basic exemption (income test would say "skip")
 .residential_status == "ROR"
-((.income.basic_exemption_limit) - 250000 | fabs) <= 1.0
+((.income.basic_exemption_limit) - 400000 | fabs) <= 1.0
 ((.income.total_income) - 200000 | fabs) <= 1.0
 (.income.total_income) < (.income.basic_exemption_limit)
 .income.income_below_exemption == true

@@ -2,7 +2,7 @@
 # Behaviour: foreign-asset-forces-filing. Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
 #
 # Rule: a resident (ROR) holding ANY foreign asset must file a return even when total income
-# is below the basic exemption limit. Income test alone would clear filing (200000 < 250000),
+# is below the basic exemption limit. Income test alone would clear filing (200000 < 400000),
 # but the foreign-asset condition overrides it, so filing_required = true and the trigger that
 # forces it is the foreign asset (NOT the income threshold).
 #
@@ -23,9 +23,9 @@ meta:
 residential_status: ROR
 
 income:
-  basic_exemption_limit: 250000
+  basic_exemption_limit: 400000
   total_income: 200000
-  income_below_exemption: true          # 200000 < 250000
+  income_below_exemption: true          # 200000 < 400000
   income_test_requires_filing: false    # income alone would NOT force a return
 
 foreign_assets_held_count: 1

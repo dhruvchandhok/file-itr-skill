@@ -42,4 +42,4 @@
 ((.partb_ti.stcg_slab) - (.schedule_cg.silver_etf_stcg) | fabs) <= 1.0
 ((.partb_ti.stcg_111a) - (.schedule_cg.equity_stcg_111a) | fabs) <= 1.0
 ((.partb_ti.total_income) - (.partb_ti.salary + .partb_ti.stcg_111a + .partb_ti.stcg_slab) | fabs) <= 1.0
-((.partb_ti.total_income) - 2140000 | fabs) <= 1.0
+((.partb_ti.total_income) - 2740000 | fabs) <= 1.0
