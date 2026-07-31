@@ -25,7 +25,7 @@ Checklist:
 - [ ] Capital gains reconciled to broker/MF statements; brought-forward losses entered (Schedule CFL)
 - [ ] Foreign income in Schedule FSI; Schedule FA complete on calendar-year basis
 - [ ] If total income > ₹50L, Schedule AL complete: all assets at cost as on 31-Mar, foreign shares at cost (not the FA value), liabilities reduced by principal repaid (`schedule-al.md`)
-- [ ] Form 67 filed before the return; FTC in Schedule TR
+- [ ] Form 67 filed by the end of the AY (Rule 128(9), for 139(1) or belated 139(4) returns), before the FTC is processed; FTC in Schedule TR
 - [ ] Both regimes computed; lower one selected
 - [ ] Total tax − TDS = self-assessment tax paid (challan entered); 234B/C interest included
 

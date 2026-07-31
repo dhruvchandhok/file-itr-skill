@@ -28,4 +28,4 @@ losses_to_carry:
   - kind: "short_term_capital_loss"
     amount_inr: 40000
   - kind: "house_property_loss"
-    amount_inr: 20000
+    amount_inr: 20000                # let-out property loss (a self-occupied 24(b) loss is disallowed under the new regime)

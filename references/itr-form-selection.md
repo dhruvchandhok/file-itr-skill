@@ -35,7 +35,7 @@ Status turns on days-in-India tests (182 days, or 60+365 with the 60 becoming 12
 | Schedule FSI | Foreign-source income, country-wise |
 | Schedule TR | Tax relief / FTC |
 | Schedule AL | Assets & liabilities — **only if total income > ₹50,00,000** |
-| Form 67 | Separate online form for FTC, filed before the return |
+| Form 67 | Separate online form for FTC, filable up to the end of the AY (Rule 128(9), for 139(1) or belated 139(4)) |
 
 ## Regime choice is NOT a form question
 
