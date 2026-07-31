@@ -1,0 +1,37 @@
+# SYNTHETIC checks for case-lossremainsetoff-ties-to-cfl - behaviour "lossremainsetoff-ties-to-cfl".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# RULE: ScheduleCG CurrYrLosses.LossRemainSetOff (StclSetoff20Per / LtclSetOff12_5Per) MUST equal
+# the current-AY carry-forward rows in Schedule CFL.
+# Regression tooth: a build that zeroes LossRemainSetOff while CFL keeps a non-zero carry forward.
+# The per-category equality checks and the strictly-positive checks FAIL under that build.
+
+# CORE RULE: StclSetoff20Per == CFL current-AY STCL carry forward (a zeroed build makes LHS 0 != 200000)
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per) - (.schedule_cfl.carry_forward.stcl_20per) | fabs) <= 1.0
+# CORE RULE: LtclSetOff12_5Per == CFL current-AY LTCL carry forward (a zeroed build makes LHS 0 != 150000)
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) - (.schedule_cfl.carry_forward.ltcl_12_5per) | fabs) <= 1.0
+
+# Pin the absolute values so the equality cannot be satisfied by both sides drifting together to 0
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per) - 200000 | fabs) <= 1.0
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) - 150000 | fabs) <= 1.0
+((.schedule_cfl.carry_forward.stcl_20per) - 200000 | fabs) <= 1.0
+((.schedule_cfl.carry_forward.ltcl_12_5per) - 150000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: LossRemainSetOff is strictly positive in each category (a zeroed build leaves it 0)
+(.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per) > 0
+(.schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) > 0
+
+# REGRESSION TOOTH: CFL claims a carry forward, so LossRemainSetOff must not be smaller than it
+(.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per) >= (.schedule_cfl.carry_forward.stcl_20per)
+(.schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) >= (.schedule_cfl.carry_forward.ltcl_12_5per)
+
+# DERIVATION: net STCL remaining == loss - gain in the 20% category (200000 = 300000 - 100000)
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per) - (.schedule_cg.curr_yr_losses.stcg_20pct_loss - .schedule_cg.curr_yr_losses.stcg_20pct_gain) | fabs) <= 1.0
+# DERIVATION: net LTCL remaining == loss - gain in the 12.5% category (150000 = 200000 - 50000)
+((.schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) - (.schedule_cg.curr_yr_losses.ltcg_12_5pct_loss - .schedule_cg.curr_yr_losses.ltcg_12_5pct_gain) | fabs) <= 1.0
+
+# CFL total ties to the sum of the two per-category LossRemainSetOff rows (350000)
+((.schedule_cfl.total_loss_carried_forward) - (.schedule_cg.curr_yr_losses.loss_remain_set_off.stcl_setoff_20per + .schedule_cg.curr_yr_losses.loss_remain_set_off.ltcl_setoff_12_5per) | fabs) <= 1.0
+((.schedule_cfl.total_loss_carried_forward) - 350000 | fabs) <= 1.0
+
+# CFL current-AY label matches the target AY (carry forward is booked to this year's return)
+(.schedule_cfl.current_ay) == "2026-27"

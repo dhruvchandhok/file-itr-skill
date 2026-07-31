@@ -1,0 +1,41 @@
+# SYNTHETIC ground truth - fixtures/cg/case-stcl-against-stcg-and-ltcg/expected.yaml
+# Behaviour: stcl-against-stcg-and-ltcg. Pairs with facts.yaml. AY 2026-27. Amounts INVENTED.
+#
+# RULE: an STCL sets off against BOTH STCG and LTCG.
+#   STCL available            = 120000
+#   applied to STCG           = 50000   (STCG fully absorbed -> STCG after set-off = 0)
+#   leftover STCL             = 70000
+#   applied to LTCG           = 70000   (LTCG 200000 - 70000 = 130000)
+#   carried forward           = 0       (whole STCL used this year)
+#   total taxable CG          = 0 + 130000 = 130000
+#
+# A WRONG build that restricts STCL to STCG ONLY: it absorbs 50000 of STCG, then cannot touch
+# LTCG. LTCG stays 200000, stcl_applied_to_ltcg = 0, and 70000 is carried forward. The
+# checks on stcl_applied_to_ltcg, ltcg_after_setoff, stcl_carry_forward and total_taxable_cg
+# all FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: leftover STCL after STCG spills into LTCG.
+#   (b) first principles: s.74/set-off ordering lets a current-year STCL offset any capital
+#       gain (short or long); only a LONG-term loss is confined to LTCG, not a short-term loss.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+inputs:
+  stcg_111a_gross: 50000
+  stcl_gross: 120000
+  ltcg_112_gross: 200000
+
+setoff:
+  stcl_available: 120000
+  stcl_applied_to_stcg: 50000
+  stcl_applied_to_ltcg: 70000
+  stcl_carry_forward: 0
+  stcg_after_setoff: 0
+  ltcg_after_setoff: 130000
+
+totals:
+  total_taxable_cg: 130000

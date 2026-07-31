@@ -1,0 +1,47 @@
+# SYNTHETIC checks for case-residual-stcl-ltcl-carry-forward - behaviour "residual-stcl-ltcl-carry-forward".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a build that nets a POSITIVE taxable CG, or DROPS the residual losses to 0,
+# fails the taxable-CG-is-zero and the carry-forward-strictly-positive assertions below.
+
+# taxable capital gains is exactly 0 (both heads fully absorbed)
+((.capital_gains_net.taxable_cg) | fabs) <= 1.0
+((.capital_gains_net.taxable_cg) - (.capital_gains_net.stcg_net + .capital_gains_net.ltcg_net) | fabs) <= 1.0
+
+# REGRESSION TOOTH: a wrong build nets STCG+LTCG positive; taxable CG must NOT be positive
+(.capital_gains_net.taxable_cg) <= 1.0
+
+# STCG net = gross STCG minus STCL used against it, and lands at 0
+((.capital_gains_net.stcg_net) - (.capital_gains_raw.stcg_gross - .set_off.stcl_used_against_stcg) | fabs) <= 1.0
+((.capital_gains_net.stcg_net) | fabs) <= 1.0
+
+# LTCG net = gross LTCG minus LTCL used minus any STCL used against LTCG, and lands at 0
+((.capital_gains_net.ltcg_net) - (.capital_gains_raw.ltcg_gross - .set_off.ltcl_used_against_ltcg - .set_off.stcl_used_against_ltcg) | fabs) <= 1.0
+((.capital_gains_net.ltcg_net) | fabs) <= 1.0
+
+# LTCL may only offset LTCG: the amount it absorbs cannot exceed gross LTCG
+(.set_off.ltcl_used_against_ltcg) <= (.capital_gains_raw.ltcg_gross)
+
+# STCL used cannot exceed the gains available to it (STCG + LTCG)
+((.set_off.stcl_used_against_stcg + .set_off.stcl_used_against_ltcg)) <= (.capital_gains_raw.stcg_gross + .capital_gains_raw.ltcg_gross)
+
+# CONSERVATION: STCL gross == STCL used against (STCG + LTCG) + STCL carried forward
+((.capital_gains_raw.stcl_gross) - (.set_off.stcl_used_against_stcg + .set_off.stcl_used_against_ltcg + .carry_forward.stcl_cf) | fabs) <= 1.0
+
+# CONSERVATION: LTCL gross == LTCL used against LTCG + LTCL carried forward
+((.capital_gains_raw.ltcl_gross) - (.set_off.ltcl_used_against_ltcg + .carry_forward.ltcl_cf) | fabs) <= 1.0
+
+# residual STCL carried forward equals gross minus used, and matches expected 200000
+((.carry_forward.stcl_cf) - (.capital_gains_raw.stcl_gross - .set_off.stcl_used_against_stcg - .set_off.stcl_used_against_ltcg) | fabs) <= 1.0
+((.carry_forward.stcl_cf) - 200000 | fabs) <= 1.0
+
+# unabsorbed LTCL carried forward equals gross minus used, and matches expected 50000
+((.carry_forward.ltcl_cf) - (.capital_gains_raw.ltcl_gross - .set_off.ltcl_used_against_ltcg) | fabs) <= 1.0
+((.carry_forward.ltcl_cf) - 50000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: both residual losses are STRICTLY POSITIVE (a drop-the-loss build zeroes these)
+(.carry_forward.stcl_cf) > 0
+(.carry_forward.ltcl_cf) > 0
+
+# total carry-forward is the sum of the two residuals, and matches expected 250000
+((.carry_forward.total_cf) - (.carry_forward.stcl_cf + .carry_forward.ltcl_cf) | fabs) <= 1.0
+((.carry_forward.total_cf) - 250000 | fabs) <= 1.0

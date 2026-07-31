@@ -1,0 +1,38 @@
+# SYNTHETIC checks for case-refund-interest-244a-taxable - behaviour "refund-interest-244a-taxable".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Rule: s.244A refund interest = (refund received - refund claimed) from AIS Part B4, booked as
+#       IntrstFrmIncmTaxRefund inside InterestGross, taxable OS in the year of receipt.
+# Regression tooth: a build that OMITS the 244A interest leaves interest_income_tax_refund = 0,
+# InterestGross = 10000, OS total = 30000, total income 30000. The reconciliation, the
+# strictly-positive, the footing, the OS-total and the total-income checks all FAIL under it.
+
+# REGRESSION TOOTH: the 244A interest reconciles to (refund received - refund claimed).
+# An omitting build leaves interest_income_tax_refund = 0, but received - claimed = 6000 -> FAIL.
+((.schedule_os.interest_income_tax_refund) - (.refund.refund_received - .refund.refund_claimed_prior_ay) | fabs) <= 1.0
+((.schedule_os.interest_income_tax_refund) - 6000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: the 244A refund interest actually in OS is strictly positive (omit build = 0)
+(.schedule_os.interest_income_tax_refund) > 0
+
+# the reconciliation delta itself is strictly positive (received exceeds claimed by the interest)
+(.refund.refund_received - .refund.refund_claimed_prior_ay) > 0
+
+# InterestGross foots to 244A interest + savings-bank interest (an omit build gives 10000)
+((.schedule_os.interest_gross) - (.schedule_os.interest_income_tax_refund + .schedule_os.interest_savings_bank) | fabs) <= 1.0
+((.schedule_os.interest_gross) - 16000 | fabs) <= 1.0
+
+# REGRESSION TOOTH: residual of InterestGross over the savings-bank line equals the 244A interest.
+# An omit build makes interest_gross = 10000, so this residual is 0, not 6000 -> FAIL.
+((.schedule_os.interest_gross - .schedule_os.interest_savings_bank) - (.schedule_os.interest_income_tax_refund) | fabs) <= 1.0
+
+# OS total == InterestGross + DividendGross (an omit build gives 30000, not 36000)
+((.schedule_os.os_total) - (.schedule_os.interest_gross + .schedule_os.dividend_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 36000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total (the 244A interest actually reaches total income)
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# total income carries the full 244A slice: income_from_os minus (savings + dividend) equals the
+# 244A refund interest (an omit build makes this 0, not 6000)
+((.partb_ti.income_from_os - (.schedule_os.interest_savings_bank + .schedule_os.dividend_gross)) - (.schedule_os.interest_income_tax_refund) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - 36000 | fabs) <= 1.0

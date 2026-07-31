@@ -1,0 +1,42 @@
+# SYNTHETIC ground truth - fixtures/recon/case-old-to-new-regime-no-10iea/expected.yaml
+# Behaviour: old-to-new-regime-no-10iea (fixture #20). Pairs with facts.yaml. AY 2026-27.
+#
+# RULE (double entry):
+#   (a) statute read literally: the new regime u/s 115BAC(1A) is the DEFAULT from AY 2024-25.
+#       Form 10-IEA is the mechanism to OPT OUT of the default (choose old) and, for a business
+#       filer only, to switch back. A non-business individual just selects the regime in the
+#       ITR; no Form 10-IEA is filed to move INTO the default new regime.
+#   (b) first principles: a form exists to record a departure from the default. Moving TO the
+#       default records nothing, so no form can be required for old -> new for a salaried filer.
+#
+# GENERAL identity used by the checks:
+#   form_10iea_required == (has_business_or_professional_income AND target_regime == "old")
+# For a salaried filer moving to the new regime both operands fail, so the form is NOT required.
+#
+# A WRONG build that demands Form 10-IEA to move a salaried/non-business filer into the new
+# regime sets form_10iea_required = true and regime_switch_allowed = false (blocked without the
+# form). That violates the identity, the target==default guard, and the explicit teeth below.
+#
+# Amounts INVENTED. Every check is a pure boolean or a fabs-money comparison with tolerance 1.0.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+regime:
+  default_regime: "new"                 # s.115BAC(1A) default since AY 2024-25
+  has_business_or_professional_income: false
+  prior_regime: "old"
+  target_regime: "new"
+  form_10iea_required: false            # TOOTH: a 10-IEA-requiring build sets this true
+  regime_switch_allowed: true          # salaried filer may switch freely in the ITR
+  forms_to_file: []                     # no regime form is filed for old -> new (salaried)
+  # count of regime-election forms that must accompany the return (0 when no form is required)
+  regime_forms_count: 0
+
+tax_context:
+  total_income: 1200000
+  old_regime_tax: 150000
+  new_regime_tax: 120000
+  chosen_regime_tax: 120000            # new-regime tax, since the new regime is elected

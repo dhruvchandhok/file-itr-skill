@@ -1,0 +1,23 @@
+# SYNTHETIC facts - fixtures/cg/case-carryfwd-needs-ontime-139-1/facts.yaml
+# Behaviour under test: carry-forward of a capital loss is allowed ONLY if the return is
+# filed on or before the section 139(1) due date. A belated return (filed after the due
+# date) FORFEITS the carry-forward: the unabsorbed loss is lost, not carried to next year.
+# Scenario here: assessee has an unabsorbed short-term capital loss and files LATE, so the
+# loss must be forfeited (carried forward = 0), NOT carried to AY 2027-28.
+# A WRONG build ignores the filing-date gate and carries the loss forward anyway.
+# AY 2026-27, ITR-2. Every amount and date is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+assessee: "Assessee A"
+pan: "AAAPZ1234Q"
+
+filing:
+  due_date_139_1: "2026-07-31"        # unaudited individual 139(1) due date for AY 2026-27
+  date_of_filing: "2026-09-15"        # filed AFTER the due date -> belated u/s 139(4)
+
+capital_gains:
+  # Current-year short-term capital loss that remains unabsorbed after intra-year set-off.
+  stcl_current_year_inr: 200000
+  stcg_current_year_inr: 0            # nothing to set the loss off against this year

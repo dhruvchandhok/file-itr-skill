@@ -1,0 +1,24 @@
+# SYNTHETIC facts - fixtures/cg/case-accrual-zero-when-net-cg-zero/facts.yaml
+# Behaviour under test: accrual-zero-when-net-cg-zero (fixture #14).
+# When EVERY net special-rate CG bucket is 0 after intra-head set-off and exemption,
+# the ScheduleCGFor23.AccruOrRecOfCG quarter buckets are ALL ZEROS for every category,
+# so there is no quarter-wise accrual to drive 234C. FY 2025-26 / AY 2026-27, new regime.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+# STCG under 111A (20%): the whole gross gain is wiped out by a brought-in short-term loss.
+stcg_111a:
+  gross_gain_inr: 400000
+  intra_head_stcl_setoff_inr: 400000   # STCL set off inside the STCG head -> net 0
+  # accrual dates of the NET gain, by the five ITR-2 date ranges:
+  #   Q1 upto 15-Jun / Q2 16-Jun..15-Sep / Q3 16-Sep..15-Dec / Q4 16-Dec..15-Mar / 16-Mar..31-Mar
+  accrual_quarters_inr: [0, 0, 0, 0, 0]
+
+# LTCG under 112A (12.5%): the whole gross gain sits under the single annual 1.25L exemption.
+ltcg_112a:
+  gross_gain_inr: 100000
+  exemption_125l_inr: 100000           # exemption capped at the gain -> net 0
+  accrual_quarters_inr: [0, 0, 0, 0, 0]

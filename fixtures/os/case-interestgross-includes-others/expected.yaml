@@ -1,0 +1,34 @@
+# SYNTHETIC ground truth - fixtures/os/case-interestgross-includes-others/expected.yaml
+# Models the ScheduleOS interest slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: interestgross-includes-others. Amounts INVENTED. AY 2026-27.
+#
+# InterestGross sub-total = IntrstFrmSavingBank(12000) + IntrstFrmTermDeposit(45000)
+#                         + IntrstFrmIncmTaxRefund(3000) + IntrstFrmOthers(8000) = 68000.
+# OS total = InterestGross(68000) + DividendGross(20000) = 88000, which reaches PartB-TI.
+#
+# A WRONG build that omits IntrstFrmOthers from the sub-total leaves interest_gross = 60000,
+# so OS total = 80000 and the InterestGross cross-total (68000) no longer equals the sum of its
+# four constituent lines. The utility flags this and CPC disallows the mismatched sub-total.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: InterestGross must equal the sum of its four named sub-lines.
+#   (b) first principles: every interest rupee declared on a sub-line must appear in the
+#       sub-total, else the schedule does not foot and the return is internally inconsistent.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_os:
+  interest_savings_bank: 12000          # IntrstFrmSavingBank
+  interest_term_deposit: 45000          # IntrstFrmTermDeposit
+  interest_income_tax_refund: 3000      # IntrstFrmIncmTaxRefund
+  interest_others: 8000                 # IntrstFrmOthers
+  interest_gross: 68000                 # InterestGross = sum of the four lines above
+  dividend_gross: 20000                 # DividendGross
+  os_total: 88000                       # interest_gross + dividend_gross
+
+partb_ti:
+  income_from_os: 88000                 # equals schedule_os.os_total
+  gross_total_income: 88000

@@ -1,0 +1,47 @@
+# SYNTHETIC checks for fixtures/al/case-schedule-al-only-above-50l - behaviour
+# "schedule-al-only-above-50l". One jq boolean per line, each preceded by a comment naming what it
+# guards. Money comparisons use ((.path) - N | fabs) <= 1.0. Paths follow references/schedule-al.md.
+# RULE: Schedule AL is required ONLY when total income > Rs 50L, and income is the SOLE trigger.
+# Regression teeth: (a) a spec that demands AL for a sub-50L return sets required/triggered true;
+# (b) a spec that adds a second non-income trigger (foreign assets, or asset value > 50L) populates
+# trigger_reasons and sets required true. Both trip the checks below.
+
+# GATE VALUES: threshold is Rs 50L and total income is 4800000, strictly below it
+((.schedule_al.threshold_inr) - 5000000 | fabs) <= 1.0
+((.schedule_al.total_income_inr) - 4800000 | fabs) <= 1.0
+(.schedule_al.total_income_inr) < (.schedule_al.threshold_inr)
+
+# REGRESSION TOOTH (a): AL is NOT required below Rs 50L - a spec demanding AL for sub-50L fails these
+.schedule_al.required == false
+.schedule_al.triggered == false
+
+# BICONDITIONAL: required iff income > threshold. Income is below, so this must resolve to false.
+# A spec that flips required true for a sub-50L return, or on any non-income trigger, breaks the tie.
+.schedule_al.required == ((.schedule_al.total_income_inr) > (.schedule_al.threshold_inr))
+
+# AL is omitted from the return entirely
+.schedule_al.omitted == true
+
+# REGRESSION TOOTH (b): income is the ONLY trigger, so no trigger reason fires (empty, length-guarded)
+(.schedule_al.trigger_reasons | length) == 0
+
+# NO SECOND TRIGGER - foreign assets are held yet AL stays off (a foreign-asset trigger would fail this)
+(.assessee.foreign_assets_held == true) and (.schedule_al.required == false)
+
+# NO SECOND TRIGGER - the movable portfolio (80L) exceeds the 50L threshold, yet AL stays off;
+# a spec triggering on ASSET VALUE instead of INCOME would set required true and fail this.
+((.assessee.movable_assets_market_value_inr) > (.schedule_al.threshold_inr)) and (.schedule_al.required == false)
+
+# the schedules are absent (empty) because no AL is filed
+(.schedule_al.immovable | length) == 0
+(.schedule_al.movable | length) == 0
+(.schedule_al.liabilities | length) == 0
+
+# no AL reporting basis is set when AL is omitted
+.schedule_al.reporting_basis == null
+
+# no SCHEDULE_AL_TRIGGERED flag is raised below the gate
+(.flags | length) == 0
+
+# clean, nothing blocks
+.blocking == []

@@ -1,0 +1,46 @@
+# SYNTHETIC checks for case-reit-unit-ltcg-in-112a - behaviour "reit-unit-ltcg-in-112a".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Rule: a listed REIT (business-trust) unit sold with STT paid is validly reported under s.112A.
+# Regression tooth: a build that routes this STT-paid listed REIT-unit LTCG to the non-112A
+# other-assets bucket empties ltcg_112a.scripwise (gain_before_exemption 0, no exemption) and fills
+# ltcg_others instead. The membership, empty-others, exemption, taxable-base and tax checks FAIL.
+
+# --- ROUTING: the STT-paid listed REIT unit is IN the s.112A bucket (length-guarded, not vacuous) ---
+# TOOTH: exactly one 112A row, and it is the business-trust unit. A mis-route leaves this empty -> 0 != 1.
+([.schedule_cg.ltcg_112a.scripwise[] | select(.instrument_type == "business_trust_unit")] | length) == 1
+# TOOTH: the single 112A row carries the qualifying flags (listed AND STT paid). Empty on mis-route -> 0 != 1.
+([.schedule_cg.ltcg_112a.scripwise[] | select(.listed and .stt_paid)] | length) == 1
+
+# --- ROUTING: the s.112 other-assets bucket is EMPTY (nothing mis-routed here) ---
+# TOOTH: a mis-route puts the unit here -> scripwise length 1 != 0, gain 200000 != 0.
+(.schedule_cg.ltcg_others.scripwise | length) == 0
+((.schedule_cg.ltcg_others.gain) - 0 | fabs) <= 1.0
+((.buckets.ltcg_other_assets_gain) - 0 | fabs) <= 1.0
+
+# --- 112A gain: gross gain = sale - coa = 200000 (strictly positive; 0 on a mis-route) ---
+((.schedule_cg.ltcg_112a.gain_before_exemption) - (.schedule_cg.ltcg_112a.sale_consideration - .schedule_cg.ltcg_112a.cost_of_acquisition) | fabs) <= 1.0
+((.schedule_cg.ltcg_112a.gain_before_exemption) - 200000 | fabs) <= 1.0
+# TOOTH: the 112A gross gain is strictly positive (a mis-route leaves the 112A bucket at 0).
+(.schedule_cg.ltcg_112a.gain_before_exemption) > 0
+((.buckets.ltcg_112a_gross_gain) - (.schedule_cg.ltcg_112a.gain_before_exemption) | fabs) <= 1.0
+
+# --- 112A exemption applied exactly once at the Rs 1,25,000 cap ---
+# TOOTH: exemption actually removed from the gain. A mis-route (gain 0 in 112A) breaks this delta.
+((.schedule_cg.ltcg_112a.gain_before_exemption - .schedule_cg.ltcg_112a.gain_taxable) - 125000 | fabs) <= 1.0
+((.schedule_cg.ltcg_112a.exemption) - 125000 | fabs) <= 1.0
+.schedule_cg.ltcg_112a.exemption <= 125000
+
+# --- 112A taxable base = gross - exemption = 75000 ---
+# TOOTH: the taxable base is 75000, not the full 200000 (s.112 mis-route) and not 0 (empty 112A).
+((.schedule_cg.ltcg_112a.gain_taxable) - (.schedule_cg.ltcg_112a.gain_before_exemption - .schedule_cg.ltcg_112a.exemption) | fabs) <= 1.0
+((.schedule_cg.ltcg_112a.gain_taxable) - 75000 | fabs) <= 1.0
+
+# --- 112A rate and tax: 12.5% of 75000 = 9375 ---
+(.schedule_cg.ltcg_112a.rate) == 0.125
+# TOOTH: tax = rate * taxable_base. A mis-route taxes 200000 (=> 25000) or drops to 0, not 9375.
+((.schedule_cg.ltcg_112a.tax) - (.schedule_cg.ltcg_112a.rate * .schedule_cg.ltcg_112a.gain_taxable) | fabs) <= 1.0
+((.schedule_cg.ltcg_112a.tax) - 9375 | fabs) <= 1.0
+
+# --- totals tie: CG tax = 112A tax + others tax ---
+((.totals.cg_tax_total) - (.schedule_cg.ltcg_112a.tax + .schedule_cg.ltcg_others.tax) | fabs) <= 1.0
+((.totals.cg_tax_total) - 9375 | fabs) <= 1.0

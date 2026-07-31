@@ -1,0 +1,59 @@
+# SYNTHETIC ground truth - fixtures/recon/case-nil-tax-below-exemption/expected.yaml
+# Behaviour: nil-tax-below-exemption (fixture #19). Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# Total income 250000 < basic exemption 300000, so the slab-taxable slice above the exemption is
+# max(250000 - 300000, 0) = 0 and tax_on_total_income is NIL. total_tax_liability is 0, so the whole
+# 15000 TDS is refundable. The return is still filed (refund + loss return): it claims the TDS refund
+# and carries the 60000 of losses forward. The nil-tax outcome does NOT extinguish the carryforward.
+#
+# A WRONG build that applies slab rates to income below the exemption (e.g. 5% of 250000 = 12500)
+# yields a positive tax_on_total_income, a positive total_tax_liability, and a shrunken refund
+# (15000 - 12500 = 2500). The tax==0, liability==0, and refund==full-TDS checks all FAIL under it.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: income below basic exemption -> tax nil -> refund/loss return, still filed.
+#   (b) first principles: slab tax accrues only on the slice ABOVE the exemption; that slice is 0 here,
+#       so no rupee of tax can arise, and every deducted rupee of TDS is refundable.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  regime: "new"
+  tolerance: 1.0
+
+income:
+  salary: 200000
+  interest_os: 50000
+  gross_total_income: 250000          # salary + interest
+  total_income: 250000
+
+computation:
+  basic_exemption: 300000
+  below_exemption: true               # total_income < basic_exemption
+  taxable_above_exemption: 0          # max(total_income - basic_exemption, 0)
+  tax_on_total_income: 0              # NIL: nothing above the exemption to tax
+  rebate_87a: 0
+  tax_after_rebate: 0
+  cess: 0
+  total_tax_liability: 0              # tax_after_rebate + cess
+
+tds_and_refund:
+  tds_credit: 15000
+  self_assessment_paid: 0
+  refund_due: 15000                   # tds_credit - total_tax_liability (whole TDS refunded)
+
+filing:
+  filing_required: true               # still file to claim TDS and carry losses
+  return_type: "refund_and_loss"
+  reasons:
+    - "claim_tds_refund"
+    - "carry_forward_losses"
+
+# Losses survive the nil-tax outcome and are carried forward in full.
+losses_carried_forward:
+  - kind: "short_term_capital_loss"
+    amount: 40000
+  - kind: "house_property_loss"
+    amount: 20000
+
+total_losses_carried: 60000           # sum of carried loss amounts

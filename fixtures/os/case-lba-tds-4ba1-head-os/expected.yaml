@@ -1,0 +1,42 @@
+# SYNTHETIC ground truth - fixtures/os/case-lba-tds-4ba1-head-os/expected.yaml
+# Models the Schedule-TDS2 + Schedule-OS + PartB-TI slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: lba-tds-4ba1-head-os. Amounts INVENTED. AY 2026-27, new regime.
+#
+# The s.194LBA distribution 200000 is OFFERED in Schedule OS (business_trust_income), so OS total
+# = 200000 + 30000 interest = 230000, and it flows into PartB-TI total income. The TDS row is claimed
+# with tds_section_code 4BA1 and head_of_income "OS", and its gross ("Amount on which tax deducted")
+# = 200000 TIES to the business-trust income offered in OS. TDS deducted 20000 = 10% of that gross.
+#
+# A WRONG spec that claims the 4BA1 TDS credit but offers NO matching OS income: business_trust_income
+# stays 0, OS total = 30000, total income drops by 200000, yet the TDS row still claims 20000 against
+# a 200000 gross -> the row's gross no longer equals the income offered (0), the inconsistency CPC
+# disallows (credit claimed with no corresponding income returned).
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: 4BA1 TDS, HeadOfIncome OS, gross ties to business-trust income offered.
+#   (b) first principles: a TDS credit is allowable only against income actually returned; the gross
+#       on which tax was deducted must appear as offered income, else the return is inconsistent.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_tds2:
+  deductor_tan: "MUMX12345Z"
+  tds_section_code: "4BA1"              # s.194LBA
+  head_of_income: "OS"                  # HeadOfIncome the credit is claimed under
+  gross_amount: 200000                  # "Amount on which tax deducted"; ties to OS income offered
+  tds_claimed: 20000                    # 10% of gross_amount
+
+schedule_os:
+  business_trust_income: 200000         # s.194LBA distribution OFFERED under Head OS
+  interest_gross: 30000
+  os_total: 230000                      # business_trust_income + interest_gross
+  distribution_accrual_quarters: [50000, 50000, 50000, 50000]   # sums to 200000
+
+partb_ti:
+  salary: 800000
+  income_from_os: 230000
+  gross_total_income: 1030000           # salary + os
+  total_income: 1030000

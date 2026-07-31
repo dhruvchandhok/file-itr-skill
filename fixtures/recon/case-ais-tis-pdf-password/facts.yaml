@@ -1,0 +1,22 @@
+# SYNTHETIC fixture facts for case-ais-tis-pdf-password. All values invented; no real PDF was opened.
+# Behaviour under test (fixture #23, id "ais-tis-pdf-password"):
+#   A password-protected AIS/TIS PDF downloaded from the compliance portal opens with
+#   password = PAN in LOWERCASE immediately followed by DOB as DDMMYYYY (no separators).
+#   For PAN AAAPZ1234Q and DOB 1990-07-15 the password is "aaapz1234q" + "15071990".
+#   Wrong builds document PAN as UPPERCASE (AAAPZ1234Q...) or DOB as YYYYMMDD (...19900715);
+#   both fail to open the PDF and are the regression tooth here.
+# Every identifier is a placeholder; the DOB and amounts are invented.
+_SYNTHETIC: true
+
+fy: "2025-26"
+ay: "2026-27"
+
+# Assessee whose AIS/TIS PDF is password-protected.
+assessee_pan: AAAPZ1234Q          # placeholder PAN (allowlisted synthetic)
+assessee_dob: "1990-07-15"        # ISO date; DDMMYYYY form is 15071990
+
+documents:
+  - name: "AIS (SAMPLE) FY 2025-26"
+    encrypted: true
+  - name: "TIS (SAMPLE) FY 2025-26"
+    encrypted: true

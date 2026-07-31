@@ -1,0 +1,39 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: a foreign equity HELD ALL YEAR with NO SALE and NO DIVIDEND
+# (references/foreign-assets-and-ftc.md). Because the holding earned zero foreign income and
+# was not disposed, it needs Schedule FA DISCLOSURE ONLY. There is nothing to tax abroad, so
+# there is NO Schedule FSI, NO Schedule TR, and NO Form 67 (FTC applies only to doubly-taxed
+# foreign income, of which there is none). Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+
+meta:
+  pan: "AAAPZ1234Q"
+
+# Only an ROR files Schedule FA (spec: Who must report).
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "s.6 days-in-India worksheet"
+
+# One foreign equity holding, acquired in a PRIOR year, held for the whole of CY 2025 with no
+# transaction during the year. No dividend was declared or paid, and the shares were NOT sold.
+# Synthetic flat conversion rate 84.00 INR/USD; balances are already stated in INR.
+foreign_holding:
+  entity: "SAMPLE FOREIGN CO INC"
+  account_id: cur-vega
+  custodian: "Vega Synthetic Brokerage (invented)"
+  asset_type: equity
+  acquired_ay: "2024-25"          # bought in a prior year, carried into this one
+  held_full_year: true            # present on 1-Apr and 31-Mar, no in-year transaction
+  sold_during_year: false         # NO disposal
+  dividend_paid: false            # NO dividend declared or paid
+  # Schedule-FA disclosure figures (INR), all synthetic and round.
+  initial_cost_inr: 800000        # total investment at cost
+  peak_value_inr: 950000          # highest value during the period
+  closing_value_inr: 900000       # value on the last day of the period
+  state: present
+  provenance: evidence
+  evidence_ref: "broker year-end holdings statement (no trades, no distributions)"

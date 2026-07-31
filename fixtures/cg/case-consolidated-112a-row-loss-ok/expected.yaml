@@ -1,0 +1,43 @@
+# SYNTHETIC ground truth - fixtures/cg/case-consolidated-112a-row-loss-ok/expected.yaml
+# Models the Schedule112A row + Schedule CG (112A LTCG) + Schedule CFL slice of an ITR-2 return
+# JSON. Pairs with facts.yaml. Behaviour: consolidated-112a-row-loss-ok (fixture #17). Amounts
+# INVENTED. AY 2026-27, post-Budget-2024 rates (112A LTCG at 12.5%).
+#
+# RULE: a consolidated Schedule112A row (NumSharesUnits 0, ISIN INNOTREQUIRD, NameofShareUnit
+# CONSOLIDATED) with a net NEGATIVE Balance is a VALID loss entry. The row Balance equals
+# TotSaleValue - cost = 400000 - 700000 = -300000. That -300000 is the net 112A LTCL, it flows to
+# Schedule CG as the 112A long-term result, and its magnitude (300000) is carried forward in
+# Schedule CFL as a 12.5%-category LTCL.
+#
+# A WRONG build clamps the consolidated row's negative Balance to 0 ("a loss row cannot be
+# negative"). Then the row Balance is 0, Schedule CG 112A LTCG is 0, and Schedule CFL has no 112A
+# LTCL to carry forward. The strictly-negative Balance checks, the Balance == sale - cost check,
+# the Schedule-CG-ties-to-row check, and the CFL strictly-positive / magnitude checks all FAIL.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: the consolidated row's negative Balance survives as the 112A loss and
+#       is the source of the CFL carry forward.
+#   (b) first principles: a genuine capital loss cannot be discarded by clamping to 0; the row
+#       Balance, the Schedule CG 112A result, and the CFL carry-forward magnitude must all agree.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+consolidated_112a_row:
+  isin: "INNOTREQUIRD"
+  share_unit_name: "CONSOLIDATED"
+  num_shares_units: 0
+  total_sale_value: 400000
+  total_cost_acq: 700000
+  balance: -300000                  # Balance = total_sale_value - total_cost_acq (a net LTCL)
+
+schedule_cg:
+  ltcg_112a: -300000                # Schedule CG 112A long-term result == consolidated row Balance
+  net_ltcl_12_5pct: 300000          # magnitude of the net 112A LTCL remaining after set-off
+
+schedule_cfl:
+  current_ay: "2026-27"
+  ltcl_12_5per_carried_forward: 300000   # current-AY 112A LTCL carried forward == -(row Balance)
+  total_loss_carried_forward: 300000

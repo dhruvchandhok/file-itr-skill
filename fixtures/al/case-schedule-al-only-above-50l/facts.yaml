@@ -1,0 +1,28 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: schedule-al-only-above-50l (references/schedule-al.md).
+# Schedule AL is required ONLY when total income exceeds the Rs 50 lakh threshold. There is no
+# other trigger: holding foreign assets, owning high-value movable/immovable property, or being
+# just under the line does NOT pull in Schedule AL. Here total income is 4800000 (48L), below the
+# 5000000 (50L) threshold, so Schedule AL is OMITTED ENTIRELY.
+# The assessee deliberately carries large assets (an 80L movable portfolio, a 1.2Cr flat) and holds
+# foreign assets: these are RED HERRINGS a wrong spec might latch onto as a second trigger.
+# Every PAN, amount and date is INVENTED.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+meta:
+  pan: "AAAPZ1234Q"
+  assessee: "Assessee A"
+
+# Total income drives the AL gate. 4800000 is BELOW the 5000000 (Rs 50L) threshold, so AL is omitted.
+total_income_inr: 4800000
+al_threshold_inr: 5000000
+
+# Red herrings: the assessee is asset-rich and holds foreign assets. None of these is an AL trigger.
+# Only total income > Rs 50L triggers Schedule AL; asset value and foreign holdings are irrelevant.
+assessee_profile:
+  foreign_assets_held: true                 # holds foreign shares (Schedule FA filed) - NOT an AL trigger
+  movable_assets_market_value_inr: 8000000  # 80L portfolio, well above the 50L threshold - NOT an AL trigger
+  immovable_assets_cost_inr: 12000000       # 1.2Cr flat - NOT an AL trigger

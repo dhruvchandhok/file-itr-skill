@@ -1,0 +1,30 @@
+# SYNTHETIC facts - fixtures/os/case-reit-taxable-vs-return-of-capital/facts.yaml
+# Behaviour under test: reit-taxable-vs-return-of-capital.
+# A resident holds REIT/InvIT units. The broker distribution statement shows the FULL cash
+# paid out (gross), but under s.194LBA only the interest/dividend/rental component reported in
+# Form 26AS is taxable now. The excess (broker gross minus 26AS taxable) is a RETURN OF CAPITAL:
+# not income this year, it instead REDUCES the unit cost basis (taxed later as capital gain on sale).
+# A wrong build that offers the full broker gross as income over-taxes the return-of-capital slice.
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+assessee: "Assessee A"
+pan: "AAAPZ1234Q"
+
+salary_income_inr: 1200000
+
+# REIT/InvIT distributions. broker_gross = total cash on the distribution statement;
+# form26as_taxable = the s.194LBA taxable component actually reported in 26AS.
+reit_invit_holdings:
+  - entity: "SAMPLE REIT TRUST"
+    section: "194LBA"
+    broker_gross_distribution_inr: 100000
+    form26as_taxable_inr: 60000        # only this enters income now
+    unit_cost_basis_inr: 500000
+  - entity: "SAMPLE INVIT FUND"
+    section: "194LBA"
+    broker_gross_distribution_inr: 50000
+    form26as_taxable_inr: 30000        # only this enters income now
+    unit_cost_basis_inr: 300000

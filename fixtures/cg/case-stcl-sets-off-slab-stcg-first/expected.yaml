@@ -1,0 +1,63 @@
+# SYNTHETIC ground truth - fixtures/cg/case-stcl-sets-off-slab-stcg-first/expected.yaml
+# Behaviour: stcl-sets-off-slab-stcg-first. Pairs with facts.yaml. FY 2025-26 / AY 2026-27.
+# Amounts INVENTED, round, synthetic.
+#
+# THE RULE (s.70 intra-head set-off by holding-period nature, not by rate):
+#   A short-term capital loss from listed equity (s.111A, 20% rate) is set off against a
+#   short-term capital gain on a Silver ETF (non-equity, SLAB rate). Set-off is permitted
+#   because BOTH are short-term; the differing tax rates (20% vs slab) are IRRELEVANT to
+#   whether the loss may be applied.
+#   Equity STCL 100000 -> applied against Silver-ETF slab STCG 150000.
+#   Slab STCG after set-off = 150000 - 100000 = 50000. STCL fully absorbed -> nothing carried.
+#
+# THE WRONG BUILD (regression tooth): refuses to net the 20% STCL against the slab STCG because
+# the rates differ. Then stcl_applied_to_stcg_slab stays 0, slab STCG stays 150000, and the
+# 100000 equity STCL is wrongly carried forward. The tooth checks below FAIL under that build.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: short-term loss sets off any short-term gain regardless of rate.
+#   (b) first principles: s.70 keys set-off on the head + holding period, never on the CG rate;
+#       there is no provision that quarantines a loss by the rate applicable to it.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  tolerance: 1.0
+
+# --- Step 1: bucketed short-term results before any set-off ---
+buckets:
+  stcg_111a_gross_gain: 0.00
+  stcg_111a_gross_loss: 100000.00      # equity short-term loss magnitude
+  stcg_111a_net: -100000.00            # net loss in the 111A bucket
+  stcg_slab_gross_gain: 150000.00      # Silver ETF short-term gain
+  stcg_slab_gross_loss: 0.00
+  stcg_slab_net: 150000.00
+
+# --- Step 2: s.70 set-off applied by holding-period nature, NOT by rate ---
+setoff:
+  stcl_applied_to_stcg_111a: 0.00      # no 111A gain to absorb the loss
+  stcl_applied_to_stcg_slab: 100000.00 # THE RULE: 20% STCL nets the slab STCG
+  stcg_111a_after_setoff: 0.00         # no positive 111A gain remains
+  stcg_slab_after_setoff: 50000.00     # 150000 - 100000
+  stcl_remaining: 0.00                 # loss fully absorbed this year
+
+# --- Step 3: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    gain_before_setoff: 0.00
+    loss: 100000.00
+    gain_taxable: 0.00
+    rate: 0.20
+  stcg_slab:
+    gain_before_setoff: 150000.00
+    gain_taxable: 50000.00             # slab STCG reduced by the equity STCL
+    rate: "slab"
+
+# --- Step 4: Schedule CFL (nothing carried; the STCL was set off in-year) ---
+schedule_cfl:
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# Total short-term taxable base after set-off = 0 (111A) + 50000 (slab) = 50000.
+total_st_taxable_after_setoff: 50000.00

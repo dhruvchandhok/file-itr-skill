@@ -1,0 +1,46 @@
+# SYNTHETIC checks for case-nil-tax-below-exemption - behaviour "nil-tax-below-exemption".
+# One jq boolean per line, preceded by the behaviour it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a build that COMPUTES tax on income below the exemption produces a positive
+# tax_on_total_income (say 12500), a positive total_tax_liability, and a shrunken refund (2500 not
+# 15000). The tax==0, liability==0, and refund==full-TDS checks below all FAIL under that build.
+
+# total income ties to its heads, and equals the scenario figure
+((.income.total_income) - (.income.salary + .income.interest_os) | fabs) <= 1.0
+((.income.total_income) - 250000 | fabs) <= 1.0
+
+# SCENARIO PREMISE: total income is strictly below the basic exemption
+.income.total_income < .computation.basic_exemption
+.computation.below_exemption == true
+
+# the slab-taxable slice above the exemption is max(total_income - exemption, 0) == 0
+((.computation.taxable_above_exemption) - ([(.income.total_income - .computation.basic_exemption), 0] | max) | fabs) <= 1.0
+(.computation.taxable_above_exemption) == 0
+
+# REGRESSION TOOTH: tax on income below the exemption is NIL (a computed-tax build makes this > 0)
+(.computation.tax_on_total_income) == 0
+
+# tax after rebate and the total liability are both nil, and the liability ties to its parts
+(.computation.tax_after_rebate) == 0
+(.computation.total_tax_liability) == 0
+((.computation.total_tax_liability) - (.computation.tax_after_rebate + .computation.cess) | fabs) <= 1.0
+
+# REGRESSION TOOTH: the whole TDS is refunded because liability is nil (a computed-tax build shrinks it)
+((.tds_and_refund.refund_due) - (.tds_and_refund.tds_credit - .computation.total_tax_liability) | fabs) <= 1.0
+((.tds_and_refund.refund_due) - .tds_and_refund.tds_credit | fabs) <= 1.0
+(.tds_and_refund.refund_due) > 0
+
+# STILL FILE: filing is required despite nil tax, and the return is a refund/loss return
+.filing.filing_required == true
+.filing.return_type == "refund_and_loss"
+(.filing.reasons | index("claim_tds_refund")) != null
+(.filing.reasons | index("carry_forward_losses")) != null
+
+# losses are carried forward, not extinguished by the nil-tax outcome (length-guarded comprehension)
+(.losses_carried_forward | length) == 2 and ([.losses_carried_forward[] | .amount > 0] | all)
+
+# each carried loss preserves its full input amount (nil tax must not reduce the carryforward)
+(.losses_carried_forward | length) == 2 and ([.losses_carried_forward[] | (.amount == 40000 or .amount == 20000)] | all)
+
+# carried total ties to the sum of the per-head losses, and equals 60000
+((.losses_carried_forward | map(.amount) | add) - .total_losses_carried | fabs) <= 1.0
+((.total_losses_carried) - 60000 | fabs) <= 1.0

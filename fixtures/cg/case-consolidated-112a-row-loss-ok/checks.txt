@@ -1,0 +1,41 @@
+# SYNTHETIC checks for case-consolidated-112a-row-loss-ok - behaviour "consolidated-112a-row-loss-ok".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# RULE: a consolidated Schedule112A row (NumSharesUnits 0, ISIN INNOTREQUIRD, NameofShareUnit
+# CONSOLIDATED) with a net NEGATIVE Balance is a valid loss entry that flows to Schedule CG and CFL.
+# Regression tooth: a build that clamps the consolidated row's negative Balance to 0. The
+# strictly-negative Balance checks, the Balance == sale - cost check, the CG-ties-to-row check, and
+# the CFL strictly-positive / magnitude checks all FAIL under that build.
+
+# Consolidated-row identity: the placeholder ISIN, name, and zero share count are accepted as-is.
+(.consolidated_112a_row.isin) == "INNOTREQUIRD"
+(.consolidated_112a_row.share_unit_name) == "CONSOLIDATED"
+(.consolidated_112a_row.num_shares_units) == 0
+
+# Balance is arithmetically the aggregate sale minus cost (a clamp-to-0 build makes LHS 0 != -300000)
+((.consolidated_112a_row.balance) - (.consolidated_112a_row.total_sale_value - .consolidated_112a_row.total_cost_acq) | fabs) <= 1.0
+((.consolidated_112a_row.balance) - (-300000) | fabs) <= 1.0
+
+# REGRESSION TOOTH: the consolidated row Balance is STRICTLY NEGATIVE (a clamp-to-0 build leaves it 0)
+(.consolidated_112a_row.balance) < 0
+
+# Schedule CG 112A long-term result equals the consolidated row Balance (single aggregated row)
+((.schedule_cg.ltcg_112a) - (.consolidated_112a_row.balance) | fabs) <= 1.0
+# REGRESSION TOOTH: the Schedule CG 112A result is strictly negative (a clamp-to-0 build makes it 0)
+(.schedule_cg.ltcg_112a) < 0
+
+# Net 112A LTCL magnitude equals -(row Balance) = 300000 (loss reported as a positive magnitude)
+((.schedule_cg.net_ltcl_12_5pct) - (- .consolidated_112a_row.balance) | fabs) <= 1.0
+((.schedule_cg.net_ltcl_12_5pct) - 300000 | fabs) <= 1.0
+
+# CFL carries forward the 112A LTCL: magnitude == -(row Balance) (a clamp-to-0 build has nothing to carry)
+((.schedule_cfl.ltcl_12_5per_carried_forward) - (- .consolidated_112a_row.balance) | fabs) <= 1.0
+((.schedule_cfl.ltcl_12_5per_carried_forward) - 300000 | fabs) <= 1.0
+# REGRESSION TOOTH: CFL carry forward is strictly positive (a clamp-to-0 build leaves it 0)
+(.schedule_cfl.ltcl_12_5per_carried_forward) > 0
+
+# CFL carry forward ties to the Schedule CG net LTCL magnitude (the two ledgers agree)
+((.schedule_cfl.ltcl_12_5per_carried_forward) - (.schedule_cg.net_ltcl_12_5pct) | fabs) <= 1.0
+((.schedule_cfl.total_loss_carried_forward) - 300000 | fabs) <= 1.0
+
+# CFL current-AY label matches the target AY (carry forward is booked to this year's return)
+(.schedule_cfl.current_ay) == "2026-27"

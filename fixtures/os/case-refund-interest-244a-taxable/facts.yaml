@@ -1,0 +1,22 @@
+# SYNTHETIC facts - fixtures/os/case-refund-interest-244a-taxable/facts.yaml
+# Behaviour under test: refund-interest-244a-taxable.
+# Interest on an income-tax refund (s.244A) is TAXABLE Other-Sources income in the year of
+# RECEIPT. It is reconciled from AIS Part B4 as (refund received - refund claimed): the excess
+# of the credited refund over the refund the assessee had claimed in the prior-year return is
+# the s.244A interest, and it must be added into ScheduleOS as IntrstFrmIncmTaxRefund.
+# A build that omits this 244A interest under-states OS income and total income.
+# AY 2026-27, new regime. Every amount is INVENTED, round, synthetic. Assessee A.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+# Prior-year refund reconciliation, from AIS Part B4 (refund credited during FY 2025-26).
+refund:
+  refund_claimed_prior_ay_inr: 40000    # refund the assessee claimed in the prior-year ITR
+  refund_received_inr: 46000            # refund actually credited (AIS Part B4), principal + 244A
+  # s.244A interest = refund_received - refund_claimed = 6000, taxable OS in the year of receipt.
+
+other_sources:
+  interest_savings_bank_inr: 10000      # IntrstFrmSavingBank (unrelated ordinary interest)
+  dividend_gross_inr: 20000             # DividendGross, already in prefill

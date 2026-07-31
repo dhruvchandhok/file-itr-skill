@@ -1,0 +1,48 @@
+# SYNTHETIC ground truth - fixtures/cg/case-residual-stcl-ltcl-carry-forward/expected.yaml
+# Behaviour: residual-stcl-ltcl-carry-forward (fixture #8). Pairs with facts.yaml.
+# Amounts INVENTED. AY 2026-27. Assessee A.
+#
+# Intra-head set-off (s.70/74), applied so gains are fully absorbed:
+#   1. LTCL 250000 set off against LTCG 200000  -> LTCG net 0, LTCL residual 50000.
+#   2. STCL 300000 set off against STCG 100000  -> STCG net 0, STCL residual 200000.
+#   3. Residual STCL 200000 could still attack LTCG, but LTCG is already 0 (LTCL took it),
+#      so nothing more is absorbed and the full 200000 STCL carries forward.
+# LTCL is NEVER set off against STCG (it may only offset LTCG), so no field records that.
+#
+# RESULT: taxable STCG 0, taxable LTCG 0, taxable capital gains 0; STCL 200000 and
+# LTCL 50000 both carry forward. Total loss carried forward = 250000.
+#
+# A WRONG build that nets a POSITIVE taxable CG (e.g. forgets STCL/LTCL, showing STCG 100000
+# + LTCG 200000 = 300000 taxable), or that DROPS the residual losses (carry-forward 0),
+# fails the taxable-CG-is-zero and carry-forward-positive checks below.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: set off within head, park the unabsorbed remainder in carry-forward.
+#   (b) conservation: every rupee of loss is either used against a gain this year or carried
+#       forward; gross_loss == loss_used + loss_carried_forward, per loss type.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+capital_gains_raw:
+  stcg_gross: 100000
+  stcl_gross: 300000
+  ltcg_gross: 200000
+  ltcl_gross: 250000
+
+set_off:
+  ltcl_used_against_ltcg: 200000     # LTCL vs LTCG (only permitted target for LTCL)
+  stcl_used_against_stcg: 100000     # STCL vs STCG
+  stcl_used_against_ltcg: 0          # LTCG already fully absorbed by LTCL, nothing left for STCL
+
+capital_gains_net:
+  stcg_net: 0                        # 100000 - 100000 STCL used
+  ltcg_net: 0                        # 200000 - 200000 LTCL used - 0 STCL used
+  taxable_cg: 0                      # stcg_net + ltcg_net
+
+carry_forward:
+  stcl_cf: 200000                    # 300000 gross - 100000 used
+  ltcl_cf: 50000                     # 250000 gross - 200000 used
+  total_cf: 250000                   # stcl_cf + ltcl_cf

@@ -1,0 +1,21 @@
+# SYNTHETIC facts - fixtures/cg/case-stcl-against-stcg-and-ltcg/facts.yaml
+# Behaviour under test (fixture #11, id "stcl-against-stcg-and-ltcg"):
+# A short-term capital loss (STCL) may be set off against BOTH short-term (STCG)
+# and long-term (LTCG) capital gains in the same year. It is NOT restricted to STCG.
+#
+# Scenario: one STCG lot, one STCL lot whose loss EXCEEDS that STCG, and one LTCG lot.
+# The STCL first exhausts the STCG, and the leftover STCL spills into the LTCG.
+# AY 2026-27, FY 2025-26. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+capital_gains:
+  # Short-term gain on listed equity taxed u/s 111A.
+  stcg_111a_gross_inr: 50000
+  # Short-term capital LOSS realised the same year (loss > the STCG above).
+  stcl_gross_inr: 120000
+  # Long-term gain on a SAMPLE non-equity asset u/s 112 (no 1.25L 112A exemption in play,
+  # so the set-off arithmetic is isolated from the exemption).
+  ltcg_112_gross_inr: 200000

@@ -54,6 +54,45 @@ Moving an accrual date to a LATER quarter than the item's real date, so that a g
 
 The e-filing prefill Other Sources block (`incomeDeductionsOthersInc`) carries several lines, typically: dividend, savings-bank interest, and term-deposit (and other) interest. Sum EVERY line into the Other Sources total. The dividend line alone is not the total; pulling only the dividend line silently drops taxable interest. Under the new regime 80TTA/80TTB is unavailable, so all interest is fully taxable and no interest line may be dropped, capped, or netted down.
 
+## Interest on an income-tax refund (s.244A) is taxable
+
+A refund itself is not income; the **interest on it u/s 244A is** Other Sources income, taxable in
+the **year of receipt**. AIS Part B4 reports only the **combined** figure (`REFUND AMOUNT` = principal
++ 244A interest) and never splits it (`ais-tis-parser.md` section 3.6, `REFUND_244A_UNSPLIT`).
+Reconcile the split as:
+
+    interest_244a = refund_received (AIS Part B4) - refund_claimed (prior-year ITR)
+
+The excess of the credited refund over the refund the assessee had claimed is the 244A interest.
+Book it into `ScheduleOS.IntrstFrmIncmTaxRefund`, inside the `InterestGross` sub-total
+(`json-output-and-utility.md` B7). Omitting it under-states OS income and total income. Fixture:
+`fixtures/os/case-refund-interest-244a-taxable`.
+
+## When a return must still be filed
+
+The basic-exemption test is a **floor that only adds filing obligations, never removes one**:
+
+- **Foreign asset held by a resident (ROR) forces filing**, even when total income is below the
+  basic exemption. The trigger is the foreign-asset holding, not the income threshold. Fixture:
+  `fixtures/ftc/case-foreign-asset-forces-filing`.
+- **Nil-tax / refund / loss return.** When total income is **below the basic exemption**, slab tax
+  accrues only on the slice **above** the exemption, which is `0`, so tax on total income is nil and
+  the whole TDS is refundable. Still file: to claim the TDS refund **and** to carry losses forward
+  (an on-time return is required for the CG-loss carry-forward, `capital-gains.md`). A nil-tax
+  outcome does **not** extinguish the carry-forward. Fixture: `fixtures/recon/case-nil-tax-below-exemption`.
+
+## Old regime to new regime needs no Form 10-IEA (non-business filer)
+
+The **new regime u/s 115BAC(1A) is the DEFAULT** from AY 2024-25. **Form 10-IEA** is the mechanism to
+**opt OUT** of the default (choose old), and for a **business/profession filer only** to switch back.
+A salaried / non-business individual moving **into** the default new regime just selects it in the
+ITR and files **no Form 10-IEA**. Identity:
+
+    form_10iea_required = has_business_or_professional_income AND target_regime == "old"
+
+Demanding Form 10-IEA to move a salaried filer old to new is wrong and must not block the switch.
+Fixture: `fixtures/recon/case-old-to-new-regime-no-10iea`.
+
 ## Filing and verification
 
 - File before the **due date** for the year (confirm on the portal; extensions occur). Filing by the due date is required to carry forward capital losses.

@@ -56,9 +56,12 @@ pdftotext -layout <file>.pdf out.txt
 lost irrecoverably; a parser cannot detect this after the fact with confidence, so it is a
 precondition, not a check.
 
-Both AIS and TIS download password-protected (PAN in lowercase followed by the birth date as
-`DDMMYYYY`). **The parser never attempts decryption and never accepts a password.** An encrypted
-PDF is a human step, out of band.
+Both AIS and TIS download password-protected. The password is the **lowercased PAN** concatenated
+with the **date of birth as `DDMMYYYY`**, no separator: PAN `AAAPZ1234Q` + DOB 1990-07-15 gives
+`aaapz1234q15071990` (10 + 8 = 18 chars). Two forms the portal **rejects**: PAN left UPPERCASE
+(`AAAPZ1234Q15071990`) and DOB as `YYYYMMDD` (`aaapz1234q19900715`). **The parser never attempts
+decryption and never accepts a password.** An encrypted PDF is a human step, out of band. Fixture:
+`fixtures/recon/case-ais-tis-pdf-password`.
 
 ### 0.2 REJECT the `.json` download
 

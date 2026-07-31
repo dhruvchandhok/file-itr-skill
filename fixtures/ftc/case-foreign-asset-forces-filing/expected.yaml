@@ -1,0 +1,38 @@
+# SYNTHETIC ground truth - fixtures/ftc/case-foreign-asset-forces-filing/expected.yaml
+# Behaviour: foreign-asset-forces-filing. Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# Rule: a resident (ROR) holding ANY foreign asset must file a return even when total income
+# is below the basic exemption limit. Income test alone would clear filing (200000 < 250000),
+# but the foreign-asset condition overrides it, so filing_required = true and the trigger that
+# forces it is the foreign asset (NOT the income threshold).
+#
+# A WRONG build that treats filing as optional for a sub-exemption resident who holds foreign
+# assets sets filing_required = false (income_below_exemption governs). Every tooth below on
+# filing_required, the trigger identity, and the override flag fails under that spec.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: foreign asset held by a resident -> mandatory return regardless of income.
+#   (b) first principles: the exemption test is a FLOOR that can only ADD filing obligations, never
+#       remove one created by a foreign-asset holding; so below-exemption income cannot excuse filing.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+residential_status: ROR
+
+income:
+  basic_exemption_limit: 250000
+  total_income: 200000
+  income_below_exemption: true          # 200000 < 250000
+  income_test_requires_filing: false    # income alone would NOT force a return
+
+foreign_assets_held_count: 1
+
+filing_decision:
+  filing_required: true                  # the resident MUST file
+  trigger: foreign_asset                 # what forces it (not income)
+  overrides_income_exemption: true       # foreign-asset rule wins over the sub-exemption income test
+  triggers:
+    - foreign_asset

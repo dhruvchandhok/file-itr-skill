@@ -1,0 +1,49 @@
+# SYNTHETIC ground truth - fixtures/os/case-dividend-accrual-excludes-reit/expected.yaml
+# Models the ScheduleOS + PartB-TI slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: dividend-accrual-excludes-reit. Amounts INVENTED. AY 2026-27.
+#
+# The broker "dividend" list totals 150000, but only the 90000 equity_dividend row is an
+# ordinary company dividend. The REIT (40000) + InvIT (20000) rows are business-trust
+# pass-through (s.115UA). So:
+#   DividendGross              = 90000                 (equity dividend ONLY)
+#   business_trust_income      = 60000                 (REIT 40000 + InvIT 20000)
+#   dividend_accrual_quarters  = [30000,25000,20000,15000]  sums to 90000 == DividendGross
+#   os_total                   = 90000 + 60000 + 10000 interest = 160000
+# The DividendIncUs115BBDA quarterly accrual sums to the ordinary DividendGross (90000) and
+# EXCLUDES the 60000 REIT/InvIT slice entirely.
+#
+# A WRONG spec that folds the REIT/InvIT distributions INTO the dividend accrual:
+#   dividend_accrual_quarters would sum to 150000 (90000 dividend + 60000 business trust),
+#   over-stating DividendGross by the 60000 pass-through slice. The accrual would then equal
+#   dividend_gross + business_trust_income (150000) instead of dividend_gross (90000), and
+#   os_total - accrual would collapse to just the interest (10000), not business_trust +
+#   interest (70000). The checks on the accrual sum, the accrual-vs-list-remainder, and the
+#   accrual-below-(dividend+trust) tooth all FAIL under that spec.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: the quarterly DividendIncUs115BBDA accrual re-sums ordinary
+#       DividendGross only; REIT/InvIT rows never enter the accrual.
+#   (b) first principles: the 234C quarter-wise dividend base is the taxable ordinary dividend;
+#       a s.115UA pass-through is not a dividend and cannot accrue as one without double-taxing.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_os:
+  broker_dividend_list_total: 150000
+  ordinary_dividend: 90000            # the sole true equity dividend row
+  reit_distribution: 40000
+  invit_distribution: 20000
+  business_trust_income: 60000        # REIT + InvIT, s.115UA pass-through, NOT dividend
+  dividend_gross: 90000               # DividendGross = ordinary dividend ONLY
+  dividend_accrual_quarters: [30000, 25000, 20000, 15000]  # DividendIncUs115BBDA, sums to 90000
+  interest_gross: 10000
+  os_total: 160000                    # dividend_gross + business_trust_income + interest_gross
+
+partb_ti:
+  salary: 700000
+  income_from_os: 160000
+  gross_total_income: 860000          # salary + os
+  total_income: 860000

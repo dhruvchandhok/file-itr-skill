@@ -1,0 +1,47 @@
+# SYNTHETIC checks for case-reit-taxable-vs-return-of-capital - behaviour "reit-taxable-vs-return-of-capital".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a build that offers the FULL broker gross (150000) as income leaves os_total 150000,
+# income_from_os 150000, gross_total_income 1350000, and taxable_total 150000. The checks on
+# taxable_total, os_total, the strict os_total < broker_gross_total tooth, and income_from_os all FAIL there.
+
+# per-holding: taxable_26as == broker_gross - return_of_capital (the RoC split is exact)
+((.distributions[0].taxable_26as) - (.distributions[0].broker_gross - .distributions[0].return_of_capital) | fabs) <= 1.0
+((.distributions[1].taxable_26as) - (.distributions[1].broker_gross - .distributions[1].return_of_capital) | fabs) <= 1.0
+
+# taxable total == sum of the per-holding 26AS taxable portions (a full-gross build gives 150000)
+(([.distributions[].taxable_26as] | add) - .totals.taxable_total | fabs) <= 1.0
+((.totals.taxable_total) - 90000 | fabs) <= 1.0
+
+# return-of-capital total == sum of per-holding RoC, and strictly positive (there IS an excess)
+(([.distributions[].return_of_capital] | add) - .totals.return_of_capital_total | fabs) <= 1.0
+(.totals.return_of_capital_total) > 0
+
+# broker gross total ties to the sum of distribution statements
+(([.distributions[].broker_gross] | add) - .totals.broker_gross_total | fabs) <= 1.0
+
+# RULE identity: taxable_total + return_of_capital_total == broker_gross_total
+((.totals.taxable_total + .totals.return_of_capital_total) - .totals.broker_gross_total | fabs) <= 1.0
+
+# Schedule OS carries only the taxable portion, not the broker gross
+((.schedule_os.reit_194lba_taxable) - .totals.taxable_total | fabs) <= 1.0
+((.schedule_os.os_total) - .schedule_os.reit_194lba_taxable | fabs) <= 1.0
+
+# REGRESSION TOOTH: taxable OS is strictly LESS than broker gross (a full-gross build makes them equal)
+(.schedule_os.os_total) < (.totals.broker_gross_total)
+# and the excess kept out of income this year is strictly positive
+(.totals.broker_gross_total - .schedule_os.os_total) > 0
+
+# per-holding cost basis reduced by exactly the return of capital (length-guarded all, not vacuous)
+(.distributions | length) == 2
+(.distributions | length > 0 and all(.[]; (.cost_basis_before - .cost_basis_after - .return_of_capital | fabs) <= 1.0))
+# and the reduction is strictly positive for every holding (RoC actually moved into basis)
+(.distributions | length > 0 and all(.[]; (.cost_basis_before - .cost_basis_after) > 0))
+
+# PartB-TI OS component ties to the taxable total, not the broker gross (a full-gross build gives 150000)
+((.partb_ti.income_from_os) - .totals.taxable_total | fabs) <= 1.0
+((.partb_ti.income_from_os) - 90000 | fabs) <= 1.0
+
+# gross total income ties to salary + taxable OS (a full-gross build gives 1350000)
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.gross_total_income) - 1290000 | fabs) <= 1.0
+((.partb_ti.total_income) - 1290000 | fabs) <= 1.0

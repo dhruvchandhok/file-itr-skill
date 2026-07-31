@@ -1,0 +1,61 @@
+# SYNTHETIC ground truth - fixtures/cg/case-capital-loss-8yr-aging/expected.yaml
+# Behaviour: capital-loss-8yr-aging (fixture #13). Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# RULE: a capital loss carries forward at most 8 assessment years. age_ay = 2026 - ay_start_year.
+#   Keep (eligible) if age_ay <= 8, drop (expired) if age_ay > 8. carried_amount = eligible ? loss : 0.
+#
+#   AY 2017-18: age 9  -> EXPIRED  -> carried 0        (this is the one a wrong build keeps alive)
+#   AY 2018-19: age 8  -> eligible -> carried 200000   (boundary: 8 is still allowed)
+#   AY 2023-24: age 3  -> eligible -> carried 300000
+#   AY 2024-25: age 2  -> eligible -> carried 400000
+#
+#   total brought forward on the books = 1000000
+#   eligible carry forward             = 200000 + 300000 + 400000 = 900000
+#   dropped (expired)                  = 100000
+#
+# A WRONG build that keeps a 9-year-old loss alive marks AY 2017-18 eligible: eligible_carry_forward
+# becomes 1000000, dropped_expired becomes 0, dropped_count 0, eligible_count 4, and the per-row
+# rule eligible == (age_ay <= 8) breaks on that row (true vs false). Every tooth below then FAILS.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: drop any loss with age_ay > 8; carry the rest in full.
+#   (b) conservation: total_brought_forward == eligible_carry_forward + dropped_expired, always.
+
+meta:
+  target_ay: "2026-27"
+  target_ay_start_year: 2026
+  fy: "2025-26"
+  tolerance: 1.0
+
+brought_forward_losses:
+  - ay: "2017-18"
+    ay_start_year: 2017
+    loss_amount: 100000
+    age_ay: 9
+    eligible: false
+    carried_amount: 0
+  - ay: "2018-19"
+    ay_start_year: 2018
+    loss_amount: 200000
+    age_ay: 8
+    eligible: true
+    carried_amount: 200000
+  - ay: "2023-24"
+    ay_start_year: 2023
+    loss_amount: 300000
+    age_ay: 3
+    eligible: true
+    carried_amount: 300000
+  - ay: "2024-25"
+    ay_start_year: 2024
+    loss_amount: 400000
+    age_ay: 2
+    eligible: true
+    carried_amount: 400000
+
+summary:
+  total_brought_forward: 1000000       # sum of every loss on the books
+  eligible_carry_forward: 900000       # sum of carried_amount over eligible rows
+  dropped_expired: 100000              # sum of loss_amount over expired (age_ay > 8) rows
+  eligible_count: 3
+  dropped_count: 1

@@ -76,6 +76,13 @@ sum to the net STCG-20% BFLA bucket, and the LTCG-12.5% quarters sum to the **ta
 (gross 112A gain − ₹1.25L). Summing the gross gain over-states the accrual and mis-drives 234C.
 Fixture: `fixtures/json-output/case-cg-accrual-sums-to-net-bfla`.
 
+**Zero net bucket implies an all-zero accrual grid.** When a category's net BFLA figure is `0`
+(the whole gain absorbed by intra-head set-off, or a 112A gain fully covered by the ₹1.25L
+exemption), the `AccruOrRecOfCG` quarters for that category are **all zero**. There is no
+quarter-wise accrual and nothing for the 234C proviso to bite. Accruing the **gross** gain
+quarter-wise on a category whose taxable figure is `0` fabricates 234C on income that carries no
+tax. Fixture: `fixtures/cg/case-accrual-zero-when-net-cg-zero`.
+
 ### B2. Every sale row's consideration must sit in the ITEMIZED line
 
 The utility computes each capital gain from the **itemized** consideration field, not from a
@@ -139,6 +146,44 @@ fields). Table-D omits the peak and closing balances and the account identity, w
 **under-disclosure** and Black Money Act exposure (`foreign-assets-and-ftc.md`). Table-D "other
 capital assets" is for assets that genuinely have no custodial account and no entity holding, not
 for broker-held equity. Fixture: `fixtures/json-output/case-schedule-fa-a2-a3`.
+
+### B7. ScheduleOS `InterestGross` foots to the sum of ALL its interest sub-lines
+
+`ScheduleOS.IncOthThanOwnRaceHorse.InterestGross` is a sub-total, not an independent figure. It
+**must equal the sum of its four constituent lines**: `IntrstFrmSavingBank` +
+`IntrstFrmTermDeposit` + `IntrstFrmIncmTaxRefund` + `IntrstFrmOthers`. The line most often dropped
+is **`IntrstFrmOthers`** (P2P / bond / business-trust / any-other interest): omitting it leaves
+`InterestGross` under-footed, the cross-total no longer ties, and the utility rejects the schedule.
+`IntrstFrmIncmTaxRefund` is the s.244A refund-interest line (`reconciliation-and-filing.md`); it is
+taxable and belongs inside this sub-total. Fixtures: `fixtures/os/case-interestgross-includes-others`,
+`fixtures/os/case-refund-interest-244a-taxable`.
+
+### B8. Business-trust (194LBA) interest goes in `IntrstFrmOthers`, not a bare scalar
+
+A resident unitholder's **s.194LBA business-trust (REIT / InvIT) interest** is slab-taxed Other
+Sources income. It must be placed in the utility-read **`IntrstFrmOthers`** array, **not** in a bare
+`IncOthThanOwnRaceHorse.AnyOtherIncome` scalar. This is the same silent-drop failure as B4: the
+utility **ignores the bare scalar**, so the 194LBA interest falls out of taxable OS and PartB-TI,
+while the 194LBA TDS (section code **4BA1**, HeadOfIncome **OS**) still claims credit. The result is
+credit taken on income missing from the total, which CPC disallows. The TDS row's gross ("Amount on
+which tax deducted") must tie to the business-trust income actually offered in OS. Fixtures:
+`fixtures/os/case-business-trust-in-intrstfrmothers`, `fixtures/os/case-lba-tds-4ba1-head-os`.
+
+### B9. Capital-loss `LossRemainSetOff` ties to Schedule CFL, per rate category
+
+`ScheduleCGFor23.CurrYrLosses.LossRemainSetOff` holds the current-year capital losses that survive
+intra-head set-off and must be carried forward. Each rate-category field **must equal the matching
+current-AY carry-forward amount in Schedule CFL**:
+
+- `LossRemainSetOff.StclSetoff20Per` == CFL current-AY STCL carry forward.
+- `LossRemainSetOff.LtclSetOff12_5Per` == CFL current-AY LTCL carry forward.
+
+A build that zeroes `LossRemainSetOff` (treating the loss as fully absorbed) yet still writes the
+carry-forward into Schedule CFL leaves the CFL row **with no source row in Schedule CG**: the two
+ledgers disagree and the return is self-contradictory. The set-off ordering that produces these
+residuals is in `capital-gains.md`. A consolidated Schedule112A row with a net **negative** Balance
+is a valid 112A LTCL source and must **not** be clamped to `0`. Fixtures:
+`fixtures/cg/case-lossremainsetoff-ties-to-cfl`, `fixtures/cg/case-consolidated-112a-row-loss-ok`.
 
 ---
 

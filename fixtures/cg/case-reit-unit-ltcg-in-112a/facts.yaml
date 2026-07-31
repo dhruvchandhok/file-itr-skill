@@ -1,0 +1,22 @@
+# SYNTHETIC facts - fixtures/cg/case-reit-unit-ltcg-in-112a/facts.yaml
+# Behaviour under test: reit-unit-ltcg-in-112a (fixture #16).
+# A listed unit of a business trust (REIT) sold on a recognised exchange with STT PAID is a
+# qualifying s.112A asset. Its long-term capital gain MUST be reported in the Schedule-CG s.112A
+# bucket (LTCG @ 12.5% with the single Rs 1,25,000 exemption), NOT in the "other assets" LTCG
+# bucket (s.112, no 112A exemption). A build that routes STT-paid listed REIT-unit LTCG to the
+# non-112A other-assets bucket loses the exemption and taxes the wrong base.
+# AY 2026-27 / FY 2025-26. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+# One listed REIT-unit lot, long-term, sold on-exchange with STT paid.
+reit_unit_lot:
+  instrument_name: "SAMPLE REIT TRUST"
+  instrument_type: "business_trust_unit"   # REIT/InvIT unit -> s.112A eligible when listed + STT paid
+  listed: true
+  stt_paid: true                            # STT paid on the on-exchange sale
+  holding: "long_term"
+  sale_consideration_inr: 500000
+  cost_of_acquisition_inr: 300000           # no grandfathering (acquired post-01-Feb-2018)

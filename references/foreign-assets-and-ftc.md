@@ -45,6 +45,16 @@ The **same** foreign shares are reported under **two different periods**:
 
 A quarterly dividend stream is therefore sliced differently by each schedule: the calendar-year window keeps the pre-April quarter and drops the following Jan to Mar quarter, while the financial-year window does the reverse. A calendar-year Form 1042-S is only a **fair proxy** for the financial-year dividend (you drop the pre-April quarter and add the following March quarter, roughly a wash), not an exact match. Compute each schedule against its own window. Never carry the Schedule-FA calendar-year income figure into the taxable-dividend line, or vice versa.
 
+### Held all year, no sale, no dividend: Schedule FA ONLY
+
+A foreign equity held for the whole period with **no sale and no dividend** is a
+**disclosure-only** event. Schedule FA is **required** (an ROR holding a foreign asset: report cost,
+peak, closing). But foreign income is **zero**, so **Schedule FSI, Schedule TR, and Form 67 are NOT
+required and must NOT be filed**. FSI/TR/Form 67 exist to relieve double taxation of foreign
+**income**; filing them against a holding with no income fabricates an income line and an FTC claim
+with no underlying income, which CPC disallows. Tie the FSI/TR/Form-67 requirement to
+`foreign_income > 0`. Fixture: `fixtures/ftc/case-held-foreign-asset-no-sale-fa-only`.
+
 ## Foreign Tax Credit (FTC) and Form 67
 
 To claim credit for tax paid abroad (e.g. US withholding on dividends) under the DTAA (Sec 90) or Sec 91:

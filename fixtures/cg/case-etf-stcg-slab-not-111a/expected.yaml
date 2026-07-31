@@ -1,0 +1,47 @@
+# SYNTHETIC ground truth - fixtures/cg/case-etf-stcg-slab-not-111a/expected.yaml
+# Models the Schedule CG + Schedule SI + PartB-TI slice of an ITR-2 return. Pairs with facts.yaml.
+# Behaviour: etf-stcg-slab-not-111a. Amounts INVENTED. AY 2026-27, new regime.
+#
+# The silver ETF STCG (80000) is a NON-EQUITY gain, so it is filed under Schedule CG
+# "SaleOnOtherAssets" (STCG applicable/slab rate). It stays OUT of the s.111A special-rate
+# bucket and is taxed at the 30% slab (24000), not at the s.111A 20% special rate.
+# Only the genuine equity STCG (60000) sits in the 111A bucket (code 1A) at 20% (12000).
+#
+# A WRONG spec that files the ETF STCG under 111A code 1A: the 111A bucket balloons to
+# 60000 + 80000 = 140000, the slab STCG bucket drops to 0, and the ETF 80000 is taxed at
+# 20% (16000) instead of 30% (24000) -> tax understated by 8000 and the head mis-declared.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: non-equity ETF STCG -> SaleOnOtherAssets, slab rate, not 111A.
+#   (b) first principles: s.111A applies only to STT-paid equity shares / equity-oriented
+#       fund units; a silver/gold ETF is not equity-oriented, so its STCG is normal-rate.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  regime: "new"
+  tolerance: 1.0
+
+schedule_cg:
+  equity_stcg_111a: 60000               # STT-paid equity STCG, correctly special rate
+  silver_etf_stcg: 80000                # non-equity ETF STCG
+  etf_stcg_code: "SaleOnOtherAssets"    # ITR head for slab-rate STCG (NOT "1A")
+  etf_stcg_special_section: null        # not taxed under any special section
+  stcg_111a_total: 60000                # special-rate bucket = equity only, ETF excluded
+  stcg_applicable_rate_total: 80000     # slab-rate STCG bucket = the ETF gain
+
+schedule_si:
+  # Schedule SI carries only special-rate income. ETF STCG must NOT appear here.
+  stcg_111a_amount: 60000
+  stcg_111a_rate_pct: 20
+  stcg_111a_tax: 12000                  # 20% of 60000
+
+tax_detail:
+  etf_stcg_rate_pct: 30                 # slab marginal rate, NOT 20
+  etf_stcg_tax: 24000                   # 30% of 80000 (a 111A misfiling gives 16000)
+
+partb_ti:
+  salary: 2000000
+  stcg_111a: 60000                      # special-rate CG component
+  stcg_slab: 80000                      # ETF folded into normal-rate income
+  total_income: 2140000                 # salary + equity STCG + ETF STCG
