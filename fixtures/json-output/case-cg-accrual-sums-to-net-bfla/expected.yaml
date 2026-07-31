@@ -1,0 +1,34 @@
+# SYNTHETIC ground truth - fixtures/json-output/case-cg-accrual-sums-to-net-bfla/expected.yaml
+# Models the relevant slice of an ITR-2 return JSON. Pairs with facts.yaml. AY 2026-27.
+# Behaviour: cg-accrual-net-bfla (json-output-and-utility.md B1). Every amount is INVENTED.
+#
+# The AccruOrRecOfCG quarter buckets sum to the NET BFLA bucket, not the gross gain:
+#   STCG-20% net BFLA = 500000 gross - 200000 STCL set off       = 300000; quarters sum 300000.
+#   LTCG-12.5% taxable = 525000 gross - 125000 (1.25L exemption)  = 400000; quarters sum 400000.
+# A WRONG spec that fills the quarters with the GROSS gain sums to 500000 / 525000, over-stating
+# accrual and mis-driving 234C. The figures are chosen so net != gross for both categories.
+#
+# DOUBLE ENTRY (both agreed before this file was written):
+#   (a) json-output-and-utility.md B1 read literally: quarters -> net BFLA bucket.
+#   (b) first principles: the utility carries the taxable (post-set-off, post-exemption) gain into
+#       the accrual grid, because that grid drives the 234C proviso on the taxable figure.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+# Slice of ScheduleCGFor23 + ScheduleBFLA, one entry per rate category.
+cg_categories:
+  - code: "STCG20"                 # 111A, 20%
+    gross_gain: 500000
+    intra_head_setoff: 200000
+    exemption: 0
+    net_bfla_bucket: 300000        # ScheduleBFLA net STCG-20% bucket
+    accrual_quarters: [0, 100000, 100000, 100000, 0]   # AccruOrRecOfCG, 5 date ranges
+  - code: "LTCG112A"               # 112A, 12.5%
+    gross_gain: 525000
+    intra_head_setoff: 0
+    exemption: 125000              # single annual 1.25L bucket
+    net_bfla_bucket: 400000        # taxable-112A figure
+    accrual_quarters: [100000, 100000, 100000, 100000, 0]

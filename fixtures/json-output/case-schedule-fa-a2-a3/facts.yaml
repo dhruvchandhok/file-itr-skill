@@ -1,0 +1,24 @@
+# SYNTHETIC facts - fixtures/json-output/case-schedule-fa-a2-a3/facts.yaml
+# Behaviour under test: schedule-fa-a2-a3 (json-output-and-utility.md B6).
+# Foreign broker-held RSU/ESPP must be disclosed in Schedule FA A2 (DtlsForeignCustodialAcc,
+# the custodial account) AND A3 (DtlsForeignEquityDebtInterest, the equity holding), each with
+# the peak/closing/account fields, NOT the thin Table-D DetailsOthAssets (no peak/closing).
+# Schedule FA is on the CALENDAR year (Jan-Dec 2025 for AY 2026-27). Every value is INVENTED,
+# round, synthetic; the custodian/entity names and the account number are made up.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fa_period: "2025-01-01..2025-12-31"   # calendar year
+
+foreign_broker_holding:
+  custodian_name: "Zephyr Custodial Services (invented)"
+  entity_name: "Zephyr Corp (invented)"
+  address: "1 Invented Way, Placeholder City"
+  zip_code: "94105"
+  account_number: "SYNACC0001"        # synthetic, not a bare digit run
+  status: "BENEFICIAL_OWNER"
+  acquired_on: "2022-11-15"
+  initial_investment_inr: 850000
+  peak_balance_inr: 1500000
+  closing_balance_inr: 1200000
+  gross_dividend_inr: 50000

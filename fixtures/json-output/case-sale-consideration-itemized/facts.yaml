@@ -1,0 +1,23 @@
+# SYNTHETIC facts - fixtures/json-output/case-sale-consideration-itemized/facts.yaml
+# Behaviour under test: sale-consideration-itemized (json-output-and-utility.md B2).
+# Every CG sale row's full value of consideration must sit in the ITEMIZED line the utility
+# reads (EquityMFonSTT.EquityMFonSTTDtls.FullConsideration with matching DeductSec48;
+# SaleOnOtherAssets.FullValueConsdOthUnqshr). If left only in a summary total, the utility
+# recomputes consideration to 0 -> phantom full-cost loss / dropped gain. AY 2026-27.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+
+# STT-paid equity mutual fund sale (EquityMFonSTT row).
+equity_mf_stt_sale:
+  full_consideration_inr: 600000       # -> EquityMFonSTTDtls.FullConsideration
+  cost_inr: 450000                     # -> DeductSec48
+
+# Foreign share (unlisted-treatment) sale (SaleOnOtherAssets row).
+other_assets_sale:
+  full_value_consideration_inr: 800000 # -> FullValueConsdOthUnqshr
+  cost_inr: 500000                     # -> DeductSec48
+
+# The summary-total consideration the taxpayer sees on the CG summary screen.
+summary_total_consideration_inr: 1400000

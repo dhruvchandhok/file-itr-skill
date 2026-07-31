@@ -1,0 +1,24 @@
+# SYNTHETIC facts - fixtures/json-output/case-foreign-dividend-in-os/facts.yaml
+# Behaviour under test: foreign-dividend-in-os (json-output-and-utility.md B4).
+# A resident's foreign dividend (slab-taxed OS) must be ADDED into ScheduleOS.DividendGross
+# (or OthersIncDtls[]) so it enters taxable OS and PartB-TI total income. A bare scalar
+# IncOthThanOwnRaceHorse.AnyOtherIncome is IGNORED by the utility and silently drops the
+# income while FSI/TR still claim FTC -> internally inconsistent. AY 2026-27, new regime.
+# Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+salary_income_inr: 1000000
+
+other_sources:
+  indian_dividend_inr: 100000        # already in the prefill DividendGross
+  foreign_dividend_inr: 50000        # US dividend, slab-taxed, MUST be added into DividendGross
+  interest_inr: 30000                # savings + FD interest (fully taxable, new regime)
+
+# Foreign dividend also declared in Schedule FSI (country USA) with FTC claimed in Schedule TR.
+schedule_fsi:
+  country: "USA"
+  foreign_income_inr: 50000
+  ftc_relief_inr: 7500

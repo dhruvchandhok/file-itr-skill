@@ -1,0 +1,29 @@
+# SYNTHETIC checks for case-cg-accrual-sums-to-net-bfla - behaviour "cg-accrual-net-bfla".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a spec that fills AccruOrRecOfCG with the GROSS gain sums to 500000 / 525000;
+# the "quarters sum == net bucket" and "quarters sum != gross" checks below FAIL under that spec.
+
+# exactly two rate categories, in order (guards the comprehensions below against empty-collection vacuity)
+(.cg_categories | length) == 2
+[.cg_categories[].code] == ["STCG20","LTCG112A"]
+
+# NET BUCKET IDENTITY: net_bfla_bucket == gross - intra_head_setoff - exemption for every category
+(.cg_categories | length) == 2 and ([.cg_categories[] | ((.net_bfla_bucket) - (.gross_gain - .intra_head_setoff - .exemption) | fabs) <= 1.0] | all)
+
+# THE POINT: each category's accrual quarters SUM to its NET BFLA bucket
+(.cg_categories | length) == 2 and ([.cg_categories[] | (([.accrual_quarters[]] | add) - .net_bfla_bucket | fabs) <= 1.0] | all)
+
+# REGRESSION TEETH: the accrual sum is strictly NOT the gross gain (a gross-sum spec would tie here)
+(.cg_categories | length) == 2 and ([.cg_categories[] | (([.accrual_quarters[]] | add) - .gross_gain | fabs) > 1.0] | all)
+
+# each category has exactly the 5 ITR-2 date-range buckets
+(.cg_categories | length) == 2 and ([.cg_categories[] | (.accrual_quarters | length) == 5] | all)
+
+# STCG-20% concrete: net 300000 (not gross 500000), quarters sum 300000
+((.cg_categories[0].net_bfla_bucket) - 300000 | fabs) <= 1.0
+(([.cg_categories[0].accrual_quarters[]] | add) - 300000 | fabs) <= 1.0
+
+# LTCG-112A concrete: taxable 400000 after the 1.25L exemption (not gross 525000), quarters sum 400000
+((.cg_categories[1].net_bfla_bucket) - 400000 | fabs) <= 1.0
+(([.cg_categories[1].accrual_quarters[]] | add) - 400000 | fabs) <= 1.0
+((.cg_categories[1].exemption) - 125000 | fabs) <= 1.0

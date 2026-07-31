@@ -37,6 +37,7 @@ Run these in order. Each step links to a reference file with the detail and pitf
 6. **Foreign assets, foreign income, and FTC.** Schedule FA (calendar-year basis), Schedule FSI, Schedule TR, and Form 67 filed before the return. See `references/foreign-assets-and-ftc.md`.
 7. **Compute tax under BOTH regimes and compare.** Model old-regime deductions (HRA, 80C, home-loan interest, 80D) against the new regime's lower slabs, ₹75,000 standard deduction, and ₹60,000 rebate. Recommend the lower. See `references/regime-comparison.md`.
 8. **Reconcile and file.** Total income and total TDS must tie out to AIS/26AS. Verify within the deadline. See `references/reconciliation-and-filing.md`.
+9. **Generate and validate the upload JSON, then round-trip through the offline utility.** Build the ITR-2 return JSON from the prior-year filed return as a structural template (pruning schema-rejected legacy keys, never a non-zero one), validate it against the official AY schema (0 errors), run the utility's business-rule checks (CG accrual sums to the net BFLA bucket, every sale row's consideration itemized, foreign dividend in a field the utility reads, FA in A2/A3), then import the draft into the offline utility, let it recompute interest and the digest, Generate JSON, and upload that. See `references/json-output-and-utility.md`.
 
 ## Common Mistakes
 
@@ -49,6 +50,9 @@ Run these in order. Each step links to a reference file with the detail and pitf
 | Claiming FTC without filing Form 67 first | FTC disallowed |
 | Assuming the new regime is always better | Heavy HRA + home-loan-interest + 80C often wins under old; compute both |
 | Choosing regime on gross, not net-of-deduction, tax | Wrong regime |
+| Foreign dividend put in a bare `AnyOtherIncome` scalar | The utility ignores it: income drops from taxable OS and total income while FSI/TR still claim FTC; CPC disallows the FTC. Add it into `DividendGross` (or `OthersIncDtls[]`) |
+| Uploading a hand-built or hand-edited return JSON to the portal | Rejected by the digest hash ("Modification to ITR details outside Utility is not allowed"); it must be imported into the offline utility and re-generated |
+| CG accrual quarters summed on the gross gain | The `AccruOrRecOfCG` buckets must sum to the NET BFLA bucket (after set-off and the 112A ₹1.25L exemption); a gross sum over-states accrual and mis-drives 234C |
 
 ## Data-Privacy Guardrail
 

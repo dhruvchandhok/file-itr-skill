@@ -1,0 +1,42 @@
+# SYNTHETIC ground truth - fixtures/json-output/case-foreign-dividend-in-os/expected.yaml
+# Models the ScheduleOS + PartB-TI + FSI slice of an ITR-2 return JSON. Pairs with facts.yaml.
+# Behaviour: foreign-dividend-in-os (json-output-and-utility.md B4). Amounts INVENTED. AY 2026-27.
+#
+# The foreign dividend 50000 is ADDED into DividendGross (100000 Indian + 50000 foreign = 150000),
+# so OS total = 150000 + 30000 interest = 180000, and PartB-TI total income includes it.
+# The dividend quarterly accrual (DividendIncUs115BBDA) sums to the NEW dividend total 150000.
+# Schedule FSI declares the same 50000, so the FTC claim is consistent with income in the total.
+#
+# A WRONG spec that parks the foreign dividend in a bare AnyOtherIncome scalar: the utility ignores
+# it, so DividendGross stays 100000, OS total = 130000, total income drops by 50000, yet FSI still
+# claims 50000 -> FSI foreign income (50000) no longer equals (DividendGross - Indian dividend = 0),
+# the inconsistency CPC disallows.
+#
+# DOUBLE ENTRY:
+#   (a) B4 read literally: foreign dividend into DividendGross; accrual re-summed; FSI ties to OS.
+#   (b) first principles: total income must include every rupee on which FTC is claimed, else the
+#       return is internally inconsistent.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+schedule_os:
+  indian_dividend: 100000
+  foreign_dividend: 50000
+  dividend_gross: 150000              # DividendGross = Indian + foreign
+  interest_gross: 30000
+  os_total: 180000                    # dividend_gross + interest_gross
+  dividend_accrual_quarters: [40000, 40000, 40000, 30000]   # DividendIncUs115BBDA, sums to 150000
+
+partb_ti:
+  salary: 1000000
+  income_from_os: 180000
+  gross_total_income: 1180000         # salary + os
+  total_income: 1180000
+
+schedule_fsi:
+  country: "USA"
+  foreign_income: 50000               # must equal (dividend_gross - indian_dividend)
+  ftc_relief: 7500

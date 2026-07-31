@@ -1,0 +1,35 @@
+# SYNTHETIC checks for case-foreign-dividend-in-os - behaviour "foreign-dividend-in-os".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a bare-AnyOtherIncome spec leaves DividendGross = 100000 (foreign dropped),
+# OS total 130000, total income 1130000, and FSI 50000 != (DividendGross - Indian = 0). The
+# checks below on dividend_gross, os_total, the FSI-in-OS consistency, and total income all FAIL
+# under that spec.
+
+# DividendGross includes the foreign dividend: == indian + foreign (a dropped-foreign spec = 100000)
+((.schedule_os.dividend_gross) - (.schedule_os.indian_dividend + .schedule_os.foreign_dividend) | fabs) <= 1.0
+((.schedule_os.dividend_gross) - 150000 | fabs) <= 1.0
+
+# OS total == dividend_gross + interest (a dropped-foreign spec gives 130000, not 180000)
+((.schedule_os.os_total) - (.schedule_os.dividend_gross + .schedule_os.interest_gross) | fabs) <= 1.0
+((.schedule_os.os_total) - 180000 | fabs) <= 1.0
+
+# CONSISTENCY: FSI foreign income equals the foreign slice actually in OS (DividendGross - Indian)
+((.schedule_fsi.foreign_income) - (.schedule_os.dividend_gross - .schedule_os.indian_dividend) | fabs) <= 1.0
+
+# REGRESSION TEETH: the foreign slice in OS is strictly positive (a bare-scalar drop leaves it 0)
+(.schedule_os.dividend_gross - .schedule_os.indian_dividend) > 0
+
+# dividend quarterly accrual re-summed to the NEW dividend total 150000 (not the old 100000)
+(.schedule_os.dividend_accrual_quarters | length) == 4
+(([.schedule_os.dividend_accrual_quarters[]] | add) - .schedule_os.dividend_gross | fabs) <= 1.0
+(([.schedule_os.dividend_accrual_quarters[]] | add) - 150000 | fabs) <= 1.0
+
+# PartB-TI OS component == the OS total (income actually reaches the total)
+((.partb_ti.income_from_os) - (.schedule_os.os_total) | fabs) <= 1.0
+
+# total income includes the foreign 50000: gross_total_income - salary - (indian_div + interest) == foreign
+((.partb_ti.gross_total_income - .partb_ti.salary - (.schedule_os.indian_dividend + .schedule_os.interest_gross)) - .schedule_os.foreign_dividend | fabs) <= 1.0
+
+# gross total income ties to salary + OS
+((.partb_ti.gross_total_income) - (.partb_ti.salary + .partb_ti.income_from_os) | fabs) <= 1.0
+((.partb_ti.total_income) - 1180000 | fabs) <= 1.0
