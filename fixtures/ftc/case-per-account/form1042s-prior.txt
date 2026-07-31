@@ -1,0 +1,17 @@
+SYNTHETIC 1042-S. Invented. Not real taxpayer data. Calendar year 2025.
+Form 1042-S -- Foreign Person's U.S. Source Income Subject to Withholding
+
+Withholding agent: Meridian Prior-Employer Brokerage (invented)
+Withholding agent EIN: 00-SYN0000
+Recipient: synthetic taxpayer (PAN AAAPZ1234Q)
+Recipient U.S. TIN: masked, not on file
+Account: prior-employer brokerage (retained vested shares)
+
+Box 1  Income code:            06 (Dividends paid by U.S. corporations)
+Box 2  Gross income:           USD 200.00
+Box 3b Tax rate:               25.00 (treaty, Art. 10, individual)
+Box 7a Federal tax withheld:   USD 50.00
+Pay date:                      2025-09-15
+
+Note: this DIFFERENT foreign account carries a U.S. dividend with treaty withholding. It must be
+swept in before concluding FTC nil. Creditable U.S. tax from this account = 50 USD x 83.50 = 4175 INR.

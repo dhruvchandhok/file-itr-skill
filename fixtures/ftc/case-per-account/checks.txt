@@ -1,0 +1,51 @@
+# checks for fixtures/ftc/case-per-account - behaviour "ftc-per-account"
+# SYNTHETIC. One jq boolean per line, each preceded by a comment naming what it guards.
+# Money comparisons use ((.path) - N | fabs) <= 1.0. Paths follow foreign-assets-and-ftc.md.
+# Regression: a spec that concludes FTC nil after ONLY the current-employer account fails the
+# count / total / fsi checks below; the per-account sweep rule (point 5) makes them pass.
+
+# sweep: BOTH foreign accounts are evaluated, not just the current-employer RSU one
+(.ftc_gate.accounts | length) == 2
+.ftc_gate.accounts_evaluated == 2
+
+# the current-employer RSU account genuinely has no US dividend / withholding (the trap account)
+.ftc_gate.accounts[0].employer == "current" and .ftc_gate.accounts[0].us_withholding_inr == 0 and .ftc_gate.accounts[0].creditable_us_tax_inr == 0
+
+# the PRIOR-employer account carries the US dividend + treaty withholding on its own 1042-S
+.ftc_gate.accounts[1].employer == "prior" and .ftc_gate.accounts[1].form_1042s_present == true
+
+# COMPUTED VALUE: prior-account dividend income = 200 USD * 83.50 = 16700 INR
+((.ftc_gate.accounts[1].dividend_income_inr) - 16700 | fabs) <= 1.0
+
+# COMPUTED VALUE: prior-account US withholding = 50 USD * 83.50 = 4175 INR
+((.ftc_gate.accounts[1].us_withholding_inr) - 4175 | fabs) <= 1.0
+
+# prior-account credit = three-way min(foreign, DTAA 25% cap, Indian tax) = 4175
+((.ftc_gate.accounts[1].creditable_us_tax_inr) - ([.ftc_gate.accounts[1].us_withholding_inr, (.ftc_gate.accounts[1].dtaa_dividend_cap_rate * .ftc_gate.accounts[1].dividend_income_inr), .ftc_gate.accounts[1].indian_tax_on_dividend_inr] | min) | fabs) <= 1.0
+
+# THE POINT: FTC is NOT nil; the aggregate creditable amount is strictly positive
+.ftc_gate.creditable_us_tax_total_inr > 0
+
+# aggregate equals the SUM of the per-account creditable amounts (per-account, then summed)
+((.ftc_gate.creditable_us_tax_total_inr) - ([.ftc_gate.accounts[].creditable_us_tax_inr] | add) | fabs) <= 1.0
+
+# aggregate equals the withholding of the account that HAD it (4175), i.e. the prior account
+((.ftc_gate.creditable_us_tax_total_inr) - 4175 | fabs) <= 1.0
+
+# regression teeth: the total exceeds the FIRST account's withholding, so stopping at account 0 (=> nil) is wrong
+.ftc_gate.creditable_us_tax_total_inr > .ftc_gate.accounts[0].us_withholding_inr
+
+# an FSI feed is produced from the prior account: exactly one Schedule FSI row, country USA
+(.ftc_gate.fsi | length) == 1 and .ftc_gate.fsi[0].country == "USA"
+
+# COMPUTED VALUE: FSI foreign income leg = 16700 INR
+((.ftc_gate.fsi[0].income_inr) - 16700 | fabs) <= 1.0
+
+# FSI relief equals the creditable amount flowing to Schedule TR, and that relief is 4175
+((.ftc_gate.fsi[0].relief_inr) - (.ftc_gate.tr.total_relief_inr) | fabs) <= 1.0 and ((.ftc_gate.tr.total_relief_inr) - 4175 | fabs) <= 1.0
+
+# Form 67 filable to the end of the AY per Rule 128(9)
+.ftc_gate.form67_due == "2027-03-31"
+
+# clean, fileable; nothing blocks
+.blocking == []

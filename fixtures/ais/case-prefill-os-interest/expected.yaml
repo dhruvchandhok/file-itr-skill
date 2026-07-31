@@ -1,0 +1,213 @@
+# SYNTHETIC ground truth for case-prefill-os-interest. Every amount, name, PAN, TAN and date is
+# invented; nothing here derives from any real statement.
+#
+# Behaviour under test: the prefill Other Sources block carries THREE income lines (dividend,
+# savings-bank interest, term-deposit interest). The Other Sources total is the SUM of all three.
+# Pulling only the dividend line drops taxable interest. Under the new regime 80TTA/80TTB is
+# unavailable, so interest is fully taxable and is neither capped nor netted down.
+
+meta:
+  assessment_year: "2026-27"
+  financial_year: "2025-26"
+  parser_spec_version: "v0"
+  generated_from: "ais-tis-pdftotext-layout"
+  pan: "AAAPZ1234Q"
+  regime: "new"
+  tolerance: 1
+
+blocking: []
+
+input_contract:
+  ais_present: true
+  tis_present: true
+  as26_present: false
+  documents:
+    - kind: "ais"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 3
+    - kind: "tis"
+      pan: "AAAPZ1234Q"
+      financial_year: "2025-26"
+      pages: 1
+  notes: []
+
+parts:
+  b1:
+    present: true
+    rows: []
+  b2:
+    present: true
+    rows:
+      - information_code: "TDS-194"
+        sft_family: "dividend"
+        source_name: "MERIDIAN GRID UTILITIES LIMITED"
+        source_id: "BBBPY4417R"
+        source_id_kind: "pan"
+        count: 2
+        amount: 27000
+        amount_state: "present"
+        is_income: true
+        entries:
+          - serial: 1
+            reported_on: "2025-08-16"
+            dividend_amount: 15000
+            dividend_amount_state: "present"
+            status: "Active"
+          - serial: 2
+            reported_on: "2026-02-05"
+            dividend_amount: 12000
+            dividend_amount_state: "present"
+            status: "Active"
+      - information_code: "SFT-016(SB)"
+        sft_family: "interest"
+        interest_kind: "savings_bank"
+        source_name: "NORTHWELL COOPERATIVE BANK"
+        source_id: null
+        count: 1
+        amount: 8400
+        amount_state: "present"
+        is_income: true
+        entries: []
+      - information_code: "SFT-016(TD)"
+        sft_family: "interest"
+        interest_kind: "term_deposit"
+        source_name: "NORTHWELL COOPERATIVE BANK"
+        source_id: null
+        count: 1
+        amount: 64600
+        amount_state: "present"
+        is_income: true
+        entries: []
+
+salary:
+  salary_by_tan:
+    - tan: "MUMX12345Z"
+      employer_name: "HALLOWFIELD SYSTEMS INDIA PRIVATE LIMITED"
+      annexure2_gross: 1400000
+      tds192_deducted: 145000
+      salary_without_withholding: null
+  zero_tds_employers: []
+  tds192_without_annexure2: []
+
+# All three prefill Other Sources lines are carried. `other` is null (not a dumping ground).
+income:
+  dividend: 27000
+  interest_savings: 8400
+  interest_deposit: 64600
+  other: null
+
+# Derived roll-up. Other Sources = dividend + savings interest + deposit interest (no line dropped,
+# no 80TTA/80TTB carve-out under the new regime). Grand total = salary + Other Sources.
+income_totals:
+  other_sources_total: 100000
+  income_grand_total_excl_cg: 1500000
+
+informational:
+  card_payments: null
+  securities_purchases: null
+
+securities:
+  rows: []
+  day_groups: []
+  grandfathering_determinable: false
+  grandfathering_reason: "no securities transactions in this fixture"
+
+tds_ledger:
+  - tan: "MUMX12345Z"
+    source_name: "HALLOWFIELD SYSTEMS INDIA PRIVATE LIMITED"
+    information_code: "TDS-192"
+    ais_tds: 145000
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+  - tan: "BBBPY4417R"
+    source_name: "MERIDIAN GRID UTILITIES LIMITED"
+    information_code: "TDS-194"
+    ais_tds: 2700
+    as26_tds: null
+    credit_amount: null
+    tds_credit_claimable: null
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+tds_ledger_total_ais: 147700
+
+taxes_paid:
+  advance_tax: []
+  self_assessment: []
+  advance_tax_total: null
+
+refunds: []
+
+advance_tax_predicates:
+  s207_exemption:
+    is_resident: null
+    age_60_plus_during_fy: null
+    no_business_profession_income: null
+    exempt: null
+  s209_tds:
+    tds_required: null
+    tds_actually_deducted: 147700
+    payer_paid_without_deduction: null
+  s234b:
+    tax_on_total_income: null
+    tds_tcs: null
+    reliefs_and_credits: null
+    assessed_tax: null
+    advance_tax_paid: null
+    threshold_90pc: null
+    attracted: null
+  s234c_cg_relief: []
+
+tis:
+  present: true
+  summary:
+    - category: "Salary"
+      processed: 1400000
+      accepted: 1400000
+    - category: "Dividend"
+      processed: 27000
+      accepted: 27000
+    - category: "Interest from savings bank"
+      processed: 8400
+      accepted: 8400
+    - category: "Interest from deposit"
+      processed: 64600
+      accepted: 64600
+  crosscheck:
+    status: "RUN"
+    notes: []
+
+reconciliation:
+  securities:
+    matched_groups: null
+    ais_only_groups: null
+    broker_only_groups: null
+    ambiguous_groups: null
+    delta_consideration: null
+  expected_absences: []
+  residuals: []
+  as26:
+    status: "UNRECONCILED"
+    note: "26AS not supplied"
+
+counts:
+  b1_rows: 0
+  b2_rows: 3
+  b3_rows: 0
+  b4_rows: 0
+  securities_rows: 0
+  inactive_rows_excluded: 0
+  suppressed_values: 0
+
+# Spec-literal flags. The new-regime interest bar is stated, not left implicit, so a run that
+# silently applied 80TTA is distinguishable from one that correctly carried full interest.
+flags:
+  - code: "NEW_REGIME_80TTA_BARRED"
+    severity: "info"
+    note: "New regime u/s 115BAC: 80TTA/80TTB unavailable; savings and deposit interest fully taxable."
+  - code: "PREFILL_OS_ALL_LINES_SUMMED"
+    severity: "info"
+    note: "Other Sources total sums dividend + savings-bank interest + term-deposit interest."

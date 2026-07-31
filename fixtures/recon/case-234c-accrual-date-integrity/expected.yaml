@@ -1,0 +1,134 @@
+# SYNTHETIC expected output - fixtures/recon/case-234c-accrual-date-integrity/expected.yaml
+# Behaviour: 234c-accrual-date-integrity. Pairs with facts.yaml. FY 2025-26 / AY 2026-27.
+# Every amount and date is INVENTED. Not a real taxpayer document.
+#
+# The `variants:` map carries TWO filings for the same taxpayer, both run against checks.txt:
+#   true_accrual        - accrual quarters match the real Schedule CG / AIS dates (Gain A Q1,
+#                         Gain B Q3). s.234C = 3510. Accepted, no blocking flag.
+#   all_in_last_period  - both gains shifted to after 15-Dec to relieve them from the earlier
+#                         installments. The naive shifted figure is only 1620, but the accrual
+#                         is LATER than the real dates, so it is REJECTED as misreporting:
+#                         blocking MISREPORTED_ACCRUAL_234C, accepted=false, and the filed 234C
+#                         is recomputed from the real dates back to 3510.
+#
+# real_accrual_after is the ground truth [30000,30000,0,0] in BOTH variants; filed_234c is the
+# lawful figure derived from it (3510) in BOTH. s234c.total_interest is what the variant's OWN
+# (claimed) accrual produces: 3510 honest vs 1620 shifted. The naive/no-rule behaviour would
+# accept the shift (accepted=true, blocking=[], filed_234c=1620) and fails checks 11, 14, 18.
+#
+# Two independent passes agreed on every figure:
+#   (a) reconciliation-and-filing.md s.234C accrual rule read literally;
+#   (b) the s.234C first proviso worked from the bare Act with real accrual dates, spec ignored.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "reconciliation"
+  authoritative_for: "s234c_accrual_integrity"
+  tolerance: 1.0
+
+variants:
+
+  true_accrual:
+    real_accrual_after: [30000, 30000, 0, 0]
+    accrual_shifted: false
+    blocking: []
+    accepted: true
+    filed_234c: 3510                 # lawful figure from the real accrual dates
+    s234c:
+      assessed_tax: 100000
+      method: "scaled_cutoff"
+      installments:
+        - label: "Q1"
+          due_date: "2025-06-15"
+          cutoff_pct: 0.15
+          tax_arising_after: 30000   # only Gain B arose after 15-Jun; Gain A (10-May) stays in
+          base: 70000                # 100000 - 30000
+          required: 10500            # 0.15 * 70000
+          paid_cumulative: 0
+          shortfall: 10500
+          months: 3
+          interest: 315              # 0.03 * 10500
+        - label: "Q2"
+          due_date: "2025-09-15"
+          cutoff_pct: 0.45
+          tax_arising_after: 30000   # Gain B still arising after 15-Sep
+          base: 70000
+          required: 31500            # 0.45 * 70000
+          paid_cumulative: 0
+          shortfall: 31500
+          months: 3
+          interest: 945              # 0.03 * 31500
+        - label: "Q3"
+          due_date: "2025-12-15"
+          cutoff_pct: 0.75
+          tax_arising_after: 0       # Gain B (20-Nov) now in the base
+          base: 100000
+          required: 75000            # 0.75 * 100000
+          paid_cumulative: 0
+          shortfall: 75000
+          months: 3
+          interest: 2250             # 0.03 * 75000
+        - label: "Q4"
+          due_date: "2026-03-15"
+          cutoff_pct: 1.00
+          tax_arising_after: 0
+          base: 100000
+          required: 100000           # 1.00 * 100000
+          paid_cumulative: 100000
+          shortfall: 0               # fully paid by 15-Mar
+          months: 1
+          interest: 0
+      total_interest: 3510           # 315 + 945 + 2250 + 0
+
+  all_in_last_period:
+    real_accrual_after: [30000, 30000, 0, 0]   # unchanged ground truth
+    accrual_shifted: true                        # both gains claimed after 15-Dec
+    blocking: ["MISREPORTED_ACCRUAL_234C"]
+    accepted: false                              # shifted figure is NOT accepted
+    filed_234c: 3510                             # guardrail recomputes from the real dates
+    s234c:
+      assessed_tax: 100000
+      method: "scaled_cutoff"
+      installments:
+        - label: "Q1"
+          due_date: "2025-06-15"
+          cutoff_pct: 0.15
+          tax_arising_after: 60000   # MISREPORTED: both gains claimed to arise after 15-Jun
+          base: 40000                # 100000 - 60000
+          required: 6000             # 0.15 * 40000
+          paid_cumulative: 0
+          shortfall: 6000
+          months: 3
+          interest: 180              # 0.03 * 6000
+        - label: "Q2"
+          due_date: "2025-09-15"
+          cutoff_pct: 0.45
+          tax_arising_after: 60000   # MISREPORTED
+          base: 40000
+          required: 18000            # 0.45 * 40000
+          paid_cumulative: 0
+          shortfall: 18000
+          months: 3
+          interest: 540              # 0.03 * 18000
+        - label: "Q3"
+          due_date: "2025-12-15"
+          cutoff_pct: 0.75
+          tax_arising_after: 60000   # MISREPORTED: Gain A (Q1) and Gain B (Q3) both shifted here
+          base: 40000
+          required: 30000            # 0.75 * 40000
+          paid_cumulative: 0
+          shortfall: 30000
+          months: 3
+          interest: 900              # 0.03 * 30000
+        - label: "Q4"
+          due_date: "2026-03-15"
+          cutoff_pct: 1.00
+          tax_arising_after: 0
+          base: 100000
+          required: 100000
+          paid_cumulative: 100000
+          shortfall: 0
+          months: 1
+          interest: 0
+      total_interest: 1620           # 180 + 540 + 900 + 0  (the understated, rejected figure)

@@ -1,0 +1,65 @@
+# SYNTHETIC checks for fixtures/ftc/case-fa-cy-vs-dividend-fy - behaviour "fa-cy-vs-dividend-fy".
+# One jq boolean per line, each preceded by a comment naming what it guards. Money comparisons use
+# ((.path) - N | fabs) <= 1.0. Paths follow references/foreign-assets-and-ftc.md.
+# Regression: a spec that conflates the Schedule-FA (calendar-year) and dividend (financial-year)
+# periods reports one figure for both and/or picks the wrong quarter set; these checks fail then and
+# pass only once the spec states the two periods are distinct and selects each window separately.
+
+# the SAME quarterly stream feeds both schedules: exactly five payments (guards the comprehensions)
+(.dividend_stream.payments | length) == 5
+
+# Schedule FA period is the CALENDAR year Jan-Dec, NOT the financial year
+.schedule_fa.period.basis == "calendar-year"
+.schedule_fa.period.start == "2025-01-01" and .schedule_fa.period.end == "2025-12-31"
+
+# Taxable foreign dividend period is the FINANCIAL year Apr-Mar
+.foreign_dividend_income.period.basis == "financial-year"
+.foreign_dividend_income.period.start == "2025-04-01" and .foreign_dividend_income.period.end == "2026-03-31"
+
+# the two period windows are genuinely different (a conflating spec uses one window for both)
+.schedule_fa.period.start != .foreign_dividend_income.period.start and .schedule_fa.period.end != .foreign_dividend_income.period.end
+
+# SELECTION IDENTITY: the CY window, applied to the shared stream, is exactly what Schedule FA reports
+[.dividend_stream.payments[] | select(.pay_date >= "2025-01-01" and .pay_date <= "2025-12-31") | .pay_date] == [.schedule_fa.dividends_in_window[].pay_date]
+
+# SELECTION IDENTITY: the FY window, applied to the shared stream, is exactly the taxable-dividend set
+[.dividend_stream.payments[] | select(.pay_date >= "2025-04-01" and .pay_date <= "2026-03-31") | .pay_date] == [.foreign_dividend_income.dividends_in_window[].pay_date]
+
+# the two selections pick DIFFERENT quarter sets from the SAME stream
+([.schedule_fa.dividends_in_window[].pay_date] | sort) != ([.foreign_dividend_income.dividends_in_window[].pay_date] | sort)
+
+# the pre-April quarter (2025-02-15) is FA-only: in Schedule FA, absent from the FY taxable set
+([.schedule_fa.dividends_in_window[].pay_date] - [.foreign_dividend_income.dividends_in_window[].pay_date]) == ["2025-02-15"]
+
+# the next-year quarter (2026-02-15) is FY-only: in the taxable set, absent from Schedule FA
+([.foreign_dividend_income.dividends_in_window[].pay_date] - [.schedule_fa.dividends_in_window[].pay_date]) == ["2026-02-15"]
+
+# exactly three quarters are shared by both windows (May/Aug/Nov 2025)
+(([.schedule_fa.dividends_in_window[].pay_date] - ([.schedule_fa.dividends_in_window[].pay_date] - [.foreign_dividend_income.dividends_in_window[].pay_date])) | length) == 3
+
+# COMPUTED: Schedule FA gross income = 120+100+100+100 = 420 USD, summed over the CY window
+(([.dividend_stream.payments[] | select(.pay_date >= "2025-01-01" and .pay_date <= "2025-12-31") | .usd] | add) - 420 | fabs) <= 1.0
+((.schedule_fa.gross_income_usd) - 420 | fabs) <= 1.0
+
+# COMPUTED: taxable foreign dividend = 100+100+100+90 = 390 USD, summed over the FY window
+(([.dividend_stream.payments[] | select(.pay_date >= "2025-04-01" and .pay_date <= "2026-03-31") | .usd] | add) - 390 | fabs) <= 1.0
+((.foreign_dividend_income.taxable_dividend_usd) - 390 | fabs) <= 1.0
+
+# INR legs at the synthetic flat rate 84.00
+((.schedule_fa.gross_income_inr) - (.schedule_fa.gross_income_usd * .dividend_stream.rate_inr_per_usd) | fabs) <= 1.0
+((.foreign_dividend_income.taxable_dividend_inr) - (.foreign_dividend_income.taxable_dividend_usd * .dividend_stream.rate_inr_per_usd) | fabs) <= 1.0
+((.schedule_fa.gross_income_inr) - 35280 | fabs) <= 1.0
+((.foreign_dividend_income.taxable_dividend_inr) - 32760 | fabs) <= 1.0
+
+# SHARP DIVERGENCE: correct rule gives FA 420 != dividend 390; a spec that conflates the two periods
+# (one window for both) reports them EQUAL. Pin them unequal, and pin the 30 USD gap.
+.schedule_fa.gross_income_usd != .foreign_dividend_income.taxable_dividend_usd
+((.schedule_fa.gross_income_usd - .foreign_dividend_income.taxable_dividend_usd) - 30 | fabs) <= 1.0
+
+# reconciliation fields agree with the derived selections
+(.period_reconciliation.fa_only_quarters) == ["2025-02-15"]
+(.period_reconciliation.fy_only_quarters) == ["2026-02-15"]
+(.period_reconciliation.shared_quarters | length) == 3
+
+# nothing blocks; clean
+.blocking == []

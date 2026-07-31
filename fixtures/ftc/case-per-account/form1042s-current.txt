@@ -1,0 +1,17 @@
+SYNTHETIC 1042-S equivalent. Invented. Not real taxpayer data. Calendar year 2025.
+Form 1042-S -- Foreign Person's U.S. Source Income Subject to Withholding
+
+Withholding agent: Zephyr Shareworks (invented), current-employer RSU brokerage
+Withholding agent EIN: 00-SYN0000
+Recipient: synthetic taxpayer (PAN AAAPZ1234Q)
+Recipient U.S. TIN: masked, not on file
+Account: current-employer RSU plan (retained shares)
+
+Box 1  Income code:            06 (Dividends paid by U.S. corporations)
+Box 2  Gross income:           USD 0.00
+Box 3b Tax rate:               0.00
+Box 7a Federal tax withheld:   USD 0.00
+
+Note: no U.S.-source dividend was distributed on the retained RSU shares this year, so this
+account contributes NO creditable U.S. tax. This is the account that, checked alone, wrongly
+reads as "FTC nil".

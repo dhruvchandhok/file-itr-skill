@@ -1,0 +1,65 @@
+# SYNTHETIC expected output for the schedule-al behaviour. Invented. Not real taxpayer data.
+# FY 2025-26 / AY 2026-27. Keys follow references/schedule-al.md. Pairs with facts.yaml.
+#
+# The points under test:
+#   (1) Total income 5020000 > 5000000 (₹50L) => Schedule AL is MANDATORY (triggered).
+#   (2) The foreign-share lot is reported at ACQUISITION COST 500000, NOT its Schedule FA
+#       closing/peak value 1400000 (the same shares appear in both schedules on different bases).
+#   (3) A new asset (jewellery) acquired this year is added at COST 200000.
+#   (4) The home loan closing liability = opening 2000000 - principal repaid 300000 = 1700000,
+#       NOT the unchanged opening balance 2000000.
+# The figures are chosen so the correct rule (500000 / 1700000) and the naive errors
+# (1400000 / 2000000) diverge sharply.
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "prior-year AL baseline + current-year events (facts.yaml)"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "SCHEDULE_AL_TRIGGERED"        # info: total income > ₹50L, AL is mandatory
+
+schedule_al:
+  triggered: true
+  total_income_inr: 5020000
+  threshold_inr: 5000000
+  reporting_basis: "cost"           # all assets at COST, never market value
+  as_on: "2026-03-31"              # financial-year end (contrast Schedule FA's 31-Dec calendar basis)
+  immovable:
+    - asset_id: "flat-1"
+      description: "Residential flat (invented)"
+      cost_inr: 3000000
+      acquired_this_year: false
+  movable:
+    - asset_id: "foreign-shares-lot-a"
+      description: "US RSU shares, invented broker"
+      cost_inr: 500000             # AL basis = acquisition COST
+      fa_closing_value_inr: 1400000 # what Schedule FA reports for the SAME shares; MUST NOT be used here
+      acquired_this_year: false
+    - asset_id: "jewellery-new"
+      description: "Gold jewellery purchased FY2025-26 (invented)"
+      cost_inr: 200000             # new acquisition, added at COST
+      acquired_this_year: true
+  liabilities:
+    - liability_id: "home-loan-1"
+      description: "Housing loan, invented lender"
+      opening_balance_inr: 2000000  # carried from the prior-year AL
+      principal_repaid_inr: 300000
+      closing_balance_inr: 1700000  # opening - principal repaid
+
+verdict:
+  behaviour: "schedule-al"
+  result: "REGRESSION"
+  reason: >
+    A spec lacking references/schedule-al.md either (a) skips Schedule AL despite total income >
+    ₹50L, (b) copies the Schedule FA closing/peak value 1400000 into AL instead of the acquisition
+    cost 500000, or (c) leaves the home loan at its opening balance 2000000 instead of reducing it
+    by the 300000 principal repaid to 1700000. The fixture pins the AL gate, the cost basis of the
+    foreign lot (500000, strictly below its FA value 1400000), the new-acquisition-at-cost 200000,
+    and the loan identity closing == opening - principal repaid (1700000). Each fails without the
+    rule and passes with it.

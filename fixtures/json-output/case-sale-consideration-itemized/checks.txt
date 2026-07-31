@@ -1,0 +1,30 @@
+# SYNTHETIC checks for case-sale-consideration-itemized - behaviour "sale-consideration-itemized".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a summary-only spec leaves the itemized fields 0, so the utility recomputes
+# consideration to 0 -> balance = -cost (phantom loss) and the itemized sum no longer ties to the
+# summary. The "itemized > 0", "balance == itemized - cost > 0", and "itemized sum == summary"
+# checks below all FAIL under that spec.
+
+# both itemized consideration fields are present and strictly positive (a summary-only row is 0)
+(.schedule_cg.equity_mf_stt.full_consideration) > 0
+(.schedule_cg.other_assets.full_value_consd_othunqshr) > 0
+
+# BALANCE IDENTITY: each row's gain == itemized consideration - DeductSec48
+((.schedule_cg.equity_mf_stt.balance) - (.schedule_cg.equity_mf_stt.full_consideration - .schedule_cg.equity_mf_stt.deduct_sec48) | fabs) <= 1.0
+((.schedule_cg.other_assets.balance) - (.schedule_cg.other_assets.full_value_consd_othunqshr - .schedule_cg.other_assets.deduct_sec48) | fabs) <= 1.0
+
+# NO PHANTOM LOSS: each balance is a positive gain, not the -cost the utility-recompute would yield
+(.schedule_cg.equity_mf_stt.balance) > 0
+(.schedule_cg.other_assets.balance) > 0
+
+# REGRESSION TEETH: the real balance strictly exceeds the phantom-loss value (0 - cost)
+(.schedule_cg.equity_mf_stt.balance) > (0 - .schedule_cg.equity_mf_stt.deduct_sec48)
+(.schedule_cg.other_assets.balance) > (0 - .schedule_cg.other_assets.deduct_sec48)
+
+# TIE-OUT: the itemized considerations sum to the summary total (a zero itemized row breaks this)
+((.schedule_cg.equity_mf_stt.full_consideration + .schedule_cg.other_assets.full_value_consd_othunqshr) - (.schedule_cg.summary.total_consideration) | fabs) <= 1.0
+
+# concrete values
+((.schedule_cg.equity_mf_stt.balance) - 150000 | fabs) <= 1.0
+((.schedule_cg.other_assets.balance) - 300000 | fabs) <= 1.0
+((.schedule_cg.summary.total_consideration) - 1400000 | fabs) <= 1.0

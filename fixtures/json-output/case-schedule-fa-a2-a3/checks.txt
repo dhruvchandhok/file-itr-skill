@@ -1,0 +1,28 @@
+# SYNTHETIC checks for case-schedule-fa-a2-a3 - behaviour "schedule-fa-a2-a3".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression teeth: a DetailsOthAssets-only spec leaves a2_custodial / a3_equity_debt empty and
+# carries no peak/closing fields. The non-empty + peak/closing checks below FAIL under that spec,
+# and the details_oth_assets-empty check pins that the thin Table-D path was NOT used.
+
+# A2 and A3 are both present and non-empty (a Table-D-only spec leaves these empty)
+(.schedule_fa.a2_custodial | length) >= 1
+(.schedule_fa.a3_equity_debt | length) >= 1
+
+# every A2 custodial row carries peak >= closing, both strictly positive, and an account number
+(.schedule_fa.a2_custodial | length) >= 1 and ([.schedule_fa.a2_custodial[] | (.peak_balance >= .closing_balance) and (.closing_balance > 0) and (.peak_balance > 0) and (.account_number | length) > 0] | all)
+
+# every A2 row's Status is one of the allowed FA enum values
+(.schedule_fa.a2_custodial | length) >= 1 and ([.schedule_fa.a2_custodial[] | .status as $s | (["OWNER","BENEFICIAL_OWNER","BENIFICIARY"] | index($s)) != null] | all)
+
+# every A3 equity row carries initial value, peak >= closing, both strictly positive
+(.schedule_fa.a3_equity_debt | length) >= 1 and ([.schedule_fa.a3_equity_debt[] | (.initial_val_of_invstmnt > 0) and (.peak_balance >= .closing_balance) and (.closing_balance > 0) and (.peak_balance > 0)] | all)
+
+# REGRESSION TEETH: the thin Table-D other-assets path is NOT used for this broker holding
+(.schedule_fa.details_oth_assets | length) == 0
+
+# concrete: peak 1500000, closing 1200000 in both A2 and A3
+((.schedule_fa.a2_custodial[0].peak_balance) - 1500000 | fabs) <= 1.0
+((.schedule_fa.a2_custodial[0].closing_balance) - 1200000 | fabs) <= 1.0
+((.schedule_fa.a3_equity_debt[0].peak_balance) - 1500000 | fabs) <= 1.0
+((.schedule_fa.a3_equity_debt[0].closing_balance) - 1200000 | fabs) <= 1.0
+((.schedule_fa.a3_equity_debt[0].initial_val_of_invstmnt) - 850000 | fabs) <= 1.0

@@ -20,11 +20,30 @@ Report every foreign asset held **at any time** during the period, even if close
 - Foreign **immovable property** and any other capital asset.
 - Report **initial value, peak value, closing value, and gross income** (dividend/interest/proceeds) per holding.
 
+## Sweep every foreign account and reconcile against last year's FA
+
+Schedule FA is **not** the current employer's RSU plan alone. Enumerate **every** foreign account the taxpayer holds or held during the period, across all current and prior employers and every brokerage. Never build the FA from the current-employer plan and stop; the sweep count is the union of the prior-year FA baseline and the full set of currently-held accounts.
+
+Reconcile that full current set against the **prior-year Schedule FA baseline** (`prior-itr-parser.md` section 6, `fa_continuity[]`). Two directions, both mandatory:
+
+1. **Continuity forward.** Any asset in last year's FA that is **still held** must **reappear** in this year's FA. A still-held prior-FA asset dropped from the current return is a disclosure break, not a closure. An asset in last year's FA that was genuinely disposed before the period need not reappear.
+2. **Omission backward (Black Money Act).** Any asset **held during a prior year** (acquired on or before that year's FA period end and still held) that was **omitted from that year's Schedule FA** is undisclosed foreign-asset exposure under the Black Money (Undisclosed Foreign Income and Assets) Act, **independent of any tax due**. Flag it as **blocking**; never fold it silently into the current FA as if first-acquired. Because the s.139(5) revise window for the prior AY has closed, the remedy is an **updated return (ITR-U, s.139(8A))** for that prior AY, not a revised return. Escalate to a CA.
+
+An account first held after the prior FA period end is a normal **new acquisition**, not an omission.
+
 ## Foreign income
 
 - **Foreign dividends** and **foreign interest** are taxable as Income from Other Sources at **slab rates in both regimes**.
 - Report the **gross** amount (before foreign withholding tax), then claim FTC for the tax withheld.
 - Also enter this income in **Schedule FSI** (foreign source income, country-wise).
+
+### Two periods for the same shares. Never conflate them.
+
+The **same** foreign shares are reported under **two different periods**:
+- **Schedule FA** uses the **calendar year** (Jan to Dec 2025 for AY 2026-27), per the trap above.
+- **Foreign dividend income** (Schedule OS / FSI) uses the Indian **financial year** (1 Apr 2025 to 31 Mar 2026), like all other income.
+
+A quarterly dividend stream is therefore sliced differently by each schedule: the calendar-year window keeps the pre-April quarter and drops the following Jan to Mar quarter, while the financial-year window does the reverse. A calendar-year Form 1042-S is only a **fair proxy** for the financial-year dividend (you drop the pre-April quarter and add the following March quarter, roughly a wash), not an exact match. Compute each schedule against its own window. Never carry the Schedule-FA calendar-year income figure into the taxable-dividend line, or vice versa.
 
 ## Foreign Tax Credit (FTC) and Form 67
 
@@ -33,6 +52,7 @@ To claim credit for tax paid abroad (e.g. US withholding on dividends) under the
 2. Enter foreign income and tax in **Schedule FSI** and the relief in **Schedule TR**.
 3. FTC is the lower of the foreign tax paid and the Indian tax on that same income. It is further **capped at the DTAA treaty rate**: e.g. the India-US treaty caps dividend withholding at 25% for an individual, so tax withheld above the treaty rate is not creditable and must be recovered from the foreign jurisdiction, not India.
 4. Keep the foreign tax statement (e.g. Form 1042-S for US dividends) as proof.
+5. **FTC is per foreign account.** A taxpayer may hold foreign shares across several brokerage accounts (a current employer's RSU plan plus prior employers' accounts). Evaluate the Form 1042-S of *every* foreign account before concluding FTC is nil: one account carrying no US withholding does not mean another does not. The claimable FTC is the **sum of the per-account creditable amounts**, each account's credit computed as the three-way min in point 3. Never conclude nil from the current-employer account alone.
 
 **No Form 67 → FTC disallowed**, so Form 67 stays mandatory for the credit, even though it may now be furnished up to the end of the assessment year rather than by the return due date.
 
@@ -40,3 +60,4 @@ To claim credit for tax paid abroad (e.g. US withholding on dividends) under the
 
 - The same foreign shares appear in **Schedule CG** when sold (`capital-gains.md`).
 - Prior-year Schedule FA from last year's ITR is the baseline for "which assets are old vs newly acquired this year."
+- If total income exceeds ₹50L, the same foreign shares ALSO appear in **Schedule AL**, but at **acquisition cost** as on 31 March, NOT the FA peak/closing value or the calendar-year date (`schedule-al.md`).

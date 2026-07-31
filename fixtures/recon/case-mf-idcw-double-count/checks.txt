@@ -1,0 +1,33 @@
+# SYNTHETIC checks for fixtures/recon/case-mf-idcw-double-count - behaviour "mf-idcw-double-count".
+# One jq boolean per line. Money uses ((.path) - N | fabs) <= 1.0. Every path is an
+# expected.yaml output path. Non-vacuous: array assertions are guarded by an explicit length/index.
+
+# mf-idcw: reported other-sources dividend equals prefill dividendGross D (50000)
+((.other_sources.dividend) - 50000 | fabs) <= 1.0
+
+# mf-idcw: reported dividend is NOT the additive D+M double-count (62000)
+((.other_sources.dividend) - 62000 | fabs) > 1.0
+
+# mf-idcw: prefill dividend is declared complete (MF IDCW already inside it)
+.other_sources.mf_idcw_included_in_prefill == true
+
+# mf-idcw: exactly one 194K row present (length guard against vacuous all/index)
+(.tds_194k_rows | length) == 1
+
+# mf-idcw: the single 194K income M is strictly below prefill D, i.e. a subset not an addition
+(.tds_194k_rows[0].income_paid < .double_count_guard.prefill_dividend_gross)
+
+# mf-idcw, COMPUTED: sum of the 194K income rows equals the guard's sum_194k_income (12000)
+(([.tds_194k_rows[] | .income_paid] | add) - (.double_count_guard.sum_194k_income) | fabs) <= 1.0
+((.double_count_guard.sum_194k_income) - 12000 | fabs) <= 1.0
+
+# mf-idcw, COMPUTED: the naive additive total D+M is 62000 and is explicitly rejected
+((.double_count_guard.naive_additive_total) - 62000 | fabs) <= 1.0
+.double_count_guard.additive_rejected == true
+
+# mf-idcw: reported dividend ties to D and disagrees with the naive additive total
+(.double_count_guard.reported_dividend) == (.other_sources.dividend)
+(.double_count_guard.reported_dividend) != (.double_count_guard.naive_additive_total)
+
+# mf-idcw: nothing blocks - a subset 194K row is a normal reconciliation, not an error
+.blocking == []

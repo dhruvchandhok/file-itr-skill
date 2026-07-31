@@ -1,0 +1,42 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: schedule-al (references/schedule-al.md). Total income is just over ₹50L,
+# so Schedule AL is mandatory. A prior-year AL baseline is carried forward and adjusted: one new
+# asset is added at cost, the foreign-share lot stays at COST (NOT its Schedule FA peak/closing
+# value), and the home-loan liability is reduced by the principal repaid during the year.
+# Every PAN, amount and date is INVENTED.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+meta:
+  pan: "AAAPZ1234Q"
+
+# Total income drives the AL gate. 5020000 is just over the 5000000 (₹50L) threshold, so AL triggers.
+total_income_inr: 5020000
+al_threshold_inr: 5000000
+
+# Prior-year Schedule AL (as filed for AY 2025-26): the carry-forward baseline (values at 31-Mar-2025).
+prior_al_baseline:
+  immovable:
+    - asset_id: flat-1
+      description: "Residential flat (invented)"
+      cost_inr: 3000000
+  movable:
+    - asset_id: foreign-shares-lot-a
+      description: "US RSU shares, invented broker"
+      cost_inr: 500000              # acquisition cost = the AL basis, unchanged year to year
+      fa_closing_value_inr: 1400000  # Schedule FA closing/peak for the SAME shares (appreciated) - NOT the AL basis
+  liabilities:
+    - liability_id: home-loan-1
+      description: "Housing loan, invented lender"
+      opening_balance_inr: 2000000   # the prior-year AL closing balance
+
+# Current-year (FY 2025-26) events to fold into the target-year Schedule AL.
+current_year_events:
+  new_assets:
+    - asset_id: jewellery-new
+      description: "Gold jewellery purchased FY2025-26 (invented)"
+      cost_inr: 200000               # added to AL at COST
+  loan_principal_repaid:
+    home-loan-1: 300000              # principal component repaid during the year

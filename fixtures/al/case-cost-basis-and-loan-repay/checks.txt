@@ -1,0 +1,52 @@
+# SYNTHETIC checks for fixtures/al/case-cost-basis-and-loan-repay - behaviour "schedule-al".
+# One jq boolean per line, each preceded by a comment naming what it guards. Money comparisons use
+# ((.path) - N | fabs) <= 1.0. Paths follow references/schedule-al.md. Regression: a spec missing the
+# AL rule either skips AL, reuses the Schedule FA value for the foreign lot, or leaves the loan at its
+# opening balance; every such error trips a check below.
+
+# GATE: total income is just over the ₹50L threshold, so Schedule AL is mandatory
+.schedule_al.triggered == true
+((.schedule_al.threshold_inr) - 5000000 | fabs) <= 1.0
+(.schedule_al.total_income_inr) > (.schedule_al.threshold_inr)
+((.schedule_al.total_income_inr) - 5020000 | fabs) <= 1.0
+
+# AL is reported at COST, as on the 31-Mar financial-year end (not FA's 31-Dec calendar basis)
+.schedule_al.reporting_basis == "cost"
+.schedule_al.as_on == "2026-03-31"
+
+# the foreign-share lot is present exactly once and reported at ACQUISITION COST (500000)
+([.schedule_al.movable[] | select(.asset_id=="foreign-shares-lot-a")] | length) == 1
+([.schedule_al.movable[] | select(.asset_id=="foreign-shares-lot-a")][0]) as $s | (($s.cost_inr) - 500000 | fabs) <= 1.0
+
+# the SAME shares carry a far larger Schedule FA closing/peak value (1400000); AL must NOT adopt it
+([.schedule_al.movable[] | select(.asset_id=="foreign-shares-lot-a")][0]) as $s | (($s.fa_closing_value_inr) - 1400000 | fabs) <= 1.0
+
+# DIVERGENCE: AL cost is strictly below the FA value, so a spec reusing the FA figure (1400000) fails cost==500000
+([.schedule_al.movable[] | select(.asset_id=="foreign-shares-lot-a")][0]) as $s | ($s.cost_inr) < ($s.fa_closing_value_inr)
+([.schedule_al.movable[] | select(.asset_id=="foreign-shares-lot-a")][0]) as $s | ($s.cost_inr) != ($s.fa_closing_value_inr)
+
+# the new asset acquired this FY is added to AL at COST (200000), flagged acquired_this_year
+([.schedule_al.movable[] | select(.acquired_this_year==true)] | length) == 1
+([.schedule_al.movable[] | select(.asset_id=="jewellery-new")][0]) as $j | (($j.cost_inr) - 200000 | fabs) <= 1.0
+([.schedule_al.movable[] | select(.asset_id=="jewellery-new")][0]).acquired_this_year == true
+
+# the home loan is present exactly once
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")] | length) == 1
+
+# opening balance carried from the prior-year AL baseline is 2000000
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")][0]) as $l | (($l.opening_balance_inr) - 2000000 | fabs) <= 1.0
+
+# principal repaid during the year is 300000
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")][0]) as $l | (($l.principal_repaid_inr) - 300000 | fabs) <= 1.0
+
+# IDENTITY: closing liability == opening - principal repaid
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")][0]) as $l | (($l.closing_balance_inr) - (($l.opening_balance_inr) - ($l.principal_repaid_inr)) | fabs) <= 1.0
+
+# COMPUTED VALUE: closing liability is 1700000 (NOT the unchanged opening 2000000)
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")][0]) as $l | (($l.closing_balance_inr) - 1700000 | fabs) <= 1.0
+
+# DIVERGENCE: closing is strictly below opening, so a spec that carried the loan unchanged (2000000) fails
+([.schedule_al.liabilities[] | select(.liability_id=="home-loan-1")][0]) as $l | ($l.closing_balance_inr) < ($l.opening_balance_inr)
+
+# clean, nothing blocks
+.blocking == []

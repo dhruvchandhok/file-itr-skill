@@ -9,7 +9,7 @@ Rates reflect the Budget 2024 change effective 23 July 2024; FY 2025-26 is a ful
 | Short-term | ≤ 12 months | 111A | 20% (raised from 15% by Budget 2024) |
 | Long-term | > 12 months | 112A | 12.5% on gains **above ₹1,25,000/year** |
 
-- **Grandfathering (112A):** for units/shares acquired **before 1 Feb 2018**, cost = higher of (actual cost) and (lower of FMV on 31 Jan 2018 and sale value). Broker LTCG statements usually apply this; verify.
+- **Grandfathering (112A):** for units/shares acquired **before 1 Feb 2018**, cost = higher of (actual cost) and (lower of FMV on 31 Jan 2018 and sale value). Source the gain from the broker tax-P&L's grandfathered **Taxable Profit** column (which already applies this higher-of rule) rather than a raw sale-minus-actual-cost, and verify it by recomputing. When the 31-Jan-2018 FMV lies **between** the actual cost and the sale value, the stepped-up FMV becomes the cost and the gain is **lowered**. Allowable transfer charges reduce the gain, but **STT is excluded** (proviso to s.48) and is never deductible.
 - The ₹1.25L LTCG exemption is a single annual bucket across all 112A gains.
 - **Resident basic-exemption absorption (residents/HUF only, NOT non-residents):** if slab income *excluding* these gains is below the basic-exemption limit (₹4,00,000 new / ₹2,50,000 old, or the senior figure), the shortfall reduces the special-rate gains **before** the 111A/112A rate applies (first proviso to s.111A(1) and to s.112A(2)). Absorb against the higher-taxed 111A STCG (20%) first, then 112A LTCG (after its ₹1.25L exemption), to minimise tax.
 

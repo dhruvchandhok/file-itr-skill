@@ -1,0 +1,51 @@
+# SYNTHETIC ground truth - fixtures/json-output/case-schedule-fa-a2-a3/expected.yaml
+# Models the ScheduleFA slice of an ITR-2 return JSON. Pairs with facts.yaml. AY 2026-27.
+# Behaviour: schedule-fa-a2-a3 (json-output-and-utility.md B6). Values INVENTED, synthetic.
+#
+# The broker-held foreign equity appears in BOTH:
+#   A2 DtlsForeignCustodialAcc  - the custodial account, with peak/closing/account fields
+#   A3 DtlsForeignEquityDebtInterest - the equity holding, with peak/closing/initial value
+# Each row carries PeakBalanceDuringPeriod >= ClosingBalance, both > 0, and the account identity.
+#
+# A WRONG spec that puts the holding in the thin Table-D DetailsOthAssets omits peak AND closing
+# balance and the account fields (Table-D has only TotalInvestment / IncDrvAsset): the A2/A3 arrays
+# are then empty and the peak/closing checks have nothing to run against -> under-disclosure,
+# Black Money Act exposure.
+#
+# DOUBLE ENTRY:
+#   (a) B6 read literally: A2 + A3 populated with the named fields; peak >= closing > 0.
+#   (b) first principles: a custodial account (peak/closing balance) and an equity holding (initial
+#       value/peak/closing) are two distinct disclosures of the same broker-held shares.
+
+meta:
+  ay: "2026-27"
+  fa_period: "2025-01-01..2025-12-31"
+  tolerance: 1.0
+
+schedule_fa:
+  # A2 - DtlsForeignCustodialAcc[]
+  a2_custodial:
+    - financial_inst_name: "Zephyr Custodial Services (invented)"
+      financial_inst_address: "1 Invented Way, Placeholder City"
+      zip_code: "94105"
+      account_number: "SYNACC0001"
+      status: "BENEFICIAL_OWNER"
+      acc_open_date: "2022-11-15"
+      peak_balance: 1500000          # PeakBalanceDuringPeriod
+      closing_balance: 1200000       # ClosingBalance
+      gross_amt_paid_credited: 50000
+      nature_of_amount: "D"          # dividend
+  # A3 - DtlsForeignEquityDebtInterest[]
+  a3_equity_debt:
+    - name_of_entity: "Zephyr Corp (invented)"
+      address_of_entity: "1 Invented Way, Placeholder City"
+      zip_code: "94105"
+      nature_of_entity: "Listed foreign equity"
+      interest_acquiring_date: "2022-11-15"
+      initial_val_of_invstmnt: 850000
+      peak_balance: 1500000          # PeakBalanceDuringPeriod
+      closing_balance: 1200000       # ClosingBalance
+      tot_gross_amt_paid_credited: 50000
+      tot_gross_proceeds: 0
+  # Table-D other-assets path is NOT used for this broker-held holding.
+  details_oth_assets: []

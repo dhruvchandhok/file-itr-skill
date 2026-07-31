@@ -1,0 +1,26 @@
+SYNTHETIC dividend statement + 1042-S equivalent. Invented. Not real taxpayer data.
+One foreign holding, quarterly dividend, stream spanning calendar years 2025 and 2026.
+
+Broker: Orion Synthetic Brokerage (invented)
+Recipient: synthetic taxpayer (PAN AAAPZ1234Q)
+Security: SYN-CORP common stock (invented), income code 06 (dividends)
+Conversion basis for this fixture: flat 84.00 INR/USD (synthetic simplification).
+
+Underlying quarterly dividend stream (the SAME payments both schedules select from):
+  Pay date     Gross USD   Note
+  2025-02-15   120.00      pre-April quarter
+  2025-05-15   100.00
+  2025-08-15   100.00
+  2025-11-15   100.00
+  2026-02-15    90.00      next calendar year
+
+How the two calendar-year 1042-S forms carve this stream:
+  Form 1042-S for CY 2025 -> Box 2 gross income USD 420.00  (Feb + May + Aug + Nov 2025)
+  Form 1042-S for CY 2026 -> the 2026-02-15 payment (USD 90.00) lands here, NOT on CY 2025.
+
+Period distinction (the point of this fixture):
+  Schedule FA period       = CALENDAR year Jan-Dec 2025  -> gross income USD 420 = 35280 INR.
+  Taxable dividend period  = FINANCIAL year Apr 2025 - Mar 2026 -> USD 390 = 32760 INR.
+The CY window keeps the 2025-02-15 quarter and drops 2026-02-15; the FY window does the reverse.
+A calendar-year 1042-S is only a fair proxy for the FY dividend, not an exact match. The two
+figures (420 vs 390) must never be conflated into a single number.

@@ -1,0 +1,32 @@
+# SYNTHETIC facts - fixtures/recon/case-234c-cg-q3-scaling/facts.yaml
+# Behaviour under test: 234c-method. s.234C interest must be computed by SCALING the
+# requirement inside the cutoff% (required_i = cutoff%_i x (assessed_tax -
+# tax_on_income_arising_after_installment_i)), NOT by subtracting the full CG relief from
+# each installment shortfall. FY 2025-26 / AY 2026-27, new regime, salary + one Q3 gain.
+# Every PAN, amount and date is INVENTED. Not a real taxpayer document.
+
+taxpayer_pan: "AAAPZ1234Q"
+fy: "2025-26"
+ay: "2026-27"
+
+# Assessed tax = tax on total income minus TDS/TCS. Split into the CG slice and the rest.
+assessed_tax_inr: 100000
+tax_on_capital_gains_inr: 60000        # 112A/111A tax on the single Q3 gain
+tax_on_other_income_inr: 40000         # salary etc., already net of TDS
+
+# The single capital gain arose in Q3: after the 2nd installment due date (15-Sep) and
+# before the 3rd installment due date (15-Dec).
+capital_gain:
+  arose_on: "2025-11-20"
+  tax_inr: 60000
+
+# Advance-tax challans, cumulative by installment due date. Nothing was paid until the
+# final installment; the whole 100000 (incl. the 60000 CG tax) was deposited by 15-Mar,
+# which is within the installments falling due AFTER the gain arose, so the first-proviso
+# relief for Q1/Q2 is available. Paid = 0 before that keeps the second-proviso 12%/36%
+# safe-harbour bands out of scope, so the interest is deterministic.
+advance_tax_paid_cumulative:
+  q1_15jun: 0
+  q2_15sep: 0
+  q3_15dec: 0
+  q4_15mar: 100000

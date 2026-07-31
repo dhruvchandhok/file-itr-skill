@@ -1,0 +1,25 @@
+# SYNTHETIC expected output for case-mf-idcw-double-count (reconciliation-and-filing.md other-sources).
+# Computed twice (spec-literal rule AND first-principles) and agreed. All values invented.
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  generated_from: "reconciliation"
+  authoritative_for: "other_sources_income"
+  tolerance: 1.0
+blocking: []
+other_sources:
+  dividend: 50000
+  dividend_source: "prefill.scheduleOS.dividendGross"
+  mf_idcw_included_in_prefill: true
+tds_194k_rows:
+  - payer_tan: "MUMX12345Z"
+    section: "194K"
+    income_paid: 12000
+    tax_deducted: 1200
+    relation_to_dividend: "subset"
+double_count_guard:
+  prefill_dividend_gross: 50000
+  sum_194k_income: 12000
+  naive_additive_total: 62000
+  reported_dividend: 50000
+  additive_rejected: true

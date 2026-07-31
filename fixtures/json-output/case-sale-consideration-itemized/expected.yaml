@@ -1,0 +1,37 @@
+# SYNTHETIC ground truth - fixtures/json-output/case-sale-consideration-itemized/expected.yaml
+# Models the ScheduleCG slice of an ITR-2 return JSON. Pairs with facts.yaml. AY 2026-27.
+# Behaviour: sale-consideration-itemized (json-output-and-utility.md B2). Amounts INVENTED.
+#
+# Each sale row carries its full consideration in the ITEMIZED field, and the balance
+# (gain) = itemized consideration - cost:
+#   equity MF STT: 600000 - 450000 = 150000 gain
+#   other assets : 800000 - 500000 = 300000 gain
+# The itemized considerations tie to the summary total 1400000 (600000 + 800000).
+#
+# A WRONG spec that leaves consideration only in the summary (itemized = 0) makes the utility
+# recompute each row's consideration to 0: balance = 0 - cost = -450000 / -500000, a phantom
+# full-cost loss, and the itemized sum (0) no longer ties to the summary 1400000.
+#
+# DOUBLE ENTRY:
+#   (a) B2 read literally: consideration lives in FullConsideration / FullValueConsdOthUnqshr;
+#       balance = itemized - DeductSec48; itemized sum == summary.
+#   (b) first principles: gain = sale proceeds - cost; proceeds must be the per-row itemized
+#       figure or the utility has nothing to subtract the cost from.
+
+meta:
+  ay: "2026-27"
+  tolerance: 1.0
+
+schedule_cg:
+  # EquityMFonSTT.EquityMFonSTTDtls
+  equity_mf_stt:
+    full_consideration: 600000     # itemized line the utility reads
+    deduct_sec48: 450000
+    balance: 150000                # full_consideration - deduct_sec48
+  # SaleOnOtherAssets
+  other_assets:
+    full_value_consd_othunqshr: 800000   # itemized line the utility reads
+    deduct_sec48: 500000
+    balance: 300000                # full_value_consd_othunqshr - deduct_sec48
+  summary:
+    total_consideration: 1400000   # 600000 + 800000

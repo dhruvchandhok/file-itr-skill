@@ -1,0 +1,75 @@
+# SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Behaviour under test: fa-prior-continuity-sweep (references/foreign-assets-and-ftc.md, full-account
+# sweep + prior-year Schedule FA continuity; references/prior-itr-parser.md section 6 supplies the
+# prior-year baseline as fa_continuity[]).
+#
+# Prior-year Schedule FA (AY 2025-26, reporting period calendar year 2024, period end 2024-12-31)
+# disclosed TWO foreign accounts (prior_fa.accounts below). This year the taxpayer's REAL foreign
+# footprint is:
+#   - meridian-rsu : in prior FA, STILL held -> must reappear this year (continuity match)
+#   - zenith-espp  : in prior FA, fully exited in an earlier year -> not held, no carry required
+#   - aurora-rsu   : NEW current-employer plan, first vested 2025-04-10 -> normal new acquisition
+#   - helios-shares: held since 2023 (so held all through the prior FA period) but OMITTED from the
+#                    prior-year Schedule FA -> Black Money Act exposure, prior-AY revise window closed
+# A naive filer builds Schedule FA from the current-employer plan alone (aurora) => sweeps 1 account,
+# never reconciles against last year's FA, and misses both the continuity carry and the omission.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+
+meta:
+  pan: "AAAPZ1234Q"
+
+residential_status:
+  value: ROR
+  state: present
+  provenance: evidence
+  evidence_ref: "s.6 days-in-India worksheet (ROR => Schedule FA applies)"
+
+# Prior-year Schedule FA baseline, as emitted by prior-itr-parser fa_continuity (section 6).
+# Reporting period for AY 2025-26 = calendar year 2024 (Jan-Dec 2024); period end 2024-12-31.
+prior_fa:
+  period_end: "2024-12-31"
+  state: present
+  provenance: evidence
+  evidence_ref: "prior-itr-parser fa_continuity[] from filed ITR-2 AY 2025-26"
+  accounts:
+    - account_id: meridian-rsu
+      employer: prior
+      country: "United States of America"
+      nature_of_asset: "Listed foreign equity - RSU"
+      date_of_acquisition: "2022-11-15"
+      initial_value_inr: 900000
+    - account_id: zenith-espp
+      employer: prior
+      country: "United States of America"
+      nature_of_asset: "Listed foreign equity - ESPP"
+      date_of_acquisition: "2021-07-01"
+      initial_value_inr: 400000
+
+# The taxpayer's actual current foreign footprint (the full sweep that must be disclosed this year).
+current_holdings:
+  - account_id: meridian-rsu
+    employer: prior
+    still_held: true
+    date_of_acquisition: "2022-11-15"
+    initial_value_inr: 900000
+    provenance: evidence
+    evidence_ref: "prior-employer brokerage statement, vested shares retained"
+  - account_id: aurora-rsu
+    employer: current
+    still_held: true
+    date_of_acquisition: "2025-04-10"
+    initial_value_inr: 1500000
+    provenance: evidence
+    evidence_ref: "current-employer RSU plan, first vesting 2025-04-10"
+  - account_id: helios-shares
+    employer: prior
+    still_held: true
+    date_of_acquisition: "2023-02-20"
+    initial_value_inr: 350000
+    provenance: evidence
+    evidence_ref: "second prior-employer brokerage, held since 2023, NOT listed in prior-year Schedule FA"
+
+# zenith-espp is present in prior_fa but ABSENT from current_holdings: fully sold in an earlier year,
+# no longer held, so the continuity rule does not force it to reappear this year.

@@ -1,0 +1,146 @@
+# expected.yaml - ground-truth Schedule-CG parse for fixtures/cg/case-grandfather-fmv-stepup/src.tsv
+# Edge corner: ltcg_grandfather_fmv_stepup (clean-tsv). FY 2025-26 / AY 2026-27.
+# GAP 9 - LTCG grandfathering figure sourcing (s.55(2)(ac) + proviso to s.48):
+#   * The single pre-01-Feb-2018 lot is grandfathered. The 31-Jan-2018 FMV (2000/unit x 100 = 200000)
+#     sits ABOVE the 100000 actual cost yet BELOW the 500000 sale value, so
+#     COA = max(actual_cost, min(FMV_total, sale)) = FMV_total = 200000. Grandfathering LOWERS the gain.
+#   * The gain is sourced from the broker's grandfathered Taxable Profit column (299200), NOT a raw
+#     sale-minus-actual-cost (which would read 400000). LTCG_recomp = 500000 - 200000 - 800 = 299200
+#     ties the sheet within tolerance, so NO GRANDFATHER_MISMATCH is raised.
+#   * Transfer charges reduce the gain but STT is EXCLUDED: deductible charges = Brokerage 500 +
+#     charges 300 = 800; the 400 STT line is dropped (proviso to s.48). Folding STT in would give 1200.
+#   * The grandfathered lot's charges live ONLY inside LTCG_recomp and are excluded from
+#     schedule_cg.ltcg_112a.expenditure (which stays 0 here, no non-grandfathered 112A lot).
+#   * This fixture deliberately uses MATERIAL per-lot charges (section 4.4 materiality note) so the
+#     ex-STT deduction path is actually exercised rather than swamped by sub-Re-1 real charges.
+# Regenerated under references/capital-gains-parser.md (sections 4.1-4.4, 6, 8, 9) and the
+# strengthened grandfathering bullet in references/capital-gains.md.
+# All amounts remain SYNTHETIC. Do not treat as real taxpayer data.
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  form_recommendation: "ITR-2"
+  generated_from: "zerodha-tax-pnl"
+  tolerance: 1.0
+  charge_leg_split: "unavailable"   # section 4.4: export does not split buy/sell legs
+
+blocking: []
+
+# --- Step 0: business-income gate ---
+business_income_gate:
+  tripped: false
+  fno_realized: 0.00
+  fno_turnover: 0.00
+  currency_realized: 0.00
+  commodity_realized: 0.00
+  intraday_realized: 0.00
+
+# --- Step 6.1: bucketed gains (grandfathered lot uses recomputed LTCG_recomp) ---
+buckets:
+  stcg_111a_gross_gain: 0.00
+  stcg_111a_gross_loss: 0.00
+  stcg_111a_net: 0.00
+  stcg_slab: 0.00
+  ltcg_112a_gross_gain: 299200.00
+  ltcg_112a_gross_loss: 0.00
+  ltcg_112a_net: 299200.00
+
+counts:
+  short_term_111a_lots: 0
+  long_term_112a_lots: 1
+  slab_50aa_lots: 0
+  legacy_debt_lots: 0
+  grandfathered_lots: 1
+  mutual_fund_lots: 0
+  buyback_lots: 0
+  listed_equity_lots: 1
+  isin_missing_lots: 0
+
+# Recomputed 112A gain ties the sheet Taxable Profit within tolerance -> no GRANDFATHER_MISMATCH.
+flags: []
+
+# --- Steps 2-5: per-lot objects, grouped by tax treatment ---
+lots:
+  short_term: []
+  long_term:
+    - symbol: "GRANDOAKCEM"
+      isin: "INE744G01208"
+      entry_date: "2015-06-15"
+      exit_date: "2025-09-10"
+      quantity: 100.00
+      buy_value: 100000.00
+      sell_value: 500000.00
+      profit: 400000.00
+      period_of_holding: "3740 days"
+      period_of_holding_days: 3740
+      fair_market_value: 2000.00
+      taxable_profit: 299200.00
+      charges: 800.00
+      asset_class: "equity"
+      tax_treatment: "112A"
+      grandfathered: true
+      buyback: false
+      coa: 200000.00
+      gain_used: 299200.00
+  slab_50aa: []
+  legacy_debt: []
+
+# --- Step 6.2: set-off (nothing to net) ---
+setoff:
+  stcl_applied_to_stcg: 0.00
+  stcl_applied_to_ltcg: 0.00
+  ltcl_applied_to_ltcg: 0.00
+  stcg_after_setoff: 0.00
+  ltcg_after_setoff: 299200.00
+
+# --- Step 8: ITR-2 Schedule CG map ---
+schedule_cg:
+  stcg_111a:
+    full_value_consideration: 0.00
+    cost_of_acquisition: 0.00
+    expenditure: 0.00
+    gain: 0.00
+    rate: 0.20
+  stcg_slab:
+    gain: 0.00
+    rate: "slab"
+  ltcg_112a:
+    sale_consideration: 500000.00
+    cost_of_acquisition: 200000.00
+    expenditure: 0.00
+    gain_before_exemption: 299200.00
+    exemption: 125000.00
+    gain_taxable: 174200.00
+    rate: 0.125
+    scripwise:
+      - isin: "INE744G01208"
+        name: "GRANDOAKCEM"
+        sale_consideration: 500000.00
+        cost_of_acquisition: 200000.00
+        fmv_31jan2018: 200000.00
+        acquisition_cost: 100000.00
+        grandfathered: true
+        buyback: false
+
+# --- Step 8.4: Other Sources ---
+os:
+  equity_dividends: 0.00
+  deemed_dividend: 0.00
+
+# --- Step 6.4 / 8.5: Schedule CFL ---
+schedule_cfl:
+  stcl_bf: 0.00
+  ltcl_bf: 0.00
+  stcl_carry_forward: 0.00
+  ltcl_carry_forward: 0.00
+
+# --- Step 9: reconciliation (no Summary sheet -> mirror; no AIS -> null, never 0) ---
+reconciliation:
+  tradewise_total: 299200.00
+  summary_total: 299200.00
+  ais_sft17_total: null
+  deltas:
+    summary: 0.00
+    ais: null
+    dividend: null

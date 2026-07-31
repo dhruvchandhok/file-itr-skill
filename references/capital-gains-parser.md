@@ -361,6 +361,11 @@ schedule_cfl = {
   ltcl_bf:            number,   # from last year's ITR (input)
   stcl_carry_forward: number,   # unabsorbed current-year STCL after set-off
   ltcl_carry_forward: number    # unabsorbed current-year LTCL after set-off
+
+
+### 8.6 Quarter-wise capital gains (for advance-tax / s.234C)
+
+ITR-2 Schedule CG requires each gain split across the four accrual quarters (up to 15-Jun, 16-Jun to 15-Sep, 16-Sep to 15-Dec, 16-Dec to 15-Mar), keyed by the lot's real **transfer / exit date** and cross-checked against AIS. Emit `schedule_cg.quarterwise_cg` as tax/gain bucketed by that real date. This drives the s.234C first-proviso base (reconciliation-and-filing.md): a gain relieves only the installments due before it truly accrued. **Never** bucket a gain into a later quarter than its transfer date to reduce 234C; that is misreporting, not a rounding choice, and reconciliation must flag it `MISREPORTED_ACCRUAL_234C`.
 }
 ```
 

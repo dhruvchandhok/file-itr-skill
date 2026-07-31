@@ -1,0 +1,80 @@
+# SYNTHETIC expected output. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
+# Keys follow references/foreign-assets-and-ftc.md. The SAME quarterly dividend stream is sliced
+# by two DIFFERENT period windows:
+#   Schedule FA  -> calendar year Jan-Dec 2025      -> 120+100+100+100 = 420 USD = 35280 INR
+#   Taxable div. -> financial year Apr 2025-Mar 2026 -> 100+100+100+ 90 = 390 USD = 32760 INR
+# The pre-April 2025-02-15 quarter is FA-only; the next-year 2026-02-15 quarter is FY-only; the
+# three middle quarters are shared. Conflating the two windows (one window for both) is the defect.
+_SYNTHETIC: true
+
+meta:
+  fy: "2025-26"
+  ay: "2026-27"
+  pan: "AAAPZ1234Q"
+  generated_from: "one quarterly foreign-dividend stream spanning CY2025 and CY2026 + facts.yaml"
+  tolerance: 1.0
+
+blocking: []
+
+flags:
+  - "FA_CY_VS_DIVIDEND_FY"        # info: the two schedules use different periods for the same shares
+
+# The SAME underlying payments. Both windows below select from this single stream.
+dividend_stream:
+  rate_inr_per_usd: 84.00
+  payments:
+    - pay_date: "2025-02-15"
+      usd: 120
+    - pay_date: "2025-05-15"
+      usd: 100
+    - pay_date: "2025-08-15"
+      usd: 100
+    - pay_date: "2025-11-15"
+      usd: 100
+    - pay_date: "2026-02-15"
+      usd: 90
+
+schedule_fa:
+  period:
+    basis: "calendar-year"
+    start: "2025-01-01"
+    end: "2025-12-31"
+  dividends_in_window:            # CY window applied to the stream (keeps pre-April, drops next-year)
+    - pay_date: "2025-02-15"
+    - pay_date: "2025-05-15"
+    - pay_date: "2025-08-15"
+    - pay_date: "2025-11-15"
+  gross_income_usd: 420
+  gross_income_inr: 35280         # 420 * 84.00
+
+foreign_dividend_income:
+  period:
+    basis: "financial-year"
+    start: "2025-04-01"
+    end: "2026-03-31"
+  dividends_in_window:            # FY window applied to the stream (drops pre-April, adds next-year)
+    - pay_date: "2025-05-15"
+    - pay_date: "2025-08-15"
+    - pay_date: "2025-11-15"
+    - pay_date: "2026-02-15"
+  taxable_dividend_usd: 390
+  taxable_dividend_inr: 32760     # 390 * 84.00
+
+period_reconciliation:
+  fa_only_quarters: ["2025-02-15"]                              # in CY, not in FY (pre-April)
+  fy_only_quarters: ["2026-02-15"]                              # in FY, not in CY (next year)
+  shared_quarters: ["2025-05-15", "2025-08-15", "2025-11-15"]   # in both windows
+  windows_differ: true
+  totals_differ: true
+
+verdict:
+  behaviour: "fa-calendar-year-vs-dividend-financial-year"
+  result: "REGRESSION"
+  reason: >
+    Schedule FA reports foreign-share income over the calendar year (Jan-Dec 2025) while the taxable
+    foreign dividend is over the financial year (Apr 2025-Mar 2026). Applied to one quarterly stream,
+    the two windows pick different quarter sets: FA keeps the pre-April 2025-02-15 quarter (120 USD)
+    and drops the next-year 2026-02-15 quarter (90 USD); the FY window does the reverse. So FA income
+    is 420 USD (35280 INR) and the taxable dividend is 390 USD (32760 INR). A spec that conflates the
+    two periods reports them equal; a spec that reuses the FY window for FA understates FA to 390. The
+    checks pin both windows, the differing quarter sets, and the 420-vs-390 divergence.

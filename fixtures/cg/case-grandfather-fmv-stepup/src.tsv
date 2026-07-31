@@ -1,0 +1,15 @@
+Tradewise Exits
+	View Zerodha's guide on using tax reports for filing.
+	SYNTHETIC fixture - invented data, not a real taxpayer. Do not treat as real.
+
+	Client ID	GF9908
+	Client Name	SYNTHETIC TESTLOT HOLDER
+	PAN	CCCPX1234S
+
+	Tradewise Exits from 2025-04-01 to 2026-03-31
+
+
+	Equity - Long Term
+
+	Symbol	ISIN	Entry Date	Exit Date	Quantity	Buy Value	Sell Value	Profit	Period of Holding	Fair Market Value	Taxable Profit	Turnover	Brokerage	charges	STT
+	GRANDOAKCEM	INE744G01208	15-06-2015	10-09-2025	100	100000	500000	400000	3740 days	2000	299200	500000	500	300	400
