@@ -27,6 +27,6 @@ intended:
 # Context figures only (not the rule under test): the switch is rational because new-regime
 # tax is lower. Amounts INVENTED, round, synthetic.
 tax_context:
-  total_income_inr: 1200000
-  old_regime_tax_inr: 150000
-  new_regime_tax_inr: 120000
+  total_income_inr: 2000000
+  old_regime_tax_inr: 412500            # old regime, no deductions: 12500 + 100000 + 300000
+  new_regime_tax_inr: 200000            # new regime AY26-27: 20000 + 40000 + 60000 + 80000 (income > 12L, no 87A)

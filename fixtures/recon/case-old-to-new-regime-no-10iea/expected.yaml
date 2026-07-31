@@ -36,7 +36,7 @@ regime:
   regime_forms_count: 0
 
 tax_context:
-  total_income: 1200000
-  old_regime_tax: 150000
-  new_regime_tax: 120000
-  chosen_regime_tax: 120000            # new-regime tax, since the new regime is elected
+  total_income: 2000000
+  old_regime_tax: 412500               # old regime, no deductions: 12500 + 100000 + 300000
+  new_regime_tax: 200000               # new regime AY26-27: 20000 + 40000 + 60000 + 80000 (income > 12L, no 87A rebate)
+  chosen_regime_tax: 200000            # new-regime tax, since the new regime is elected

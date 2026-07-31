@@ -1,7 +1,8 @@
 # SYNTHETIC fixture facts. Invented. Not real taxpayer data. FY 2025-26 / AY 2026-27.
 # Behaviour under test: a RESIDENT (ROR) who holds ANY foreign asset must file a return
 # EVEN IF total income is below the basic exemption limit (references/foreign-assets-and-ftc.md,
-# mandatory-filing condition of the seventh proviso to s.139(1) as it applies to foreign assets).
+# mandatory-filing condition of the fourth proviso to s.139(1), which requires a resident holding
+# foreign assets to file regardless of income; the seventh proviso is the separate high-value-transaction trigger).
 # Here total income (200000) sits BELOW the basic exemption (400000, AY 2026-27 new regime), so an
 # income test alone would say "no filing needed" -- but the resident holds a foreign equity holding, which by
 # itself forces the return. Every amount is INVENTED, round, synthetic.

@@ -41,7 +41,7 @@
 
 # CONSISTENCY: the elected regime's tax is the new-regime figure (new regime was chosen)
 ((.tax_context.chosen_regime_tax) - (.tax_context.new_regime_tax) | fabs) <= 1.0
-((.tax_context.chosen_regime_tax) - 120000 | fabs) <= 1.0
+((.tax_context.chosen_regime_tax) - 200000 | fabs) <= 1.0
 
 # the switch is rational: new-regime tax is strictly below old-regime tax
 (.tax_context.new_regime_tax) < (.tax_context.old_regime_tax)

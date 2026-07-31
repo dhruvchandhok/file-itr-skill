@@ -58,7 +58,7 @@ with no underlying income, which CPC disallows. Tie the FSI/TR/Form-67 requireme
 ## Foreign Tax Credit (FTC) and Form 67
 
 To claim credit for tax paid abroad (e.g. US withholding on dividends) under the DTAA (Sec 90) or Sec 91:
-1. File **Form 67 online** up to the **end of the assessment year** (31 March 2027 for AY 2026-27) per amended Rule 128(9), provided the return itself was filed within the s.139(1) due date. Form 67 must still precede the FTC being claimed in processing.
+1. File **Form 67 online** up to the **end of the assessment year** (31 March 2027 for AY 2026-27) per amended Rule 128(9). This applies where the return is filed under s.139(1) **or** belated under s.139(4); for a s.139(8A) updated return, Form 67 must precede the updated return. Form 67 must still precede the FTC being claimed in processing.
 2. Enter foreign income and tax in **Schedule FSI** and the relief in **Schedule TR**.
 3. FTC is the lower of the foreign tax paid and the Indian tax on that same income. It is further **capped at the DTAA treaty rate**: e.g. the India-US treaty caps dividend withholding at 25% for an individual, so tax withheld above the treaty rate is not creditable and must be recovered from the foreign jurisdiction, not India.
 4. Keep the foreign tax statement (e.g. Form 1042-S for US dividends) as proof.
