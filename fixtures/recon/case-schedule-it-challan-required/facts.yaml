@@ -1,0 +1,26 @@
+# SYNTHETIC facts - fixtures/recon/case-schedule-it-challan-required/facts.yaml
+# Behaviour under test: schedule-it-challan-required.
+# The reconciled return shows tax PAYABLE at filing (total tax exceeds TDS, plus 234B/234C
+# interest). The self-assessment tax is paid by challan. That challan MUST be entered in
+# Schedule IT of the return before the JSON is generated, because Schedule IT is the only place
+# CPC reads a self-assessment payment from. A build that leaves Schedule IT empty (challan paid
+# separately) causes CPC s.143(1) to NOT credit the payment, raising a demand equal to the
+# uncredited tax plus one extra month of 234B interest. Every amount is INVENTED, round, synthetic.
+_SYNTHETIC: true
+
+target_ay: "2026-27"
+fy: "2025-26"
+
+tax:
+  total_tax_liability: 500000        # tax after relief
+  tds_credit: 400000                 # already credited fine
+  interest_234b_to_payment: 3000     # 234B computed to the payment month (July)
+  interest_234c: 0
+  self_assessment_tax_paid: 103000   # shortfall 100000 + 234B 3000, paid by challan
+
+challan:
+  minor_head: "300"                  # Self-Assessment Tax
+  bsr: "0000000"                     # synthetic BSR (7 digits), read from the challan receipt
+  serial: "00001"                    # synthetic serial (5 digits)
+  date: "2026-07-31"
+  amount: 103000

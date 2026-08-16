@@ -1,0 +1,38 @@
+# SYNTHETIC ground truth - fixtures/recon/case-schedule-it-challan-required/expected.yaml
+# Behaviour: schedule-it-challan-required. Pairs with facts.yaml. Amounts INVENTED. AY 2026-27.
+#
+# CORRECT build: the self-assessment challan (103000) is entered in Schedule IT before the JSON is
+# generated. CPC s.143(1) then credits it, 234B stays at its payment-date figure, and there is no
+# demand: residual_demand = 0.
+#
+# A WRONG build that leaves Schedule IT empty (challan paid separately, not entered) makes
+# schedule_it.challan_count = 0 and challan_total = 0, so CPC credits sa_tax = 0 and raises a
+# demand = self_assessment_tax_paid (103000) plus one extra month of 234B interest. The
+# challan-count, coverage, credited-equals-paid, extra-interest and residual-demand checks all FAIL.
+#
+# DOUBLE ENTRY:
+#   (a) rule read literally: tax payable at filing -> the self-assessment challan must sit in
+#       Schedule IT of the return; Schedule IT total = self-assessment tax paid.
+#   (b) first principles: CPC reads the self-assessment payment only from Schedule IT; a challan
+#       that is not there is invisible to processing, so the paid tax is treated as unpaid.
+
+meta:
+  ay: "2026-27"
+  fy: "2025-26"
+  tolerance: 1.0
+
+tax:
+  total_liability: 500000
+  tds_credit: 400000
+  self_assessment_tax_paid: 103000
+  balance_payable_at_filing: 103000    # liability - TDS + interest, before the SA payment
+
+schedule_it:
+  challan_count: 1                     # CORRECT: the challan is entered in Schedule IT
+  challan_total: 103000                # equals self_assessment_tax_paid
+  covers_sa_tax: true                  # challan_total == self_assessment_tax_paid
+
+cpc_143_1:
+  sa_tax_credited: 103000              # CPC credits it, because Schedule IT carried it
+  extra_234b_interest: 0              # no extra month; payment recognised at its date
+  residual_demand: 0                  # demand clears

@@ -1,0 +1,27 @@
+# SYNTHETIC checks for case-schedule-it-challan-required - behaviour "schedule-it-challan-required".
+# One jq boolean per line, each preceded by what it guards. Money uses ((.path) - N | fabs) <= 1.0.
+# Regression tooth: a build that leaves Schedule IT empty (challan paid separately, not entered)
+# sets challan_count = 0, challan_total = 0, covers_sa_tax = false, sa_tax_credited = 0 and
+# residual_demand = 103000. The count, coverage, credited-equals-paid and residual checks FAIL.
+
+# SCENARIO: tax is payable at filing, and a self-assessment challan was paid
+(.tax.balance_payable_at_filing) > 0
+(.tax.self_assessment_tax_paid) > 0
+
+# CORRECT BUILD: Schedule IT is non-empty and its total covers the self-assessment tax paid
+(.schedule_it.challan_count) >= 1
+((.schedule_it.challan_total) - (.tax.self_assessment_tax_paid) | fabs) <= 1.0
+.schedule_it.covers_sa_tax == true
+
+# REGRESSION TOOTH: because the challan sits in Schedule IT, CPC credits it in full
+((.cpc_143_1.sa_tax_credited) - (.tax.self_assessment_tax_paid) | fabs) <= 1.0
+
+# INVARIANT: what CPC credits equals the Schedule IT total (an empty Schedule IT credits 0)
+((.cpc_143_1.sa_tax_credited) - (.schedule_it.challan_total) | fabs) <= 1.0
+
+# REGRESSION TOOTH: no extra 234B month and no residual demand (an empty Schedule IT adds both)
+(.cpc_143_1.extra_234b_interest) == 0
+(.cpc_143_1.residual_demand) == 0
+
+# CONSISTENCY: residual demand equals the uncredited self-assessment tax plus the extra interest
+((.cpc_143_1.residual_demand) - ((.tax.self_assessment_tax_paid - .cpc_143_1.sa_tax_credited) + .cpc_143_1.extra_234b_interest) | fabs) <= 1.0
